@@ -2,13 +2,13 @@
 // entered or loaded from their own file, encounters, and the combat tracker. It lives only on
 // the GM's device and in the GM's campaign file; no monster data ships with the public site.
 //
-// Monster stat blocks follow the GMG format (NimbleGMG3.0.pdf PDF 3, printed 4–5): level
+// Monster stat blocks follow the GMG format (NimbleGMG3.0.pdf PDF 4, printed 6): level
 // (fractions like 1/2), size, [hp], [ar] M or H, [mv] Speed, [sv] saves, then abilities.
 // Minions have no HP (any damage kills them). Legendary monsters (GMG PDF 20–21, printed 38–41)
 // print HP per hero, plus Bloodied and Last Stand abilities.
 //
 // Fields added since the first campaign files (group, type, legendary, hpPerHero,
-// lastStandHpPerHero; combatant legendary/lastStandHp/lastStand) are all optional, so every
+// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand) are all optional, so every
 // earlier v1 file still reads the same: no schema version bump was needed.
 import { z } from "zod";
 import { checksumOf, type Hasher } from "./canonical";
@@ -35,7 +35,7 @@ export const MonsterSchema = z
     /** Not used for minions. */
     hp: nonNegInt.optional(),
     armor: ArmorSchema,
-    /** e.g. "6", "8, Fly 10". Default 6 when blank (GMG p.4). */
+    /** e.g. "6", "8, Fly 10". Default 6 when blank (GMG p.6). */
     speed: z.string().max(40).optional(),
     saves: z.string().max(40).optional(),
     abilities: z.array(z.object({ name: z.string().max(80), text: z.string().max(2000) }).strict()).max(40),
@@ -55,6 +55,8 @@ export const MonsterSchema = z
     hpPerHero: nonNegInt.optional(),
     /** HP regained per hero at the Last Stand ("regains [hp]7/hero"). */
     lastStandHpPerHero: nonNegInt.optional(),
+    /** A fixed Last Stand (Monsters & More Solo monsters: "20 more damage and he dies", "LAST STAND (80)"). */
+    lastStandHp: nonNegInt.optional(),
   })
   .strict();
 export type Monster = z.infer<typeof MonsterSchema>;

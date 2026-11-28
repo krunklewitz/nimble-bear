@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { readFileText } from "../../platform/files";
 import type { Armor, Monster } from "../../rules/persistence/campaign";
+import { AbilityText } from "./MonsterRoll";
 import { useCampaign } from "./CampaignContext";
 
 export const ARMOR_LABEL: Record<Armor, string> = { none: "", medium: "Medium Armor", heavy: "Heavy Armor" };
@@ -18,17 +19,18 @@ export function monsterLine(m: Monster): string {
 }
 
 /** Abilities and notes, as shown on the Monsters tab and in the tracker. */
-export function MonsterDetails({ m }: { m: Monster }) {
+export function MonsterDetails({ m, who }: { m: Monster; who?: string }) {
   return (
     <>
       {(m.type || m.saves) && <p className="small">{[m.type, m.saves ? `Saves: ${m.saves}` : ""].filter(Boolean).join(" · ")}</p>}
       {m.abilities.map((a, i) => (
         <p key={i} className="small">
-          {a.name && <strong>{a.name}. </strong>}
-          {a.text}
+          {a.name && <strong>{a.name}{/[.!?:]$/.test(a.name) ? " " : ". "}</strong>}
+          <AbilityText text={a.text} who={who ?? m.name} ability={a.name} minion={m.minion} />
         </p>
       ))}
       {m.lastStandHpPerHero !== undefined && <p className="small">Last Stand: regains {m.lastStandHpPerHero} HP per hero.</p>}
+      {m.lastStandHpPerHero === undefined && m.lastStandHp !== undefined && <p className="small">Last Stand: at 0 HP it is dying, and dies after {m.lastStandHp} more damage.</p>}
       {m.notes && (
         <details>
           <summary className="small">Notes and tactics</summary>
@@ -56,10 +58,11 @@ interface Draft {
   legendary: "" | "Legendary" | "Solo";
   hpPerHero: string;
   lastStandHpPerHero: string;
+  lastStandHp: string;
   notes: string;
 }
 
-const EMPTY: Draft = { name: "", level: "1", minion: false, size: "medium", hp: "", armor: "none", speed: "", saves: "", abilities: "", source: "", group: "", type: "", legendary: "", hpPerHero: "", lastStandHpPerHero: "", notes: "" };
+const EMPTY: Draft = { name: "", level: "1", minion: false, size: "medium", hp: "", armor: "none", speed: "", saves: "", abilities: "", source: "", group: "", type: "", legendary: "", hpPerHero: "", lastStandHpPerHero: "", lastStandHp: "", notes: "" };
 
 const num = (n: number | undefined) => (n === undefined ? "" : String(n));
 
@@ -79,6 +82,7 @@ const toDraft = (m: Monster): Draft => ({
   legendary: m.legendary ?? "",
   hpPerHero: num(m.hpPerHero),
   lastStandHpPerHero: num(m.lastStandHpPerHero),
+  lastStandHp: num(m.lastStandHp),
   notes: m.notes ?? "",
 });
 
@@ -132,6 +136,7 @@ export function MonstersTab() {
     const hp = whole(d.hp);
     const hpPerHero = whole(d.hpPerHero);
     const lastStand = whole(d.lastStandHpPerHero);
+    const lastStandFixed = whole(d.lastStandHp);
     const monster: Monster = {
       id: editing.id ?? `monster.${book.newId()}`,
       name: d.name.trim(),
@@ -150,6 +155,7 @@ export function MonstersTab() {
       ...(d.legendary ? { legendary: d.legendary } : {}),
       ...(d.legendary && hpPerHero !== undefined ? { hpPerHero } : {}),
       ...(d.legendary && lastStand !== undefined ? { lastStandHpPerHero: lastStand } : {}),
+      ...(!d.minion && lastStandFixed !== undefined && !(d.legendary && lastStand !== undefined) ? { lastStandHp: lastStandFixed } : {}),
     };
     try {
       await book.update(editing.id ? `Edit ${monster.name}` : `Add ${monster.name}`, (c) => {
@@ -242,6 +248,12 @@ export function MonstersTab() {
                   <input className="small-input" inputMode="numeric" value={d.lastStandHpPerHero} onChange={(e) => set({ lastStandHpPerHero: e.target.value })} />
                 </label>
               </>
+            )}
+            {!d.minion && (
+              <label className="field">
+                Last Stand HP (fixed)
+                <input className="small-input" inputMode="numeric" value={d.lastStandHp} onChange={(e) => set({ lastStandHp: e.target.value })} />
+              </label>
             )}
           </div>
         )}

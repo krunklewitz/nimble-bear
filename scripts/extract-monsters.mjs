@@ -15,7 +15,7 @@
 // [mv] [sv] tags, then abilities (bold name, then text). Blocks sit in columns; a block runs
 // down its column to the next banner or section heading.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -457,10 +457,27 @@ function readBlock(block) {
   m.abilities = m.abilities.slice(0, 40).map((a) => ({ name: cap(a.name, 80), text: cap(a.text, 2000) }));
   if (!m.level) m.level = "0";
   // Legendary Last Stand: "regains [hp]7/hero" (GMG p.20–21).
-  const lastStand = m.abilities.find((a) => /^LAST STAND/i.test(a.name) || /^LAST STAND/i.test(a.text));
-  const regain = lastStand && /regains?\s+(\d+)\s*\/\s*hero/i.exec(lastStand.text);
-  if (regain) m.lastStandHpPerHero = Number(regain[1]);
   return { monster: m, problems };
+}
+
+/**
+ * Last Stand HP from the ability text (run after the hand fixes, so fixed text counts):
+ * GMG legendary monsters "regain 7/hero HP" (GMG p.38–41); Monsters & More Solo monsters print
+ * a fixed amount: "LAST STAND (80)", "20 more damage and he dies".
+ */
+/** A fix's monster fields, without its instructions ("add", "removeAbilities", "delete"). */
+function fieldsOf(fix) {
+  return Object.fromEntries(Object.entries(fix).filter(([k]) => !["add", "removeAbilities", "delete"].includes(k)));
+}
+
+function lastStandFrom(m) {
+  const lastStand = m.abilities.find((a) => /^[•\s]*LAST STAND/i.test(a.name) || /^LAST STAND/i.test(a.text));
+  if (!lastStand) return;
+  const regain = /regains?\s+(\d+)\s*\/\s*hero/i.exec(lastStand.text);
+  if (regain && m.lastStandHpPerHero === undefined) m.lastStandHpPerHero = Number(regain[1]);
+  if (m.lastStandHpPerHero !== undefined || m.lastStandHp !== undefined) return;
+  const fixed = /\((\d+)\s*(?:hp)?\)/i.exec(lastStand.name) ?? /\b(\d+)\s+more damage/i.exec(lastStand.text);
+  if (fixed) m.lastStandHp = Number(fixed[1]);
 }
 
 // ---------- groups (Goblins, Kobolds …) ----------
@@ -503,13 +520,16 @@ function main() {
   // Hand corrections for blocks the layout reader gets wrong, kept with the output in private/
   // (git-ignored) because they contain book text: { "<monster id>": { field: value, …,
   // "removeAbilities": ["Name"], "delete": true } }.
-  const fixesPath = join("private", "monsters", `${bookKey}.fixes.json`);
-  let fixes = {};
-  try {
-    fixes = JSON.parse(readFileSync(fixesPath, "utf8"));
-  } catch {
-    fixes = {};
+  // The scrub files (private/monsters/scrub/<book>-*.fixes.json, from checking every block
+  // against the PDF) are merged over the main fixes file, field by field.
+  const fixes = {};
+  const scrubDir = join("private", "monsters", "scrub");
+  const scrubFiles = existsSync(scrubDir) ? readdirSync(scrubDir).filter((f) => f.startsWith(`${bookKey}-`) && f.endsWith(".fixes.json")).sort().map((f) => join(scrubDir, f)) : [];
+  for (const f of [join("private", "monsters", `${bookKey}.fixes.json`), ...scrubFiles]) {
+    if (!existsSync(f)) continue;
+    for (const [id, fix] of Object.entries(JSON.parse(readFileSync(f, "utf8")))) fixes[id] = { ...(fixes[id] ?? {}), ...fix };
   }
+  const used = new Set();
   const monsters = [];
   const report = [];
   const ids = new Map();
@@ -577,24 +597,43 @@ function main() {
         }
         if (!monster.name) monster.name = `Unnamed (${monster.source})`;
         const fix = fixes[monster.id];
+        if (fix) used.add(monster.id);
         if (fix?.delete) {
           report.push(`-- PDF ${page.number} ${monster.id} removed by the fixes file`);
           continue;
         }
         if (fix) {
-          const { removeAbilities = [], ...set } = fix;
+          const set = fieldsOf(fix);
+          const removeAbilities = fix.removeAbilities ?? [];
           Object.assign(monster, set);
+          // null in a fix removes the field (e.g. a junk type).
+          for (const [k, v] of Object.entries(set)) if (v === null) Reflect.deleteProperty(monster, k);
           monster.abilities = monster.abilities.filter((a) => !removeAbilities.includes(a.name));
           problems.length = 0;
           problems.push("fixed by hand");
         }
+        lastStandFrom(monster);
         const ordered = { id: monster.id, ...monster };
         monsters.push(ordered);
-        report.push(`${problems.length ? "!!" : "ok"} PDF ${page.number} (${monster.source}) ${monster.name || "?"} | ${block.banner}${problems.length ? ` | ${problems.join("; ")}` : ""}`);
+        const flagged = problems.length > 0 && !fix;
+        report.push(`${flagged ? "!!" : "ok"} PDF ${page.number} (${monster.source}) ${monster.name || "?"} | ${block.banner}${problems.length ? ` | ${problems.join("; ")}` : ""}`);
       }
       if (hs.length) group = hs.at(-1).text;
     }
   });
+
+  // Monsters the layout reader missed entirely, added by hand: "<book>.add.<slug>": { add: true, … }.
+  for (const [id, fix] of Object.entries(fixes)) {
+    if (used.has(id)) continue;
+    if (!fix.add) {
+      report.push(`!! fix for ${id} matched no monster`);
+      continue;
+    }
+    const monster = Object.fromEntries(Object.entries(fieldsOf(fix)).filter(([, v]) => v !== null));
+    lastStandFrom(monster);
+    monsters.push({ id, ...monster });
+    report.push(`ok added by hand (${monster.source ?? "?"}) ${monster.name}`);
+  }
 
   const outDir = join("private", "monsters");
   mkdirSync(outDir, { recursive: true });

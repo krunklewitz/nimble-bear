@@ -2,9 +2,10 @@
 // Turn order (Core Rules 3.2, PDF 7, printed 13): heroes go first, in whatever order the table
 // likes; monsters typically act last, and a monster (or group) acts at the same time each round.
 // Monster armor (Core p.15, PDF 8): Medium −10 damage, Heavy −20; crits ignore armor.
-// Minions (Core p.15; GMG p.4–5): no HP, any damage kills them.
+// Minions (Core p.15; GMG PDF 4, printed 6): no HP, any damage kills them.
 // Legendary monsters (GMG PDF 20, printed 38–39): HP per hero; Bloodied at half HP; at 0 HP
-// they are Dying and start their Last Stand, regaining the printed HP per hero.
+// they are Dying and start their Last Stand, regaining the printed HP per hero. Monsters & More
+// Solo monsters print a fixed Last Stand instead ("At 0 HP he is dying! 20 more damage and he dies").
 import type { Campaign, Combatant, Encounter, Monster } from "./persistence/campaign";
 
 export const ARMOR_REDUCTION = { none: 0, medium: 10, heavy: 20 } as const;
@@ -47,8 +48,8 @@ function hpFor(m: Monster, heroCount: number): Partial<Combatant> {
   const hp = m.hpPerHero !== undefined ? m.hpPerHero * heroCount : m.hp;
   return {
     ...(hp === undefined ? {} : { hp, hpMax: hp }),
-    ...(m.legendary ? { legendary: true } : {}),
-    ...(m.lastStandHpPerHero !== undefined ? { lastStandHp: m.lastStandHpPerHero * heroCount } : {}),
+    ...(m.legendary || m.lastStandHp !== undefined ? { legendary: true } : {}),
+    ...(m.lastStandHpPerHero !== undefined ? { lastStandHp: m.lastStandHpPerHero * heroCount } : m.lastStandHp !== undefined ? { lastStandHp: m.lastStandHp } : {}),
   };
 }
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getContent } from "../../data/content";
 import type { Combatant } from "../../rules/persistence/campaign";
 import { addCombatant, addCondition, damageAfterArmor, damageCombatant, endEncounter, healCombatant, isBloodied, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { RollLogView } from "../RollDialog";
 import { useCampaign } from "./CampaignContext";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
 
@@ -66,7 +67,7 @@ function CombatantRow({ c, first, last }: { c: Combatant; first: boolean; last: 
                 {crit ? " (crits ignore armor)" : ""}.
               </p>
             )}
-            {c.minion && <p className="small">Minion: any damage kills it; its attacks can't crit and ignore advantage (Core p.15).</p>}
+            {c.minion && <p className="small">Minion: any damage kills it. Its attacks use one damage die, can't crit, miss on a 1 and ignore advantage (Core p.15; GMG p.6).</p>}
             {c.legendary && (
               <p className="small">
                 {c.lastStand
@@ -115,7 +116,7 @@ function CombatantRow({ c, first, last }: { c: Combatant; first: boolean; last: 
             Add
           </button>
         </div>
-        {monster && <MonsterDetails m={monster} />}
+        {monster && <MonsterDetails m={monster} who={c.name} />}
         <div className="row">
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
             ↑
@@ -205,6 +206,10 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           </button>
         </div>
         <p className="small">Leave HP blank to add a hero.</p>
+      </details>
+      <details open>
+        <summary>Rolls</summary>
+        <RollLogView />
       </details>
     </div>
   );

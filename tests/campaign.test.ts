@@ -158,6 +158,18 @@ describe("legendary monsters in the tracker (GMG p.38–41)", () => {
     expect(boss1()).toMatchObject({ hp: 0, defeated: true });
   });
 
+  it("a fixed Last Stand (Monsters & More Solo): dying at 0 HP, dies after that much more damage", async () => {
+    const solo: Monster = { id: "m.solo", name: "Test Solo", level: "2", minion: false, armor: "none", legendary: "Solo", hp: 40, lastStandHp: 15, abilities: [] };
+    const book = await CampaignBook.open(deps());
+    await book.update("Add", (d) => void d.monsters.push(solo));
+    await book.update("Enc", (d) => void d.encounters.push({ id: "e3", name: "Solo", heroLevels: [2, 2], monsters: [{ monsterId: "m.solo", count: 1 }] }));
+    await book.update("Start", (d) => startEncounter(d, "e3", ["A", "B", "C"], () => `c${++n}`));
+    const id = book.get().tracker.combatants.find((c) => c.kind === "monster")?.id ?? "";
+    expect(book.get().tracker.combatants.find((c) => c.id === id)).toMatchObject({ hp: 40, legendary: true, lastStandHp: 15 });
+    await book.update("Hit", (d) => void damageCombatant(d, id, 40, false));
+    expect(book.get().tracker.combatants.find((c) => c.id === id)).toMatchObject({ hp: 15, lastStand: true, defeated: false });
+  });
+
   it("a monster file with one bad monster loads the rest and lists the bad one", async () => {
     const book = await CampaignBook.open(deps());
     const text = JSON.stringify({ format: MONSTER_FILE_FORMAT, monsters: [goblin, { ...guard, level: "x" }, boss] });

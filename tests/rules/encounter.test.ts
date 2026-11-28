@@ -38,6 +38,10 @@ describe("encounter budget (GMG p.22–23)", () => {
   it("warns outside 1–3 monsters per hero and about minion swarms", () => {
     expect(encounterWarnings([{ level: "1", minion: false, count: 13 }], 4)[0]).toMatch(/more than 3 per hero/);
     expect(encounterWarnings([{ level: "1", minion: false, count: 2 }], 4)[0]).toMatch(/outnumber/);
+    // Armor Variety (GMG p.22): Medium Armor from level 3, Heavy from level 8.
+    expect(encounterWarnings([{ level: "2", minion: false, count: 4, armor: "medium" }], 2, [2, 2]).join(" ")).toMatch(/Medium Armor/);
+    expect(encounterWarnings([{ level: "3", minion: false, count: 4, armor: "medium" }], 2, [3, 3]).join(" ")).not.toMatch(/Armor/);
+    expect(encounterWarnings([{ level: "6", minion: false, count: 4, armor: "heavy" }], 2, [7, 7]).join(" ")).toMatch(/Heavy Armor/);
     expect(encounterWarnings([{ level: "1", minion: false, count: 6 }], 4)).toEqual([]);
     expect(encounterWarnings([{ level: "", minion: true, count: 20 }], 4)[0]).toMatch(/MUCH more challenging/);
   });

@@ -21,13 +21,13 @@ function BudgetSummary({ encounter }: { encounter: Encounter }) {
   const monsters = book.get().monsters;
   const entries = encounter.monsters.flatMap((e) => {
     const m = monsters.find((x) => x.id === e.monsterId);
-    return m ? [{ level: m.level, minion: m.minion, count: e.count, legendary: m.legendary !== undefined, monster: m }] : [];
+    return m ? [{ level: m.level, minion: m.minion, count: e.count, legendary: m.legendary !== undefined, armor: m.armor, monster: m }] : [];
   });
   const legendaries = entries.filter((e) => e.legendary);
   const budget = monsterBudget(encounter.heroLevels);
   const cost = encounterCost(entries, encounter.heroLevels);
   const { difficulty, percent } = difficultyOf(cost, budget);
-  const warnings = encounterWarnings(entries, encounter.heroLevels.length);
+  const warnings = encounterWarnings(entries, encounter.heroLevels.length, encounter.heroLevels);
   const hasMinions = entries.some((e) => e.minion);
   const others = entries.length - legendaries.length;
   const showBudget = legendaries.length === 0 || others > 0;

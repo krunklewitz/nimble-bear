@@ -7,7 +7,9 @@
 // - Minions: "2 minions/hero: Counts as 1 monster of equal level to a hero" (RQ-030: read as
 //   each minion costing half the party's average level).
 // - Monster levels can be fractions ("lvl 1/2 means 2 goblins are about as strong as a level 1
-//   hero", GMG PDF 3, printed 5), so a monster costs its level.
+//   hero", GMG PDF 4, printed 6), so a monster costs its level.
+// - Armor Variety (GMG PDF 12, printed 22): no Medium Armor monsters before level 3, no Heavy
+//   Armor before level 8+.
 
 export const DIFFICULTIES = [
   { id: "easy", label: "Easy", percent: 50 },
@@ -43,6 +45,8 @@ export interface EncounterEntry {
   count: number;
   /** Legendary or Solo: judged against the party's level, not the budget. */
   legendary?: boolean;
+  /** For the Armor Variety guideline. */
+  armor?: "none" | "medium" | "heavy";
 }
 
 /**
@@ -72,16 +76,19 @@ export function difficultyOf(cost: number, budget: number): { difficulty: Diffic
 }
 
 /** Plain-language warnings from the guidelines. */
-export function encounterWarnings(entries: EncounterEntry[], heroCount: number): string[] {
+export function encounterWarnings(entries: EncounterEntry[], heroCount: number, heroLevels: number[] = []): string[] {
   const warnings: string[] = [];
   if (heroCount <= 0) return ["Add the heroes' levels to see the budget."];
+  const party = averageLevel(heroLevels);
+  if (heroLevels.length && party < 8 && entries.some((e) => e.armor === "heavy" && e.count > 0)) warnings.push("Heavy Armor monster: the GMG suggests saving Heavy Armor until the heroes are level 8+ (GMG p.22).");
+  else if (heroLevels.length && party < 3 && entries.some((e) => e.armor === "medium" && e.count > 0)) warnings.push("Medium Armor monster: the GMG suggests no Medium Armor monsters before level 3, when heroes may not have the tools for it (GMG p.22).");
   // A legendary fight is one monster against the whole party: the head-count guidelines don't apply.
-  if (entries.some((e) => e.legendary)) return [];
+  if (entries.some((e) => e.legendary)) return warnings;
   const monsters = entries.filter((e) => !e.minion).reduce((n, e) => n + Math.max(0, e.count), 0);
   const minions = entries.filter((e) => e.minion).reduce((n, e) => n + Math.max(0, e.count), 0);
   if (monsters > 3 * heroCount) warnings.push(`${monsters} monsters for ${heroCount} heroes: more than 3 per hero can be far deadlier than the budget suggests (GMG p.22).`);
   if (monsters > 0 && monsters < heroCount && minions === 0) warnings.push("Fewer monsters than heroes: the heroes may outnumber them and find it easier than the budget suggests (GMG p.22).");
-  if (minions > 4 * heroCount) warnings.push(`${minions} minions for ${heroCount} heroes: more than 3–4 per hero is "MUCH more challenging" (GMG p.23).`);
+  if (minions > 4 * heroCount) warnings.push(`${minions} minions for ${heroCount} heroes: the GMG's table stops at 3–4 per hero, which it already calls "MUCH more challenging" (GMG p.23).`);
   return warnings;
 }
 
