@@ -1,6 +1,6 @@
 # Progress
 
-## Current: Phase 5 in progress (v0.5.3: monster roll buttons tested on 25 random monsters). Phase 4 Owlbear check left: panel close and reopen with a hero open
+## Current: Phase 5 in progress (v0.5.4: monster rolls tested on goblins, bandits and orcs).
 
 ### Phase 0 (Plan), done 2026-11-26
 - Setup check: Windows 11 Home. Installed Git 2.56.1, Node 26.13.1 LTS / npm 11.20.0, Poppler 26.09.0, qpdf 12.4.2 (winget). Target browser: desktop Chrome 158.
@@ -95,6 +95,8 @@ Rules check (sources: GMG PDF 4 printed 6; GMG PDF 12 printed 22; GMG PDF 20–2
 Roll buttons: dice in monster ability text ("2d6+2", "(3×) 1d4", d66) are buttons (rules/monsterRolls.ts, ui/gm/MonsterRoll.tsx). Monster attacks roll like hero attacks (Core p.14: Primary Die 1 misses, max crits and explodes; Vicious; advantage); "can't crit"/"Vicious" are read from the text; saves, AoE/area and other effects default to plain dice; the GM can change these before rolling. Minions (GMG p.6): one die each, can't crit, 1s miss, no advantage, several on one target roll together. Rolls go to the roll log (now shown on the Tracker tab) and are shared like player rolls (default GM only).
 
 v0.5.3 (2026-11-28): browser test of 25 random monsters (GMG and Monsters & More: Solo, Legendary, minion, armored): every card matched the monster file (stats line, type/saves, abilities, notes, Last Stand, source), every dice expression had a button, and every roll added up (advantage drop, Primary Die miss/crit/exploding, repeats, minion groups); tracker: per-combatant rolls, roll log, Solo Bloodied → fixed Last Stand → death. Fixed from the test: repeats written in the ability name ("Claws (2×)"), minion die sizes ("10 tiny d4 minions") and same-sentence saves ("half on STR save") were read as attacks, and the advantage control showed on plain rolls without applying.
+
+v0.5.4 (2026-11-28): same browser test on every Goblin, Bandit and Orc in both books (53 monsters, including the adventure copies and Krogg/Vermis/Kerem Solos): all cards matched and all rolls added up. Tracker fight (2 goblin minions, 2 goblins, Bandit Captain, Bugbear vs three level 2 heroes): Very Deadly 150% budget, Armor Variety warning, rolls named per combatant, minion group roll, Medium Armor −10 and crits ignoring it, minion and goblin defeat. Fixed: a Bloodied damage boost ("damage increases to 2d8+2") now rolls as an attack.
 
 ## Deferred until stable
 - Update check: drop the 5-minute repeat in src/ui/UpdateBanner.tsx (CHECK_EVERY_MS) and check only when the panel opens. User decision 2026-11-27; do it in Phase 6 polish or when the user calls a version stable.

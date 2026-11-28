@@ -70,3 +70,9 @@ describe("found while testing 25 monsters", () => {
     expect(findDice("2d6. On damage, DC 12 STR save or Prone.")[0]?.attack).toBe(true);
   });
 });
+
+describe("found while testing goblins, bandits and orcs", () => {
+  it("a Bloodied damage boost is still an attack roll", () => {
+    expect(findDice("At 45 HP, the boss's damage increases to 2d8+2.")[0]?.attack).toBe(true);
+  });
+});

@@ -26,9 +26,9 @@ export type TextPart = string | DiceMention;
 const DICE = /(?<![\w/])(\d{0,2})d(\d{1,3})(?:\s*([+\-−–])\s*(\d{1,3})(?![\dd]))?(?![\w])/g;
 const REPEAT = /\((\d{1,2})\s*[x×]\)\s*$/i;
 // Damage that isn't an attack roll.
-const EFFECT_BEFORE = /\b(suffers?|takes?|deals?|loses?|regains?|heals?|fall damage|rolls?|reduce|size|save or|instead|increases? to)\b[^.]{0,40}$/i;
-// "attacks for 1d6+6", "strike them for 2d8", "bite them: 1d10+30".
-const ATTACK_BEFORE = /\b(attacks?|strikes?|bites?)\b[^.]{0,30}(\bfor|:)\s*$/i;
+const EFFECT_BEFORE = /\b(suffers?|takes?|deals?|loses?|regains?|heals?|fall damage|rolls?|reduce|size|save or|instead)\b[^.]{0,40}$/i;
+// "attacks for 1d6+6", "strike them for 2d8", "bite them: 1d10+30", and a Bloodied boost to its attacks: "damage increases to 2d8+2".
+const ATTACK_BEFORE = /\b(attacks?|strikes?|bites?)\b[^.]{0,30}(\bfor|:)\s*$|\bdamage (?:increases|becomes) to\s*$/i;
 // Area attacks can't miss or crit (Core p.14): rolled as plain dice.
 const AREA = /\bAoE\b|\barea\b|\d+\s*[x×]\s*\d+\b(?!\))/i;
 const NO_CRIT = /can['’]t crit|cannot crit|doesn['’]t crit/i;
