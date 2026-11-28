@@ -34,8 +34,10 @@ const AREA = /\bAoE\b|\barea\b|\d+\s*[x×]\s*\d+\b(?!\))/i;
 const NO_CRIT = /can['’]t crit|cannot crit|doesn['’]t crit/i;
 const NO_MISS = /can['’]t miss|cannot miss|doesn['’]t miss|never miss|auto(?:matically)? hits?/i;
 
-export function findDice(text: string): DiceMention[] {
+/** `name` is the ability's name, which can carry the repeat: "Claws (2×)". */
+export function findDice(text: string, name = ""): DiceMention[] {
   const out: DiceMention[] = [];
+  const nameRepeat = Number(/\((\d{1,2})\s*[x×]\)/i.exec(name)?.[1] ?? 1);
   for (const m of text.matchAll(DICE)) {
     const start = m.index;
     const sides = Number(m[2]);
@@ -55,11 +57,17 @@ export function findDice(text: string): DiceMention[] {
     const sentenceEnd = after.search(/OR:|\d*d\d|$/);
     const sentence = text.slice(sentenceStart, start + m[0].length + Math.max(0, sentenceEnd));
     const lead = before.slice(sentenceStart);
-    const repeat = Number(REPEAT.exec(lead)?.[1] ?? 1);
+    // "(2×)" just before the dice, or in the name for the ability's first dice.
+    const repeat = Number(REPEAT.exec(lead)?.[1] ?? (out.length === 0 ? nameRepeat : 1));
+    // A minion's die size ("10 tiny d4 minions", "a d4 minion"), not a roll.
+    const minionSize = /^\)?\s*minions?\b/i.test(after);
+    // Damage with a save after it ("2d20+10 damage, half on STR save") isn't an attack roll.
+    // Same sentence only: "Bite 2d6. On damage, DC 12 STR save or Prone." is still an attack.
+    const saveAfter = /\bsave\b/i.test(after.slice(0, Math.max(0, after.search(/\.\s|\.$|OR:|$/))));
     // An attack's damage comes first in its sentence, after only a range/reach/target note:
     // "(Range 8) 1d6+2", "(Reach 2, 3×) 2d6", or straight after the ability name.
     const leadClean = lead.replace(/\([^)]*\)/g, "").replace(/[•*:,\s]/g, "");
-    const attack = !tens && !AREA.test(lead) && (ATTACK_BEFORE.test(lead) || (!EFFECT_BEFORE.test(lead) && leadClean.length <= 30));
+    const attack = !tens && !minionSize && !saveAfter && !AREA.test(lead) && (ATTACK_BEFORE.test(lead) || (!EFFECT_BEFORE.test(lead) && leadClean.length <= 30));
     out.push({
       start,
       end: start + m[0].length,
@@ -76,10 +84,10 @@ export function findDice(text: string): DiceMention[] {
 }
 
 /** The text cut into plain pieces and dice. */
-export function splitDice(text: string): TextPart[] {
+export function splitDice(text: string, name = ""): TextPart[] {
   const parts: TextPart[] = [];
   let at = 0;
-  for (const d of findDice(text)) {
+  for (const d of findDice(text, name)) {
     if (d.start > at) parts.push(text.slice(at, d.start));
     parts.push(d);
     at = d.end;

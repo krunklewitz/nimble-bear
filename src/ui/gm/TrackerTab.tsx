@@ -75,7 +75,7 @@ function CombatantRow({ c, first, last }: { c: Combatant; first: boolean; last: 
                   : isBloodied(c)
                     ? "Bloodied: its Bloodied ability is now active (GMG p.39)."
                     : "Legendary: acts after each hero's turn; Bloodied at half HP (GMG p.39)."}
-                {!c.lastStand && c.lastStandHp !== undefined && ` At 0 HP its Last Stand starts by itself (regains ${c.lastStandHp} HP).`}
+                {!c.lastStand && c.lastStandHp !== undefined && ` At 0 HP its Last Stand starts by itself: it is Dying with ${c.lastStandHp} HP, and dies when they are gone.`}
               </p>
             )}
             {c.legendary && !c.lastStand && c.lastStandHp !== undefined && (

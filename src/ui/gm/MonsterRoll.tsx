@@ -32,7 +32,7 @@ export function AbilityText({ text, who, ability, minion = false }: { text: stri
   const [target, setTarget] = useState<Target | null>(null);
   return (
     <>
-      {splitDice(text).map((p, i) =>
+      {splitDice(text, ability).map((p, i) =>
         typeof p === "string" ? (
           <span key={i}>{p}</span>
         ) : (
@@ -70,7 +70,8 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
     if (minion) {
       result = { ...describeMinionRoll(d.spec, rollMinions(d.spec, times, cryptoRng)), count: 1 };
     } else {
-      const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage };
+      // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9).
+    const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage: attack && !tens ? advantage : 0 };
       const rolls: MonsterRollOne[] = rollMonster(input, cryptoRng);
       result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
     }
@@ -137,7 +138,7 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
                 </label>
               </div>
             )}
-            {!tens && !minion && (
+            {attack && !tens && !minion && (
               <div className="row">
                 <span>Advantage</span>
                 <button type="button" aria-label="Less advantage" onClick={() => setAdvantage((a) => a - 1)}>

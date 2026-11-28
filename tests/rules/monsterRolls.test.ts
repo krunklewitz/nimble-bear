@@ -58,3 +58,15 @@ describe("minion attacks (GMG p.6)", () => {
     expect(rollMinions(spec, 2, scriptedRng([1, 1])).total).toBe(0);
   });
 });
+
+describe("found while testing 25 monsters", () => {
+  it("reads a repeat from the ability name", () => {
+    expect(findDice("1d6+2. OR:", "Claws (2×)")[0]?.repeat).toBe(2);
+    expect(findDice("1d6+2, then 1d4.", "Claws (2x)").map((d) => d.repeat)).toEqual([2, 1]);
+  });
+  it("a minion's die size isn't a roll to hit; a save in the same sentence makes it plain", () => {
+    expect(findDice("Summon 10 tiny d4 minions.")[0]?.attack).toBe(false);
+    expect(findDice("2d20+10 damage, half on STR save.")[0]?.attack).toBe(false);
+    expect(findDice("2d6. On damage, DC 12 STR save or Prone.")[0]?.attack).toBe(true);
+  });
+});

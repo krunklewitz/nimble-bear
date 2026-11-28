@@ -1,6 +1,6 @@
 # Progress
 
-## Current: Phase 5 in progress (v0.5.2: monster roll buttons, checked monster files). Phase 4 Owlbear check left: panel close and reopen with a hero open
+## Current: Phase 5 in progress (v0.5.3: monster roll buttons tested on 25 random monsters). Phase 4 Owlbear check left: panel close and reopen with a hero open
 
 ### Phase 0 (Plan), done 2026-11-26
 - Setup check: Windows 11 Home. Installed Git 2.56.1, Node 26.13.1 LTS / npm 11.20.0, Poppler 26.09.0, qpdf 12.4.2 (winget). Target browser: desktop Chrome 158.
@@ -93,6 +93,8 @@ Known limits of the extraction: family-wide abilities printed once above a group
 Checked every extracted monster against its PDF page (text and page images), in 8 page ranges, plus a review of the GM rules code against the books. Fixes are in private/monsters/scrub/<book>-<pages>.fixes.json (+ notes.md); the extractor merges them over <book>.fixes.json, can add monsters it missed ("add": true) and removes fields set to null. Results: GMG 112 monsters (0 flagged), Monsters & More 454 (8 added; 13 flagged are traps/hazards with no HP, two blocks checked by hand, and Adamantine Golem's "*" armor icon). Fixed: adventure text swallowed into abilities, family abilities copied to each member, missing HP/abilities/notes, wrong groups, garbled blocks, drop-cap names.
 Rules check (sources: GMG PDF 4 printed 6; GMG PDF 12 printed 22; GMG PDF 20–21 printed 38–41; Core PDF 8 printed 14): page cites for the stat block/minion rules corrected to GMG p.6; minion warning reworded; new Armor Variety warning (no Medium Armor before level 3, no Heavy before 8); Monsters & More Solo monsters get their fixed Last Stand (new optional monster field lastStandHp: "20 more damage and he dies", "LAST STAND (80)").
 Roll buttons: dice in monster ability text ("2d6+2", "(3×) 1d4", d66) are buttons (rules/monsterRolls.ts, ui/gm/MonsterRoll.tsx). Monster attacks roll like hero attacks (Core p.14: Primary Die 1 misses, max crits and explodes; Vicious; advantage); "can't crit"/"Vicious" are read from the text; saves, AoE/area and other effects default to plain dice; the GM can change these before rolling. Minions (GMG p.6): one die each, can't crit, 1s miss, no advantage, several on one target roll together. Rolls go to the roll log (now shown on the Tracker tab) and are shared like player rolls (default GM only).
+
+v0.5.3 (2026-11-28): browser test of 25 random monsters (GMG and Monsters & More: Solo, Legendary, minion, armored): every card matched the monster file (stats line, type/saves, abilities, notes, Last Stand, source), every dice expression had a button, and every roll added up (advantage drop, Primary Die miss/crit/exploding, repeats, minion groups); tracker: per-combatant rolls, roll log, Solo Bloodied → fixed Last Stand → death. Fixed from the test: repeats written in the ability name ("Claws (2×)"), minion die sizes ("10 tiny d4 minions") and same-sentence saves ("half on STR save") were read as attacks, and the advantage control showed on plain rolls without applying.
 
 ## Deferred until stable
 - Update check: drop the 5-minute repeat in src/ui/UpdateBanner.tsx (CHECK_EVERY_MS) and check only when the panel opens. User decision 2026-11-27; do it in Phase 6 polish or when the user calls a version stable.
