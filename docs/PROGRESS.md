@@ -1,6 +1,6 @@
 # Progress
 
-## Current: Phase 6 part 1 built (v0.6.0: monster reveals, party view). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
+## Current: Phase 6 part 1 built (v0.6.0: monster reveals, party view; v0.6.1: roll window fixes). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
 ### Phase 0 (Plan), done 2026-11-26
 - Setup check: Windows 11 Home. Installed Git 2.56.1, Node 26.13.1 LTS / npm 11.20.0, Poppler 26.09.0, qpdf 12.4.2 (winget). Target browser: desktop Chrome 158.
@@ -118,3 +118,9 @@ Gate (user, in Owlbear): GM ticks reveals and the player window shows them (and 
 
 ## Deferred until stable
 - Update check: drop the 5-minute repeat in src/ui/UpdateBanner.tsx (CHECK_EVERY_MS) and check only when the panel opens. User decision 2026-11-27; do it in Phase 6 polish or when the user calls a version stable.
+
+### Roll window fixes, v0.6.1 (2026-11-29)
+- Set-the-Primary-Die abilities (Vicious Opportunist, Tenacious Fighter, Feinting Attack) are chosen before rolling, with a value (default: max, a crit). They apply only when the roll qualifies (a hit; a miss for Feinting Attack, new `primaryOn` content field) and only then use up the 1/turn. The after-the-roll Apply box is gone.
+- New "Primary Die −/+" in attack roll windows: added after rolling, kept between 1 and max; 1 misses, max crits (Hexbinder 3.0 PDF 3 "Changing Dice"). For a Futuresight Die (same page), Sunder Armor +2 (The Cheat 3.0 PDF 4), Barrier of Wind −3 (Core 3.2 PDF 25).
+- 3D tray: a crit's extra dice (crit die, Vicious, Sneak Attack…) now go in one follow-up throw instead of one throw per die. New "Faster crits" tick box rolls those extra dice instantly in the app instead.
+- Gate (user, in Owlbear with Dice+): tick Vicious Opportunist before a Dagger roll and check a hit becomes a crit with one follow-up throw; check a 1 still misses and the use isn't spent; try Primary Die +2 on a roll; try Faster crits.

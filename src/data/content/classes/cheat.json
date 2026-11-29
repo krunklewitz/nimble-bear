@@ -1225,6 +1225,7 @@
               "label": "Feinting Attack",
               "on": "attack",
               "change": "setPrimary",
+              "primaryOn": "miss",
               "mode": "toggle",
               "when": {
                 "situation": "You missed for the 2nd time this round"

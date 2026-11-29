@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { changePrimary, describe, optionsFor, performRoll, toMessage, type RollKind, type RollOutcome, type RollRequest } from "../app/rolls";
+import { describe, optionsFor, performRoll, toMessage, type RollKind, type RollOutcome, type RollRequest } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
 import { checkUse, isOffTurn, payUse, startCombat } from "../rules/play";
@@ -60,7 +60,9 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const [outcome, setOutcome] = useState<RollOutcome | null>(null);
   const [request, setRequest] = useState<RollRequest | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [primaryValue, setPrimaryValue] = useState(1);
+  const primarySides = target.kind === "attack" && target.action?.roll && !target.action.roll.dice.groups[0]?.tens ? target.action.roll.dice.groups[0]?.sides : undefined;
+  const [primaryValue, setPrimaryValue] = useState(primarySides ?? 1);
+  const [primaryAdjust, setPrimaryAdjust] = useState(0);
   const [adjacent, setAdjacent] = useState(false);
   const [rolling, setRolling] = useState(false);
   const tray = useDiceTray();
@@ -97,7 +99,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       setConfirming(true);
       return;
     }
-    const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage: advantage - (adjacent ? 1 : 0), rushed, toggles, options };
+    const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage: advantage - (adjacent ? 1 : 0), rushed, toggles, options, ...(primarySides ? { primaryValue, primaryAdjust } : {}) };
     setRolling(true);
     const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy).finally(() => setRolling(false));
     setRequest(req);
@@ -109,14 +111,16 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
     }
     // Pay costs and mark limited options used, as one undoable change.
     const crit = out.kind === "attack" && out.result.crit;
+    const setBy = out.kind === "attack" ? out.result.primarySetBy?.id : undefined;
     library.update(
       character.id,
       (d) => {
         if (target.action && costed) payUse(d, sheet, target.action, { mana: target.manaCost, creature: target.creature });
         for (const v of options) {
-          const used = v.how === "auto" ? (!v.onCrit || crit) : toggles.includes(v.option.id);
+          // A set-the-Primary-Die ability is only used up when it applied (a hit, or a miss for Feinting Attack).
+          const used = v.option.change === "setPrimary" ? setBy === v.option.id : v.how === "auto" ? !v.onCrit || crit : toggles.includes(v.option.id);
           const freeOffTurn = offTurn && v.option.limit?.per === "turn";
-          if (used && !freeOffTurn && v.max !== null && v.option.change !== "setPrimary") d.play.uses[v.option.id] = (d.play.uses[v.option.id] ?? 0) + 1;
+          if (used && !freeOffTurn && v.max !== null) d.play.uses[v.option.id] = (d.play.uses[v.option.id] ?? 0) + 1;
         }
         if (target.kind === "initiative" && out.kind === "d20") startCombat(d, sheet, getContent().core, out.floorTo ?? out.result.total, out.result.natural);
       },
@@ -125,17 +129,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
     await share(req, out);
   };
 
-  const applyPrimary = async () => {
-    if (outcome?.kind !== "attack" || !request || !outcome.canSetPrimary) return;
-    const changed = await tray.roll((rng) => changePrimary(outcome, primaryValue, rng), privacy);
-    setOutcome({ ...changed, canSetPrimary: undefined });
-    const opt = outcome.canSetPrimary.option.id;
-    library.update(character.id, (d) => void (d.play.uses[opt] = (d.play.uses[opt] ?? 0) + 1), outcome.canSetPrimary.option.label);
-    await share({ ...request, label: `${request.label} (${outcome.canSetPrimary.option.label})` }, changed);
-  };
-
   const shown = outcome && request ? describe(outcome, request) : null;
-  const primarySides = outcome?.kind === "attack" ? outcome.result.dice.find((d) => d.primary)?.sides : undefined;
 
   return (
     <div className="dialog-backdrop" role="presentation" onClick={onClose}>
@@ -209,6 +203,26 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 })}
               </fieldset>
             )}
+            {primarySides && options.some((v) => v.option.change === "setPrimary" && toggles.includes(v.option.id)) && (
+              <label className="row">
+                <span>Set the Primary Die to</span>
+                <input type="number" min={1} max={primarySides} value={primaryValue} onChange={(e) => setPrimaryValue(Math.min(primarySides, Math.max(1, Number(e.target.value) || 1)))} aria-label="Set the Primary Die to" />
+                <span className="small">{primaryValue === primarySides ? "(max: a crit)" : primaryValue === 1 ? "(1: a miss)" : `of ${primarySides}`}. Used only if the roll qualifies; otherwise the use isn't spent.</span>
+              </label>
+            )}
+            {primarySides && (
+              <div className="row">
+                <span>Primary Die</span>
+                <button type="button" aria-label="Lower the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a - 1)}>
+                  −
+                </button>
+                <strong aria-live="polite">{primaryAdjust === 0 ? "no change" : signed(primaryAdjust)}</strong>
+                <button type="button" aria-label="Raise the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a + 1)}>
+                  +
+                </button>
+                <span className="small">e.g. Sunder Armor +2, a Futuresight Die. Kept between 1 and max; 1 misses, max crits.</span>
+              </div>
+            )}
             <label className="field">
               Show to
               <select value={privacy} onChange={(e) => setPrivacy(e.target.value as RollMessage["privacy"])}>
@@ -248,15 +262,6 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 <li key={d}>{d}</li>
               ))}
             </ul>
-            {outcome?.kind === "attack" && outcome.canSetPrimary && !outcome.result.miss && primarySides && (
-              <div className="row">
-                <span>{outcome.canSetPrimary.option.label}: set Primary Die to</span>
-                <input type="number" min={1} max={primarySides} value={primaryValue} onChange={(e) => setPrimaryValue(Number(e.target.value))} aria-label="New Primary Die value" />
-                <button type="button" onClick={() => void applyPrimary()}>
-                  Apply
-                </button>
-              </div>
-            )}
             <button type="button" className="primary" onClick={onClose}>
               Done
             </button>

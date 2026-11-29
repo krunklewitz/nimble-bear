@@ -37,6 +37,18 @@ export interface BonusDice {
   onCrit?: boolean;
 }
 
+/**
+ * "Change the Primary Die roll to whatever you like", chosen before rolling. `on` says when it
+ * may be used: "hit" (Vicious Opportunist, Tenacious Fighter: when you HIT) or "miss" (Feinting
+ * Attack: when you miss). The Cheat 3.0 PDF 3, 4 and 8 (sources in the class data).
+ */
+export interface PrimarySet {
+  id: string;
+  label: string;
+  value: number;
+  on: "hit" | "miss";
+}
+
 export interface AttackInput {
   dice: DiceSpec;
   /** Net advantage: positive = advantage count, negative = disadvantage count. */
@@ -46,6 +58,14 @@ export interface AttackInput {
   vicious: boolean;
   bonus?: BonusDice[];
   flat?: FlatPart[];
+  /**
+   * Added to the Primary Die after rolling, kept between 1 and its max; 1 still misses and max
+   * still crits (Hexbinder 3.0 PDF 3, printed p.5, "Changing Dice"). E.g. a Futuresight Die
+   * (same page), Sunder Armor +2 (The Cheat 3.0 PDF 4), Barrier of Wind −3 (Core 3.2 PDF 25).
+   */
+  primaryAdjust?: number;
+  /** Set-the-Primary-Die abilities switched on; the first that can be used applies. */
+  primarySet?: PrimarySet[];
 }
 
 export interface AttackResult {
@@ -58,6 +78,10 @@ export interface AttackResult {
   explosions: number;
   /** Value of the Primary Die after any change (undefined when there is none). */
   primary: number | undefined;
+  /** The Primary Die as rolled, before changes. */
+  primaryRolled?: number | undefined;
+  /** Which set-the-Primary-Die ability was used, if any. */
+  primarySetBy?: PrimarySet | undefined;
 }
 
 /** Index of each die to drop for `n` advantage (drop lowest) or disadvantage (drop highest); ties left to right. */
@@ -104,13 +128,24 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
   const tens = input.dice.groups[0]?.tens === true;
   const kept = dice.filter((d) => d.kept);
   const primaryDie = tens ? undefined : kept[0];
+  const primaryRolled = primaryDie?.value;
+  let primarySetBy: PrimarySet | undefined;
   if (primaryDie) {
     primaryDie.primary = true;
-    if (primaryOverride !== undefined) primaryDie.value = Math.min(primaryDie.sides, Math.max(1, primaryOverride));
+    const clamp = (v: number) => Math.min(primaryDie.sides, Math.max(1, Math.round(v)));
+    if (primaryOverride !== undefined) primaryDie.value = clamp(primaryOverride);
+    else {
+      if (input.primaryAdjust) primaryDie.value = clamp(primaryDie.value + input.primaryAdjust);
+      // Hit or miss is decided by the die after any +/−; then a set-the-die ability may apply.
+      const missed = input.canMiss && primaryDie.value === 1;
+      primarySetBy = (input.primarySet ?? []).find((p) => (p.on === "miss") === missed);
+      if (primarySetBy) primaryDie.value = clamp(primarySetBy.value);
+    }
   }
+  const changes = { primaryRolled, primarySetBy };
 
-  const miss =input.canMiss && primaryDie !== undefined && primaryDie.value === 1;
-  if (miss) return { dice, flat, total: 0, miss: true, crit: false, explosions: 0, primary: primaryDie.value };
+  const miss = input.canMiss && primaryDie !== undefined && primaryDie.value === 1;
+  if (miss) return { dice, flat, total: 0, miss: true, crit: false, explosions: 0, primary: primaryDie.value, ...changes };
 
   const crit = input.canCrit && primaryDie !== undefined && primaryDie.value === primaryDie.sides;
   let explosions = 0;
@@ -139,7 +174,7 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
     diceTotal = dice.filter((d) => d.kept).reduce((s, d) => s + d.value, 0);
   }
   const total = diceTotal + flat.reduce((s, f) => s + f.value, 0);
-  return { dice, flat, total: Math.max(0, total), miss: false, crit, explosions, primary: primaryDie?.value };
+  return { dice, flat, total: Math.max(0, total), miss: false, crit, explosions, primary: primaryDie?.value, ...changes };
 }
 
 export interface D20Input {

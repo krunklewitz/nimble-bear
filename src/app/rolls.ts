@@ -1,7 +1,7 @@
 // Turns a sheet + a chosen action/check into a roll, and a roll into a shareable message.
 // No React. Uses the dice engine (rules/dice.ts) and the character's roll options.
 import type { RollOptionDefT } from "../data/schema";
-import { resolveAttack, rollAttackDice, rollD20, rollPlain, type AttackInput, type AttackResult, type D20Result, type RolledDie, type Rng } from "../rules/dice";
+import { resolveAttack, rollAttackDice, rollD20, rollPlain, type AttackInput, type AttackResult, type D20Result, type PrimarySet, type RolledDie, type Rng } from "../rules/dice";
 import type { Sheet, SheetAction } from "../rules/derive";
 import { expandVars } from "../rules/derive";
 import { diceText, toDice, type DiceSpec } from "../rules/formula";
@@ -60,10 +60,14 @@ export interface RollRequest {
   /** Toggle options switched on. */
   toggles: string[];
   options: OptionView[];
+  /** Attacks: the value a switched-on set-the-Primary-Die ability changes it to (default: its max). */
+  primaryValue?: number | undefined;
+  /** Attacks: added to the Primary Die after rolling (Sunder Armor +2, a Futuresight Die…). */
+  primaryAdjust?: number | undefined;
 }
 
 export type RollOutcome =
-  | { kind: "attack"; input: AttackInput; rolled: RolledDie[]; result: AttackResult; appliedOptions: string[]; canSetPrimary: OptionView | undefined }
+  | { kind: "attack"; input: AttackInput; rolled: RolledDie[]; result: AttackResult; appliedOptions: string[] }
   | { kind: "d20"; result: D20Result; appliedOptions: string[]; floorTo: number | undefined }
   | { kind: "plain"; dice: RolledDie[]; total: number; appliedOptions: string[] };
 
@@ -92,13 +96,19 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
     const bonus = active
       .filter((v) => v.option.change === "addDice" && v.option.value)
       .map((v) => ({ label: v.option.label, spec: toDice(expandVars(v.option.value as string, sheet.vars), sheet.scope), onCrit: v.onCrit }));
-    const input: AttackInput = { dice: r.dice, advantage: adv, canMiss: r.canMiss, canCrit: r.canCrit, vicious: r.vicious, bonus, flat };
+    const maxPrimary = r.dice.groups[0]?.sides ?? 1;
+    const primarySet: PrimarySet[] = active
+      .filter((v) => v.option.change === "setPrimary")
+      .map((v) => ({ id: v.option.id, label: v.option.label, value: req.primaryValue ?? maxPrimary, on: v.option.primaryOn ?? "hit" }));
+    const input: AttackInput = { dice: r.dice, advantage: adv, canMiss: r.canMiss, canCrit: r.canCrit, vicious: r.vicious, bonus, flat, ...(req.primaryAdjust ? { primaryAdjust: req.primaryAdjust } : {}), primarySet };
     const rolled = rollAttackDice(input, rng);
     const result = resolveAttack(rolled, input, rng);
-    const canSetPrimary = req.options.find((v) => v.option.change === "setPrimary" && (v.max === null || v.used < v.max) && (v.how === "auto" || req.toggles.includes(v.option.id)));
-    // On-crit options (Sneak Attack) only count as applied when the attack crit.
-    const appliedOptions = result.crit ? applied : active.filter((v) => !v.onCrit).map((v) => v.option.label);
-    return { kind: "attack", input, rolled, result, appliedOptions, canSetPrimary };
+    // On-crit options (Sneak Attack) only count as applied when the attack crit, and a
+    // set-the-Primary-Die ability only when it was used.
+    const appliedOptions = active
+      .filter((v) => (!v.onCrit || result.crit) && (v.option.change !== "setPrimary" || result.primarySetBy?.id === v.option.id))
+      .map((v) => v.option.label);
+    return { kind: "attack", input, rolled, result, appliedOptions };
   }
 
   if (req.kind === "plain" && req.action?.roll) {
@@ -122,11 +132,6 @@ function evalFloor(formula: string, sheet: Sheet): number {
   }
 }
 
-/** Re-resolves an attack after the player changes the Primary Die (keeps the other dice). */
-export function changePrimary(outcome: Extract<RollOutcome, { kind: "attack" }>, value: number, rng: Rng): Extract<RollOutcome, { kind: "attack" }> {
-  return { ...outcome, result: resolveAttack(outcome.rolled, outcome.input, rng, value) };
-}
-
 const dieText = (d: RolledDie) => `${d.value}${d.kept ? "" : "✗"}${d.primary ? "★" : ""}`;
 
 /** Plain-language breakdown lines for the log and broadcast. */
@@ -140,6 +145,11 @@ export function describe(outcome: RollOutcome, req: RollRequest): { summary: str
     for (const d of r.dice) {
       const key = d.role === "bonus" ? (d.label ?? "Bonus") : d.role === "explosion" ? "Crit" : d.role === "vicious" ? "Vicious" : `d${d.sides}`;
       groups.set(key, [...(groups.get(key) ?? []), d]);
+    }
+    if (r.primaryRolled !== undefined && r.primary !== r.primaryRolled) {
+      const adj = outcome.input.primaryAdjust ? `${outcome.input.primaryAdjust > 0 ? "+" : "−"}${Math.abs(outcome.input.primaryAdjust)}` : "";
+      const why = [adj, r.primarySetBy ? `${r.primarySetBy.label} set it to ${r.primarySetBy.value}` : ""].filter(Boolean).join(", ");
+      detail.push(`Primary Die: rolled ${r.primaryRolled}, changed to ${r.primary}${why ? ` (${why})` : ""}`);
     }
     for (const [k, ds] of groups) detail.push(`${k}: ${ds.map(dieText).join(" ")}`);
     for (const f of r.flat) detail.push(`${f.label}: ${f.value >= 0 ? "+" : ""}${f.value}`);

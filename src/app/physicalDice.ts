@@ -2,8 +2,9 @@
 // The rules code asks for dice one at a time through an Rng. To throw them all at once, a first
 // pass finds which dice a roll needs (with a stand-in value that doesn't crit), those are thrown
 // together, and the roll is then worked out from the thrown values. If it needs more dice than
-// were thrown (a crit's exploding die, a bonus die on a crit), those are thrown next, one throw
-// each, and the roll is worked out again from the start with the same values.
+// were thrown (a crit's die, Vicious, Sneak Attack…), the same stand-in trick finds all of them
+// and they're thrown together as one more throw; the roll is then worked out again from the start
+// with the same values. Only another crit on a crit die needs a further throw.
 // The rules functions must use only the Rng for chance (they do: rules/dice.ts).
 import type { Rng } from "../rules/dice";
 
@@ -69,22 +70,20 @@ export async function rollWithThrownDice<T>(roll: (rng: Rng) => T, throwDice: Th
 
   for (;;) {
     const used = new Map<number, number>();
+    const missing: number[] = [];
     const outOfThrows = throws > maxThrows;
-    try {
-      const result = roll((sides) => {
-        const have = thrown.get(sides) ?? [];
-        const i = used.get(sides) ?? 0;
-        if (i < have.length) {
-          used.set(sides, i + 1);
-          return have[i] as number;
-        }
-        if (outOfThrows) return fallback(sides);
-        throw new NeedDie(sides);
-      });
-      return { result, throws };
-    } catch (e) {
-      if (!(e instanceof NeedDie)) throw e;
-      await throwSome([e.sides]);
-    }
+    const result = roll((sides) => {
+      const have = thrown.get(sides) ?? [];
+      const i = used.get(sides) ?? 0;
+      if (i < have.length) {
+        used.set(sides, i + 1);
+        return have[i] as number;
+      }
+      if (outOfThrows || missing.length >= MAX_PROBE) return fallback(sides);
+      missing.push(sides);
+      return sides >= 3 ? 2 : 1;
+    });
+    if (!missing.length) return { result, throws };
+    await throwSome(missing);
   }
 }

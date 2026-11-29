@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changePrimary, describe as describeRoll, optionsFor, performRoll, RollLog, toMessage, type RollRequest } from "../src/app/rolls";
+import { describe as describeRoll, optionsFor, performRoll, RollLog, toMessage, type RollRequest } from "../src/app/rolls";
 import { getContent } from "../src/data/content";
 import { createCharacter } from "../src/rules/build";
 import { scriptedRng } from "../src/rules/dice";
@@ -53,13 +53,38 @@ describe("roll service", () => {
     expect(r.kind === "attack" && r.result.primary).toBe(2);
   });
 
-  it("lets the player change the Primary Die when Vicious Opportunist is on", () => {
-    const req = attackReq({ toggles: [optionsFor(sheet, "attack", { group: "melee" }, {}).find((o) => o.option.change === "setPrimary")?.option.id ?? ""] });
-    const r = performRoll(sheet, req, scriptedRng([2]));
+  const vicious = "roll.cheat.vicious-opportunist";
+  it("Vicious Opportunist is chosen before rolling: on a hit the Primary Die is set (max by default, a crit)", () => {
+    const r = performRoll(sheet, attackReq({ toggles: [vicious] }), scriptedRng([2, 3, 5]));
     if (r.kind !== "attack") throw new Error("not an attack");
-    expect(r.canSetPrimary).toBeDefined();
-    const changed = changePrimary(r, 4, scriptedRng([1, 3]));
-    expect(changed.result.crit).toBe(true);
+    // Dagger 1d4+2: Primary 2 → 4 (crit), crit die 3, Sneak Attack 5.
+    expect(r.result).toMatchObject({ crit: true, primary: 4, primaryRolled: 2, total: 4 + 3 + 5 + 2 });
+    expect(r.result.primarySetBy?.id).toBe(vicious);
+    expect(r.appliedOptions).toContain("Vicious Opportunist");
+    expect(describeRoll(r, attackReq({ toggles: [vicious] })).detail).toContain("Primary Die: rolled 2, changed to 4 (Vicious Opportunist set it to 4)");
+  });
+
+  it("Vicious Opportunist does nothing on a miss, and a chosen value is used", () => {
+    const miss = performRoll(sheet, attackReq({ toggles: [vicious] }), scriptedRng([1]));
+    expect(miss.kind === "attack" && miss.result).toMatchObject({ miss: true, primarySetBy: undefined });
+    expect(miss.appliedOptions).not.toContain("Vicious Opportunist");
+    const three = performRoll(sheet, attackReq({ toggles: [vicious], primaryValue: 3 }), scriptedRng([2]));
+    expect(three.kind === "attack" && three.result).toMatchObject({ crit: false, primary: 3, total: 5 });
+  });
+
+  it("changes the Primary Die by a number: a 1 raised by 2 hits, raised to max crits", () => {
+    const hit = performRoll(sheet, attackReq({ primaryAdjust: 2 }), scriptedRng([1]));
+    expect(hit.kind === "attack" && hit.result).toMatchObject({ miss: false, primary: 3, total: 5 });
+    const crit = performRoll(sheet, attackReq({ primaryAdjust: 2 }), scriptedRng([3, 1, 2]));
+    expect(crit.kind === "attack" && crit.result).toMatchObject({ crit: true, primary: 4, total: 4 + 1 + 2 + 2 });
+    const low = performRoll(sheet, attackReq({ primaryAdjust: -3 }), scriptedRng([3]));
+    expect(low.kind === "attack" && low.result).toMatchObject({ miss: true, primary: 1 });
+  });
+
+  it("Feinting Attack applies only on a miss", () => {
+    const feint = "roll.cheat.underhanded.feinting-attack";
+    const r = performRoll(sheet, attackReq({ toggles: [feint], primaryValue: 3, options: [...attackReq().options, { option: { id: feint, label: "Feinting Attack", on: "attack", change: "setPrimary", primaryOn: "miss", mode: "toggle", sourceId: "x" }, how: "toggle", onCrit: false, used: 0, max: null }] }), scriptedRng([1]));
+    expect(r.kind === "attack" && r.result).toMatchObject({ miss: false, primary: 3, total: 5 });
   });
 
   it("raises an Initiative total below 10 to 10 at level 2 (Cheat)", () => {

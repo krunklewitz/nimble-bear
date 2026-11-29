@@ -148,6 +148,8 @@ export const RollOptionDef = z
     when: Predicate.optional(),
     mode: z.enum(["auto", "toggle"]),
     limit: Limit.optional(),
+    /** setPrimary: usable when the attack hits (default) or when it misses (Feinting Attack). */
+    primaryOn: z.enum(["hit", "miss"]).optional(),
   })
   .strict();
 

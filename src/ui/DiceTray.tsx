@@ -7,11 +7,20 @@ import type { RollMessage } from "../platform/types";
 import { usePlatform } from "./PlatformContext";
 
 const KEY = "nimble-bear:3d-dice";
-const loadOn = (): boolean => {
+const FAST_KEY = "nimble-bear:3d-dice-fast-crits";
+const load = (key: string, fallback: boolean): boolean => {
   try {
-    return localStorage.getItem(KEY) !== "off";
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v === "on";
   } catch {
-    return true;
+    return fallback;
+  }
+};
+const save = (key: string, v: boolean) => {
+  try {
+    localStorage.setItem(key, v ? "on" : "off");
+  } catch {
+    /* per-device convenience */
   }
 };
 
@@ -20,6 +29,9 @@ export interface DiceTrayChoice {
   name: string | null;
   on: boolean;
   setOn: (on: boolean) => void;
+  /** Only the first throw goes in the tray; a crit's extra dice are rolled at once in the app. */
+  fastCrits: boolean;
+  setFastCrits: (on: boolean) => void;
   /** Works out a roll, with thrown dice when the tray is on, else the app's random numbers. */
   roll: <T>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"]) => Promise<T>;
 }
@@ -28,7 +40,8 @@ export function useDiceTray(): DiceTrayChoice {
   const { platform } = usePlatform();
   const tray = platform.diceTray;
   const [available, setAvailable] = useState(false);
-  const [on, setOnState] = useState(loadOn);
+  const [on, setOnState] = useState(() => load(KEY, true));
+  const [fastCrits, setFastState] = useState(() => load(FAST_KEY, false));
 
   useEffect(() => {
     let live = true;
@@ -40,33 +53,41 @@ export function useDiceTray(): DiceTrayChoice {
 
   const setOn = (v: boolean) => {
     setOnState(v);
-    try {
-      localStorage.setItem(KEY, v ? "on" : "off");
-    } catch {
-      /* per-device convenience */
-    }
+    save(KEY, v);
+  };
+  const setFastCrits = (v: boolean) => {
+    setFastState(v);
+    save(FAST_KEY, v);
   };
 
   const roll = async <T,>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"]): Promise<T> => {
     if (!tray || !available || !on) return fn(cryptoRng);
     try {
-      return (await rollWithThrownDice(fn, (groups) => tray.throwDice(groups, privacy), cryptoRng)).result;
+      return (await rollWithThrownDice(fn, (groups) => tray.throwDice(groups, privacy), cryptoRng, fastCrits ? 0 : 8)).result;
     } catch (e) {
       void platform.notify(`${tray.name}: ${e instanceof Error ? e.message : String(e)}. Rolled in Nimble Bear instead.`, "WARNING");
       return fn(cryptoRng);
     }
   };
 
-  return { name: tray && available ? tray.name : null, on, setOn, roll };
+  return { name: tray && available ? tray.name : null, on, setOn, fastCrits, setFastCrits, roll };
 }
 
 /** The switch shown in roll dialogs, only when a tray is in the room. */
 export function DiceTraySwitch({ tray }: { tray: DiceTrayChoice }) {
   if (!tray.name) return null;
   return (
-    <label className="option compact">
-      <input type="checkbox" checked={tray.on} onChange={(e) => tray.setOn(e.target.checked)} />
-      <span>Throw the dice in the 3D tray ({tray.name}). Nimble Bear reads the dice and applies the rules.</span>
-    </label>
+    <>
+      <label className="option compact">
+        <input type="checkbox" checked={tray.on} onChange={(e) => tray.setOn(e.target.checked)} />
+        <span>Throw the dice in the 3D tray ({tray.name}). Nimble Bear reads the dice and applies the rules.</span>
+      </label>
+      {tray.on && (
+        <label className="option compact">
+          <input type="checkbox" checked={tray.fastCrits} onChange={(e) => tray.setFastCrits(e.target.checked)} />
+          <span>Faster crits: roll a crit's extra dice instantly in Nimble Bear instead of a second throw.</span>
+        </label>
+      )}
+    </>
   );
 }

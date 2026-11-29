@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { groupDice, rollWithThrownDice, type DiceGroup } from "../src/app/physicalDice";
 import { rollMonster } from "../src/rules/monsterRolls";
-import { rollD20, scriptedRng } from "../src/rules/dice";
+import { resolveAttack, rollAttackDice, rollD20, scriptedRng } from "../src/rules/dice";
 import { valuesFrom, notationFor } from "../src/platform/dicePlus";
 
 /** A pretend tray that throws the given values, one list per throw (by size, in order). */
@@ -44,6 +44,22 @@ describe("rolling with dice from a 3D tray", () => {
     expect(throws).toBe(3);
     expect(t.asked.slice(1)).toEqual([[{ sides: 6, count: 1 }], [{ sides: 6, count: 1 }]]);
     expect(result[0]).toMatchObject({ crit: true, explosions: 2, total: 6 + 3 + 6 + 2 + 2 });
+  });
+
+  it("a crit's extra dice (crit die, Vicious, bonus dice) go in one throw", async () => {
+    const input = { dice: { groups: [{ count: 1, sides: 6, tens: false }], flat: 0 }, advantage: 0, canMiss: true, canCrit: true, vicious: true, bonus: [{ label: "Sneak Attack", spec: { groups: [{ count: 2, sides: 8, tens: false }], flat: 0 }, onCrit: true }] };
+    const t = tray([[6], [3, 4, 7, 5]]);
+    const { result, throws } = await rollWithThrownDice((rng) => resolveAttack(rollAttackDice(input, rng), input, rng), t.fn, noFallback);
+    expect(throws).toBe(2);
+    expect(t.asked[1]).toEqual([{ sides: 6, count: 2 }, { sides: 8, count: 2 }]);
+    expect(result).toMatchObject({ crit: true, total: 6 + 3 + 4 + 7 + 5 });
+  });
+
+  it("with no follow-up throws allowed, a crit's extra dice are rolled in the app", async () => {
+    const t = tray([[6, 3]]);
+    const { result, throws } = await rollWithThrownDice((rng) => rollMonster(attack, rng), t.fn, scriptedRng([2]), 0);
+    expect(throws).toBe(1);
+    expect(result[0]).toMatchObject({ crit: true, total: 6 + 3 + 2 + 2 });
   });
 
   it("a 1 on the Primary Die is a miss", async () => {
