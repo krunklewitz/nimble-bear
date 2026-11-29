@@ -7,7 +7,11 @@
 // (Player.metadata). Metadata keys are prefixed with our id (docs: Metadata best practices).
 import OBR, { isImage, type Item, type Player, type Theme } from "@owlbear-rodeo/sdk";
 import { createDicePlusTray } from "./dicePlus";
-import type { AppTheme, HeroSummary, NotifyVariant, PartyMember, Platform, Role, RollMessage, TokenInfo } from "./types";
+import type { AppTheme, HeroSummary, NotifyVariant, PartyMember, Platform, RevealBoard, Role, RollMessage, TokenInfo } from "./types";
+
+/** Room metadata key for what the GM has revealed (docs: room metadata, under 16 kB in total). */
+export const REVEALS_KEY = "com.krunklewitz.nimble-bear/reveals";
+const isBoard = (d: unknown): d is RevealBoard => typeof d === "object" && d !== null && (d as RevealBoard).v === 1 && Array.isArray((d as RevealBoard).creatures);
 
 /** Player metadata key for the hero this player has open. */
 export const HERO_KEY = "com.krunklewitz.nimble-bear/hero";
@@ -133,6 +137,14 @@ export function createOwlbearPlatform(): Platform {
         await OBR.viewport.animateToBounds(await OBR.scene.items.getItemBounds([id]));
       }),
 
+    publishReveals: async (board) => {
+      await OBR.room.setMetadata({ [REVEALS_KEY]: board ?? undefined });
+    },
+    onReveals: (callback) => {
+      const read = (m: Record<string, unknown>) => callback(isBoard(m[REVEALS_KEY]) ? (m[REVEALS_KEY] as RevealBoard) : null);
+      void OBR.room.getMetadata().then(read, () => callback(null));
+      return OBR.room.onMetadataChange(read);
+    },
     publishHero: async (summary) => {
       await OBR.player.setMetadata({ [HERO_KEY]: summary ?? undefined });
     },

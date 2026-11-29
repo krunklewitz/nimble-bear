@@ -170,3 +170,24 @@ export function addCombatant(draft: Campaign, combatant: Combatant): void {
 export function removeCombatant(draft: Campaign, id: string): void {
   draft.tracker.combatants = draft.tracker.combatants.filter((c) => c.id !== id);
 }
+
+export type Reveal = NonNullable<Combatant["reveal"]>;
+export const NOTHING_REVEALED: Reveal = { name: false, status: false, conditions: false, abilities: [] };
+
+/** Sets what players are shown about a combatant (nothing at all removes it from their list). */
+export function setReveal(draft: Campaign, id: string, reveal: Reveal): void {
+  const c = find(draft, id);
+  if (!c) return;
+  const any = reveal.name || reveal.status || reveal.conditions || reveal.abilities.length > 0;
+  if (any) c.reveal = { ...reveal, abilities: [...new Set(reveal.abilities)] };
+  else delete c.reveal;
+}
+
+/** A plain word for how a monster is doing, for players (no HP numbers). */
+export function statusWord(c: Combatant): string {
+  if (c.defeated) return "Defeated";
+  if (c.lastStand) return "Last Stand";
+  if (isBloodied(c)) return "Bloodied";
+  if (c.minion || c.hp === undefined || c.hpMax === undefined) return "Standing";
+  return c.hp >= c.hpMax ? "Unhurt" : "Hurt";
+}

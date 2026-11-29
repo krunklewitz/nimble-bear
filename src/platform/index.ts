@@ -2,7 +2,7 @@ import { createMockDiceTray, createMockPlatform } from "./mock";
 import { createOwlbearPlatform, isInOwlbear } from "./owlbear";
 import type { Platform } from "./types";
 
-export type { AppTheme, DiceTray, DiceThrowGroup, HeroSummary, Host, NotifyVariant, PartyMember, Platform, Role, RollMessage, TokenInfo } from "./types";
+export type { AppTheme, DiceTray, DiceThrowGroup, HeroSummary, Host, NotifyVariant, PartyMember, Platform, RevealBoard, Role, RollMessage, TokenInfo } from "./types";
 
 /**
  * Picks the real Owlbear platform when embedded, otherwise the mock. In a normal browser tab,

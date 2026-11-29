@@ -2,8 +2,8 @@ import { useState } from "react";
 import { heroFor, heroStatus, partyHeroes } from "../../app/party";
 import { getContent } from "../../data/content";
 import type { HeroSummary } from "../../platform/types";
-import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, damageAfterArmor, damageCombatant, endEncounter, healCombatant, heroCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import type { Combatant, Monster } from "../../rules/persistence/campaign";
+import { addCombatant, addCondition, damageAfterArmor, damageCombatant, endEncounter, healCombatant, heroCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
 import { useRoom } from "../RoomContext";
@@ -50,6 +50,49 @@ function TokenLink({ c }: { c: Combatant }) {
       )}
       {note && <span className="small">{note}</span>}
     </div>
+  );
+}
+
+/** What players see about this monster: nothing until the GM ticks something. */
+function RevealControls({ c, monster }: { c: Combatant; monster: Monster | undefined }) {
+  const book = useCampaign();
+  const r = c.reveal ?? NOTHING_REVEALED;
+  const set = (label: string, next: Reveal) => void book.update(`${label}: ${c.name}`, (d) => setReveal(d, c.id, next));
+  const box = (key: "name" | "status" | "conditions", label: string) => (
+    <label className="option compact">
+      <input type="checkbox" checked={r[key]} onChange={(e) => set(`${e.target.checked ? "Show" : "Hide"} ${key}`, { ...r, [key]: e.target.checked })} />
+      <span>{label}</span>
+    </label>
+  );
+  const shown = c.reveal !== undefined;
+  return (
+    <details className="reveal">
+      <summary className="small">{shown ? "👁 Shown to players" : "Show to players"}</summary>
+      {box("name", `Name (otherwise "Unknown creature")`)}
+      {box("status", `How it's doing, in a word (now: ${statusWord(c)}; no HP numbers)`)}
+      {box("conditions", "Its conditions")}
+      {(monster?.abilities ?? []).length > 0 && (
+        <fieldset className="choice">
+          <legend className="small">Abilities (name and text)</legend>
+          {(monster?.abilities ?? []).map((a) => (
+            <label key={a.name} className="option compact">
+              <input
+                type="checkbox"
+                checked={r.abilities.includes(a.name)}
+                onChange={(e) => set(`${e.target.checked ? "Show" : "Hide"} ${a.name}`, { ...r, abilities: e.target.checked ? [...r.abilities, a.name] : r.abilities.filter((x) => x !== a.name) })}
+              />
+              <span>{a.name.replace(/^[•s]+/, "")}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {shown && (
+        <button type="button" className="mini" onClick={() => set("Hide all", NOTHING_REVEALED)}>
+          Hide everything
+        </button>
+      )}
+      <p className="small">Players only get what is ticked here; HP numbers, armor, notes and other abilities stay on your computer.</p>
+    </details>
   );
 }
 
@@ -173,6 +216,7 @@ function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; 
             Add
           </button>
         </div>
+        {c.kind === "monster" && <RevealControls c={c} monster={monster} />}
         {monster && <MonsterDetails m={monster} who={c.name} />}
         <div className="row">
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>

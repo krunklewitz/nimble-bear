@@ -66,6 +66,11 @@ export interface Platform {
   /** Everyone in the room (this player included) and their shared heroes. Calls back now and on every change. */
   onParty(callback: (members: PartyMember[]) => void): () => void;
 
+  /** GM: shows players the revealed creatures (null clears it). */
+  publishReveals(board: RevealBoard | null): Promise<void>;
+  /** What the GM has revealed. Calls back now and on every change. */
+  onReveals(callback: (board: RevealBoard | null) => void): () => void;
+
   /** A 3D dice tray extension to throw dice in, if this host can have one. */
   readonly diceTray: DiceTray | null;
 }
@@ -120,4 +125,21 @@ export interface DiceTray {
   available(): Promise<boolean>;
   /** Throws the dice and resolves with each group's values once they settle. */
   throwDice(groups: DiceThrowGroup[], privacy: RollMessage["privacy"]): Promise<number[][]>;
+}
+
+/** What the GM has chosen to show players about the fight (Owlbear room metadata, kept small). */
+export interface RevealBoard {
+  v: 1;
+  round: number;
+  creatures: {
+    id: string;
+    /** The monster's name, or a stand-in when its name isn't revealed. */
+    name: string;
+    status?: string | undefined;
+    conditions?: string[] | undefined;
+    abilities?: { name: string; text: string }[] | undefined;
+  }[];
+  /** Ability text was shortened to fit Owlbear's room storage. */
+  trimmed?: boolean | undefined;
+  updatedAt: string;
 }

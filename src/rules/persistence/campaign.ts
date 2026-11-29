@@ -90,6 +90,17 @@ export const CombatantSchema = z
     tokenId: z.string().optional(),
     /** A hero: the character a player shared (party summary), to show their HP and conditions. */
     characterId: z.string().optional(),
+    /** What players are shown about this monster (Phase 6 reveals). Nothing is shown without it. */
+    reveal: z
+      .object({
+        name: z.boolean(),
+        status: z.boolean(),
+        conditions: z.boolean(),
+        /** Names of the abilities shown, with their text. */
+        abilities: z.array(z.string()).max(40),
+      })
+      .strict()
+      .optional(),
     /** A Legendary or Solo monster: shows Bloodied at half HP. */
     legendary: z.boolean().optional(),
     /** HP it regains at its Last Stand (Legendary monsters, per hero × heroes). */

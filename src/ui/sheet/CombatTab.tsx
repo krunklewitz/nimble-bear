@@ -5,6 +5,7 @@ import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, reactionId, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { checkReaction, endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
 import { SourceTag, signed } from "../common";
+import { RevealedCreatures } from "../RevealedCreatures";
 import type { RollTarget } from "../RollDialog";
 import type { TabProps } from "./shared";
 
@@ -199,6 +200,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
 
   return (
     <div>
+      <RevealedCreatures />
       {/* Turn tracker */}
       <section className="card" aria-label="Combat">
         {combat.active ? (

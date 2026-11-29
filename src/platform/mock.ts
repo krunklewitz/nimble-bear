@@ -1,7 +1,7 @@
 // Stand-in used when the site is opened in a normal browser tab (development,
 // tests, and the pop-out fallback). No Owlbear calls.
 import { cryptoRng } from "./random";
-import type { AppTheme, DiceTray, HeroSummary, PartyMember, Platform, Role, TokenInfo } from "./types";
+import type { AppTheme, DiceTray, HeroSummary, PartyMember, Platform, RevealBoard, Role, TokenInfo } from "./types";
 
 export const DARK_THEME: AppTheme = {
   mode: "DARK",
@@ -56,6 +56,8 @@ export function createMockPlatform(options: MockOptions = {}): Platform {
   let selection: string[] = tokens[0] ? [tokens[0].id] : [];
   let hero: HeroSummary | null = null;
   const partyListeners = new Set<(m: PartyMember[]) => void>();
+  let board: RevealBoard | null = null;
+  const boardListeners = new Set<(b: RevealBoard | null) => void>();
   const selectionListeners = new Set<(ids: string[]) => void>();
   const party = (): PartyMember[] => [{ playerId: "self", playerName: options.playerName ?? "Test Player", role: options.role ?? "PLAYER", self: true, hero: hero ?? undefined }, ...(options.party ?? [])];
   return {
@@ -77,6 +79,15 @@ export function createMockPlatform(options: MockOptions = {}): Platform {
     focusToken: async (id) => {
       selection = [id];
       for (const l of selectionListeners) l(selection);
+    },
+    publishReveals: async (b) => {
+      board = b;
+      for (const l of boardListeners) l(board);
+    },
+    onReveals: (callback) => {
+      callback(board);
+      boardListeners.add(callback);
+      return () => boardListeners.delete(callback);
     },
     publishHero: async (summary) => {
       hero = summary;

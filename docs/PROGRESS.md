@@ -1,6 +1,6 @@
 # Progress
 
-## Current: Phase 5 built (v0.5.5: token links, party summaries, 3D dice through Dice+). Gate needs the user in Owlbear.
+## Current: Phase 6 part 1 built (v0.6.0: monster reveals, party view). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
 ### Phase 0 (Plan), done 2026-11-26
 - Setup check: Windows 11 Home. Installed Git 2.56.1, Node 26.13.1 LTS / npm 11.20.0, Poppler 26.09.0, qpdf 12.4.2 (winget). Target browser: desktop Chrome 158.
@@ -107,6 +107,14 @@ Done:
 - In a normal browser tab, ?tray=mock and ?tokens=mock add a pretend tray and map for testing (browser test 2026-11-29: hero and monster rolls through the pretend tray, including crit explosions, repeats and minions; shared hero added to the tracker with live HP; token linked).
 - Fixed: on-crit options (Sneak Attack) were listed as "Applied" on attacks that didn't crit.
 Gate (user, in Owlbear with Dice+ added to the room): a GM window and a player window; the player opens a hero and the GM sees it on Encounters and Tracker; link tokens and use Find on map; roll from both windows with the tray on and off, with each Show to setting.
+
+### Phase 6 (2026-11-29), part 1 (v0.6.0): monster reveals, party view
+Sources checked: Owlbear docs, room (metadata under 16 kB in total, shared by all extensions).
+Done:
+- Reveals: each monster row in the tracker has "Show to players" tick boxes: name (else "Unknown creature N"), how it's doing in a word (Unhurt, Hurt, Bloodied, Last Stand, Defeated, or Standing for minions; no HP numbers), its conditions, and chosen abilities (name and text). Nothing is shown until something is ticked. The GM tools keep the players' board in step with the tracker through Owlbear room metadata (com.krunklewitz.nimble-bear/reveals), kept under 6 kB (long ability text is shortened, and players are told). Ending the fight clears it. Players see a Creatures panel at the top of their Combat tab. Combatants gained an optional reveal field (still schema v1).
+- Party view: a Party tab in GM tools lists every shared hero (player, level, class, HP, temp HP, Wounds, Dying/dead, conditions, last update) and who is in the room without a hero open.
+- Browser test 2026-11-29 (normal tab, pretend map): Party tab showed the open hero; ticking name, status and one ability on a monster showed exactly those on the player's Combat tab.
+Gate (user, in Owlbear): GM ticks reveals and the player window shows them (and nothing else); ending the fight clears them; the Party tab lists the player's hero and updates when they take damage.
 
 ## Deferred until stable
 - Update check: drop the 5-minute repeat in src/ui/UpdateBanner.tsx (CHECK_EVERY_MS) and check only when the panel opens. User decision 2026-11-27; do it in Phase 6 polish or when the user calls a version stable.
