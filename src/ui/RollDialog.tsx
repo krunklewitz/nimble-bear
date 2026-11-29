@@ -119,6 +119,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   };
 
   const shown = outcome && request ? describe(outcome, request) : null;
+  // Choices made after seeing the roll (rerolls), shown with the result instead of before it.
+  const reminders = options.filter((v) => v.how === "reminder" && !(v.max !== null && v.used >= v.max)).map((v) => v.option.label);
 
   return (
     <div className="dialog-backdrop" role="presentation" onClick={onClose}>
@@ -148,14 +150,14 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 +
               </button>
             </div>
-            {options.map((v) => {
+            {options.filter((v) => v.how !== "reminder").map((v) => {
               const spent = v.max !== null && v.used >= v.max;
               return (
                 <label key={v.option.id} className="option compact">
                   {v.how === "toggle" ? (
                     <input type="checkbox" disabled={spent} checked={toggles.includes(v.option.id)} onChange={() => setToggles((t) => (t.includes(v.option.id) ? t.filter((x) => x !== v.option.id) : [...t, v.option.id]))} />
                   ) : (
-                    <span className={`badge ${v.how === "auto" ? "pass" : "pending"}`}>{v.how === "auto" ? (v.onCrit ? "on crit" : "auto") : "by hand"}</span>
+                    <span className="badge pass">{v.onCrit ? "on crit" : "auto"}</span>
                   )}
                   <strong>{v.option.label}</strong>
                   {spent && <span className="small"> (used)</span>}
@@ -208,6 +210,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 <li key={d}>{d}</li>
               ))}
             </ul>
+            {reminders.length > 0 && <p className="small">By hand: {reminders.join(", ")}</p>}
             <button type="button" className="primary" onClick={onClose}>
               Done
             </button>
