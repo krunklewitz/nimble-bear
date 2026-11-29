@@ -138,6 +138,20 @@
       "name": "Hex",
       "text": "Reach 4, Action: 1d4 damage. On hit: +LVL damage, OR apply an Affliction. On crit: do both.",
       "effects": [
+          {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hexbinder.hex-damage",
+            "label": "Hex: +LVL damage (instead of an Affliction)",
+            "on": "attack",
+            "change": "add",
+            "value": "LVL",
+            "action": "action.hexbinder.hex",
+            "mode": "toggle",
+            "autoOnCrit": true,
+            "when": { "situation": "On a hit, pick damage instead of an Affliction (on a crit you get both)" }
+          }
+        },
         {
           "type": "grant",
           "action": {
@@ -155,7 +169,7 @@
         }
       ],
       "automation": "partial",
-      "manualNote": "On a hit, either add LVL to the damage by hand or apply one of your Afflictions to the target; on a crit, do both.",
+      "manualNote": "On a hit, tick “+LVL damage” in the roll window or apply one of your Afflictions; on a crit the +LVL is added automatically and you also apply an Affliction (by hand).",
       "source": {
         "file": "Hexbinder3.0.pdf",
         "version": "3.0",
@@ -233,8 +247,8 @@
           "type": "text"
         }
       ],
-      "automation": "manual",
-      "manualNote": "A casting option: when you cast a spell, pick any of Humble, Slow or Weak (each once) and pay 1 less mana per pick; halve the Range/Reach, spend the extra action or roll with disadvantage by hand.",
+      "automation": "partial",
+      "manualNote": "Pick Humble, Slow or Weak under a spell before casting: the mana cost drops by 1 for each, Slow adds the action and Weak adds disadvantage. Halving the Range/Reach for Humble is by hand.",
       "source": {
         "file": "Hexbinder3.0.pdf",
         "version": "3.0",
@@ -476,6 +490,7 @@
             "label": "Blightwielder’s Touch",
             "on": "attack",
             "change": "advantage",
+            "action": "action.hexbinder.hex",
             "mode": "toggle",
             "when": {
               "situation": "Attacking with Hex at Reach 1"
@@ -1545,6 +1560,6 @@
     "pdfPage": 3,
     "printedPage": 4,
     "status": "verified",
-    "note": "Stat block and levels 1–3 on printed 4, levels 4–20 on printed 5 (PDF 3). Secondary stats STR, DEX from the Secondary Stat Increase lines. “Portable Cauldron (bucket)” mapped to Core Rules gear “Bucket” (gear.bucket); the book prints no separate cauldron item. Weapons “Blades”: blade is undefined in the Core Rules (RQ-008), so the blade proficiency matches nothing yet. Afflictions pool PDF 4, printed 6; Mystic Marks pool PDF 4, printed 7. retrainText (Bubble, Bubble!) is the sidebar on printed 4."
+    "note": "Stat block and levels 1–3 on printed 4, levels 4–20 on printed 5 (PDF 3). Secondary stats STR, DEX from the Secondary Stat Increase lines. “Portable Cauldron (bucket)” mapped to Core Rules gear “Bucket” (gear.bucket); the book prints no separate cauldron item. Weapons “Blades”: undefined in the Core Rules; table ruling (RQ-008): daggers and swords, tagged “blade” in weapons.json. Afflictions pool PDF 4, printed 6; Mystic Marks pool PDF 4, printed 7. retrainText (Bubble, Bubble!) is the sidebar on printed 4."
   }
 }

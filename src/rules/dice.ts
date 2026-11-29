@@ -35,6 +35,8 @@ export interface BonusDice {
   spec: DiceSpec;
   /** Only added when the attack crits (e.g. Sneak Attack). */
   onCrit?: boolean;
+  /** Only added when this set-the-Primary-Die ability was used (Tenacious Fighter's damage). */
+  onlyIfSet?: string;
 }
 
 /**
@@ -58,6 +60,10 @@ export interface AttackInput {
   vicious: boolean;
   bonus?: BonusDice[];
   flat?: FlatPart[];
+  /** Flat damage added only on a crit (Cunning Strike +2×INT; Hex's +LVL when not picked). */
+  critFlat?: FlatPart[];
+  /** A Primary Die of 1 crits instead of missing (Deathbringer's Touch, Shepherd 3.0). */
+  critOnOne?: boolean;
   /**
    * Added to the Primary Die after rolling, kept between 1 and its max; 1 still misses and max
    * still crits (Hexbinder 3.0 PDF 3, printed p.5, "Changing Dice"). E.g. a Futuresight Die
@@ -106,10 +112,16 @@ export function rollAttackDice(input: AttackInput, rng: Rng): RolledDie[] {
   if (!first) return [];
   const dice: RolledDie[] = base.map((d) => ({ sides: d.sides, value: rng(d.sides), role: "base", kept: true }));
   const extras = Math.abs(input.advantage);
-  for (let i = 0; i < extras; i++) dice.push({ sides: first.sides, value: rng(first.sides), role: "extra", kept: true });
+  // Extra dice are "of the same type" as the Primary Die (Core p.9). They go right after the
+  // first group so the leftmost kept die is still that type, and only those dice are compared.
+  const groupEnd = first.tens ? 2 : (input.dice.groups[0]?.count ?? 1);
+  const extraDice: RolledDie[] = [];
+  for (let i = 0; i < extras; i++) extraDice.push({ sides: first.sides, value: rng(first.sides), role: "extra", kept: true });
+  dice.splice(groupEnd, 0, ...extraDice);
   if (extras > 0) {
-    const drop = dropIndexes(dice.map((d) => d.value), extras, input.advantage > 0 ? "lowest" : "highest");
-    dice.forEach((d, i) => {
+    const pool = dice.slice(0, groupEnd + extras);
+    const drop = dropIndexes(pool.map((d) => d.value), extras, input.advantage > 0 ? "lowest" : "highest");
+    pool.forEach((d, i) => {
       if (drop.has(i)) d.kept = false;
     });
   }
@@ -144,10 +156,11 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
   }
   const changes = { primaryRolled, primarySetBy };
 
-  const miss = input.canMiss && primaryDie !== undefined && primaryDie.value === 1;
+  const critOnOne = input.critOnOne === true && input.canCrit && primaryDie?.value === 1;
+  const miss = !critOnOne && input.canMiss && primaryDie !== undefined && primaryDie.value === 1;
   if (miss) return { dice, flat, total: 0, miss: true, crit: false, explosions: 0, primary: primaryDie.value, ...changes };
 
-  const crit = input.canCrit && primaryDie !== undefined && primaryDie.value === primaryDie.sides;
+  const crit = critOnOne || (input.canCrit && primaryDie !== undefined && primaryDie.value === primaryDie.sides);
   let explosions = 0;
   if (crit && primaryDie) {
     let again: number;
@@ -161,9 +174,11 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
 
   for (const b of input.bonus ?? []) {
     if (b.onCrit && !crit) continue;
+    if (b.onlyIfSet && primarySetBy?.id !== b.onlyIfSet) continue;
     for (const d of expand(b.spec.groups)) dice.push({ sides: d.sides, value: rng(d.sides), role: "bonus", kept: true, label: b.label });
     if (b.spec.flat) flat.push({ label: b.label, value: b.spec.flat });
   }
+  if (crit) flat.push(...(input.critFlat ?? []));
 
   let diceTotal: number;
   if (tens) {
@@ -217,8 +232,18 @@ export function rollD20(input: D20Input, rng: Rng): D20Result {
 
 /** Plain dice total (healing, Hit Dice, flat effects): no miss or crit. */
 export function rollPlain(spec: DiceSpec, rng: Rng): { dice: RolledDie[]; total: number } {
-  const dice = expand(spec.groups).map((d) => ({ sides: d.sides, value: rng(d.sides), role: "base" as const, kept: true }));
-  return { dice, total: dice.reduce((s, d) => s + d.value, 0) + spec.flat };
+  const expanded = expand(spec.groups);
+  const dice = expanded.map((d) => ({ sides: d.sides, value: rng(d.sides), role: "base" as const, kept: true }));
+  // d44/d66/d88: the first die is the tens place, the second the ones (Core p.51).
+  let total = 0;
+  for (let i = 0; i < dice.length; i++) {
+    const d = dice[i] as RolledDie;
+    if (expanded[i]?.tens && expanded[i + 1]?.tens) {
+      total += d.value * 10 + (dice[i + 1] as RolledDie).value;
+      i++;
+    } else total += d.value;
+  }
+  return { dice, total: total + spec.flat };
 }
 
 /** Starting actions from an Initiative total (Core p.12, PDF 7). A natural 20 always gives 3. */

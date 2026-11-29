@@ -1,7 +1,7 @@
 // Turns a sheet + a chosen action/check into a roll, and a roll into a shareable message.
 // No React. Uses the dice engine (rules/dice.ts) and the character's roll options.
 import type { RollOptionDefT } from "../data/schema";
-import { resolveAttack, rollAttackDice, rollD20, rollPlain, type AttackInput, type AttackResult, type D20Result, type PrimarySet, type RolledDie, type Rng } from "../rules/dice";
+import { resolveAttack, rollAttackDice, rollD20, rollPlain, type AttackInput, type AttackResult, type D20Result, type FlatPart, type PrimarySet, type RolledDie, type Rng } from "../rules/dice";
 import type { Sheet, SheetAction } from "../rules/derive";
 import { expandVars } from "../rules/derive";
 import { diceText, toDice, type DiceSpec } from "../rules/formula";
@@ -13,8 +13,10 @@ export interface OptionView {
   option: RollOptionDefT & { sourceId: string };
   /** auto: always applied; toggle: the player decides; reminder: shown, applied by hand. */
   how: "auto" | "toggle" | "reminder";
-  /** Applied only on a crit (Sneak Attack). */
+  /** Applied only on a crit (Sneak Attack, Cunning Strike). */
   onCrit: boolean;
+  /** A toggle that also applies by itself on a crit (Hex's +LVL damage). */
+  critAuto: boolean;
   used: number;
   max: number | null;
 }
@@ -22,10 +24,19 @@ export interface OptionView {
 const CRIT_SITUATION = /\bcrit/i;
 
 /** Roll options relevant to a roll, and how each one is handled. */
+/** Checks a fixed condition ("self.dying"…) against the sheet; undefined for situations the player judges. */
+function conditionHolds(sheet: Sheet, when: RollOptionDefT["when"]): boolean | undefined {
+  if (typeof when !== "string") return undefined;
+  if (when === "self.dying") return sheet.dying;
+  if (when === "self.bloodied") return sheet.hp.current <= Math.floor(sheet.hp.max / 2);
+  if (when === "self.fullHp") return sheet.hp.current >= sheet.hp.max;
+  return undefined;
+}
+
 export function optionsFor(
   sheet: Sheet,
   kind: RollKind,
-  scope: { skill?: string | undefined; stat?: string | undefined; group?: string | undefined },
+  scope: { skill?: string | undefined; stat?: string | undefined; group?: string | undefined; action?: string | undefined },
   uses: Record<string, number>,
   offTurn = false,
 ): OptionView[] {
@@ -33,14 +44,17 @@ export function optionsFor(
   return sheet.rollOptions
     .filter((o) => on.includes(o.on))
     .filter((o) => !o.scope || o.scope === scope.skill || o.scope === scope.stat || o.scope === scope.group)
+    .filter((o) => !o.action || (scope.action !== undefined && [o.action].flat().includes(scope.action)))
+    .filter((o) => conditionHolds(sheet, o.when) !== false)
     .map((o) => {
-      const onCrit = o.change === "addDice" && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
-      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary"].includes(o.change);
-      const how: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit) ? "auto" : "toggle";
+      const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
+      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange"].includes(o.change);
+      const fixed = conditionHolds(sheet, o.when) === true;
+      const how: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit || fixed) ? "auto" : "toggle";
       const max = o.limit ? Number(o.limit.uses.match(/^\d+$/) ? o.limit.uses : sheet.scope[o.limit.uses] ?? 1) : null;
       // 1/turn options are usable again on another creature's turn (Core p.13).
       const fresh = offTurn && o.limit?.per === "turn";
-      return { option: o, how, onCrit, used: fresh ? 0 : (uses[o.id] ?? 0), max };
+      return { option: o, how, onCrit, critAuto: o.autoOnCrit === true, used: fresh ? 0 : (uses[o.id] ?? 0), max };
     });
 }
 
@@ -67,9 +81,22 @@ export interface RollRequest {
 }
 
 export type RollOutcome =
-  | { kind: "attack"; input: AttackInput; rolled: RolledDie[]; result: AttackResult; appliedOptions: string[] }
-  | { kind: "d20"; result: D20Result; appliedOptions: string[]; floorTo: number | undefined }
-  | { kind: "plain"; dice: RolledDie[]; total: number; appliedOptions: string[] };
+  | { kind: "attack"; input: AttackInput; rolled: RolledDie[]; result: AttackResult; appliedOptions: string[]; appliedIds: string[] }
+  | { kind: "d20"; result: D20Result; appliedOptions: string[]; appliedIds: string[]; floorTo: number | undefined }
+  | { kind: "plain"; dice: RolledDie[]; total: number; formula: string; flat: FlatPart[]; appliedOptions: string[]; appliedIds: string[] };
+
+/** A roll option's number: a variable, a number, or a formula like "2*INT" (dice-free). */
+function flatValue(sheet: Sheet, value: string | undefined): number {
+  if (!value) return 0;
+  const direct = sheet.scope[value];
+  if (direct !== undefined) return Number(direct);
+  try {
+    const spec = toDice(expandVars(value, sheet.vars), sheet.scope);
+    return spec.groups.length ? 0 : spec.flat;
+  } catch {
+    return 0;
+  }
+}
 
 function applies(view: OptionView, toggles: string[]): boolean {
   if (view.how === "reminder") return false;
@@ -85,42 +112,71 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
     if (v.option.change === "advantage") adv += 1;
     if (v.option.change === "disadvantage") adv -= 1;
   }
-  const flat = active.filter((v) => v.option.change === "add" && v.option.value).map((v) => ({ label: v.option.label, value: Number(sheet.scope[v.option.value as string] ?? v.option.value) }));
+  // Flat adds: always, or only on a crit (Cunning Strike; Hex's +LVL when not picked on a hit).
+  const addOf = (v: OptionView) => ({ label: v.option.label, value: flatValue(sheet, v.option.value) });
+  const adds = req.options.filter((v) => v.option.change === "add" && v.option.value && v.how !== "reminder" && (v.max === null || v.used < v.max));
+  const flat = adds.filter((v) => active.includes(v) && !v.onCrit).map(addOf);
+  const critFlat = adds.filter((v) => (active.includes(v) && v.onCrit) || (v.critAuto && !active.includes(v))).map(addOf);
+  const ids = (list: OptionView[]) => list.map((v) => v.option.id);
 
   if ((req.kind === "attack" || req.kind === "heal") && req.action?.roll) {
     const r = req.action.roll;
-    if (req.kind === "heal" || r.kind === "heal") {
+    if (req.kind === "heal" || r.kind === "heal" || (r.kind !== "damage" && r.kind !== "aoe")) {
       const { dice, total } = rollPlain(r.dice, rng);
-      return { kind: "plain", dice, total: total + flat.reduce((s, f) => s + f.value, 0), appliedOptions: applied };
+      return { kind: "plain", dice, total: total + flat.reduce((s, f) => s + f.value, 0), formula: r.formula, flat: [...(r.dice.flat ? [{ label: "Modifier", value: r.dice.flat }] : []), ...flat], appliedOptions: applied, appliedIds: ids(active) };
     }
     const bonus = active
       .filter((v) => v.option.change === "addDice" && v.option.value)
-      .map((v) => ({ label: v.option.label, spec: toDice(expandVars(v.option.value as string, sheet.vars), sheet.scope), onCrit: v.onCrit }));
+      .map((v) => ({ label: v.option.label, spec: toDice(expandVars(v.option.value as string, sheet.vars), sheet.scope), onCrit: v.onCrit, ...(v.option.onlyWith ? { onlyIfSet: v.option.onlyWith } : {}) }));
     const maxPrimary = r.dice.groups[0]?.sides ?? 1;
     const primarySet: PrimarySet[] = active
       .filter((v) => v.option.change === "setPrimary")
       .map((v) => ({ id: v.option.id, label: v.option.label, value: req.primaryValue ?? maxPrimary, on: v.option.primaryOn ?? "hit" }));
-    const input: AttackInput = { dice: r.dice, advantage: adv, canMiss: r.canMiss, canCrit: r.canCrit, vicious: r.vicious, bonus, flat, ...(req.primaryAdjust ? { primaryAdjust: req.primaryAdjust } : {}), primarySet };
+    const critOnOne = active.some((v) => v.option.change === "critRange" && v.option.value === "1");
+    const input: AttackInput = {
+      dice: r.dice,
+      advantage: adv,
+      canMiss: r.canMiss,
+      canCrit: r.canCrit,
+      vicious: r.vicious,
+      bonus,
+      flat,
+      ...(critFlat.length ? { critFlat } : {}),
+      ...(critOnOne ? { critOnOne } : {}),
+      ...(req.primaryAdjust ? { primaryAdjust: req.primaryAdjust } : {}),
+      primarySet,
+    };
     const rolled = rollAttackDice(input, rng);
     const result = resolveAttack(rolled, input, rng);
-    // On-crit options (Sneak Attack) only count as applied when the attack crit, and a
-    // set-the-Primary-Die ability only when it was used.
-    const appliedOptions = active
-      .filter((v) => (!v.onCrit || result.crit) && (v.option.change !== "setPrimary" || result.primarySetBy?.id === v.option.id))
-      .map((v) => v.option.label);
-    return { kind: "attack", input, rolled, result, appliedOptions };
+    // Count only what actually applied: on-crit options on a crit, a set-the-Primary-Die ability
+    // when it was used, options tied to it likewise, and crit-auto toggles on a crit.
+    const used = req.options.filter((v) => {
+      const picked = active.includes(v);
+      const available = v.how !== "reminder" && (v.max === null || v.used < v.max);
+      if (!picked && !(v.critAuto && available)) return false;
+      if (v.onCrit || (v.critAuto && !picked)) return result.crit;
+      if (v.option.change === "setPrimary") return result.primarySetBy?.id === v.option.id;
+      if (v.option.onlyWith) return result.primarySetBy?.id === v.option.onlyWith;
+      // Damage bonuses aren't used on a miss; advantage and the like are.
+      if ((v.option.change === "add" || v.option.change === "addDice") && result.miss) return false;
+      return true;
+    });
+    return { kind: "attack", input, rolled, result, appliedOptions: used.map((v) => v.option.label), appliedIds: ids(used) };
   }
 
   if (req.kind === "plain" && req.action?.roll) {
     const { dice, total } = rollPlain(req.action.roll.dice, rng);
-    return { kind: "plain", dice, total, appliedOptions: applied };
+    return { kind: "plain", dice, total, formula: req.action.roll.formula, flat: req.action.roll.dice.flat ? [{ label: "Modifier", value: req.action.roll.dice.flat }] : [], appliedOptions: applied, appliedIds: ids(active) };
   }
 
   const result = rollD20({ modifier: req.modifier ?? 0, advantage: adv, parts: [{ label: req.label, value: req.modifier ?? 0 }, ...flat] }, rng);
   result.total += flat.reduce((s, f) => s + f.value, 0);
   const floors = active.filter((v) => v.option.change === "floor" && v.option.value).map((v) => Number(sheet.scope[v.option.value as string] ?? NaN) || evalFloor(v.option.value as string, sheet));
   const floorTo = floors.length ? Math.max(...floors) : undefined;
-  return { kind: "d20", result, appliedOptions: applied, floorTo: floorTo !== undefined && result.total < floorTo ? floorTo : undefined };
+  const raised = floorTo !== undefined && result.total < floorTo ? floorTo : undefined;
+  // A floor only counts as used when it raised the total.
+  const usedD20 = active.filter((v) => v.option.change !== "floor" || raised !== undefined);
+  return { kind: "d20", result, appliedOptions: usedD20.map((v) => v.option.label), appliedIds: ids(usedD20), floorTo: raised };
 }
 
 function evalFloor(formula: string, sheet: Sheet): number {
@@ -167,7 +223,8 @@ export function describe(outcome: RollOutcome, req: RollRequest): { summary: str
     return { summary: `d20${(req.modifier ?? 0) >= 0 ? "+" : ""}${req.modifier ?? 0} → ${total}${note}`, detail, total, crit: r.autoSuccess, miss: r.autoFail };
   }
   detail.push(`Dice: ${outcome.dice.map(dieText).join(" ")}`);
-  return { summary: `→ ${outcome.total}`, detail, total: outcome.total, crit: false, miss: false };
+  for (const f of outcome.flat) detail.push(`${f.label}: ${f.value >= 0 ? "+" : ""}${f.value}`);
+  return { summary: `${outcome.formula} → ${outcome.total}`, detail, total: outcome.total, crit: false, miss: false };
 }
 
 export function toMessage(

@@ -29,13 +29,14 @@
     "aoe": false,
     "reach": "8",
     "text": "Reach: 8. You and a willing target each spend 1 Hit Die. Your target and another creature within Reach each heal 10 HP.",
+    "hitDiceCost": 1,
     "source": {
       "file": "Hexbinder3.0.pdf",
       "version": "3.0",
       "pdfPage": 5,
       "printedPage": 8,
       "status": "verified",
-      "note": "Flat 10 HP healing; no roll encoded."
+      "note": "Flat 10 HP healing; no roll encoded. hitDiceCost spends your own Hit Die; the target spends theirs."
     }
   },
   {

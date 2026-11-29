@@ -1,0 +1,194 @@
+{
+  "format": "nimble-bear/campaign",
+  "schemaVersion": 1,
+  "appVersion": "fixture",
+  "savedAt": "2026-11-29T12:00:00.000Z",
+  "checksum": "sha256:ea1e3665ed61a37fd3e19949d96e676c3ec5d698263a1e48d9defc9463f19ced",
+  "campaign": {
+    "id": "campaign.sample",
+    "name": "Sample Campaign ✨",
+    "revision": 12,
+    "updatedAt": "2026-11-29T12:00:00.000Z",
+    "monsters": [
+      {
+        "id": "m.sample-imp",
+        "name": "Sample Imp",
+        "level": "1/2",
+        "minion": false,
+        "size": "Small",
+        "hp": 12,
+        "armor": "none",
+        "speed": "6, Fly 8",
+        "saves": "DEX+",
+        "abilities": [
+          {
+            "name": "Poke",
+            "text": "1d6+1."
+          },
+          {
+            "name": "• Hidden Trick",
+            "text": "Teleport 4."
+          }
+        ],
+        "notes": "Made up for tests.",
+        "source": "Test",
+        "group": "Imps",
+        "type": "fiend"
+      },
+      {
+        "id": "m.sample-guard",
+        "name": "Sample Guard",
+        "level": "3",
+        "minion": false,
+        "hp": 30,
+        "armor": "medium",
+        "abilities": []
+      },
+      {
+        "id": "m.sample-minion",
+        "name": "Sample Minion",
+        "level": "1/3",
+        "minion": true,
+        "armor": "none",
+        "abilities": []
+      },
+      {
+        "id": "m.sample-boss",
+        "name": "Sample Boss",
+        "level": "4",
+        "minion": false,
+        "armor": "heavy",
+        "abilities": [
+          {
+            "name": "Smash",
+            "text": "2d8."
+          }
+        ],
+        "legendary": "Legendary",
+        "hpPerHero": 25,
+        "lastStandHpPerHero": 6
+      },
+      {
+        "id": "m.sample-solo",
+        "name": "Sample Solo",
+        "level": "2",
+        "minion": false,
+        "hp": 50,
+        "armor": "none",
+        "abilities": [],
+        "legendary": "Solo",
+        "lastStandHp": 20
+      }
+    ],
+    "encounters": [
+      {
+        "id": "encounter.1",
+        "name": "Ambush",
+        "heroLevels": [
+          3,
+          3,
+          4
+        ],
+        "monsters": [
+          {
+            "monsterId": "m.sample-imp",
+            "count": 2
+          },
+          {
+            "monsterId": "m.sample-minion",
+            "count": 3
+          }
+        ],
+        "notes": "Near the road."
+      },
+      {
+        "id": "encounter.2",
+        "name": "Boss",
+        "heroLevels": [
+          3,
+          3,
+          4
+        ],
+        "monsters": [
+          {
+            "monsterId": "m.sample-boss",
+            "count": 1
+          },
+          {
+            "monsterId": "m.sample-solo",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "tracker": {
+      "active": true,
+      "round": 2,
+      "encounterId": "encounter.2",
+      "combatants": [
+        {
+          "id": "combatant.1",
+          "kind": "hero",
+          "name": "Pip",
+          "characterId": "char.pip",
+          "armor": "none",
+          "minion": false,
+          "done": false,
+          "defeated": false,
+          "conditions": []
+        },
+        {
+          "id": "combatant.2",
+          "kind": "hero",
+          "name": "Brakka",
+          "armor": "none",
+          "minion": false,
+          "done": false,
+          "defeated": false,
+          "conditions": []
+        },
+        {
+          "id": "combatant.3",
+          "kind": "monster",
+          "name": "Sample Boss",
+          "monsterId": "m.sample-boss",
+          "hp": 20,
+          "hpMax": 50,
+          "legendary": true,
+          "lastStandHp": 12,
+          "armor": "heavy",
+          "minion": false,
+          "done": false,
+          "defeated": false,
+          "conditions": [
+            "Prone"
+          ],
+          "reveal": {
+            "name": true,
+            "status": true,
+            "conditions": true,
+            "abilities": [
+              "Smash"
+            ]
+          },
+          "tokenId": "token.abc"
+        },
+        {
+          "id": "combatant.4",
+          "kind": "monster",
+          "name": "Sample Solo",
+          "monsterId": "m.sample-solo",
+          "hp": 50,
+          "hpMax": 50,
+          "legendary": true,
+          "lastStandHp": 20,
+          "armor": "none",
+          "minion": false,
+          "done": false,
+          "defeated": false,
+          "conditions": []
+        }
+      ]
+    }
+  }
+}

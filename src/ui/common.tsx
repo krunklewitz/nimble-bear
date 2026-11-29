@@ -3,7 +3,7 @@ import type { ChoiceDefT, FeatureDefT, SourceRefT } from "../data/schema";
 export function SourceTag({ source }: { source: SourceRefT }) {
   const book = source.file.replace(/\.pdf$/, "").replace(/(\d)/, " $1");
   return (
-    <span className="source" title={source.note ?? ""}>
+    <span className="source">
       {book} p.{source.printedPage}
       {source.status === "unverified" ? " · unverified" : ""}
     </span>

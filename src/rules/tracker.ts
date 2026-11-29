@@ -6,6 +6,10 @@
 // Legendary monsters (GMG PDF 20, printed 38–39): HP per hero; Bloodied at half HP; at 0 HP
 // they are Dying and start their Last Stand, regaining the printed HP per hero. Monsters & More
 // Solo monsters print a fixed Last Stand instead ("At 0 HP he is dying! 20 more damage and he dies").
+// Legendary HP and Last Stand HP are per hero (GMG PDF 21, printed 40: HP depends on armor and on
+// how many heroes are in the party), so they follow the heroes in the fight, keeping damage taken.
+// A monster added without HP keeps count of the damage it took: hp is then minus that damage and
+// there is no hpMax (valid in campaign format 1, so older builds still read it).
 import type { Campaign, Combatant, Encounter, Monster } from "./persistence/campaign";
 
 export const ARMOR_REDUCTION = { none: 0, medium: 10, heavy: 20 } as const;
@@ -28,7 +32,7 @@ export function heroCombatant(hero: HeroEntry, id: string): Combatant {
 export function combatantsFor(encounter: Encounter, monsters: Monster[], heroes: HeroEntry[], newId: () => string): Combatant[] {
   const out: Combatant[] = heroes.filter((h) => (typeof h === "string" ? h : h.name).trim()).map((h) => heroCombatant(h, newId()));
   // Legendary HP is per hero: the heroes named for the fight, else the encounter's hero levels.
-  const heroCount = Math.max(1, out.length || encounter.heroLevels.length);
+  const heroCount = heroCountFor(out.length, encounter);
   for (const entry of encounter.monsters) {
     const m = monsters.find((x) => x.id === entry.monsterId);
     if (!m) continue;
@@ -48,6 +52,48 @@ export function combatantsFor(encounter: Encounter, monsters: Monster[], heroes:
     }
   }
   return out;
+}
+
+/** Heroes a Legendary monster's HP is multiplied by: the heroes in the fight, else the encounter's hero levels, at least 1. */
+function heroCountFor(heroesInFight: number, encounter: Encounter | undefined): number {
+  return Math.max(1, heroesInFight || encounter?.heroLevels.length || 0);
+}
+
+/**
+ * Recomputes per-hero HP (Legendary monsters) for the heroes now in the fight. Damage taken is
+ * kept; a monster still standing keeps at least 1 HP. A Last Stand already started keeps its HP.
+ */
+export function rescaleLegendary(draft: Campaign): void {
+  const t = draft.tracker;
+  const encounter = draft.encounters.find((e) => e.id === t.encounterId);
+  const heroes = heroCountFor(t.combatants.filter((c) => c.kind === "hero").length, encounter);
+  for (const c of t.combatants) {
+    const m = c.kind === "monster" && c.monsterId ? draft.monsters.find((x) => x.id === c.monsterId) : undefined;
+    if (!m || m.minion) continue;
+    if (m.lastStandHpPerHero !== undefined) {
+      const lastStandHp = m.lastStandHpPerHero * heroes;
+      if (c.lastStand && c.hp !== undefined && c.hpMax !== undefined) {
+        const taken = c.hpMax - c.hp;
+        c.hpMax = lastStandHp;
+        if (c.hp > 0) c.hp = Math.max(1, lastStandHp - taken);
+      }
+      c.lastStandHp = lastStandHp;
+    }
+    if (m.hpPerHero !== undefined && !c.lastStand && c.hp !== undefined && c.hpMax !== undefined) {
+      const max = m.hpPerHero * heroes;
+      const taken = c.hpMax - c.hp;
+      c.hpMax = max;
+      if (c.hp > 0) c.hp = Math.max(1, max - taken);
+    }
+  }
+}
+
+/** Heroes joining a running fight: after the heroes already in it (heroes go first). Legendary HP follows. */
+export function addHeroes(draft: Campaign, heroes: HeroEntry[], newId: () => string): void {
+  const list = draft.tracker.combatants;
+  const at = list.findLastIndex((c) => c.kind === "hero") + 1;
+  list.splice(at, 0, ...heroes.filter((h) => (typeof h === "string" ? h : h.name).trim()).map((h) => heroCombatant(h, newId())));
+  rescaleLegendary(draft);
 }
 
 function hpFor(m: Monster, heroCount: number): Partial<Combatant> {
@@ -106,6 +152,11 @@ export function damageCombatant(draft: Campaign, id: string, amount: number, cri
     if (taken > 0) c.defeated = true;
     return taken;
   }
+  if (c.hpMax === undefined) {
+    // No HP set: keep count of the damage taken (the GM decides when it falls).
+    c.hp = (c.hp ?? 0) - taken;
+    return taken;
+  }
   if (c.hp !== undefined) {
     c.hp = Math.max(0, c.hp - taken);
     if (c.hp === 0) {
@@ -120,7 +171,12 @@ export function damageCombatant(draft: Campaign, id: string, amount: number, cri
 
 export function healCombatant(draft: Campaign, id: string, amount: number): void {
   const c = find(draft, id);
-  if (!c || c.hp === undefined || c.hpMax === undefined) return;
+  if (!c || c.hp === undefined) return;
+  if (c.hpMax === undefined) {
+    // No HP set: healing takes back damage taken.
+    c.hp = Math.min(0, c.hp + Math.max(0, Math.floor(amount)));
+    return;
+  }
   c.hp = Math.min(c.hpMax, c.hp + Math.max(0, Math.floor(amount)));
   if (c.hp > 0) c.defeated = false;
 }
@@ -163,12 +219,24 @@ export function removeCondition(draft: Campaign, id: string, condition: string):
   if (c) c.conditions = c.conditions.filter((x) => x !== condition);
 }
 
+/** Adds someone to the fight (a hero goes after the other heroes, and Legendary HP follows). */
 export function addCombatant(draft: Campaign, combatant: Combatant): void {
-  draft.tracker.combatants.push(combatant);
+  if (combatant.kind === "hero") {
+    const list = draft.tracker.combatants;
+    list.splice(list.findLastIndex((c) => c.kind === "hero") + 1, 0, combatant);
+    rescaleLegendary(draft);
+  } else draft.tracker.combatants.push(combatant);
 }
 
 export function removeCombatant(draft: Campaign, id: string): void {
+  const hero = find(draft, id)?.kind === "hero";
   draft.tracker.combatants = draft.tracker.combatants.filter((c) => c.id !== id);
+  if (hero) rescaleLegendary(draft);
+}
+
+/** Damage taken by a monster that has no HP set (it keeps count instead), else undefined. */
+export function damageTakenWithoutHp(c: Combatant): number | undefined {
+  return c.kind === "monster" && !c.minion && c.hpMax === undefined ? Math.max(0, -(c.hp ?? 0)) : undefined;
 }
 
 export type Reveal = NonNullable<Combatant["reveal"]>;
@@ -188,6 +256,7 @@ export function statusWord(c: Combatant): string {
   if (c.defeated) return "Defeated";
   if (c.lastStand) return "Last Stand";
   if (isBloodied(c)) return "Bloodied";
+  if ((damageTakenWithoutHp(c) ?? 0) > 0) return "Hurt";
   if (c.minion || c.hp === undefined || c.hpMax === undefined) return "Standing";
   return c.hp >= c.hpMax ? "Unhurt" : "Hurt";
 }

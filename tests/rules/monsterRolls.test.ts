@@ -1,7 +1,7 @@
 // Dice in monster ability text become roll buttons. Made-up text only (no book data in tests).
 import { describe, expect, it } from "vitest";
 import { scriptedRng } from "../../src/rules/dice";
-import { describeMonsterRoll, findDice, rollMonster, splitDice } from "../../src/rules/monsterRolls";
+import { describeMonsterRoll, findDice, ownRollRules, rollMonster, splitDice } from "../../src/rules/monsterRolls";
 
 describe("finding dice in ability text", () => {
   it("finds an attack's damage with its modifier, and keeps the text around it", () => {
@@ -21,7 +21,8 @@ describe("finding dice in ability text", () => {
     expect(findDice("DC 12 DEX save or 2d8 damage.")[0]?.attack).toBe(false);
     expect(findDice("(Reach 3, AoE) 1d10+2.")[0]?.attack).toBe(false);
     expect(findDice("Creatures who touch it suffer 1d6 damage.")[0]?.attack).toBe(false);
-    expect(findDice("Summon 2 minions (size:d6).")[0]?.attack).toBe(false);
+    // A minion's die size isn't a roll at all.
+    expect(findDice("Summon 2 minions (size:d6).")).toEqual([]);
     expect(findDice("Move 4, then attacks for 1d6+2.")[0]?.attack).toBe(true);
   });
 
@@ -65,7 +66,7 @@ describe("found while testing 25 monsters", () => {
     expect(findDice("1d6+2, then 1d4.", "Claws (2x)").map((d) => d.repeat)).toEqual([2, 1]);
   });
   it("a minion's die size isn't a roll to hit; a save in the same sentence makes it plain", () => {
-    expect(findDice("Summon 10 tiny d4 minions.")[0]?.attack).toBe(false);
+    expect(findDice("Summon 10 tiny d4 minions.")).toEqual([]);
     expect(findDice("2d20+10 damage, half on STR save.")[0]?.attack).toBe(false);
     expect(findDice("2d6. On damage, DC 12 STR save or Prone.")[0]?.attack).toBe(true);
   });
@@ -74,5 +75,80 @@ describe("found while testing 25 monsters", () => {
 describe("found while testing goblins, bandits and orcs", () => {
   it("a Bloodied damage boost is still an attack roll", () => {
     expect(findDice("At 45 HP, the boss's damage increases to 2d8+2.")[0]?.attack).toBe(true);
+  });
+});
+
+describe("found by the audit", () => {
+  it("cones and lines are areas (Core p.10, p.55): no miss or crit, unless the text says it can crit", () => {
+    expect(findDice("(Cone 3) 2d8+4, Slowed.")[0]?.attack).toBe(false);
+    expect(findDice("(1 use, Line 8) 3d6.")[0]?.attack).toBe(false);
+    expect(findDice("(Line6) 3d6.")[0]?.attack).toBe(false);
+    expect(findDice("4d10.", "Frost Spit (1 use, Cone 4)")[0]?.attack).toBe(false);
+    expect(findDice("(Cone 2) 2d6+1, this attack can crit.")[0]).toMatchObject({ attack: true, canMiss: false, canCrit: true });
+    // Still attacks: a reach and a line of text about something else.
+    expect(findDice("(Reach 2) 1d8+2. Moves in a line afterwards.")[0]?.attack).toBe(true);
+  });
+
+  it("a save to Interpose or escape doesn't make an attack plain; a save against the damage does", () => {
+    expect(findDice("1d8+4 (Req: DC 11 WIL save to Interpose). On damage, Dazed.")[0]?.attack).toBe(true);
+    expect(findDice("(Reach 6) 1d6 cold damage, marked: DC 12 WIL save required to Help you.")[0]?.attack).toBe(true);
+    expect(findDice("(Reach 4) 2d6 damage, DEX save for half.")[0]?.attack).toBe(false);
+    expect(findDice("1d12, DC 13 STR save or Prone.")[0]?.attack).toBe(false);
+  });
+
+  it("reads repeats in a list with other notes, in the name and in the text", () => {
+    expect(findDice("1d8+3.", "Punch (2x, Reach 2)")[0]?.repeat).toBe(2);
+    expect(findDice("(Reach 2, 3×) 2d6.")[0]?.repeat).toBe(3);
+    expect(findDice("Move 3, attack (2x) for 1d12.")[0]).toMatchObject({ repeat: 2, attack: true });
+    // An area's size isn't a repeat; a repeat doesn't carry to the next dice in the sentence.
+    expect(findDice("(Line 2×5, AoE) 2d6.")[0]?.repeat).toBe(1);
+    expect(findDice("(2×) 1d6, then 1d4.").map((d) => d.repeat)).toEqual([2, 1]);
+  });
+
+  it("on-death bursts and damage to everyone around are areas", () => {
+    expect(findDice("On death, (Reach 2) 3d6 acid.")[0]?.attack).toBe(false);
+    expect(findDice("(Reach 1) 2d6 poison.", "On Death")[0]?.attack).toBe(false);
+    expect(findDice("Sweep 2d8 to all enemies within Reach 2.")[0]?.attack).toBe(false);
+    expect(findDice("1d6 damage to ALL in Reach 1.")[0]?.attack).toBe(false);
+    expect(findDice("Roll forward 6, 1d10 to each creature you move through.")[0]?.attack).toBe(false);
+  });
+
+  it("dice that aren't damage, and bonus dice, are plain", () => {
+    expect(findDice("(Reach 6) Push a target 1d6 spaces.")[0]?.attack).toBe(false);
+    expect(findDice("Gain 1d4 rat minions.")[0]?.attack).toBe(false);
+    expect(findDice("Gain +2 to its save DC and +1d8 damage.")[0]?.attack).toBe(false);
+    expect(findDice("(Reach 4) 1d12+5 damage. +1d12 if the target is Prone.").map((d) => d.attack)).toEqual([true, false]);
+  });
+
+  it("minion die sizes in summon text get no button", () => {
+    expect(findDice("Summon 3 bug minions (d6) next to you.")).toEqual([]);
+    expect(findDice("Call 1 hound minion (d8, speed 8).")).toEqual([]);
+    expect(findDice("Summon 2 pests/hero (size: d4; they act last).")).toEqual([]);
+    expect(findDice("Summon 2 pests (minion size:d6).")).toEqual([]);
+  });
+
+  it("finds the monster's own miss and crit rules, not rules for attacks against it", () => {
+    const rules = ownRollRules([
+      { name: "Clumsy", text: "Your attacks miss on 4." },
+      { name: "Twins", text: "Gremlins miss on 3 or less, then gain advantage." },
+      { name: "Bully", text: "Crits on 6+ vs Prone creatures." },
+      { name: "Dodgy", text: "Attackers have disadvantage and miss on 2 or less." },
+      { name: "Bite", text: "1d6. Can't crit." },
+    ]);
+    expect(rules).toEqual(["Clumsy: Your attacks miss on 4.", "Twins: Gremlins miss on 3 or less, then gain advantage.", "Bully: Crits on 6+ vs Prone creatures."]);
+  });
+});
+
+describe("d44 / d66 / d88 with advantage (GMG p.26)", () => {
+  const spec = { groups: [{ count: 1, sides: 4, tens: true }], flat: 0 };
+  it("rolls 1 extra die and drops the lowest; the leftmost kept die is the tens", () => {
+    // GMG's example: 2, 3 and 4 deal 34.
+    const [r] = rollMonster({ spec, times: 1, attack: false, canMiss: true, canCrit: true, vicious: false, advantage: 1 }, scriptedRng([2, 3, 4]));
+    expect(r).toMatchObject({ total: 34, miss: false, crit: false });
+    expect(r?.dice.map((d) => d.kept)).toEqual([false, true, true]);
+  });
+  it("disadvantage drops the highest; a 1 doesn't miss and a max doesn't crit", () => {
+    expect(rollMonster({ spec, times: 1, attack: false, canMiss: true, canCrit: true, vicious: false, advantage: -1 }, scriptedRng([4, 1, 3]))[0]).toMatchObject({ total: 13, miss: false });
+    expect(rollMonster({ spec, times: 1, attack: false, canMiss: true, canCrit: true, vicious: false, advantage: 0 }, scriptedRng([4, 4]))[0]).toMatchObject({ total: 44, crit: false });
   });
 });

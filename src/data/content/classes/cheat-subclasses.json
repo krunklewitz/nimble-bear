@@ -487,12 +487,13 @@
         "name": "Volatile Toxins",
         "text": "Noxious Cloud can be used twice each encounter. Whenever a creature Poisoned by you dies, their body erupts into a Noxious Cloud.",
         "effects": [
+          { "type": "limitChange", "target": "action.cheat.serpent.noxious-cloud", "uses": "2" },
           {
             "type": "text"
           }
         ],
-        "automation": "manual",
-        "manualNote": "Noxious Cloud's limit becomes 2/encounter: track the second use by hand. When a creature you Poisoned dies, resolve a Noxious Cloud centred on it.",
+        "automation": "partial",
+        "manualNote": "Noxious Cloud is 2/encounter on the sheet. When a creature you Poisoned dies, resolve a Noxious Cloud centred on it by hand.",
         "modifies": [
           "action.cheat.serpent.noxious-cloud"
         ],
@@ -547,7 +548,7 @@
             "name": "cheat.allIn"
           }
         ],
-        "automation": "partial",
+        "automation": "manual",
         "manualNote": "The page does not name the All In die's size or define \"average\". Until confirmed, roll the die your GM agrees on and maximize or minimize your Sneak Attack dice by hand.",
         "modifies": [
           "feature.cheat.sneak-attack"
@@ -708,12 +709,13 @@
         "name": "Odds Maker",
         "text": "You may use That Was Just a Practice Roll 2/encounter and you may instead change the die to any other face.",
         "effects": [
+            { "type": "limitChange", "target": "roll.cheat.gambler.practice-roll", "uses": "2" },
           {
             "type": "text"
           }
         ],
-        "automation": "manual",
-        "manualNote": "That Was Just a Practice Roll becomes 2/encounter (track the second use by hand) and may set the die to any other face instead of rerolling.",
+        "automation": "partial",
+        "manualNote": "That Was Just a Practice Roll is 2/encounter on the sheet. Setting the die to another face instead of rerolling is by hand.",
         "modifies": [
           "feature.cheat.gambler.that-was-just-a-practice-roll"
         ],
@@ -857,6 +859,7 @@
               "on": "damage",
               "change": "addDice",
               "value": "var.sneakAttack",
+              "onlyWith": "roll.cheat.honorseeker.tenacious-fighter",
               "mode": "toggle",
               "when": {
                 "situation": "You hit an enemy that has The Upper Hand (same use as Tenacious Fighter)"

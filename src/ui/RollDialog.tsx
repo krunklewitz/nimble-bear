@@ -44,7 +44,7 @@ export function costText(sheet: Sheet, a: SheetAction, mana?: number): string {
   if (m) parts.push(`${m} mana`);
   if (a.resourceCost) {
     const r = sheet.resources.find((x) => x.def.id === a.resourceCost?.id);
-    parts.push(`${a.resourceCost.amount} ${r?.def.name ?? a.resourceCost.id}${r ? ` (${r.current} left)` : ""}`);
+    parts.push(`${r?.def.name ?? a.resourceCost.id}: ${a.resourceCost.amount}${r ? ` (${r.current} left)` : ""}`);
   }
   if (a.limit) parts.push(`${Math.max(0, a.limit.max - a.limit.used)} of ${a.limit.max} uses left (per ${a.limit.per})`);
   return parts.join(" · ");
@@ -69,7 +69,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const offTurn = isOffTurn(character);
 
   const options = useMemo(
-    () => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: target.group }, character.play.uses, offTurn),
+    () => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: target.group, action: target.action?.id }, character.play.uses, offTurn),
     [sheet, target, character.play.uses, offTurn],
   );
   const costed = target.action && (target.action.actions !== undefined || target.manaCost !== undefined || target.action.manaCost !== undefined || target.action.resourceCost || target.action.limit);
@@ -110,17 +110,18 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       /* per-device convenience only */
     }
     // Pay costs and mark limited options used, as one undoable change.
-    const crit = out.kind === "attack" && out.result.crit;
-    const setBy = out.kind === "attack" ? out.result.primarySetBy?.id : undefined;
+    const inCombat = character.play.combat.active;
     library.update(
       character.id,
       (d) => {
         if (target.action && costed) payUse(d, sheet, target.action, { mana: target.manaCost, creature: target.creature });
         for (const v of options) {
-          // A set-the-Primary-Die ability is only used up when it applied (a hit, or a miss for Feinting Attack).
-          const used = v.option.change === "setPrimary" ? setBy === v.option.id : v.how === "auto" ? !v.onCrit || crit : toggles.includes(v.option.id);
+          // Only what actually applied is used up (a crit for Sneak Attack, a hit for Vicious Opportunist…).
+          const used = out.appliedIds.includes(v.option.id);
           const freeOffTurn = offTurn && v.option.limit?.per === "turn";
-          if (used && !freeOffTurn && v.max !== null) d.play.uses[v.option.id] = (d.play.uses[v.option.id] ?? 0) + 1;
+          // Out of combat there are no turns, so 1/turn and 1/round limits don't apply.
+          const noTurns = !inCombat && (v.option.limit?.per === "turn" || v.option.limit?.per === "round");
+          if (used && !freeOffTurn && !noTurns && v.max !== null) d.play.uses[v.option.id] = (d.play.uses[v.option.id] ?? 0) + 1;
         }
         if (target.kind === "initiative" && out.kind === "d20") startCombat(d, sheet, getContent().core, out.floorTo ?? out.result.total, out.result.natural);
       },
@@ -167,16 +168,16 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               <button type="button" aria-label="Less advantage" onClick={() => setAdvantage((a) => a - 1)}>
                 −
               </button>
-              <strong aria-live="polite">{advantage === 0 ? "none" : advantage > 0 ? `+${advantage}` : `${advantage} (disadvantage)`}</strong>
+              <strong className="counter" aria-live="polite">{advantage === 0 ? "none" : advantage > 0 ? `+${advantage}` : `${advantage} (disadvantage)`}</strong>
               <button type="button" aria-label="More advantage" onClick={() => setAdvantage((a) => a + 1)}>
                 +
               </button>
             </div>
             {rushed > 0 && <p className="small">Rushed Attack: disadvantage {rushed} (Core Rules p.14).</p>}
-            {target.group === "ranged" && (
+            {target.kind === "attack" && (target.group === "ranged" || !!target.action?.range) && (
               <label className="option compact">
                 <input type="checkbox" checked={adjacent} onChange={(e) => setAdjacent(e.target.checked)} />
-                <span>An enemy is adjacent to me (ranged attacks have disadvantage, Core Rules p.10)</span>
+                <span>An enemy is adjacent to me (Range attacks have disadvantage, Core Rules p.10)</span>
               </label>
             )}
             {offTurn && <p className="small">On another creature's turn: 1/turn abilities can be used again (Core Rules p.13).</p>}
@@ -216,7 +217,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 <button type="button" aria-label="Lower the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a - 1)}>
                   −
                 </button>
-                <strong aria-live="polite">{primaryAdjust === 0 ? "no change" : signed(primaryAdjust)}</strong>
+                <strong className="counter" aria-live="polite">{primaryAdjust === 0 ? "no change" : signed(primaryAdjust)}</strong>
                 <button type="button" aria-label="Raise the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a + 1)}>
                   +
                 </button>
@@ -232,7 +233,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               </select>
             </label>
             {privacy === "gm" && <p className="small">GM-only rolls are hidden by every player's sheet, but aren't secret from someone inspecting network traffic.</p>}
-            <DiceTraySwitch tray={tray} />
+            <DiceTraySwitch tray={tray} crits={target.kind === "attack"} />
             {confirming && (
               <ul className="problems">
                 {check.problems.map((p) => (

@@ -1,18 +1,22 @@
 import { useState } from "react";
-import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, monsterBudget, suggestedMinionDice } from "../../rules/encounter";
+import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, MAX_ENCOUNTER_HEROES, monsterBudget, readHeroLevels, suggestedMinionDice } from "../../rules/encounter";
 import type { Encounter, Monster } from "../../rules/persistence/campaign";
-import { partyHeroes } from "../../app/party";
+import { playerHeroes } from "../../app/party";
 import { startEncounter } from "../../rules/tracker";
+import { useConfirm } from "../Confirm";
 import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { monsterLine, searchMonsters } from "./MonstersTab";
 
-/** "3, 3, 4" → [3, 3, 4] (levels 1–20 only). */
+/** "3, 3, 4" → [3, 3, 4] (levels 1–20 only, at most 12). */
 export function parseHeroLevels(text: string): number[] {
-  return text
-    .split(/[\s,]+/)
-    .map((x) => Math.floor(Number(x)))
-    .filter((n) => Number.isFinite(n) && n >= 1 && n <= 20);
+  return readHeroLevels(text).levels;
+}
+
+/** What was wrong with typed hero levels, for a note under the box ("" when nothing). */
+function levelsNote(text: string): string {
+  const r = readHeroLevels(text);
+  return [r.tooMany ? `Only the first ${MAX_ENCOUNTER_HEROES} heroes are kept.` : "", r.ignored.length ? `Not a level from 1 to 20, so left out: ${r.ignored.slice(0, 5).join(", ")}.` : ""].filter(Boolean).join(" ");
 }
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -101,7 +105,10 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
   const [openId, setOpenId] = useState<string | null>(null);
   const [levelsText, setLevelsText] = useState("");
   const [heroNames, setHeroNames] = useState("");
-  const heroes = partyHeroes(useRoom().party);
+  const [nameNote, setNameNote] = useState("");
+  const [startNote, setStartNote] = useState("");
+  const heroes = playerHeroes(useRoom().party);
+  const ask = useConfirm();
 
   const open = campaign.encounters.find((e) => e.id === openId) ?? null;
   const change = (label: string, fn: (e: Encounter) => void) =>
@@ -127,8 +134,22 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
         </button>
         <label className="field">
           Name
-          <input value={open.name} onChange={(e) => change("Rename encounter", (x) => void (x.name = e.target.value || x.name))} />
+          <input
+            value={open.name}
+            maxLength={80}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!v.trim()) return setNameNote("An encounter needs a name, so the old one is kept.");
+              setNameNote("");
+              change("Rename encounter", (x) => void (x.name = v));
+            }}
+          />
         </label>
+        {nameNote && (
+          <p className="small" role="status">
+            {nameNote}
+          </p>
+        )}
         <label className="field">
           Heroes' levels (e.g. 3, 3, 4, 4)
           <input
@@ -139,6 +160,11 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
             }}
           />
         </label>
+        {levelsNote(levelsText) && (
+          <p className="small" role="status">
+            ⚠ {levelsNote(levelsText)}
+          </p>
+        )}
         <BudgetSummary encounter={open} />
 
         <h2>Monsters</h2>
@@ -197,7 +223,7 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
             </button>{" "}
             <button type="button" className="link" onClick={() => {
                 setLevelsText(heroes.map((h) => h.level).join(", "));
-                change("Hero levels from the party", (x) => void (x.heroLevels = heroes.map((h) => h.level)));
+                change("Hero levels from the party", (x) => void (x.heroLevels = parseHeroLevels(heroes.map((h) => h.level).join(","))));
               }}>
               Use their levels for the budget
             </button>
@@ -208,25 +234,37 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
             type="button"
             className="primary"
             disabled={open.monsters.length === 0}
-            onClick={() => {
-              if (campaign.tracker.active && !window.confirm("A fight is already running in the tracker. Replace it?")) return;
-              void book.update(`Start ${open.name}`, (c) => startEncounter(c, open.id, heroNames.split(",").map((name) => ({ name, characterId: heroes.find((h) => h.name.trim().toLowerCase() === name.trim().toLowerCase())?.characterId })), () => book.newId())).then(onStarted);
-            }}
+            onClick={() =>
+              void (async () => {
+                if (campaign.tracker.active && !(await ask("A fight is already running in the tracker. Replace it?", { yes: "Replace it" }))) return;
+                const names = heroNames.split(",").filter((name) => name.trim());
+                if (names.some((name) => name.trim().length > 80)) return setStartNote("Each hero's name can be at most 80 letters long.");
+                setStartNote("");
+                await book.update(`Start ${open.name}`, (c) => startEncounter(c, open.id, names.map((name) => ({ name, characterId: heroes.find((h) => h.name.trim().toLowerCase() === name.trim().toLowerCase())?.characterId })), () => book.newId()));
+                onStarted();
+              })()
+            }
           >
             Start in tracker
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (window.confirm(`Delete ${open.name}?`)) {
+            onClick={() =>
+              void ask(`Delete ${open.name}?`, { yes: "Delete" }).then((ok) => {
+                if (!ok) return;
                 void book.update(`Delete ${open.name}`, (c) => void (c.encounters = c.encounters.filter((x) => x.id !== open.id)));
                 setOpenId(null);
-              }
-            }}
+              })
+            }
           >
             Delete
           </button>
         </div>
+        {startNote && (
+          <p className="small" role="status">
+            ⚠ {startNote}
+          </p>
+        )}
       </div>
     );
   }

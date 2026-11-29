@@ -48,6 +48,20 @@ export function LibraryProvider({ version, store, children }: { version: string;
     };
   }, [store, version]);
 
+  // Pick up changes another window (or an old tab) made when this one comes back into focus.
+  useEffect(() => {
+    if (!state) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") void state.library.refreshFromStore().catch(() => undefined);
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [state]);
+
   if (error) return <p className="screen banner error" role="alert">Couldn't start Nimble Bear: {error}</p>;
   if (!state) return <p className="screen" role="status">Opening your characters…</p>;
   return <Ctx.Provider value={state}>{children}</Ctx.Provider>;

@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { heroFor, heroStatus, partyHeroes } from "../../app/party";
+import { heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
+import { abilityLabel } from "../../app/reveals";
 import { getContent } from "../../data/content";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant, Monster } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, damageAfterArmor, damageCombatant, endEncounter, healCombatant, heroCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { useConfirm } from "../Confirm";
+import { timeAgo } from "../format";
 import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
 import { useRoom } from "../RoomContext";
@@ -81,7 +84,7 @@ function RevealControls({ c, monster }: { c: Combatant; monster: Monster | undef
                 checked={r.abilities.includes(a.name)}
                 onChange={(e) => set(`${e.target.checked ? "Show" : "Hide"} ${a.name}`, { ...r, abilities: e.target.checked ? [...r.abilities, a.name] : r.abilities.filter((x) => x !== a.name) })}
               />
-              <span>{a.name.replace(/^[•s]+/, "")}</span>
+              <span>{abilityLabel(a.name)}</span>
             </label>
           ))}
         </fieldset>
@@ -99,7 +102,9 @@ function RevealControls({ c, monster }: { c: Combatant; monster: Monster | undef
 function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined }) {
   const book = useCampaign();
   const room = useRoom();
+  const ask = useConfirm();
   const selected = c.tokenId !== undefined && room.selection.includes(c.tokenId);
+  const tookWithoutHp = damageTakenWithoutHp(c);
   const monster = c.monsterId ? book.get().monsters.find((m) => m.id === c.monsterId) : undefined;
   const [amount, setAmount] = useState("");
   const [crit, setCrit] = useState(false);
@@ -119,7 +124,9 @@ function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; 
             {c.defeated ? " ✝" : ""}
           </span>
           <span className="row-meta">
-            {[c.kind === "hero" ? (hero ? heroStatus(hero) : "hero") : c.minion ? "minion" : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "", c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
+            {[
+              c.kind === "hero" ? (hero ? `${heroStatus(hero)} · updated ${timeAgo(hero.updatedAt || null)}` : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "",
+c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -141,7 +148,7 @@ function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; 
               >
                 Damage
               </button>
-              {!c.minion && c.hp !== undefined && (
+              {!c.minion && c.hp !== undefined && (c.hpMax !== undefined || c.hp < 0) && (
                 <button
                   type="button"
                   disabled={n === 0}
@@ -160,6 +167,7 @@ function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; 
                 {crit ? " (crits ignore armor)" : ""}.
               </p>
             )}
+            {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
             {c.minion && <p className="small">Minion: any damage kills it. Its attacks use one damage die, can't crit, miss on a 1 and ignore advantage (Core p.15; GMG p.6).</p>}
             {c.legendary && (
               <p className="small">
@@ -230,7 +238,7 @@ function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; 
               {c.defeated ? "Not defeated" : "Defeated"}
             </button>
           )}
-          <button type="button" className="mini" onClick={() => window.confirm(`Remove ${c.name} from the fight?`) && act("Remove", (d) => removeCombatant(d, c.id))}>
+          <button type="button" className="mini" onClick={() => void ask(`Remove ${c.name} from the fight?`, { yes: "Remove" }).then((ok) => ok && act("Remove", (d) => removeCombatant(d, c.id)))}>
             Remove
           </button>
         </div>
@@ -244,7 +252,11 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
   const { tracker, encounters } = book.get();
   const [name, setName] = useState("");
   const [hp, setHp] = useState("");
-  const heroes = partyHeroes(useRoom().party);
+  const ask = useConfirm();
+  const party = useRoom().party;
+  // Rows show any shared hero (the GM's own too); suggestions leave out the GM's own.
+  const heroes = partyHeroes(party);
+  const suggested = playerHeroes(party);
 
   if (!tracker.active) {
     return (
@@ -277,7 +289,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         <button type="button" className="primary" onClick={() => void book.update("Next round", (d) => nextRound(d))}>
           Next round
         </button>
-        <button type="button" onClick={() => window.confirm("End this fight?") && void book.update("End fight", (d) => endEncounter(d))}>
+        <button type="button" onClick={() => void ask("End this fight?", { yes: "End fight" }).then((ok) => ok && void book.update("End fight", (d) => endEncounter(d)))}>
           End fight
         </button>
       </div>
@@ -287,7 +299,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         ))}
       </ul>
       {(() => {
-        const missing = heroes.filter((h) => !list.some((c) => heroFor(c, [h])));
+        const missing = suggested.filter((h) => !list.some((c) => heroFor(c, [h])));
         return (
           missing.length > 0 && (
             <p className="small">
@@ -296,11 +308,14 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
                 type="button"
                 className="link"
                 onClick={() =>
-                  void book.update("Add party heroes", (d) => {
-                    // Heroes go first: after the heroes already in the fight.
-                    const at = d.tracker.combatants.findLastIndex((c) => c.kind === "hero") + 1;
-                    d.tracker.combatants.splice(at, 0, ...missing.map((h) => heroCombatant({ name: h.name, characterId: h.characterId }, book.newId())));
-                  })
+                  // Heroes go first (after the heroes already in the fight); Legendary HP follows the new count.
+                  void book.update("Add party heroes", (d) =>
+                    addHeroes(
+                      d,
+                      missing.map((h) => ({ name: h.name, characterId: h.characterId })),
+                      () => book.newId(),
+                    ),
+                  )
                 }
               >
                 Add them
@@ -312,7 +327,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       <details>
         <summary className="small">Add someone to the fight</summary>
         <div className="row">
-          <input aria-label="Name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input aria-label="Name" placeholder="Name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           <input className="small-input" aria-label="HP (blank for a hero)" placeholder="HP" inputMode="numeric" value={hp} onChange={(e) => setHp(e.target.value)} />
           <button
             type="button"

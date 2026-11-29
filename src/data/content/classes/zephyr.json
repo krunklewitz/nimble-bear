@@ -325,15 +325,15 @@
       "name": "Reactive Force",
       "text": "Whenever you gain a Wound, gain a Burst of Speed.",
       "effects": [
+        { "type": "resourceChange", "resource": "resource.zephyr.burst-of-speed", "addRecover": [{ "on": "woundGained", "amount": "1" }] },
         {
           "type": "hook",
           "on": "woundGained",
           "text": "Reactive Force: gain a Burst of Speed."
         }
       ],
-      "automation": "partial",
-      "manualNote": "When you gain a Wound, add 1 Burst of Speed by hand.",
-      "modifies": [
+      "automation": "full",
+            "modifies": [
         "feature.zephyr.burst-of-speed"
       ],
       "source": {
@@ -454,7 +454,7 @@
         "pdfPage": 3,
         "printedPage": 5,
         "status": "verified",
-        "note": "Iron Defense (1) stays active; the engine uses the higher of the two “set” values."
+        "note": "Replaces Iron Defense (1), so (3×STR)+DEX always applies, as printed."
       }
     },
     {
@@ -901,15 +901,15 @@
       "name": "Blur",
       "text": "Gain 10 Momentum when you roll Initiative.",
       "effects": [
+        { "type": "resourceChange", "resource": "resource.zephyr.momentum", "addRecover": [{ "on": "initiative", "amount": "10" }] },
         {
           "type": "hook",
           "on": "initiative",
           "text": "Blur: gain 10 Momentum."
         }
       ],
-      "automation": "partial",
-      "manualNote": "When you roll Initiative, add 10 Momentum by hand.",
-      "modifies": [
+      "automation": "full",
+            "modifies": [
         "feature.zephyr.momentum"
       ],
       "source": {
@@ -1127,6 +1127,7 @@
       "name": "Windborne",
       "text": "+1 to any 2 of your stats. +1 additional Burst of Speed when you roll Initiative. Permanently gain 1 action (while Dying, you have a max of 2 actions).",
       "effects": [
+        { "type": "setVar", "var": "extraActions", "value": "1" },
         {
           "type": "choice",
           "choice": {
@@ -1151,9 +1152,8 @@
           "value": "1"
         }
       ],
-      "automation": "partial",
-      "manualNote": "Take 1 extra action every turn (while Dying, you have a max of 2 actions).",
-      "modifies": [
+      "automation": "full",
+            "modifies": [
         "feature.zephyr.burst-of-speed"
       ],
       "source": {
@@ -1405,6 +1405,6 @@
     "pdfPage": 3,
     "printedPage": 4,
     "status": "verified",
-    "note": "Stat block and level table on PDF 3 (levels 1–4 printed 4, levels 5–20 printed 5). Secondary stats INT, WIL taken from the “Secondary Stat Increase. +1 INT or WIL.” lines. Martial Arts Abilities on PDF 4 (printed 6–7); retrainText (Focus) printed on both PDF 3 (printed 4) and PDF 4 (printed 7). Starting gear “Traveling Robes & Sandals” has no matching item in core armor/gear data, so only the Staff is in startingGear."
+    "note": "Stat block and level table on PDF 3 (levels 1–4 printed 4, levels 5–20 printed 5). Secondary stats INT, WIL taken from the “Secondary Stat Increase. +1 INT or WIL.” lines. Martial Arts Abilities on PDF 4 (printed 6–7); retrainText (Focus) printed on both PDF 3 (printed 4) and PDF 4 (printed 7). Starting gear “Traveling Robes & Sandals” is gear.traveling-robes-sandals in core gear data."
   }
 }

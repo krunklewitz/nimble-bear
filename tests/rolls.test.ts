@@ -83,7 +83,7 @@ describe("roll service", () => {
 
   it("Feinting Attack applies only on a miss", () => {
     const feint = "roll.cheat.underhanded.feinting-attack";
-    const r = performRoll(sheet, attackReq({ toggles: [feint], primaryValue: 3, options: [...attackReq().options, { option: { id: feint, label: "Feinting Attack", on: "attack", change: "setPrimary", primaryOn: "miss", mode: "toggle", sourceId: "x" }, how: "toggle", onCrit: false, used: 0, max: null }] }), scriptedRng([1]));
+    const r = performRoll(sheet, attackReq({ toggles: [feint], primaryValue: 3, options: [...attackReq().options, { option: { id: feint, label: "Feinting Attack", on: "attack", change: "setPrimary", primaryOn: "miss", mode: "toggle", sourceId: "x" }, how: "toggle", onCrit: false, critAuto: false, used: 0, max: null }] }), scriptedRng([1]));
     expect(r.kind === "attack" && r.result).toMatchObject({ miss: false, primary: 3, total: 5 });
   });
 

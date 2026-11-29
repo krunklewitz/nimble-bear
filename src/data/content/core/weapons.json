@@ -16,7 +16,8 @@
     },
     "tags": [
       "melee",
-      "dex"
+      "dex",
+      "blade"
     ],
     "cost": "3 gp",
     "source": {
@@ -153,7 +154,8 @@
     "tags": [
       "melee",
       "str",
-      "dex"
+      "dex",
+      "blade"
     ],
     "cost": "15 gp",
     "source": {
@@ -178,7 +180,8 @@
     "properties": {},
     "tags": [
       "melee",
-      "dex"
+      "dex",
+      "blade"
     ],
     "cost": "60 gp",
     "source": {
@@ -233,7 +236,8 @@
     },
     "tags": [
       "melee",
-      "str"
+      "str",
+      "blade"
     ],
     "cost": "60 gp",
     "source": {
@@ -429,7 +433,8 @@
     },
     "tags": [
       "melee",
-      "str"
+      "str",
+      "blade"
     ],
     "cost": "120 gp",
     "source": {

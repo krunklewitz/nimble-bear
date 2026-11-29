@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import type { CampaignImport } from "../../app/campaign";
+import type { CampaignImport, UnreadableCopy } from "../../app/campaign";
 import { downloadTextFile, readFileText } from "../../platform/files";
+import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
 
 export function CampaignTab() {
   const book = useCampaign();
+  const ask = useConfirm();
   const campaign = book.get();
   const fileInput = useRef<HTMLInputElement>(null);
   const [plan, setPlan] = useState<CampaignImport | null>(null);
   const [message, setMessage] = useState("");
+  const [nameNote, setNameNote] = useState("");
   const [hasPrevious, setHasPrevious] = useState(false);
+  const [unreadable, setUnreadable] = useState<UnreadableCopy[]>([]);
 
   useEffect(() => {
     void book.hasPrevious().then(setHasPrevious);
+    void book.unreadableCopies().then(setUnreadable);
   }, [book, campaign.revision]);
 
   const save = async () => {
@@ -26,8 +31,22 @@ export function CampaignTab() {
     <div className="tab-body">
       <label className="field">
         Campaign name
-        <input value={campaign.name} onChange={(e) => e.target.value.trim() && void book.update("Rename campaign", (d) => void (d.name = e.target.value))} />
+        <input
+          value={campaign.name}
+          maxLength={80}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (!v.trim()) return setNameNote("A campaign needs a name, so the old one is kept.");
+            setNameNote("");
+            void book.update("Rename campaign", (d) => void (d.name = v));
+          }}
+        />
       </label>
+      {nameNote && (
+        <p className="small" role="status">
+          {nameNote}
+        </p>
+      )}
       <p className="small">
         {campaign.monsters.length} monsters · {campaign.encounters.length} encounters. Everything autosaves on this device; the campaign file is your backup and how you move it to another computer.
       </p>
@@ -89,6 +108,16 @@ export function CampaignTab() {
             {plan.savedAt ? `, saved ${new Date(plan.savedAt).toLocaleString()}` : ""}.
           </p>
           {!plan.checksumMatches && <p className="small">⚠ The file's fingerprint doesn't match its contents (it was edited or damaged). It is still valid.</p>}
+          {plan.olderThanDevice && (
+            <p className="banner error">
+              ⚠ This file is older than the campaign on this device: the file is change {plan.campaign.revision} ({new Date(plan.campaign.updatedAt).toLocaleString()}), this device has change {plan.device.revision} ({new Date(plan.device.updatedAt).toLocaleString()}). Loading it loses the newer changes unless you bring them back below.
+            </p>
+          )}
+          {!plan.sameCampaign && (
+            <p className="small">
+              This is a different campaign from the one on this device ({plan.device.name}).
+            </p>
+          )}
           <p className="small">
             Loading replaces the campaign on this device.{plan.localUnsaved ? " This device has changes that aren't in any saved file." : ""} The current one is kept as a backup you can bring back below.
           </p>
@@ -115,11 +144,32 @@ export function CampaignTab() {
           <button
             type="button"
             className="link"
-            onClick={() => window.confirm("Swap the current campaign with the backup kept before the last load?") && void book.restorePrevious().then((ok) => setMessage(ok ? "Backup restored (the other copy is now the backup)." : "The backup couldn't be read."))}
+            onClick={() =>
+              void ask("Swap the current campaign with the backup kept before the last load?", { yes: "Swap" }).then(
+                (yes) => yes && void book.restorePrevious().then((ok) => setMessage(ok ? "Backup restored (the other copy is now the backup)." : "The backup couldn't be read.")),
+              )
+            }
           >
             Bring back the previous campaign
           </button>
         </p>
+      )}
+
+      {unreadable.length > 0 && (
+        <div className="note small">
+          <p>Campaigns this device had saved but couldn't read (kept so nothing is lost). Download one to keep it safe or to report the problem:</p>
+          <ul>
+            {unreadable.map((u) => (
+              <li key={u.keptAt}>
+                <button type="button" className="link" onClick={() => downloadTextFile(`unreadable-campaign_${u.keptAt.slice(0, 10)}.json`, u.raw)}>
+                  Kept {new Date(u.keptAt).toLocaleString()}
+                </button>
+                {u.writtenBy ? ` (saved by version ${u.writtenBy})` : ""}
+                {u.reason ? `: ${u.reason}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

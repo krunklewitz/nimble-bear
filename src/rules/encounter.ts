@@ -30,6 +30,21 @@ export function parseLevel(level: string): number {
   return denominator === 0 ? Number.NaN : whole / denominator;
 }
 
+/** The most heroes an encounter keeps levels for (campaign format). */
+export const MAX_ENCOUNTER_HEROES = 12;
+
+/** "3, 3, 4" → levels 1–20, plus anything that wasn't one, and whether there are too many. */
+export function readHeroLevels(text: string): { levels: number[]; ignored: string[]; tooMany: boolean } {
+  const levels: number[] = [];
+  const ignored: string[] = [];
+  for (const part of text.split(/[\s,]+/).filter(Boolean)) {
+    const n = Number(part);
+    if (Number.isInteger(n) && n >= 1 && n <= 20) levels.push(n);
+    else ignored.push(part);
+  }
+  return { levels: levels.slice(0, MAX_ENCOUNTER_HEROES), ignored, tooMany: levels.length > MAX_ENCOUNTER_HEROES };
+}
+
 export function monsterBudget(heroLevels: number[]): number {
   return heroLevels.reduce((sum, l) => sum + l, 0);
 }

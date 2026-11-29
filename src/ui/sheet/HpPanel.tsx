@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { applyDamage, heal, setTempHp } from "../../rules/play";
+import { useConfirm } from "../Confirm";
 import type { TabProps } from "./shared";
 
 /** Opened by tapping HP: an amount, quick-add buttons, and Damage / Heal / Set temp HP. */
@@ -8,6 +9,7 @@ export function HpPanel({ sheet, character, update, onClose }: Omit<TabProps, "o
   const [crit, setCrit] = useState(false);
   const [note, setNote] = useState("");
   const add = (n: number) => setAmount((a) => Math.max(0, a + n));
+  const ask = useConfirm();
 
   const damage = () => {
     let text = "";
@@ -25,6 +27,7 @@ export function HpPanel({ sheet, character, update, onClose }: Omit<TabProps, "o
     });
     setNote(text ? `${text[0]?.toUpperCase()}${text.slice(1)}.` : "No damage.");
     setAmount(0);
+    setCrit(false);
   };
   const doHeal = () => {
     let healed = 0;
@@ -32,9 +35,9 @@ export function HpPanel({ sheet, character, update, onClose }: Omit<TabProps, "o
     setNote(`Healed ${healed} HP.`);
     setAmount(0);
   };
-  const temp = () => {
+  const temp = async () => {
     // Temp HP don't combine: keep one amount (Core Rules p.9).
-    if (character.play.tempHp > 0 && !window.confirm(`Temp HP don't stack (Core Rules p.9). Replace your ${character.play.tempHp} temp HP with ${amount}?`)) return;
+    if (character.play.tempHp > 0 && !(await ask(`Temp HP don't stack (Core Rules p.9). Replace your ${character.play.tempHp} temp HP with ${amount}?`, { yes: "Replace" }))) return;
     update(`Set temp HP ${amount}`, (d) => setTempHp(d, amount));
     setNote(`Temp HP set to ${amount}.`);
     setAmount(0);
@@ -79,7 +82,7 @@ export function HpPanel({ sheet, character, update, onClose }: Omit<TabProps, "o
           <button type="button" className="pass-fill" disabled={amount === 0} onClick={doHeal}>
             Heal
           </button>
-          <button type="button" disabled={amount === 0} onClick={temp}>
+          <button type="button" disabled={amount === 0} onClick={() => void temp()}>
             Set temp HP
           </button>
         </div>

@@ -463,21 +463,23 @@ function readBlock(block) {
 /**
  * Last Stand HP from the ability text (run after the hand fixes, so fixed text counts):
  * GMG legendary monsters "regain 7/hero HP" (GMG p.38–41); Monsters & More Solo monsters print
- * a fixed amount: "LAST STAND (80)", "20 more damage and he dies".
+ * a fixed amount: "LAST STAND (80)", "20 more damage and he dies". Some label the 0-HP phase
+ * "DYING" instead: "DYING. At [hp]0 the Ettin is dying! 30 more damage" (M&M PDF 22, printed 43),
+ * "Dying. 70hp." (M&M PDF 72, printed 138).
  */
-/** A fix's monster fields, without its instructions ("add", "removeAbilities", "delete"). */
-function fieldsOf(fix) {
-  return Object.fromEntries(Object.entries(fix).filter(([k]) => !["add", "removeAbilities", "delete"].includes(k)));
-}
-
 function lastStandFrom(m) {
-  const lastStand = m.abilities.find((a) => /^[•\s]*LAST STAND/i.test(a.name) || /^LAST STAND/i.test(a.text));
+  const lastStand = m.abilities.find((a) => /^[•\s]*(?:LAST STAND|DYING\b)/i.test(a.name) || /^(?:LAST STAND|DYING\b)/i.test(a.text));
   if (!lastStand) return;
   const regain = /regains?\s+(\d+)\s*\/\s*hero/i.exec(lastStand.text);
   if (regain && m.lastStandHpPerHero === undefined) m.lastStandHpPerHero = Number(regain[1]);
   if (m.lastStandHpPerHero !== undefined || m.lastStandHp !== undefined) return;
-  const fixed = /\((\d+)\s*(?:hp)?\)/i.exec(lastStand.name) ?? /\b(\d+)\s+more damage/i.exec(lastStand.text);
+  const fixed = /\((\d+)\s*(?:hp)?\)/i.exec(lastStand.name) ?? /\b(\d+)\s+more damage/i.exec(lastStand.text) ?? /^(\d+)\s*hp\b/i.exec(lastStand.text);
   if (fixed) m.lastStandHp = Number(fixed[1]);
+}
+
+/** A fix's monster fields, without its instructions ("add", "removeAbilities", "delete"). */
+function fieldsOf(fix) {
+  return Object.fromEntries(Object.entries(fix).filter(([k]) => !["add", "removeAbilities", "delete"].includes(k)));
 }
 
 // ---------- groups (Goblins, Kobolds …) ----------

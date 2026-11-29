@@ -40,6 +40,14 @@ export function partyHeroes(members: PartyMember[]): (HeroSummary & { playerName
   return [...byId.values()];
 }
 
+/**
+ * Heroes players have shared, for suggestions ("Use these heroes", "Add them"): the GM's own
+ * shared hero (a GM trying out a character) is left out.
+ */
+export function playerHeroes(members: PartyMember[]): (HeroSummary & { playerName: string })[] {
+  return partyHeroes(members.filter((m) => m.role !== "GM"));
+}
+
 /** The shared hero for a tracker hero: by character id, else by name. */
 export function heroFor(c: Combatant, heroes: HeroSummary[]): HeroSummary | undefined {
   if (c.kind !== "hero") return undefined;

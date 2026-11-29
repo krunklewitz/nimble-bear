@@ -35,7 +35,7 @@ v0.1 has placeholder text and blank pages from PDF 102. Plan: don't use it for d
 Core p.34 (PDF 18): "Vicious. Roll 1 additional die whenever you roll crit damage." and the sidebar "Every time you roll crit damage, roll the additional Vicious die as well!" Planned reading: one Vicious die with every crit roll (each explosion). Status: unverified.
 
 ### RQ-008 · Which weapons are "blades"?
-The Core Rules never define it (only flavor text on p.23–24). Used by Hexbinder ("Weapons: Blades, Wands") and The Cheat level 20 Supreme Execution. Not needed until Phase 4. Status: unverified.
+The Core Rules never define it (only flavor text on p.23–24). Used by Hexbinder ("Weapons: Blades, Wands") and The Cheat level 20 Supreme Execution. Not needed until Phase 4. **Answered by the user (table ruling, 2026-11-29):** blades are daggers and swords only: Dagger, Short Sword, Rapier, Longsword, Greatsword. Not Sickle, axes or Glaive. Status: decided (table ruling).
 
 ### RQ-009 · What is KEY when a hero's two Key Stats differ?
 Core p.7 (PDF 4): "When an ability or spell references KEY, use one of your Key Stats." Planned: use the higher Key Stat (shown, and overridable). Status: unverified.
@@ -113,13 +113,19 @@ GMG PDF 21 (printed 40–41): a legendary encounter "should be equal to a single
 Monsters & More v0.1 prints Solo monsters (e.g. "lvl 2 Solo …", PDF 4, printed 7) with fixed HP rather than HP per hero, and with Bloodied and Last Stand lines, but doesn't say how to budget them. Planned: treated like GMG Legendary monsters (matched to the party's level, act after each hero's turn), using the printed HP as is. Re-check 2026-11-28: Solo blocks say "After each hero's turn" (M&M PDF 4, 7), and Monsters & More PDF 101 (printed 196) treats Solo and Legendary fights alike; their Last Stand is a fixed amount ("At 0 HP Krogg is dying! If he takes 20 more damage he dies", "LAST STAND (80)"), now read into lastStandHp. Budgeting fixed-HP Solo monsters is still not explained. Status: unverified.
 
 ### RQ-034 · Misprints found while extracting monsters
-- Monsters & More: Oathsworn and Zephyr each have a stat block printed "lvl 64" (PDF 20, printed 38; PDF 21, printed 40), between the lvl 2/6 and lvl 10 versions. Probably 4 or 8. Left as printed; the GM should fix it in the Monsters tab.
+- Monsters & More: Oathsworn and Zephyr each have a stat block printed "lvl 64" (PDF 20, printed 38; PDF 21, printed 40), between the lvl 2/6 and lvl 10 versions. Probably 4 or 8. Set to 4 in the monster files (2026-11-29, the scrub notes' reading); the GM can change it in the Monsters tab.
 - Monsters & More: Hallway Mimic is "lvl x" (PDF 36, printed 71): its level scales; set to 0 in the monster file with the printed level in its notes.
 - GMG: Druid (90) and Doomsayer (66) HP were found on re-check (PDF 18–19), so that earlier note was wrong; Stenchling and Spiny Fiend have their HP.
 - Monsters & More: two Stormshifters are both printed lvl 6 (HP 45 and 60, PDF 21); Kobold Dragon Relic is "Lvl 3x (triple the lvl of all nearby Kobolds)" (stored as 3); Swarm of Bats, Umbral Minion and some minions print no level (stored as 1); Stone Golem's level comes from a banner in the next column (PDF 34); Firelord Blackflame's Last Stand (100hp) repeats its Bloodied value; Kelebek & Poppy (GMG PDF 21) print two HP values (20/hero and 24/hero), stored as 20/hero with Poppy's in the text.
 Status: unverified (needs the GM's call).
 
 ## Resolved
+
+### RQ-035 · Hexbinder Soothsayer Savant (Sight subclass)
+Hexbinder 3.0 PDF 6, printed 11: the Savant text repeats the level 5 Soothsayer wording. Modelled as replacing Soothsayer (same Futuresight Dice, not an extra set). Is that right, or does it add a second pool? Status: unverified (interpretation).
+
+### RQ-036 · Hexbinder Rampant Blooms: is Rite of Mending doubled too?
+Hexbinder 3.0 PDF 7 (Blooms subclass): "Double the healing of Life Bloom." Rite of Mending casts Life Bloom for 0 mana during a Field Rest and heals 10 HP per pair of Hit Dice. Modelled as also doubling that (it is Life Bloom healing). Status: unverified (interpretation).
 
 ### RQ-R1 · Which die is the Primary Die after advantage/disadvantage?
 Core p.9 (PDF 5), checked against the page image: roll the extra dice, remove the lowest (advantage) or highest (disadvantage), and remove tied dice left to right. The Primary Die is the leftmost die that remains. Example 2 (greataxe 2d6, disadvantage 2): rolls 4,1,4,4 → remove the first and third 4 → 1,4 → the Primary Die is 1 → miss. One advantage cancels one disadvantage before rolling.

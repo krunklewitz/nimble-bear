@@ -2,12 +2,13 @@ import { useState } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
-import { combatFeatures, reactionId, upgradesFor, type CombatFeature } from "../../rules/combat";
+import { combatFeatures, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { checkReaction, endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
 import { SourceTag, signed } from "../common";
 import { RevealedCreatures } from "../RevealedCreatures";
 import type { RollTarget } from "../RollDialog";
 import type { TabProps } from "./shared";
+import { useConfirm } from "../Confirm";
 
 const REACTION_TEXT: Record<Reaction, string> = {
   Defend: "Reduce incoming damage from a single attack by your Defense. Crits ignore Defense.",
@@ -27,9 +28,17 @@ export function spellGroups<T extends { def: { tier: number | "utility" } }>(spe
   return groups.filter((g) => g.spells.length > 0);
 }
 
+type Diminution = "humble" | "slow" | "weak";
+const DIMINUTIONS: { id: Diminution; label: string; text: string; applies: (spell: { reach?: string | undefined; range?: string | undefined; roll?: unknown; actions?: number | undefined }) => boolean }[] = [
+  { id: "humble", label: "Humble", text: "Range/Reach halved (apply by hand)", applies: (sp) => !!(sp.reach || sp.range) },
+  { id: "slow", label: "Slow", text: "Spend 1 more action", applies: (sp) => sp.actions !== undefined },
+  { id: "weak", label: "Weak", text: "Roll with disadvantage", applies: (sp) => !!sp.roll },
+];
+
 export function rollTargetFor(a: SheetAction): RollTarget {
   return {
-    kind: a.roll?.kind === "heal" ? "heal" : a.roll ? "attack" : "plain",
+    // Damage and area rolls are attacks; table rolls like Low Blow's 1d4 are plain dice.
+    kind: a.roll?.kind === "heal" ? "heal" : a.roll && (a.roll.kind === "damage" || a.roll.kind === "aoe") ? "attack" : "plain",
     label: a.name,
     action: a,
     group: a.kind === "weapon" ? (a.range && !a.range.includes("thrown") ? "ranged" : "melee") : undefined,
@@ -165,37 +174,52 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
   const offTurn = isOffTurn(character);
   const [addCondition, setAddCondition] = useState("");
   const [upcast, setUpcast] = useState<Record<string, number>>({});
+  // Hexbinder Diminution (Hexbinder 3.0 PDF 3, printed 4): -1 mana per condition picked.
+  const [dim, setDim] = useState<Record<string, Diminution[]>>({});
+  const hasDiminution = sheet.features.some((f) => f.def.id === "feature.hexbinder.diminution" && !f.replacedBy);
   const classAbilities = combatFeatures(sheet);
   const attacks = sheet.actions.filter((a) => a.kind !== "passive" && isAttack(a));
 
-  const react = (name: Reaction) => {
+  const ask = useConfirm();
+  const react = async (name: Reaction) => {
     const problems = checkReaction(character, sheet, name);
-    if (problems.length && !window.confirm(`${problems.join(" ")} Use it anyway?`)) return;
+    if (problems.length && !(await ask(`${problems.join(" ")} Use it anyway?`, { yes: "Use it anyway" }))) return;
     update(name, (d) => spendReaction(d, sheet, name));
   };
 
   const spellAction = (id: string): SheetAction | null => {
     const s = sheet.spells.known.find((k) => k.def.id === id);
     if (!s) return null;
-    const cost = s.cost + (upcast[id] ?? 0);
+    const extra = upcast[id] ?? 0;
+    const picks = hasDiminution && s.cost + extra > 0 ? (dim[id] ?? []) : [];
+    const cost = Math.max(0, s.cost + extra - picks.length);
     let roll: SheetAction["roll"];
     if (s.def.roll) {
       try {
+        // Cantrip "High Levels" (+N damage every 5th level) and plain "+N damage" upcasts are added
+        // to the formula; choices ("… OR …") stay by hand.
+        const bonus = spellDamageBonus(s.def, sheet.level, extra, sheet.scope);
+        const formula = bonus ? `${s.def.roll.dice}+${bonus}` : s.def.roll.dice;
+        const area = s.def.aoe || s.def.roll.kind === "aoe";
         roll = {
           kind: s.def.roll.kind,
-          dice: toDice(s.def.roll.dice, sheet.scope),
-          formula: s.def.roll.dice,
+          dice: toDice(formula, sheet.scope),
+          formula,
           damageType: s.def.roll.damageType,
           ignoresArmor: s.def.roll.ignoresArmor,
-          canCrit: s.def.roll.kind === "damage" && !s.def.roll.noCrit,
-          canMiss: s.def.roll.kind === "damage",
+          // AoE spells don't miss or crit (Core 3.2 PDF 6, printed 10).
+          canCrit: s.def.roll.kind === "damage" && !s.def.roll.noCrit && !area,
+          canMiss: s.def.roll.kind === "damage" && !area,
           vicious: false,
         };
       } catch {
         roll = undefined;
       }
     }
-    return { id: s.def.id, name: s.def.name, kind: "spell", actions: s.def.actions, manaCost: cost, roll, text: s.def.text, sourceId: s.def.id };
+    const actions = s.def.actions !== undefined ? s.def.actions + (picks.includes("slow") ? 1 : 0) : undefined;
+    // A spell's own limit (Frogify 1/encounter) is counted like an ability's.
+    const limit = s.def.limit ? { max: Number(s.def.limit.uses) || 1, per: s.def.limit.per, used: character.play.uses[s.def.id] ?? 0 } : undefined;
+    return { id: s.def.id, name: s.def.name, kind: "spell", actions, manaCost: cost, roll, limit, hitDiceCost: s.def.hitDiceCost, text: s.def.text, sourceId: s.def.id };
   };
 
   return (
@@ -237,7 +261,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                   End turn
                 </button>
               )}
-              <button type="button" onClick={() => window.confirm("End combat?") && update("End combat", (d) => endCombat(d, sheet))}>
+              <button type="button" onClick={() => void ask("End combat?", { yes: "End combat" }).then((ok) => ok && update("End combat", (d) => endCombat(d, sheet)))}>
                 End combat
               </button>
             </div>
@@ -324,7 +348,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
           const used = combat.reactionsUsed.includes(r);
           const ups = upgradesOf(sheet, [reactionId(r)]);
           return (
-            <button key={r} type="button" className={`reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} onClick={() => react(r)}>
+            <button key={r} type="button" className={`reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} aria-label={`${r}${used ? " (used this round)" : ""}`} onClick={() => void react(r)}>
               <strong>
                 {r}
                 <UpgradedMark ups={ups} />
@@ -403,9 +427,25 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                         mana
                       </label>
                     )}
+                    {hasDiminution && s.cost + extra > 0 && (
+                      <fieldset className="choice compact">
+                        <legend className="small">Diminution: −1 mana each</legend>
+                        {DIMINUTIONS.filter((d) => d.applies(s.def)).map((d) => {
+                          const on = (dim[s.def.id] ?? []).includes(d.id);
+                          return (
+                            <label key={d.id} className="option compact">
+                              <input type="checkbox" checked={on} onChange={() => setDim({ ...dim, [s.def.id]: on ? (dim[s.def.id] ?? []).filter((x) => x !== d.id) : [...(dim[s.def.id] ?? []), d.id] })} />
+                              <span>
+                                <strong>{d.label}</strong> <span className="small">{d.text}</span>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </fieldset>
+                    )}
                     <SourceTag source={s.def.source} />
                   </details>
-                  <button type="button" className="roll-btn" onClick={() => onRoll({ ...rollTargetFor(action), manaCost: action.manaCost })}>
+                  <button type="button" className="roll-btn" onClick={() => onRoll({ ...rollTargetFor(action), manaCost: action.manaCost, ...((dim[s.def.id] ?? []).includes("weak") && hasDiminution ? { baseAdvantage: -1 } : {}) })}>
                     Cast
                   </button>
                 </li>

@@ -23,12 +23,17 @@ interface Target {
   ability: string;
   dice: DiceMention;
   minion: boolean;
+  /** The monster's own miss/crit rules ("Your attacks miss on 8"), shown as a reminder. */
+  rules: string[];
 }
 
 type Shown = { summary: string; detail: string[]; total: number; crit: boolean; miss: boolean; count: number };
 
-/** Ability text with a roll button on each dice expression ("2d6+2"). The text stays as printed. */
-export function AbilityText({ text, who, ability, minion = false }: { text: string; who: string; ability: string; minion?: boolean }) {
+/**
+ * Ability text with a roll button on each dice expression ("2d6+2"). The text stays as printed.
+ * `rules`: the monster's own miss/crit rules (ownRollRules), shown in the dialog as a reminder.
+ */
+export function AbilityText({ text, who, ability, minion = false, rules = [] }: { text: string; who: string; ability: string; minion?: boolean; rules?: string[] }) {
   const [target, setTarget] = useState<Target | null>(null);
   return (
     <>
@@ -36,7 +41,7 @@ export function AbilityText({ text, who, ability, minion = false }: { text: stri
         typeof p === "string" ? (
           <span key={i}>{p}</span>
         ) : (
-          <button key={i} type="button" className="dice-roll" title={`Roll ${p.repeat > 1 ? `${p.repeat}× ` : ""}${p.text}`} aria-label={`Roll ${p.text} for ${ability || who}`} onClick={() => setTarget({ who, ability, dice: p, minion })}>
+          <button key={i} type="button" className="dice-roll" title={`Roll ${p.repeat > 1 ? `${p.repeat}× ` : ""}${p.text}`} aria-label={`Roll ${p.text} for ${ability || who}`} onClick={() => setTarget({ who, ability, dice: p, minion, rules })}>
             🎲 {p.text}
           </button>
         ),
@@ -75,8 +80,9 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
         const r = await tray.roll((rng) => rollMinions(d.spec, times, rng), privacy);
         result = { ...describeMinionRoll(d.spec, r), count: 1 };
       } else {
-        // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9).
-        const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage: attack && !tens ? advantage : 0 };
+        // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9), and
+        // d44/d66/d88 (roll 1 extra, drop the lowest; GMG PDF 14, printed 26).
+        const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage: attack || tens ? advantage : 0 };
         const rolls: MonsterRollOne[] = await tray.roll((rng) => rollMonster(input, rng), privacy);
         result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
       }
@@ -129,7 +135,17 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
                 <span>Attack roll: a 1 on the first die misses, its max is a crit (Core Rules p.14). Off for area attacks, saves and other plain damage.</span>
               </label>
             )}
-            {tens && <p className="small">d{d.spec.groups[0]?.sides}{d.spec.groups[0]?.sides}: tens and ones, no miss or crit.</p>}
+            {tens && <p className="small">d{d.spec.groups[0]?.sides}{d.spec.groups[0]?.sides}: tens and ones, no miss or crit. Advantage rolls 1 extra die and drops the lowest (GMG p.26).</p>}
+            {target.rules.length > 0 && (
+              <div className="small">
+                <strong>Reminder, not applied to the roll:</strong>
+                <ul>
+                  {target.rules.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {attack && !tens && !minion && (
               <div className="row">
                 <label className="option compact">
@@ -146,13 +162,13 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
                 </label>
               </div>
             )}
-            {attack && !tens && !minion && (
+            {(attack || tens) && !minion && (
               <div className="row">
                 <span>Advantage</span>
                 <button type="button" aria-label="Less advantage" onClick={() => setAdvantage((a) => a - 1)}>
                   −
                 </button>
-                <strong aria-live="polite">{advantage === 0 ? "none" : advantage > 0 ? `+${advantage}` : `${advantage} (disadvantage)`}</strong>
+                <strong className="counter" aria-live="polite">{advantage === 0 ? "none" : advantage > 0 ? `+${advantage}` : `${advantage} (disadvantage)`}</strong>
                 <button type="button" aria-label="More advantage" onClick={() => setAdvantage((a) => a + 1)}>
                   +
                 </button>

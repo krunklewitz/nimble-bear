@@ -20,6 +20,8 @@ export function CampaignProvider({ version, children }: { version: string; child
       cancelled = true;
     };
   }, [library, version]);
+  // Stop retrying failed saves once the GM tools close (a new book opens next time).
+  useEffect(() => () => book?.close(), [book]);
 
   if (error) return <p className="banner error" role="alert">Couldn't open the campaign: {error}</p>;
   if (!book) return <p role="status">Opening your campaign…</p>;

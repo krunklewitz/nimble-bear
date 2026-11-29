@@ -78,13 +78,13 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "dwarvish"
             ]
           }
         ],
-        "automation": "partial",
-        "manualNote": "Dwarvish is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "automation": "full",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -134,13 +134,13 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "elvish"
             ]
           }
         ],
-        "automation": "partial",
-        "manualNote": "Elvish is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "automation": "full",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -264,13 +264,14 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "dwarvish"
             ]
           }
         ],
         "automation": "partial",
-        "manualNote": "The ally rerolls the die themselves. Dwarvish (Gnomish) is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "The ally rerolls the die themselves.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -327,6 +328,7 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "draconic"
             ]
@@ -351,7 +353,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Add the LVL+KEY damage and divide it among targets by hand; Draconic is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "Add the LVL+KEY damage and divide it among targets by hand.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -388,13 +390,14 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "goblin"
             ]
           }
         ],
         "automation": "partial",
-        "manualNote": "Move your token up to 2 spaces by hand after being targeted. Goblin is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "Move your token up to 2 spaces by hand after being targeted.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -447,13 +450,14 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "goblin"
             ]
           }
         ],
         "automation": "partial",
-        "manualNote": "When you would drop to 0 HP, spend the use and set your HP to your level by hand. Goblin (Orcish) is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "When you would drop to 0 HP, spend the use and set your HP to your level by hand.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -527,13 +531,14 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "draconic"
             ]
           }
         ],
         "automation": "partial",
-        "manualNote": "Turn on the Wily advantage toggles when they apply; tell the GM to reroll the attack when you use the reroll. Draconic is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "Turn on the Wily advantage toggles when they apply; tell the GM to reroll the attack when you use the reroll.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -580,13 +585,13 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "infernal"
             ]
           }
         ],
-        "automation": "partial",
-        "manualNote": "Infernal is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "automation": "full",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -733,13 +738,13 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "celestial"
             ]
           }
         ],
-        "automation": "partial",
-        "manualNote": "Celestial is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "automation": "full",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -873,6 +878,7 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "elvish"
             ]
@@ -884,7 +890,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "When you gain Wounds, tell the GM all adjacent enemies are Dazed. Elvish is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "When you gain Wounds, tell the GM all adjacent enemies are Dazed.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -937,13 +943,14 @@
           },
           {
             "type": "proficiency",
+            "languagesNeedInt": true,
             "languages": [
               "dwarvish"
             ]
           }
         ],
         "automation": "partial",
-        "manualNote": "Tell the GM to reroll the crit when you use it. Dwarvish (Giant) is added automatically, but applies only if your INT isn’t negative; remove it by hand if your INT is negative.",
+        "manualNote": "Tell the GM to reroll the crit when you use it.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",

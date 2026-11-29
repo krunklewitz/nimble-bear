@@ -24,20 +24,46 @@ export type TextPart = string | DiceMention;
 
 // 2d6+2, 1d8 + 3, d6, 1d10−2. Not "d8s" ("roll d8s instead of d6s").
 const DICE = /(?<![\w/])(\d{0,2})d(\d{1,3})(?:\s*([+\-−–])\s*(\d{1,3})(?![\dd]))?(?![\w])/g;
-const REPEAT = /\((\d{1,2})\s*[x×]\)\s*$/i;
 // Damage that isn't an attack roll.
-const EFFECT_BEFORE = /\b(suffers?|takes?|deals?|loses?|regains?|heals?|fall damage|rolls?|reduce|size|save or|instead)\b[^.]{0,40}$/i;
+const EFFECT_BEFORE = /\b(suffers?|takes?|deals?|loses?|regains?|heals?|fall damage|rolls?|reduce|size|save or|instead|summons?)\b[^.]{0,40}$/i;
 // "attacks for 1d6+6", "strike them for 2d8", "bite them: 1d10+30", and a Bloodied boost to its attacks: "damage increases to 2d8+2".
 const ATTACK_BEFORE = /\b(attacks?|strikes?|bites?)\b[^.]{0,30}(\bfor|:)\s*$|\bdamage (?:increases|becomes) to\s*$/i;
-// Area attacks can't miss or crit (Core p.14): rolled as plain dice.
-const AREA = /\bAoE\b|\barea\b|\d+\s*[x×]\s*\d+\b(?!\))/i;
+// Area attacks can't miss or crit (Core Rules 3.2 PDF 6, printed 10: "AoE"). Cones and Lines are
+// areas (Core Rules 3.2 PDF 28, printed 55, "Measuring AoEs"). Rolled as plain dice.
+const AREA = /\bAoE\b|\barea\b|\d+\s*[x×]\s*\d+\b(?!\))|\b(?:cone|line)\s*\d/i;
+// Damage that hits everyone around rather than one target is an area too: on-death bursts
+// ("On death, (Reach 1) 2d8"), "2d8 to all enemies within Reach 2", "4d6 to ALL in Reach 1".
+const ON_DEATH = /\b(?:on|upon) death\b/i;
+const ALL_TARGETS = /\bto (?:all|each|every(?:one)?)\b|\ball (?:enemies|heroes|creatures|others|adjacent)\b|\beveryone\b|\b(?:you )?(?:move|moved|pass) through\b|\bin your path\b/i;
+// "this attack can crit" on an area ability: it still can't miss, but it can crit.
+const CAN_CRIT = /\bcan crit\b/i;
 const NO_CRIT = /can['’]t crit|cannot crit|doesn['’]t crit/i;
 const NO_MISS = /can['’]t miss|cannot miss|doesn['’]t miss|never miss|auto(?:matically)? hits?/i;
+// A save the target makes against the effect ("half on save", "DEX save or Prone") makes the
+// damage plain; a save for something else doesn't: "(Req: DC 12 WIL save to Interpose)",
+// "save to escape", "WIL save required to Help".
+const SAVE_AGAINST = /\bsave\b(?!\s+(?:to (?:help|interpose|target|escape)|required)\b)/i;
+// Dice that count something other than damage: "move a target 1d10 spaces", "1d8 spiderling minions".
+const NOT_DAMAGE_AFTER = /^\s*(?:spaces?\b|squares?\b|feet\b|ft\b|rounds?\b|turns?\b|minutes?\b|hours?\b|days?\b|times\b|targets?\b|actions?\b|per space\b|(?:[\w'’-]+\s+){0,2}minions?\b)/i;
 
-/** `name` is the ability's name, which can carry the repeat: "Claws (2×)". */
+/** Repeat count in a parenthesised list: "(2×)", "(2x, Reach 2)", "(Reach 2, 3×)". Not an area size like "(Line 3×6)". */
+function repeatIn(s: string): number | undefined {
+  let found: number | undefined;
+  for (const g of s.matchAll(/\(([^()]*)\)/g)) {
+    for (const item of (g[1] ?? "").split(/[,;]/)) {
+      const m = /^\s*(\d{1,2})\s*[x×]\s*$/i.exec(item);
+      if (m) found = Number(m[1]);
+    }
+  }
+  return found;
+}
+
+/** `name` is the ability's name, which can carry the repeat ("Claws (2×)", "Slam (2x, Reach 2)") or an area ("Breath (Cone 5)"). */
 export function findDice(text: string, name = ""): DiceMention[] {
   const out: DiceMention[] = [];
-  const nameRepeat = Number(/\((\d{1,2})\s*[x×]\)/i.exec(name)?.[1] ?? 1);
+  const nameRepeat = repeatIn(name) ?? 1;
+  const nameArea = AREA.test(name) || /^[•*\s]*(?:on|upon) death\b/i.test(name);
+  let prevEnd = 0;
   for (const m of text.matchAll(DICE)) {
     const start = m.index;
     const sides = Number(m[2]);
@@ -45,29 +71,47 @@ export function findDice(text: string, name = ""): DiceMention[] {
     // d44 / d66 / d88: two dice read as tens and ones (no Primary Die).
     const tens = !m[1] && [44, 66, 88].includes(sides);
     if (!sides || !count || (sides > 100 && !tens)) continue;
+    const before = text.slice(0, start);
+    const after = text.slice(start + m[0].length);
+    // A minion's die size, not a roll, so no button: "10 tiny d4 minions", "(size:d6)",
+    // "(size: d4; …)", "summon 1 blood bat minion (d10)", "1 wolf minion (d10, speed 10)".
+    const bare = !m[1] && !tens;
+    if (bare && (/^\)?\s*(?:[\w'’-]+\s+)?minions?\b/i.test(after) || /\bsize\s*:?\s*$/i.test(before) || (/\(\s*$/.test(before) && /^\s*[),;]/.test(after) && /\bminions?\b/i.test(before.slice(-60))))) continue;
     const sign = m[3] === "+" ? 1 : -1;
     const flat = m[4] ? sign * Number(m[4]) : 0;
-    const before = text.slice(0, start);
     // The sentence it's in, and the bit just after it, for "Can't crit" / "Vicious".
     const dot = before.lastIndexOf(". ");
     const or = before.lastIndexOf("OR:");
     const sentenceStart = Math.max(dot < 0 ? 0 : dot + 1, or < 0 ? 0 : or + 3);
-    const after = text.slice(start + m[0].length);
     // "Can't crit" / "Vicious" apply to the whole option, up to the next "OR:" or the next dice.
     const sentenceEnd = after.search(/OR:|\d*d\d|$/);
     const sentence = text.slice(sentenceStart, start + m[0].length + Math.max(0, sentenceEnd));
     const lead = before.slice(sentenceStart);
-    // "(2×)" just before the dice, or in the name for the ability's first dice.
-    const repeat = Number(REPEAT.exec(lead)?.[1] ?? (out.length === 0 ? nameRepeat : 1));
-    // A minion's die size ("10 tiny d4 minions", "a d4 minion"), not a roll.
-    const minionSize = /^\)?\s*minions?\b/i.test(after);
+    // The rest of this sentence after the dice.
+    const rest = after.slice(0, Math.max(0, after.search(/\.\s|\.$|OR:|$/)));
+    // A repeat before the dice (since the previous dice in this sentence), or in the name for the ability's first dice.
+    const repeat = repeatIn(before.slice(Math.max(sentenceStart, prevEnd))) ?? (out.length === 0 ? nameRepeat : 1);
+    prevEnd = start + m[0].length;
     // Damage with a save after it ("2d20+10 damage, half on STR save") isn't an attack roll.
     // Same sentence only: "Bite 2d6. On damage, DC 12 STR save or Prone." is still an attack.
-    const saveAfter = /\bsave\b/i.test(after.slice(0, Math.max(0, after.search(/\.\s|\.$|OR:|$/))));
+    const saveAfter = SAVE_AGAINST.test(rest);
+    // Bonus dice added to another roll ("+1d10 damage", "+1d20 if beyond Reach 8") and counts
+    // ("1d10 spaces", "1d8 spiderling minions") aren't rolled to hit.
+    const bonus = /\+\s*$/.test(before);
+    const notDamage = NOT_DAMAGE_AFTER.test(after);
+    const area = nameArea || AREA.test(lead) || ON_DEATH.test(lead) || ALL_TARGETS.test(lead) || ALL_TARGETS.test(rest);
     // An attack's damage comes first in its sentence, after only a range/reach/target note:
     // "(Range 8) 1d6+2", "(Reach 2, 3×) 2d6", or straight after the ability name.
     const leadClean = lead.replace(/\([^)]*\)/g, "").replace(/[•*:,\s]/g, "");
-    const attack = !tens && !minionSize && !saveAfter && !AREA.test(lead) && (ATTACK_BEFORE.test(lead) || (!EFFECT_BEFORE.test(lead) && leadClean.length <= 30));
+    let attack = !tens && !saveAfter && !bonus && !notDamage && !area && (ATTACK_BEFORE.test(lead) || (!EFFECT_BEFORE.test(lead) && leadClean.length <= 30));
+    let canMiss = attack && !NO_MISS.test(sentence);
+    let canCrit = attack && !NO_CRIT.test(sentence);
+    // An area that says it can crit: rolled for a crit, but it still can't miss.
+    if (area && !tens && !saveAfter && !bonus && CAN_CRIT.test(sentence)) {
+      attack = true;
+      canMiss = false;
+      canCrit = true;
+    }
     out.push({
       start,
       end: start + m[0].length,
@@ -75,10 +119,27 @@ export function findDice(text: string, name = ""): DiceMention[] {
       spec: { groups: [tens ? { count: 1, sides: sides / 11, tens: true } : { count, sides, tens: false }], flat },
       repeat: Math.max(1, Math.min(10, repeat)),
       attack,
-      canMiss: attack && !NO_MISS.test(sentence),
-      canCrit: attack && !NO_CRIT.test(sentence),
+      canMiss,
+      canCrit,
       vicious: /\bvicious\b/i.test(sentence),
     });
+  }
+  return out;
+}
+
+/**
+ * Rules in a monster's text that change its own attack rolls: "Your attacks miss on 8",
+ * "Ettins miss on 5 or less", "Crits on 5+ vs Grappled creatures". The dice engine doesn't
+ * apply them (the GM does); the roll dialog shows them as a reminder. Rules for attacks
+ * against the monster ("Attackers … miss on 2 or less") aren't included.
+ */
+export function ownRollRules(abilities: { name: string; text: string }[]): string[] {
+  const out: string[] = [];
+  for (const a of abilities) {
+    for (const s of a.text.split(/(?<=[.!])\s+/)) {
+      if (/\battack(?:er)?s?\s+(?:against|vs)\b|^\s*attackers\b/i.test(s)) continue;
+      if (/^\s*(?:(?:your|its|their|[A-Z][\w'’-]*s)\s+)?(?:attacks\s+)?(?:miss|crit)(?:es|s)?\s+on\s+\d/i.test(s)) out.push(`${a.name.replace(/^[•\s]+/, "")}: ${s.trim()}`);
+    }
   }
   return out;
 }
@@ -117,7 +178,17 @@ export interface MonsterRollOne {
 
 export function rollMonster(input: MonsterRollInput, rng: Rng): MonsterRollOne[] {
   const out: MonsterRollOne[] = [];
+  // d44 / d66 / d88: the leftmost die is the tens, the next the ones; with advantage "Roll 1
+  // extra, drop the lowest as usual" (GMG PDF 14, printed 26). They never miss or crit. (Not
+  // rollPlain, which would add the two dice up.)
+  const tens = input.spec.groups[0]?.tens === true;
   for (let i = 0; i < Math.max(1, input.times); i++) {
+    if (tens) {
+      const a: AttackInput = { dice: input.spec, advantage: input.advantage, canMiss: false, canCrit: false, vicious: false };
+      const r: AttackResult = resolveAttack(rollAttackDice(a, rng), a, rng);
+      out.push({ dice: r.dice, total: r.total, miss: false, crit: false, explosions: 0 });
+      continue;
+    }
     if (!input.attack) {
       const { dice, total } = rollPlain(input.spec, rng);
       out.push({ dice, total, miss: false, crit: false, explosions: 0 });

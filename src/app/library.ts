@@ -54,6 +54,12 @@ export interface ImportResult {
   exact: boolean | null;
 }
 
+/** A stored record's revision, or null if it can't be read. */
+function revisionOf(record: CharacterRecord): number | null {
+  const r = (record.character as { revision?: unknown } | null)?.revision;
+  return typeof r === "number" ? r : null;
+}
+
 export function isUnsaved(entry: Entry): boolean {
   if (entry.status !== "ok") return false;
   if (entry.checksum === null) return true;
@@ -69,6 +75,13 @@ export class CharacterLibrary {
   activeId: string | null = null;
   /** Last error writing to browser storage, shown to the player. */
   storageError: string | null = null;
+  /** Something the player should know about (e.g. a newer copy from another window was loaded). */
+  notice: string | null = null;
+  /** The revision this library last read from or wrote to storage, per character. A higher one
+   *  in storage means another window (or an old tab) changed it since. */
+  private readonly storedRevision = new Map<string, number>();
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryDelayMs = 2000;
   /** Earlier states for Undo, newest last (this session only). */
   private readonly undoStack = new Map<string, { label: string; character: Character }[]>();
 
@@ -109,19 +122,21 @@ export class CharacterLibrary {
 
   // ---- startup ----
   private async loadAll() {
+    const snapshots = await this.deps.store.listSnapshots();
     for (const record of await this.deps.store.listCharacters()) {
-      await this.loadRecord(record);
+      const already = snapshots.some((s) => s.characterId === record.id && s.reason === "before-migration" && s.schemaVersion === record.schemaVersion);
+      await this.loadRecord(record, already);
     }
     const active = await this.deps.store.getSetting(ACTIVE_KEY);
     this.activeId = active && this.entries.has(active) ? active : null;
     this.changed();
   }
 
-  private async loadRecord(record: CharacterRecord) {
+  private async loadRecord(record: CharacterRecord, migrationSnapshotTaken = false) {
     const nameOf = (raw: unknown) =>
       raw && typeof raw === "object" && typeof (raw as { name?: unknown }).name === "string" ? (raw as { name: string }).name : "Unnamed";
-    if (record.schemaVersion < CURRENT_SCHEMA_VERSION) {
-      // Keep the original before upgrading it.
+    if (record.schemaVersion < CURRENT_SCHEMA_VERSION && !migrationSnapshotTaken) {
+      // Keep the original before upgrading it (once: a record that can't migrate stays as it is).
       await this.snapshotRaw(record, "before-migration");
     }
     const result = migrateCharacter(record.character, record.schemaVersion);
@@ -131,7 +146,9 @@ export class CharacterLibrary {
     }
     const entry: Entry = { status: "ok", id: record.id, character: result.character, checksum: await checksumOf(result.character, this.deps.hash), meta: record.meta };
     this.entries.set(record.id, entry);
-    if (result.migratedFrom !== null) await this.deps.store.putCharacter(this.toRecord(entry));
+    this.storedRevision.set(record.id, result.character.revision);
+    // The upgraded copy is written by the normal autosave (which retries if storage fails).
+    if (result.migratedFrom !== null) this.scheduleWrite(record.id);
   }
 
   private toRecord(entry: Extract<Entry, { status: "ok" }>): CharacterRecord {
@@ -145,23 +162,92 @@ export class CharacterLibrary {
   }
 
   private async drain(): Promise<void> {
+    let failed = false;
     try {
       while (this.dirty.size > 0) {
         const id = this.dirty.values().next().value as string;
         this.dirty.delete(id);
-        const entry = this.entries.get(id);
-        if (entry?.status === "ok") await this.deps.store.putCharacter(this.toRecord(entry));
+        try {
+          await this.writeEntry(id);
+        } catch (e) {
+          // Keep it dirty so it's written again; stop for now and retry shortly.
+          this.dirty.add(id);
+          this.storageError = e instanceof Error ? e.message : String(e);
+          failed = true;
+          this.changed();
+          break;
+        }
       }
-      if (this.storageError) {
-        this.storageError = null;
-        this.changed();
+      if (!failed) {
+        this.retryDelayMs = 2000;
+        if (this.storageError) {
+          this.storageError = null;
+          this.changed();
+        }
       }
-    } catch (e) {
-      this.storageError = e instanceof Error ? e.message : String(e);
-      this.changed();
     } finally {
       this.draining = null;
     }
+    if (failed && !this.retryTimer) {
+      const delay = this.retryDelayMs;
+      this.retryDelayMs = Math.min(30_000, this.retryDelayMs * 2);
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = null;
+        if (this.dirty.size > 0 && !this.draining) this.draining = this.drain();
+      }, delay);
+    }
+  }
+
+  /** Writes one character, unless storage holds a newer copy from another window. */
+  private async writeEntry(id: string) {
+    const entry = this.entries.get(id);
+    if (entry?.status !== "ok") return;
+    const stored = await this.deps.store.getCharacter(id);
+    const known = this.storedRevision.get(id);
+    const storedRevision = stored ? revisionOf(stored) : null;
+    if (stored && storedRevision !== null && known !== undefined && storedRevision > known) {
+      // Never overwrite newer data: keep this window's version as a snapshot, then use the stored one.
+      await this.snapshotEntry(entry, "before-other-window");
+      const result = migrateCharacter(stored.character, stored.schemaVersion);
+      if (result.ok) {
+        this.entries.set(id, { status: "ok", id, character: result.character, checksum: await checksumOf(result.character, this.deps.hash), meta: stored.meta });
+        this.storedRevision.set(id, result.character.revision);
+        this.undoStack.delete(id);
+        this.notice = `${result.character.name} was changed in another window, so that newer copy is shown. This window's last changes were kept as a snapshot (More → Snapshots).`;
+        this.changed();
+      }
+      return;
+    }
+    await this.deps.store.putCharacter(this.toRecord(entry));
+    this.storedRevision.set(id, entry.character.revision);
+  }
+
+  /** Re-reads storage and picks up characters another window changed (call when the window regains focus). */
+  async refreshFromStore(): Promise<void> {
+    await this.flush();
+    let any = false;
+    for (const record of await this.deps.store.listCharacters()) {
+      const known = this.storedRevision.get(record.id);
+      const rev = revisionOf(record);
+      if (this.dirty.has(record.id) || rev === null) continue;
+      if (known === undefined && !this.entries.has(record.id)) {
+        await this.loadRecord(record, true);
+        any = true;
+      } else if (known !== undefined && rev > known) {
+        const result = migrateCharacter(record.character, record.schemaVersion);
+        if (!result.ok) continue;
+        this.entries.set(record.id, { status: "ok", id: record.id, character: result.character, checksum: await checksumOf(result.character, this.deps.hash), meta: record.meta });
+        this.storedRevision.set(record.id, result.character.revision);
+        this.undoStack.delete(record.id);
+        any = true;
+      }
+    }
+    if (any) this.changed();
+  }
+
+  dismissNotice() {
+    this.notice = null;
+    this.changed();
   }
 
   /** Resolves once every change so far is committed to storage. */
@@ -220,6 +306,12 @@ export class CharacterLibrary {
     if (entry) await this.snapshotEntry(entry, "before-level-up");
   }
 
+  /** Snapshot before undoing a level (DESIGN §5.3). */
+  async snapshotBeforeUndoLevel(id: string) {
+    const entry = this.entries.get(id);
+    if (entry) await this.snapshotEntry(entry, "before-undo-level");
+  }
+
   newId(): string {
     return this.deps.newId();
   }
@@ -228,13 +320,13 @@ export class CharacterLibrary {
   update(id: string, change: (draft: Character) => void, label = "Change"): void {
     const entry = this.entries.get(id);
     if (entry?.status !== "ok") return;
+    const character = edit(entry.character, this.iso(), change);
+    const parsed = CharacterSchema.safeParse(character);
+    if (!parsed.success) throw new Error(`Invalid change: ${parsed.error.issues[0]?.message ?? "unknown"}`);
     const stack = this.undoStack.get(id) ?? [];
     stack.push({ label, character: entry.character });
     if (stack.length > UNDO_STEPS) stack.shift();
     this.undoStack.set(id, stack);
-    const character = edit(entry.character, this.iso(), change);
-    const parsed = CharacterSchema.safeParse(character);
-    if (!parsed.success) throw new Error(`Invalid change: ${parsed.error.issues[0]?.message ?? "unknown"}`);
     this.entries.set(id, { ...entry, character: parsed.data, checksum: null });
     this.changed();
     this.scheduleWrite(id);
@@ -345,6 +437,7 @@ export class CharacterLibrary {
       const entry: Entry = { status: "ok", id: copyId, character, checksum: await checksumOf(character, this.deps.hash), meta: emptyMeta() };
       this.entries.set(copyId, entry);
       await this.deps.store.putCharacter(this.toRecord(entry));
+      this.storedRevision.set(copyId, character.revision);
       await this.setActive(copyId);
       return { id: copyId, exact: null };
     }
@@ -358,6 +451,7 @@ export class CharacterLibrary {
     this.entries.set(id, entry);
     this.dirty.delete(id);
     await this.deps.store.putCharacter(this.toRecord(entry));
+    this.storedRevision.set(id, parsed.character.revision);
     await this.setActive(id);
     return { id, exact: await this.verifyStored(id, parsed.checksum) };
   }
@@ -413,16 +507,23 @@ export class CharacterLibrary {
     const existing = this.entries.get(snap.characterId);
     if (existing) await this.snapshotEntry(existing, "before-restore");
     await this.flush();
+    // A restore is a new change: its revision goes past every earlier one (so a file saved in
+    // between never looks newer), and the save state stays this device's.
+    const stored = await this.deps.store.getCharacter(snap.characterId);
+    const latestRevision = Math.max(existing?.status === "ok" ? existing.character.revision : 0, stored ? (revisionOf(stored) ?? 0) : 0, result.character.revision);
+    const character: Character = { ...result.character, revision: latestRevision + 1, updatedAt: this.iso() };
     const entry: Entry = {
       status: "ok",
       id: snap.characterId,
-      character: result.character,
-      checksum: await checksumOf(result.character, this.deps.hash),
-      meta: snap.meta,
+      character,
+      checksum: await checksumOf(character, this.deps.hash),
+      meta: existing?.status === "ok" ? existing.meta : snap.meta,
     };
     this.entries.set(entry.id, entry);
     this.dirty.delete(entry.id);
+    this.undoStack.delete(entry.id);
     await this.deps.store.putCharacter(this.toRecord(entry));
+    this.storedRevision.set(entry.id, character.revision);
     await this.setActive(entry.id);
     return { ok: true, id: entry.id };
   }
@@ -436,6 +537,8 @@ export class CharacterLibrary {
     this.entries.delete(id);
     this.dirty.delete(id);
     await this.deps.store.deleteCharacter(id);
+    this.storedRevision.delete(id);
+    this.undoStack.delete(id);
     if (this.activeId === id) await this.setActive(null);
     this.changed();
   }

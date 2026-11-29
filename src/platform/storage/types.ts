@@ -8,7 +8,7 @@ export interface CharacterRecord {
   meta: SaveMeta;
 }
 
-export type SnapshotReason = "before-load" | "before-restore" | "before-migration" | "before-delete" | "before-level-up";
+export type SnapshotReason = "before-load" | "before-restore" | "before-migration" | "before-delete" | "before-level-up" | "before-undo-level" | "before-other-window";
 
 export interface SnapshotRecord {
   /** Assigned by the store. */

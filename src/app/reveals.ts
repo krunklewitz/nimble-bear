@@ -10,6 +10,9 @@ export const REVEAL_BUDGET_BYTES = 6000;
 
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
 
+/** An ability's name as shown: without the bullet some stat blocks start it with. */
+export const abilityLabel = (name: string): string => name.replace(/^[•\s]+/, "");
+
 export function buildReveals(campaign: Campaign, now: string): RevealBoard | null {
   const t = campaign.tracker;
   if (!t.active) return null;
@@ -19,7 +22,7 @@ export function buildReveals(campaign: Campaign, now: string): RevealBoard | nul
     const r = c.reveal;
     if (c.kind !== "monster" || !r) continue;
     const monster = c.monsterId ? campaign.monsters.find((m) => m.id === c.monsterId) : undefined;
-    const abilities = (monster?.abilities ?? []).filter((a) => r.abilities.includes(a.name)).map((a) => ({ name: a.name.replace(/^[•\s]+/, ""), text: a.text }));
+    const abilities = (monster?.abilities ?? []).filter((a) => r.abilities.includes(a.name)).map((a) => ({ name: abilityLabel(a.name), text: a.text }));
     creatures.push({
       id: c.id,
       name: r.name ? c.name : `Unknown creature ${++unknown}`,
@@ -32,7 +35,11 @@ export function buildReveals(campaign: Campaign, now: string): RevealBoard | nul
   return fitReveals({ v: 1, round: t.round, creatures, updatedAt: now });
 }
 
-/** Shortens ability text until the board fits the budget; past that, keeps only ability names. */
+/**
+ * Makes the board fit the budget, always. In order: shorten ability text; drop abilities from the
+ * last creatures first; shorten condition lists; shorten long names; then leave creatures off the
+ * end of the list (counted in `hidden`). Anything cut sets `trimmed`.
+ */
 export function fitReveals(board: RevealBoard, budget = REVEAL_BUDGET_BYTES): RevealBoard {
   if (bytes(board) <= budget) return board;
   for (const max of [600, 300, 150, 60, 0]) {
@@ -44,10 +51,29 @@ export function fitReveals(board: RevealBoard, budget = REVEAL_BUDGET_BYTES): Re
     if (bytes(cut) <= budget) return cut;
   }
   // Still too big (a very long list): drop abilities from the last creatures first.
-  const out: RevealBoard = { ...board, trimmed: true, creatures: board.creatures.map((c) => ({ ...c, abilities: c.abilities?.map((a) => ({ name: a.name, text: "" })) })) };
-  for (let i = out.creatures.length - 1; i >= 0 && bytes(out) > budget; i--) {
+  const out: RevealBoard = { ...board, trimmed: true, creatures: board.creatures.map((c) => ({ ...c, ...(c.abilities ? { abilities: c.abilities.map((a) => ({ name: a.name, text: "" })) } : {}) })) };
+  const fits = () => bytes(out) <= budget;
+  for (let i = out.creatures.length - 1; i >= 0 && !fits(); i--) {
     const c = out.creatures[i];
     if (c) delete c.abilities;
+  }
+  // Conditions: at most 3 each, then none (from the end).
+  for (const keep of [3, 0]) {
+    for (let i = out.creatures.length - 1; i >= 0 && !fits(); i--) {
+      const c = out.creatures[i];
+      if (c?.conditions && c.conditions.length > keep) c.conditions = keep ? [...c.conditions.slice(0, keep), "…"] : [];
+    }
+  }
+  for (let i = out.creatures.length - 1; i >= 0 && !fits(); i--) {
+    const c = out.creatures[i];
+    if (c && c.name.length > 30) c.name = `${c.name.slice(0, 29).trimEnd()}…`;
+  }
+  // Last resort: leave creatures off the end of the list.
+  let hidden = 0;
+  while (out.creatures.length > 0 && !fits()) {
+    out.creatures.pop();
+    hidden += 1;
+    out.hidden = hidden;
   }
   return out;
 }

@@ -141,5 +141,7 @@ export interface RevealBoard {
   }[];
   /** Ability text was shortened to fit Owlbear's room storage. */
   trimmed?: boolean | undefined;
+  /** Creatures left off the end of the list to fit Owlbear's room storage. */
+  hidden?: number | undefined;
   updatedAt: string;
 }

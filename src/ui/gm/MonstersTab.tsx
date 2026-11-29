@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import { readFileText } from "../../platform/files";
 import type { Armor, Monster } from "../../rules/persistence/campaign";
+import { ownRollRules } from "../../rules/monsterRolls";
 import { AbilityText } from "./MonsterRoll";
+import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
 
 export const ARMOR_LABEL: Record<Armor, string> = { none: "", medium: "Medium Armor", heavy: "Heavy Armor" };
@@ -26,7 +28,7 @@ export function MonsterDetails({ m, who }: { m: Monster; who?: string }) {
       {m.abilities.map((a, i) => (
         <p key={i} className="small">
           {a.name && <strong>{a.name}{/[.!?:]$/.test(a.name) ? " " : ". "}</strong>}
-          <AbilityText text={a.text} who={who ?? m.name} ability={a.name} minion={m.minion} />
+          <AbilityText text={a.text} who={who ?? m.name} ability={a.name} minion={m.minion} rules={ownRollRules(m.abilities)} />
         </p>
       ))}
       {m.lastStandHpPerHero !== undefined && <p className="small">Last Stand: regains {m.lastStandHpPerHero} HP per hero.</p>}
@@ -121,6 +123,7 @@ const PAGE = 60;
 
 export function MonstersTab() {
   const book = useCampaign();
+  const ask = useConfirm();
   const monsters = book.get().monsters;
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
   const [message, setMessage] = useState("");
@@ -359,11 +362,14 @@ export function MonstersTab() {
                   className="mini"
                   onClick={() => {
                     const used = book.get().encounters.filter((e) => e.monsters.some((x) => x.monsterId === m.id)).length;
-                    if (window.confirm(used ? `${m.name} is in ${used} encounter(s); it will be removed from them too. Delete?` : `Delete ${m.name}?`))
-                      void book.update(`Delete ${m.name}`, (c) => {
-                        c.monsters = c.monsters.filter((x) => x.id !== m.id);
-                        for (const e of c.encounters) e.monsters = e.monsters.filter((x) => x.monsterId !== m.id);
-                      });
+                    void ask(used ? `${m.name} is in ${used} encounter(s); it will be removed from them too. Delete?` : `Delete ${m.name}?`, { yes: "Delete" }).then(
+                      (ok) =>
+                        ok &&
+                        void book.update(`Delete ${m.name}`, (c) => {
+                          c.monsters = c.monsters.filter((x) => x.id !== m.id);
+                          for (const e of c.encounters) e.monsters = e.monsters.filter((x) => x.monsterId !== m.id);
+                        }),
+                    );
                   }}
                 >
                   Delete

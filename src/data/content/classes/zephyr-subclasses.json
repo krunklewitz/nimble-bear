@@ -47,8 +47,8 @@
             ]
           }
         ],
-        "automation": "manual",
-        "manualNote": "Momentum is no longer lost when you take damage: don’t clear it when you are hit (the sheet still clears it on damage). To use the free option, mark 1 Wound and add 10 Momentum by hand.",
+        "automation": "partial",
+        "manualNote": "The sheet keeps your Momentum when you take damage. To use the free option, mark 1 Wound and add 10 Momentum by hand.",
         "modifies": [
           "feature.zephyr.momentum"
         ],

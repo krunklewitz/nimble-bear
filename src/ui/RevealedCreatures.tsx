@@ -1,4 +1,6 @@
 // The players' view of the fight: only the creatures, and the details, the GM chose to show.
+// The board comes from room metadata (any player can write it), already checked by the platform
+// (src/platform/validate.ts), so lists here are always lists.
 import { useEffect, useState } from "react";
 import type { RevealBoard } from "../platform/types";
 import { usePlatform } from "./PlatformContext";
@@ -31,7 +33,11 @@ export function RevealedCreatures() {
             </li>
           ))}
         </ul>
-        {board.trimmed && <p className="small">Some ability text was shortened to fit Owlbear's room storage.</p>}
+        {board.trimmed && (
+          <p className="small">
+            Some details were shortened to fit Owlbear's room storage{board.hidden ? `, and ${board.hidden} more creature${board.hidden === 1 ? " isn't" : "s aren't"} listed` : ""}.
+          </p>
+        )}
       </details>
     </section>
   );

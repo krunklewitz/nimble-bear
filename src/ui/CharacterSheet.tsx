@@ -27,9 +27,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "more", label: "More" },
 ];
 const TAB_KEY = "nimble-bear:sheet-tab";
-const loadTab = (): Tab => {
+// Remembered per hero, so a new hero opens on Combat.
+const loadTab = (id: string): Tab => {
   try {
-    const t = localStorage.getItem(TAB_KEY);
+    const t = localStorage.getItem(`${TAB_KEY}:${id}`);
     return TABS.some((x) => x.id === t) ? (t as Tab) : "combat";
   } catch {
     return "combat";
@@ -47,7 +48,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
   const { library } = useLibrary();
   const { platform } = usePlatform();
   const content = getContent();
-  const [tab, setTabState] = useState<Tab>(loadTab);
+  const [tab, setTabState] = useState<Tab>(() => loadTab(id));
   const [roll, setRoll] = useState<RollTarget | null>(null);
   const [panel, setPanel] = useState<"none" | "hp" | "wounds" | "save" | "ended" | "delete">("none");
   const [message, setMessage] = useState("");
@@ -55,10 +56,17 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
   const character = entry?.status === "ok" ? entry.character : null;
   const sheet = character ? derive(content, character) : null;
 
-  // Share this hero with the GM (party summary), a moment after each change.
+  // Share this hero with the GM (party summary), a moment after each change. Withdrawn when the
+  // hero is gone (deleted) and when the player leaves the sheet.
   const sent = useRef("");
   useEffect(() => {
-    if (!character || !sheet) return;
+    if (!character || !sheet) {
+      if (sent.current) {
+        sent.current = "";
+        void platform.publishHero(null).catch(() => undefined);
+      }
+      return;
+    }
     const summary = heroSummary(content, character, sheet, new Date().toISOString());
     const key = summaryKey(summary);
     if (key === sent.current) return;
@@ -68,11 +76,19 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
     }, 400);
     return () => clearTimeout(t);
   }, [character, sheet, content, platform]);
+  useEffect(
+    () => () => {
+      // Leaving the sheet (or a remount): withdraw, and let the next mount send it again.
+      sent.current = "";
+      void platform.publishHero(null).catch(() => undefined);
+    },
+    [platform],
+  );
 
   const setTab = (t: Tab) => {
     setTabState(t);
     try {
-      localStorage.setItem(TAB_KEY, t);
+      localStorage.setItem(`${TAB_KEY}:${id}`, t);
     } catch {
       /* per-device convenience */
     }
@@ -247,7 +263,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
       <div className="tab-body">
         {tab === "combat" && <CombatTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
         {tab === "character" && <CharacterTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
-        {tab === "gear" && <GearTab sheet={sheet} character={character} update={update} />}
+        {tab === "gear" && <GearTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
         {tab === "more" && (
           <MoreTab
             sheet={sheet}
@@ -260,8 +276,10 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
               try {
                 await copyText(await library.fileText(id));
                 setMessage("Copied the character file as text. This doesn't replace saving a file.");
+                void platform.notify("Copied the character file as text. This doesn't replace saving a file.").catch(() => undefined);
               } catch {
                 setMessage("Couldn't copy to the clipboard.");
+                void platform.notify("Couldn't copy to the clipboard. Use Save file instead.", "WARNING").catch(() => undefined);
               }
             }}
             onDelete={() => setPanel("delete")}

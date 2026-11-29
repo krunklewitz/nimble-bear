@@ -268,12 +268,13 @@
         "name": "Hand of Fate",
         "text": "Gain 1 additional Futuresight Die each encounter, and increment your Futuresight Dice one step. You may use multiple Futuresight Dice to modify the same roll.",
         "effects": [
+          { "type": "setVar", "var": "futuresightDice", "value": "var.futuresightDice+1" },
           {
             "type": "text"
           }
         ],
-        "automation": "manual",
-        "manualNote": "Add 1 more Futuresight Die each encounter and use one die size larger (d4 → d6); the sheet still shows the base number and size.",
+        "automation": "partial",
+        "manualNote": "The extra Futuresight Die is counted on the sheet. Use one die size larger (d4 → d6) by hand.",
         "modifies": [
           "feature.hexbinder.soothsayer",
           "feature.hexbinder.sight.soothsayer-savant"

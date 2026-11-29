@@ -169,6 +169,21 @@
           ]
         },
         {
+          "type": "setVar",
+          "var": "spiritDice",
+          "value": "1d8"
+        },
+        {
+          "type": "setVar",
+          "var": "spiritHigh",
+          "value": "0"
+        },
+        {
+          "type": "setVar",
+          "var": "mendDice",
+          "value": "WIL"
+        },
+        {
           "type": "grant",
           "action": {
             "id": "action.shepherd.spirit-harm",
@@ -178,7 +193,7 @@
             "reach": "4",
             "roll": {
               "kind": "damage",
-              "dice": "1d8+STR",
+              "dice": "var.spiritDice+STR+var.spiritHigh",
               "damageType": "radiant",
               "ignoresArmor": true
             },
@@ -196,7 +211,7 @@
             "reach": "4",
             "roll": {
               "kind": "heal",
-              "dice": "WIL d20"
+              "dice": "var.mendDice d20"
             },
             "text": "Mend. 1 Action: (WIL/Safe Rest) It restores WIL d20 HP to a Dying creature.",
             "creature": "companion",
@@ -224,7 +239,7 @@
         }
       ],
       "automation": "partial",
-      "manualNote": "Harm and Mend come from the Lifebinding Spirit cantrip (Shepherd3.0.pdf PDF 4, printed 7). Add the cantrip's High Levels bonus (+STR damage every 5 levels) to Harm by hand. Mend only targets a Dying creature.",
+      "manualNote": "Mend only targets a Dying creature. Harm’s High Levels bonus (+STR damage every 5 levels) is added automatically.",
       "source": {
         "file": "Shepherd3.0.pdf",
         "version": "3.0",
@@ -478,11 +493,16 @@
       "text": "Your cantrips grow stronger.",
       "effects": [
         {
+          "type": "setVar",
+          "var": "spiritHigh",
+          "value": "STR"
+        },
+        {
           "type": "text"
         }
       ],
       "automation": "partial",
-      "manualNote": "Each cantrip’s High Levels line says what improves (Lifebinding Spirit: +STR damage every 5 levels); apply it by hand.",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically (Lifebinding Spirit’s Harm: +STR every 5 levels). Other improvements (Range, Reach, healing, extra dice to choose) apply by hand.",
       "source": {
         "file": "Shepherd3.0.pdf",
         "version": "3.0",
@@ -714,11 +734,16 @@
       "text": "Your cantrips grow stronger.",
       "effects": [
         {
+          "type": "setVar",
+          "var": "spiritHigh",
+          "value": "2*STR"
+        },
+        {
           "type": "text"
         }
       ],
       "automation": "partial",
-      "manualNote": "Each cantrip’s High Levels line says what improves (Lifebinding Spirit: +STR damage every 5 levels); apply it by hand.",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically (Lifebinding Spirit’s Harm: +STR every 5 levels). Other improvements (Range, Reach, healing, extra dice to choose) apply by hand.",
       "source": {
         "file": "Shepherd3.0.pdf",
         "version": "3.0",
@@ -928,11 +953,16 @@
       "text": "Your cantrips grow stronger.",
       "effects": [
         {
+          "type": "setVar",
+          "var": "spiritHigh",
+          "value": "3*STR"
+        },
+        {
           "type": "text"
         }
       ],
       "automation": "partial",
-      "manualNote": "Each cantrip’s High Levels line says what improves (Lifebinding Spirit: +STR damage every 5 levels); apply it by hand.",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically (Lifebinding Spirit’s Harm: +STR every 5 levels). Other improvements (Range, Reach, healing, extra dice to choose) apply by hand.",
       "source": {
         "file": "Shepherd3.0.pdf",
         "version": "3.0",
@@ -1119,11 +1149,21 @@
           }
         },
         {
+          "type": "setVar",
+          "var": "spiritDice",
+          "value": "2d8"
+        },
+        {
+          "type": "setVar",
+          "var": "mendDice",
+          "value": "2*WIL"
+        },
+        {
           "type": "text"
         }
       ],
       "automation": "partial",
-      "manualNote": "Your Lifebinding Spirit rolls twice as many dice; double the dice of its Harm and Mend rolls by hand (the sheet doesn’t change them).",
+      "manualNote": "The doubled dice are applied to Harm (2d8) and Mend (2×WIL d20) automatically.",
       "modifies": [
         "action.shepherd.spirit-harm",
         "action.shepherd.spirit-mend"
@@ -1142,11 +1182,16 @@
       "text": "Your cantrips grow stronger.",
       "effects": [
         {
+          "type": "setVar",
+          "var": "spiritHigh",
+          "value": "4*STR"
+        },
+        {
           "type": "text"
         }
       ],
       "automation": "partial",
-      "manualNote": "Each cantrip’s High Levels line says what improves (Lifebinding Spirit: +STR damage every 5 levels); apply it by hand.",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically (Lifebinding Spirit’s Harm: +STR every 5 levels). Other improvements (Range, Reach, healing, extra dice to choose) apply by hand.",
       "source": {
         "file": "Shepherd3.0.pdf",
         "version": "3.0",

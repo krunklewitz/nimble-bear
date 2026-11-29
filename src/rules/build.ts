@@ -111,10 +111,10 @@ export function validateCreation(content: Content, input: CreationInput): Proble
   for (const m of checkStartingSkills(content, input.skillPoints)) problems.push({ step: "skills", message: m });
   // Unanswered ancestry/background choices (free text and options alike).
   for (const { choice } of choicesIn(ancestry?.features ?? [])) {
-    if ((input.ancestryChoices[choice.id] ?? []).length < choice.count && choice.from.kind !== "save") problems.push({ step: "ancestry", message: `Answer: ${choice.prompt}` });
+    if ((input.ancestryChoices[choice.id] ?? []).length < choice.count && choice.from.kind !== "save") problems.push({ step: "ancestry", message: choice.prompt });
   }
   for (const { choice } of choicesIn(background?.features ?? [])) {
-    if ((input.backgroundChoices[choice.id] ?? []).length < choice.count) problems.push({ step: "background", message: `Answer: ${choice.prompt}` });
+    if ((input.backgroundChoices[choice.id] ?? []).length < choice.count) problems.push({ step: "background", message: choice.prompt });
   }
   const int = input.assign.INT ?? 0;
   if (input.languages.length > Math.max(0, int)) problems.push({ step: "languages", message: `You can learn ${Math.max(0, int)} extra language${int === 1 ? "" : "s"}.` });
@@ -186,8 +186,12 @@ export function validateLevelUp(content: Content, c: Character, plan: LevelUpPla
   for (const { choice } of levelChoices(content, c, plan, input.choices)) {
     const picked = input.choices[choice.id] ?? [];
     if (choice.from.kind === "stat" && new Set(picked).size !== picked.length) problems.push(`Choose different stats for ${choice.prompt}`);
-    if (picked.length !== choice.count) problems.push(`Answer: ${choice.prompt}`);
+    if (picked.length !== choice.count) problems.push(choice.prompt);
     if (choice.from.kind === "stat" && picked.some((p) => !(choice.from as { stats: string[] }).stats.includes(p))) problems.push(`Invalid choice for ${choice.prompt}`);
+    // Every pick must still be on offer with the other choices made (e.g. a spell from a school a
+    // later subclass pick replaced, Shepherd 3.0 PDF 7).
+    const offered = after.choices.find((pc) => pc.choice.id === choice.id);
+    if (choice.from.kind !== "text" && choice.from.kind !== "stat" && offered && offered.options.length > 0 && picked.some((p) => !offered.options.some((o) => o.id === p))) problems.push(`Pick again: ${choice.prompt} (an earlier pick isn't available any more)`);
   }
   return problems;
 }
@@ -211,7 +215,12 @@ export function applyLevelUp(content: Content, draft: Character, plan: LevelUpPl
   draft.build.levels.push(record);
   const after = derive(content, draft);
   draft.play.hp = after.hp.max;
-  for (const r of after.resources) if (draft.play.resources[r.def.id] === undefined) draft.play.resources[r.def.id] = { current: r.def.startsEmpty ? 0 : r.max };
+  for (const r of after.resources) {
+    const cur = draft.play.resources[r.def.id];
+    if (cur === undefined) draft.play.resources[r.def.id] = { current: r.def.startsEmpty ? 0 : r.max };
+    // A Safe Rest refills what it refills (mana, most class resources), so a bigger pool starts full.
+    else if (r.def.recover.some((x) => x.on === "safeRest" && x.amount === "all")) draft.play.resources[r.def.id] = { current: Math.max(cur.current, r.max) };
+  }
 }
 
 /** Removes the latest level (Undo last level-up). Never removes level 1. */
@@ -220,5 +229,9 @@ export function undoLastLevel(content: Content, draft: Character): boolean {
   draft.build.levels.pop();
   const after = derive(content, draft);
   draft.play.hp = Math.min(draft.play.hp, after.hp.max);
+  for (const r of after.resources) {
+    const cur = draft.play.resources[r.def.id];
+    if (cur && !r.def.uncapped) draft.play.resources[r.def.id] = { current: Math.min(cur.current, r.max) };
+  }
   return true;
 }

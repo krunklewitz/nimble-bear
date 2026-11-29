@@ -1,4 +1,5 @@
 import { STAT_IDS } from "../../data/schema";
+import { getContent } from "../../data/content";
 import { ChoicePicker, SourceTag, signed } from "../common";
 import type { TabProps } from "./shared";
 
@@ -103,7 +104,7 @@ export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
       })}
 
       <p className="small">
-        Languages: {sheet.languages.join(", ")}
+        Languages: {sheet.languages.map((l) => getContent().core.languages.find((x) => x.id === l)?.name ?? l).join(", ")}
         {character.build.languages.length < sheet.extraLanguageSlots ? ` · you can learn ${sheet.extraLanguageSlots - character.build.languages.length} more` : ""}
       </p>
     </div>

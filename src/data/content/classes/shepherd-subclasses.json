@@ -116,12 +116,23 @@
         "text": "Your Lifebinding Spirit and Withering Touch crit on 1 as well.",
         "effects": [
           {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.malice.deathbringers-touch",
+              "label": "Deathbringer’s Touch: crits on 1",
+              "on": "attack",
+              "change": "critRange",
+              "value": "1",
+              "action": ["action.shepherd.spirit-harm", "spell.necrotic.withering-touch"],
+              "mode": "auto"
+            }
+          },
+          {
             "type": "text"
           }
         ],
-        "automation": "manual",
-        "manualNote": "A roll of 1 on your Lifebinding Spirit’s attacks or on Withering Touch also counts as a crit; apply by hand.",
-        "modifies": [
+        "automation": "full",
+                "modifies": [
           "action.shepherd.spirit-harm",
           "spell.necrotic.withering-touch"
         ],
@@ -138,6 +149,7 @@
         "name": "Conduit of Death",
         "text": "Your Veilwalker’s Blessing ability recharges when you roll Initiative.",
         "effects": [
+          { "type": "resourceChange", "resource": "resource.shepherd.veilwalkers-blessing", "addRecover": [{ "on": "initiative", "amount": "all" }] },
           {
             "type": "hook",
             "on": "initiative",
@@ -145,7 +157,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "When you roll Initiative, restore your Veilwalker’s Blessing use by hand.",
+        "manualNote": "Veilwalker’s Blessing comes back when you roll Initiative (on the sheet).",
         "modifies": [
           "action.shepherd.malice.veilwalkers-blessing"
         ],
@@ -403,11 +415,25 @@
         "text": "You may have your healing spells grant temp HP instead. (1/encounter) You can use Mend without spending a charge.",
         "effects": [
           {
+            "type": "grant",
+            "action": {
+              "id": "action.shepherd.protection.free-mend",
+              "name": "Mend (Shield of Light, free)",
+              "kind": "ability",
+              "actions": 1,
+              "reach": "4",
+              "roll": { "kind": "heal", "dice": "var.mendDice d20" },
+              "limit": { "uses": "1", "per": "encounter" },
+              "text": "(1/encounter) Use Mend without spending a charge. It restores WIL d20 HP to a Dying creature.",
+              "creature": "companion"
+            }
+          },
+          {
             "type": "text"
           }
         ],
-        "automation": "manual",
-        "manualNote": "Your healing spells may give temp HP instead of healing. Once per encounter, use Mend without spending a Mend use (don’t tick it off).",
+        "automation": "partial",
+        "manualNote": "Your healing spells may give temp HP instead of healing (by hand). The free Mend is its own button, 1/encounter.",
         "modifies": [
           "action.shepherd.spirit-mend"
         ],

@@ -150,6 +150,12 @@ export const RollOptionDef = z
     limit: Limit.optional(),
     /** setPrimary: usable when the attack hits (default) or when it misses (Feinting Attack). */
     primaryOn: z.enum(["hit", "miss"]).optional(),
+    /** Only for these actions/spells (e.g. Hex). */
+    action: z.union([Id, z.array(Id)]).optional(),
+    /** A toggle the player picks on a hit that applies by itself on a crit (Hex: "On crit: do both"). */
+    autoOnCrit: z.boolean().optional(),
+    /** Applies only when this set-the-Primary-Die option was used on the roll (Tenacious Fighter's damage). */
+    onlyWith: Id.optional(),
   })
   .strict();
 
@@ -165,8 +171,9 @@ type EffectT =
   | { type: "replace"; features: string[]; with?: string[] | undefined }
   | { type: "replacePool"; from: string; to: string; except?: string[] | undefined }
   | { type: "grantOptions"; pool: string; ids: string[] }
-  | { type: "resourceChange"; resource: string; removeLose?: z.infer<typeof Trigger>[] | undefined }
-  | { type: "proficiency"; armor?: string[] | undefined; shields?: boolean | undefined; weapons?: string[] | undefined; languages?: string[] | undefined; unarmedCrit?: boolean | undefined }
+  | { type: "resourceChange"; resource: string; removeLose?: z.infer<typeof Trigger>[] | undefined; addRecover?: { on: z.infer<typeof Trigger>; amount: string }[] | undefined }
+  | { type: "limitChange"; target: string; uses: string }
+  | { type: "proficiency"; armor?: string[] | undefined; shields?: boolean | undefined; weapons?: string[] | undefined; languages?: string[] | undefined; languagesNeedInt?: boolean | undefined; unarmedCrit?: boolean | undefined }
   | { type: "hook"; on: z.infer<typeof Trigger>; text: string; handler?: string | undefined }
   | { type: "handler"; name: string }
   | { type: "text" };
@@ -198,7 +205,15 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
     /** Options a feature grants outright ("You know the Withered and Frenzied Afflictions"); they're then hidden from later picks. */
     z.object({ type: z.literal("grantOptions"), pool: Id, ids: z.array(Id).min(1) }).strict(),
     /** Changes another feature's resource, e.g. Way of Pain: "Damage no longer causes you to lose Momentum". */
-    z.object({ type: z.literal("resourceChange"), resource: Id, removeLose: z.array(Trigger).optional() }).strict(),
+    z.object({
+      type: z.literal("resourceChange"),
+      resource: Id,
+      removeLose: z.array(Trigger).optional(),
+      /** Extra ways to regain it (Reactive Force: +1 Burst when you gain a Wound). */
+      addRecover: z.array(z.object({ on: Trigger, amount: z.union([z.literal("all"), Formula]) }).strict()).optional(),
+    }).strict(),
+    /** Changes another action's or roll option's uses (Volatile Toxins: Noxious Cloud 2/encounter). */
+    z.object({ type: z.literal("limitChange"), target: Id, uses: Formula }).strict(),
     z
       .object({
         type: z.literal("proficiency"),
@@ -206,6 +221,8 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
         shields: z.boolean().optional(),
         weapons: z.array(z.string()).optional(),
         languages: z.array(Id).optional(),
+        /** The languages apply only if INT isn't negative (ancestries, Core 3.2 PDF 12–14). */
+        languagesNeedInt: z.boolean().optional(),
         unarmedCrit: z.boolean().optional(),
       })
       .strict(),
@@ -344,6 +361,8 @@ export const SpellDef = z
     upcast: z.string().optional(),
     highLevels: z.string().optional(),
     limit: Limit.optional(),
+    /** Your own Hit Dice the spell spends (Life Bloom). */
+    hitDiceCost: z.number().int().min(1).optional(),
     source: SourceRef,
   })
   .strict();

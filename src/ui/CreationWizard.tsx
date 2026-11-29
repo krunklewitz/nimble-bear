@@ -364,6 +364,12 @@ function SkillsStep({ input, set }: StepProps) {
       }
     }
   }
+  let derived: Map<string, number> | null = null;
+  try {
+    derived = new Map(derive(content, createCharacter(content, input, "preview", new Date().toISOString())).skills.map((sk) => [sk.id, sk.total]));
+  } catch {
+    derived = null;
+  }
   const change = (id: string, d: number) => {
     const v = (input.skillPoints[id] ?? 0) + d;
     if (v < 0 || (d > 0 && left <= 0)) return;
@@ -378,7 +384,7 @@ function SkillsStep({ input, set }: StepProps) {
         <tbody>
           {content.core.skills.map((sk) => {
             const pts = input.skillPoints[sk.id] ?? 0;
-            const totalSkill = (input.assign[sk.stat] ?? 0) + pts + (ancestryMods.get(sk.id) ?? 0);
+            const totalSkill = derived?.get(sk.id) ?? (input.assign[sk.stat] ?? 0) + pts + (ancestryMods.get(sk.id) ?? 0);
             return (
               <tr key={sk.id}>
                 <th scope="row">
@@ -409,15 +415,19 @@ function LanguagesStep({ input, set }: StepProps) {
   const content = getContent();
   const slots = Math.max(0, input.assign.INT ?? 0);
   const fromAncestry = new Set<string>();
-  for (const f of content.ancestries.get(input.ancestryId)?.features ?? []) for (const e of f.effects) if (e.type === "proficiency") for (const l of e.languages ?? []) fromAncestry.add(l);
+  for (const f of content.ancestries.get(input.ancestryId)?.features ?? []) for (const e of f.effects) if (e.type === "proficiency" && (!e.languagesNeedInt || (input.assign.INT ?? 0) >= 0)) for (const l of e.languages ?? []) fromAncestry.add(l);
+  // Languages the class gives later (e.g. The Cheat's Thieves' Cant) would waste a pick.
+  const fromClass = new Map<string, number>();
+  const cls = content.classes.get(input.classId);
+  for (const [lvl, ids] of Object.entries(cls?.levels ?? {})) for (const fid of ids) for (const e of cls?.features.find((f) => f.id === fid)?.effects ?? []) if (e.type === "proficiency") for (const l of e.languages ?? []) if (!fromClass.has(l)) fromClass.set(l, Number(lvl));
   return (
     <div>
       <p className="small">
-        Everyone speaks Common. Each point of INT grants another language (Core Rules p.20). You can pick <strong>{slots}</strong>.
-        {fromAncestry.size > 0 && ` Your ancestry already gives: ${[...fromAncestry].map((l) => content.core.languages.find((x) => x.id === l)?.name ?? l).join(", ")} (if your INT isn't negative).`}
+        Everyone speaks Common. Each point of INT grants another language (Core Rules p.21). You can pick <strong>{slots}</strong>.
+        {fromAncestry.size > 0 && ` Your ancestry already gives: ${[...fromAncestry].map((l) => content.core.languages.find((x) => x.id === l)?.name ?? l).join(", ")}.`}
       </p>
       {content.core.languages
-        .filter((l) => l.id !== "common")
+        .filter((l) => l.id !== "common" && !fromAncestry.has(l.id))
         .map((l) => {
           const on = input.languages.includes(l.id);
           return (
@@ -430,6 +440,7 @@ function LanguagesStep({ input, set }: StepProps) {
               />
               <span>
                 <strong>{l.name}</strong> <span className="small">{l.spokenBy}</span>
+                {fromClass.has(l.id) && <span className="small"> · your class gives this at level {fromClass.get(l.id)}</span>}
               </span>
             </label>
           );

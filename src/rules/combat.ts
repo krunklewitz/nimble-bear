@@ -27,7 +27,7 @@ export interface CombatFeature {
 }
 
 /** Effects that just hand over abilities (and the resource they spend), with no rule of their own. */
-const WRAPPER_EFFECTS = new Set<Effect["type"]>(["spells", "grant", "resource", "text"]);
+const WRAPPER_EFFECTS = new Set<Effect["type"]>(["spells", "grant", "resource", "text", "setVar"]);
 
 const COMBAT_TEXT = /\b(attacks?|attacking|damage|crits?|Initiative|Defend(ing)?|Interpose|actions?|reactions?|encounters?|combat|round|turn|Dying|Wounds?|Defense|advantage|disadvantage|Reach|Range|Momentum|Burst)\b/i;
 const COMBAT_TARGETS = /^(defense|initiative|speed|damage\.|var\.|maxWounds|saveDc)/;
@@ -93,7 +93,9 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
     const how: string[] = [];
     for (const o of options) {
       const situation = typeof o.when === "object" ? o.when.situation : "";
-      if (o.change === "addDice" && /\bcrit/i.test(situation)) how.push(`${o.label}: added automatically when you crit`);
+      if ((o.change === "addDice" || o.change === "add") && /\bcrit/i.test(situation)) how.push(`${o.label}: added automatically when you crit`);
+      else if (o.autoOnCrit) how.push(`${o.label}: switch on in the roll window on a hit; added automatically on a crit`);
+      else if (o.change === "critRange") how.push(`${o.label}: applied automatically`);
       else if (o.mode === "auto" && !o.when) how.push(`${o.label}: applied automatically`);
       else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary"].includes(o.change)) how.push(`${o.label}: switch on in the roll window${situation ? ` (${situation})` : ""}`);
       else how.push(`${o.label}: apply by hand`);
@@ -127,4 +129,19 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
     return (f.def.modifies ?? []).some((t) => isShown(t, path));
   };
   return out.filter((x) => !movesUnder(x.feature, new Set([x.feature.def.id])));
+}
+
+/**
+ * Extra flat damage for a spell roll: a cantrip's "High Levels" line ("+N damage every 5th level",
+ * "+STR damage every 5 levels", Core 3.2 PDF 24–26, Shepherd 3.0 PDF 4) and a plain "+N damage"
+ * upcast per extra mana (Core p.47). Choices ("… OR …") and other wordings are left by hand.
+ */
+export function spellDamageBonus(spell: { highLevels?: string | undefined; upcast?: string | undefined }, level: number, extraMana: number, scope: Record<string, number>): number {
+  const value = (v: string) => (/^\d+$/.test(v) ? Number(v) : (scope[v] ?? 0));
+  let bonus = 0;
+  const high = spell.highLevels?.match(/^\+(\d+|[A-Z]{3}) damage every 5(?:th)? levels?\.$/);
+  if (high?.[1]) bonus += value(high[1]) * Math.floor(level / 5);
+  const up = spell.upcast?.match(/^\+(\d+|[A-Z]{3}) damage(?:\.$| and )/);
+  if (up?.[1] && !/\bOR\b/.test(spell.upcast ?? "")) bonus += value(up[1]) * extraMana;
+  return bonus;
 }

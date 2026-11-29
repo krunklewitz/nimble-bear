@@ -5,20 +5,20 @@
 // layer), player.getSelection/select/onChange (Player.selection), scene.items.getItemBounds,
 // viewport.animateToBounds, player.setMetadata/getMetadata, party.getPlayers/onChange
 // (Player.metadata). Metadata keys are prefixed with our id (docs: Metadata best practices).
+//
+// Player and room metadata can be written by any player in the room, so everything read from it
+// (and every broadcast) goes through the checks in validate.ts: bad entries and fields are dropped.
 import OBR, { isImage, type Item, type Player, type Theme } from "@owlbear-rodeo/sdk";
 import { createDicePlusTray } from "./dicePlus";
-import type { AppTheme, HeroSummary, NotifyVariant, PartyMember, Platform, RevealBoard, Role, RollMessage, TokenInfo } from "./types";
+import type { AppTheme, NotifyVariant, PartyMember, Platform, Role, RollMessage, TokenInfo } from "./types";
+import { parseHeroSummary, parseRevealBoard, parseRollMessage } from "./validate";
 
 /** Room metadata key for what the GM has revealed (docs: room metadata, under 16 kB in total). */
 export const REVEALS_KEY = "com.krunklewitz.nimble-bear/reveals";
-const isBoard = (d: unknown): d is RevealBoard => typeof d === "object" && d !== null && (d as RevealBoard).v === 1 && Array.isArray((d as RevealBoard).creatures);
 
 /** Player metadata key for the hero this player has open. */
 export const HERO_KEY = "com.krunklewitz.nimble-bear/hero";
 const TOKEN_LAYERS = new Set(["CHARACTER", "MOUNT", "PROP"]);
-
-const isHeroSummary = (d: unknown): d is HeroSummary =>
-  typeof d === "object" && d !== null && (d as HeroSummary).v === 1 && typeof (d as HeroSummary).characterId === "string" && typeof (d as HeroSummary).name === "string";
 
 function tokenOf(item: Item): TokenInfo {
   const label = isImage(item) ? item.text.plainText.trim() : "";
@@ -27,8 +27,7 @@ function tokenOf(item: Item): TokenInfo {
 const isToken = (item: Item) => isImage(item) && TOKEN_LAYERS.has(item.layer);
 
 function member(p: Player, self: boolean): PartyMember {
-  const hero = p.metadata[HERO_KEY];
-  return { playerId: p.id, playerName: p.name, role: p.role, self, hero: isHeroSummary(hero) ? hero : undefined };
+  return { playerId: p.id, playerName: p.name, role: p.role, self, hero: parseHeroSummary(p.metadata[HERO_KEY]) };
 }
 
 /** Runs an Owlbear call that needs an open scene; without one, gives the fallback. */
@@ -42,9 +41,6 @@ async function withScene<T>(fallback: T, fn: () => Promise<T>): Promise<T> {
 
 /** Broadcast channel for rolls (docs: OBR.broadcast, 16 KB limit, destination REMOTE). */
 export const ROLL_CHANNEL = "com.krunklewitz.nimble-bear/roll";
-
-const isRollMessage = (d: unknown): d is RollMessage =>
-  typeof d === "object" && d !== null && (d as RollMessage).v === 1 && typeof (d as RollMessage).label === "string" && Array.isArray((d as RollMessage).detail);
 
 function toAppTheme(theme: Theme): AppTheme {
   return {
@@ -87,34 +83,51 @@ export function createOwlbearPlatform(): Platform {
     },
     sendRoll: async (message: RollMessage) => {
       if (message.privacy === "self") return;
+      // A broadcast reaches every client (it can't target one player), so the GM's own GM-only
+      // rolls (with the monster's real name) are never sent at all. A player's GM-only roll still
+      // has to be broadcast for the GM to see it; other players' copies of the app ignore it.
+      if (message.privacy === "gm" && (role = await OBR.player.getRole()) === "GM") return;
       await OBR.broadcast.sendMessage(ROLL_CHANNEL, message, { destination: "REMOTE" });
     },
     onRoll: (callback) =>
       OBR.broadcast.onMessage(ROLL_CHANNEL, (event) => {
-        if (!isRollMessage(event.data)) return;
+        const m = parseRollMessage(event.data);
+        if (!m) return;
         // GM-only rolls reach every client (broadcast can't target one player); non-GMs ignore them.
-        if (event.data.privacy === "gm" && role !== "GM") return;
-        if (event.data.privacy === "self") return;
-        callback(event.data);
+        if (m.privacy === "gm" && role !== "GM") return;
+        if (m.privacy === "self") return;
+        callback(m);
       }),
 
     onSceneReady: (callback) => {
-      void OBR.scene.isReady().then(callback, () => callback(false));
-      return OBR.scene.onReadyChange(callback);
+      let live = true;
+      const send = (ready: boolean) => void (live && callback(ready));
+      void OBR.scene.isReady().then(send, () => send(false));
+      const off = OBR.scene.onReadyChange(send);
+      return () => {
+        live = false;
+        off();
+      };
     },
     onTokens: (callback) => {
       let off: (() => void) | undefined;
+      let live = true;
+      const send = (tokens: TokenInfo[]) => void (live && callback(tokens));
       const listen = (ready: boolean) => {
         off?.();
         off = undefined;
-        if (!ready) return callback([]);
-        void OBR.scene.items.getItems(isToken).then((items) => callback(items.map(tokenOf)), () => callback([]));
-        off = OBR.scene.items.onChange((items) => callback(items.filter(isToken).map(tokenOf)));
+        // Cleaned up before scene.isReady resolved: don't start a listener nobody would remove.
+        if (!live) return;
+        if (!ready) return send([]);
+        void OBR.scene.items.getItems(isToken).then((items) => send(items.map(tokenOf)), () => send([]));
+        off = OBR.scene.items.onChange((items) => send(items.filter(isToken).map(tokenOf)));
       };
       void OBR.scene.isReady().then(listen, () => listen(false));
       const offReady = OBR.scene.onReadyChange(listen);
       return () => {
+        live = false;
         off?.();
+        off = undefined;
         offReady();
       };
     },
@@ -126,8 +139,14 @@ export function createOwlbearPlatform(): Platform {
         return items.filter(isToken).map(tokenOf);
       }),
     onSelection: (callback) => {
-      void OBR.player.getSelection().then((ids) => callback(ids ?? []), () => callback([]));
-      return OBR.player.onChange((p) => callback(p.selection ?? []));
+      let live = true;
+      const send = (ids: string[]) => void (live && callback(ids));
+      void OBR.player.getSelection().then((ids) => send(ids ?? []), () => send([]));
+      const off = OBR.player.onChange((p) => send(p.selection ?? []));
+      return () => {
+        live = false;
+        off();
+      };
     },
     focusToken: (id) =>
       withScene(undefined, async () => {
@@ -141,9 +160,14 @@ export function createOwlbearPlatform(): Platform {
       await OBR.room.setMetadata({ [REVEALS_KEY]: board ?? undefined });
     },
     onReveals: (callback) => {
-      const read = (m: Record<string, unknown>) => callback(isBoard(m[REVEALS_KEY]) ? (m[REVEALS_KEY] as RevealBoard) : null);
-      void OBR.room.getMetadata().then(read, () => callback(null));
-      return OBR.room.onMetadataChange(read);
+      let live = true;
+      const read = (m: Record<string, unknown>) => void (live && callback(parseRevealBoard(m[REVEALS_KEY])));
+      void OBR.room.getMetadata().then(read, () => void (live && callback(null)));
+      const off = OBR.room.onMetadataChange(read);
+      return () => {
+        live = false;
+        off();
+      };
     },
     publishHero: async (summary) => {
       await OBR.player.setMetadata({ [HERO_KEY]: summary ?? undefined });
@@ -151,11 +175,11 @@ export function createOwlbearPlatform(): Platform {
     onParty: (callback) => {
       let others: Player[] = [];
       let self: PartyMember | null = null;
-      const emit = () => callback([...(self ? [self] : []), ...others.map((p) => member(p, false))]);
+      let live = true;
+      const emit = () => void (live && callback([...(self ? [self] : []), ...others.map((p) => member(p, false))]));
       const selfFrom = async () => {
         const [name, metadata, r] = await Promise.all([OBR.player.getName(), OBR.player.getMetadata(), OBR.player.getRole()]);
-        const hero = metadata[HERO_KEY];
-        self = { playerId: OBR.player.id, playerName: name, role: r, self: true, hero: isHeroSummary(hero) ? hero : undefined };
+        self = { playerId: OBR.player.id, playerName: name, role: r, self: true, hero: parseHeroSummary(metadata[HERO_KEY]) };
       };
       void Promise.all([selfFrom(), OBR.party.getPlayers().then((p) => void (others = p))]).then(emit, emit);
       const offParty = OBR.party.onChange((p) => {
@@ -167,6 +191,7 @@ export function createOwlbearPlatform(): Platform {
         emit();
       });
       return () => {
+        live = false;
         offParty();
         offSelf();
       };

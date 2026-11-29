@@ -56,6 +56,10 @@ export interface SheetAction {
   limit?: { max: number; per: string; used: number } | undefined;
   reach?: string | undefined;
   range?: string | undefined;
+  /** Using it uses up one of this item (potions). */
+  consumes?: string | undefined;
+  /** Your own Hit Dice it spends (Life Bloom). */
+  hitDiceCost?: number | undefined;
   text: string;
   sourceId: string;
 }
@@ -94,6 +98,9 @@ export interface Sheet {
   hp: { current: number; max: number; temp: number };
   wounds: { current: number; max: number };
   dying: boolean;
+  /** Actions each turn (3, more with e.g. Windborne) and the most while Dying (1, +1 with Windborne). */
+  actionsPerTurn: number;
+  actionsWhileDying: number;
   dead: boolean;
   bloodied: boolean;
   hitDice: { die: string; max: number; remaining: number };
@@ -258,7 +265,14 @@ export function derive(content: Content, c: Character): Sheet {
 
   // ---- vars (class scaling numbers): defaults, then setVar in level order ----
   const vars: Record<string, string> = { ...(cls?.vars ?? {}) };
-  for (const f of features) for (const e of effectsOf(f)) if (e.type === "setVar") vars[e.var] = e.value;
+  // A value may build on the earlier one ("var.futuresightDice+1", Hand of Fate).
+  for (const f of features) for (const e of effectsOf(f)) if (e.type === "setVar") vars[e.var] = e.value.split(`var.${e.var}`).join(`(${vars[e.var] ?? "0"})`);
+
+  // Other features may change an action's or option's uses.
+  const limitChanges = new Map<string, string>();
+  for (const f of features) for (const e of effectsOf(f)) if (e.type === "limitChange") limitChanges.set(e.target, e.uses);
+  // Permanent extra actions (Zephyr Windborne, Zephyr 3.1 PDF 3: "while Dying, you have a max of 2").
+  const extraActions = Math.max(0, Number(vars.extraActions ?? 0) || 0);
 
   // ---- stats ----
   const stats = Object.fromEntries(STAT_IDS.map((s) => [s, c.build.stats?.assign[s] ?? 0])) as Record<StatId, number>;
@@ -304,7 +318,8 @@ export function derive(content: Content, c: Character): Sheet {
       case "self.fullHp":
         return c.play.hp >= hpMax;
       case "self.wieldingBlade":
-        return false; // "blade" isn't defined yet (RQ-008)
+        // Blades: daggers and swords (table ruling, RQ-008), tagged "blade".
+        return equipped.some((i) => content.weapons.get(i.itemId as string)?.tags.includes("blade") === true);
     }
   };
 
@@ -427,7 +442,10 @@ export function derive(content: Content, c: Character): Sheet {
   const hooks: Sheet["hooks"] = [];
   for (const f of features) {
     for (const e of effectsOf(f)) {
-      if (e.type === "rollOption") rollOptions.push({ ...e.option, sourceId: f.def.id });
+      if (e.type === "rollOption") {
+        const uses = limitChanges.get(e.option.id);
+        rollOptions.push({ ...e.option, ...(uses && e.option.limit ? { limit: { ...e.option.limit, uses } } : {}), sourceId: f.def.id });
+      }
       if (e.type === "hook") hooks.push({ on: e.on, text: e.text, sourceId: f.def.id });
     }
   }
@@ -450,7 +468,8 @@ export function derive(content: Content, c: Character): Sheet {
   }
   slotsUsed += Math.ceil(c.play.gold / 500);
   const languages = new Set<string>(["common", ...c.build.languages]);
-  for (const f of features) for (const e of effectsOf(f)) if (e.type === "proficiency") for (const l of e.languages ?? []) languages.add(l);
+  // Ancestry languages need INT that isn't negative (Core 3.2 PDF 12–14, e.g. Dwarf "Stout").
+  for (const f of features) for (const e of effectsOf(f)) if (e.type === "proficiency" && (!e.languagesNeedInt || stats.INT >= 0)) for (const l of e.languages ?? []) languages.add(l);
   const extraLanguageSlots = Math.max(0, stats.INT * content.core.defaults.extraLanguagesPerInt);
 
   // ---- resources & mana ----
@@ -463,8 +482,10 @@ export function derive(content: Content, c: Character): Sheet {
       const stored = c.play.resources[e.resource.id]?.current ?? (e.resource.startsEmpty ? 0 : max);
       const current = e.resource.uncapped ? Math.max(0, stored) : Math.min(max, stored);
       // Other features may change this resource (e.g. stop it being lost on damage).
-      const dropped = new Set(features.flatMap((g) => effectsOf(g)).flatMap((x) => (x.type === "resourceChange" && x.resource === e.resource.id ? (x.removeLose ?? []) : [])));
-      const def = dropped.size ? { ...e.resource, lose: (e.resource.lose ?? []).filter((t) => !dropped.has(t)) } : e.resource;
+      const changes = features.flatMap((g) => effectsOf(g)).filter((x) => x.type === "resourceChange" && x.resource === e.resource.id);
+      const dropped = new Set(changes.flatMap((x) => (x.type === "resourceChange" ? (x.removeLose ?? []) : [])));
+      const added = changes.flatMap((x) => (x.type === "resourceChange" ? (x.addRecover ?? []) : []));
+      const def = dropped.size || added.length ? { ...e.resource, lose: (e.resource.lose ?? []).filter((t) => !dropped.has(t)), recover: [...e.resource.recover, ...added] } : e.resource;
       resources.push({ def, max: ov(`resource.${e.resource.id}`, max), current });
     }
   }
@@ -565,7 +586,8 @@ export function derive(content: Content, c: Character): Sheet {
       id: `attack.${w.id}`,
       name: w.name,
       kind: "weapon",
-      actions: 1,
+      // Load X: extra actions to load before each shot (Core 3.2 PDF 18, printed 34–35).
+      actions: 1 + (w.properties.load ?? 0),
       roll: { kind: "damage", dice: toDice(best, scope), formula: best, damageType: w.damageType.join("/"), canCrit: prof, canMiss: true, vicious: w.properties.vicious === true },
       reach: w.properties.reach !== undefined ? String(w.properties.reach) : w.group === "melee" ? "1" : undefined,
       range: w.properties.range !== undefined ? String(w.properties.range) : w.properties.thrown !== undefined ? `${w.properties.thrown} (thrown)` : undefined,
@@ -573,7 +595,27 @@ export function derive(content: Content, c: Character): Sheet {
       sourceId: w.id,
     });
   }
-  const limitOf = (id: string, l: ActionDefT["limit"]) => (l ? { max: Math.max(0, evalIn(l.uses)), per: l.per, used: c.play.uses[id] ?? 0 } : undefined);
+  // Potions you carry can be drunk: "(action) Heal 2d4+4 HP." (Core 3.2 PDF 19, printed 37).
+  for (const it of c.play.inventory) {
+    const g = it.itemId ? content.gear.get(it.itemId) : undefined;
+    const heal = g?.text.match(/^\(action\) Heal (\S+) HP\.$/);
+    if (!g || !heal?.[1] || it.qty < 1 || actions.some((a) => a.id === `use.${g.id}`)) continue;
+    try {
+      actions.push({
+        id: `use.${g.id}`,
+        name: `Drink: ${g.name}`,
+        kind: "ability",
+        actions: 1,
+        roll: { kind: "heal", dice: toDice(heal[1], scope), formula: heal[1], canCrit: false, canMiss: false, vicious: false },
+        consumes: g.id,
+        text: g.text,
+        sourceId: g.id,
+      });
+    } catch {
+      /* unreadable formula: no button */
+    }
+  }
+  const limitOf = (id: string, l: ActionDefT["limit"]) => (l ? { max: Math.max(0, evalIn(limitChanges.get(id) ?? l.uses)), per: l.per, used: c.play.uses[id] ?? 0 } : undefined);
   for (const f of features) {
     for (const e of effectsOf(f)) {
       if (e.type !== "grant") continue;
@@ -588,8 +630,9 @@ export function derive(content: Content, c: Character): Sheet {
           formula,
           damageType: a.roll.damageType,
           ignoresArmor: a.roll.ignoresArmor,
-          canCrit: a.roll.kind === "damage" && !a.roll.noCrit,
-          canMiss: a.roll.kind === "damage",
+          // AoE abilities don't miss or crit (Core 3.2 PDF 6, printed 10).
+          canCrit: a.roll.kind === "damage" && !a.roll.noCrit && a.aoe !== true,
+          canMiss: a.roll.kind === "damage" && a.aoe !== true,
           vicious: a.roll.vicious === true,
         };
       }
@@ -626,6 +669,8 @@ export function derive(content: Content, c: Character): Sheet {
     hp: { current: hpCurrent, max: hpMax, temp: c.play.tempHp },
     wounds: { current: c.play.wounds, max: woundsMax },
     dying: hpCurrent <= 0 && c.play.wounds < woundsMax,
+    actionsPerTurn: 3 + extraActions,
+    actionsWhileDying: 1 + extraActions,
     dead: c.play.wounds >= woundsMax,
     bloodied: hpCurrent <= Math.floor(hpMax / 2),
     hitDice: { die, max: hdMax, remaining: Math.max(0, hdMax - c.play.hitDiceSpent) },

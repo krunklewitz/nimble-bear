@@ -4,7 +4,9 @@ import { undoLastLevel } from "../../rules/build";
 import { fieldRest, safeRest, spendHitDice } from "../../rules/play";
 import { cryptoRng } from "../../platform/random";
 import { scriptedRng } from "../../rules/dice";
+import { useConfirm } from "../Confirm";
 import { useDiceTray } from "../DiceTray";
+import { useLibrary } from "../LibraryContext";
 import { RollLogView } from "../RollDialog";
 import type { TabProps } from "./shared";
 
@@ -32,6 +34,9 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
   const [hd, setHd] = useState(1);
   const [note, setNote] = useState("");
   const tray = useDiceTray();
+  const ask = useConfirm();
+  const { library } = useLibrary();
+  const dead = character.play.wounds >= sheet.wounds.max;
   return (
     <div>
       <section className="card">
@@ -42,19 +47,19 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
         <div className="row">
           <label className="small">
             Dice{" "}
-            <input type="number" className="small-input" min={1} max={Math.max(1, sheet.hitDice.remaining)} value={hd} onChange={(e) => setHd(Math.max(1, Number(e.target.value) || 1))} />
+            <input type="number" className="small-input" min={0} max={sheet.hitDice.remaining} value={Math.min(hd, sheet.hitDice.remaining)} onChange={(e) => setHd(Math.max(0, Number(e.target.value) || 0))} />
           </label>
           <button
             type="button"
-            disabled={sheet.hitDice.remaining === 0}
             onClick={async () => {
+              const spend = Math.min(hd, sheet.hitDice.remaining);
               // Thrown in the 3D tray when it is on (only this player sees them), then applied.
-              const faces = await tray.roll((rng) => spendHitDice(structuredClone(character), sheet, hd, "roll", rng).rolls, "self");
+              const faces = spend > 0 ? await tray.roll((rng) => spendHitDice(structuredClone(character), sheet, spend, "roll", rng).rolls, "self") : [];
               let text = "";
               update("Catch Breath", (d) => {
-                const r = spendHitDice(d, sheet, hd, "roll", scriptedRng(faces));
+                const r = spendHitDice(d, sheet, spend, "roll", scriptedRng(faces));
                 fieldRest(d, sheet);
-                text = `Rolled ${r.rolls.join(", ")}: healed ${r.healed}.`;
+                text = spend > 0 ? `Rolled ${r.rolls.join(", ")}: healed ${r.healed}.` : "Field Rest taken (no Hit Dice spent).";
               });
               setNote(text);
             }}
@@ -63,13 +68,13 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
           </button>
           <button
             type="button"
-            disabled={sheet.hitDice.remaining === 0}
             onClick={() => {
+              const spend = Math.min(hd, sheet.hitDice.remaining);
               let text = "";
               update("Make Camp", (d) => {
-                const r = spendHitDice(d, sheet, hd, "max", cryptoRng);
+                const r = spendHitDice(d, sheet, spend, "max", cryptoRng);
                 fieldRest(d, sheet);
-                text = `Healed ${r.healed}.`;
+                text = spend > 0 ? `Healed ${r.healed}.` : "Field Rest taken (no Hit Dice spent).";
               });
               setNote(text);
             }}
@@ -80,8 +85,9 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
         <p className="small">Safe Rest (p.17): full HP, Hit Dice, mana and class resources; heal 1 Wound; temp HP expire.</p>
         <button
           type="button"
-          onClick={() => {
-            if (!window.confirm("Take a Safe Rest?")) return;
+          disabled={dead}
+          onClick={async () => {
+            if (!(await ask("Take a Safe Rest?", { yes: "Take a Safe Rest" }))) return;
             let healed = false;
             update("Safe Rest", (d) => void (healed = safeRest(d, sheet).woundHealed));
             setNote(`Safe Rest taken${healed ? ", 1 Wound healed" : ""}.`);
@@ -89,6 +95,7 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
         >
           Safe Rest
         </button>
+        {dead && <p className="small">At max Wounds your hero is dead (Core Rules p.9); resting won't bring them back. Lower Wounds by hand if your GM allows it.</p>}
         {note && <p className="small" role="status">{note}</p>}
       </section>
 
@@ -101,12 +108,15 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
           <button
             type="button"
             disabled={sheet.level <= 1}
-            onClick={() => window.confirm(`Undo level ${sheet.level}? Its choices are removed (a snapshot was taken before the level-up).`) && update(`Undo level ${sheet.level}`, (d) => void undoLastLevel(content, d))}
+            onClick={async () => {
+              if (!(await ask(`Undo level ${sheet.level}? Its choices are removed. A snapshot is taken first, so you can get it back.`, { yes: `Undo level ${sheet.level}` }))) return;
+              await library.snapshotBeforeUndoLevel(character.id);
+              update(`Undo level ${sheet.level}`, (d) => void undoLastLevel(content, d));
+            }}
           >
             Undo last level
           </button>
         </div>
-        {sheet.level >= 3 && <p className="small">Levels above 3 arrive in Phase 4.</p>}
       </section>
 
       <h2>Roll log</h2>

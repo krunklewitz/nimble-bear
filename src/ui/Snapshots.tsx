@@ -10,6 +10,12 @@ interface Props {
   onRestored: (id: string) => void;
 }
 
+/** The level a snapshot's hero was at, if it can be read. */
+function levelOf(raw: unknown): number | null {
+  const levels = (raw as { build?: { levels?: unknown } } | null)?.build?.levels;
+  return Array.isArray(levels) && levels.length > 0 ? levels.length : null;
+}
+
 export function Snapshots({ characterId, onBack, onRestored }: Props) {
   const { library } = useLibrary();
   const [snaps, setSnaps] = useState<SnapshotRecord[] | null>(null);
@@ -51,6 +57,7 @@ export function Snapshots({ characterId, onBack, onRestored }: Props) {
               <strong>{s.characterName}</strong> {deleted && <span className="badge fail">Deleted</span>}
               <div className="small">
                 {SNAPSHOT_REASON[s.reason]} · {dateTime(s.takenAt)}
+                {levelOf(s.character) !== null && ` · level ${levelOf(s.character)}`}
               </div>
               {confirmId === s.id ? (
                 <div className="row">

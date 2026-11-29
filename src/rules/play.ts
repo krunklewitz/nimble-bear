@@ -13,7 +13,7 @@ type Trigger = ResourceDefT["recover"][number]["on"];
 export const OFF_TURN = "combat:offTurn";
 export const isOffTurn = (c: Character): boolean => c.play.combat.active && c.play.flags[OFF_TURN] === true;
 
-type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll">;
+type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost">;
 
 /** Any ability or spell that can harm an enemy is an attack (Core p.14; Glossary p.56). */
 export const isAttack = (a: Pick<SheetAction, "kind" | "roll">): boolean =>
@@ -40,6 +40,7 @@ function lose(draft: Character, sheet: Sheet, on: Trigger) {
 function resetUses(draft: Character, sheet: Sheet, periods: string[]) {
   for (const a of sheet.actions) if (a.limit && periods.includes(a.limit.per)) draft.play.uses[a.id] = 0;
   for (const o of sheet.rollOptions) if (o.limit && periods.includes(o.limit.per)) draft.play.uses[o.id] = 0;
+  for (const k of sheet.spells.known) if (k.def.limit && periods.includes(k.def.limit.per)) draft.play.uses[k.def.id] = 0;
 }
 
 export interface DamageResult {
@@ -74,9 +75,9 @@ export function applyDamage(draft: Character, sheet: Sheet, amount: number, opts
       result.woundsGained = 1;
     }
   }
-  draft.play.wounds += result.woundsGained;
+  draft.play.wounds = Math.min(sheet.wounds.max, draft.play.wounds + result.woundsGained);
   // Dying: "your actions are limited to 1" (p.9).
-  if (draft.play.hp <= 0 && draft.play.combat.active) draft.play.combat.actions = Math.min(draft.play.combat.actions, 1);
+  if (draft.play.hp <= 0 && draft.play.combat.active) draft.play.combat.actions = Math.min(draft.play.combat.actions, sheet.actionsWhileDying);
   result.died = draft.play.wounds >= sheet.wounds.max;
   if (rest > 0) lose(draft, sheet, "damageTaken");
   if (result.woundsGained > 0) recover(draft, sheet, "woundGained");
@@ -130,8 +131,12 @@ export function fieldRest(draft: Character, sheet: Sheet) {
   resetUses(draft, sheet, ["fieldRest", "encounter", "turn", "round", "minute"]);
 }
 
-/** Safe Rest (p.17): full HP, Hit Dice, mana and class resources; heal 1 Wound; temp HP expire. */
-export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean } {
+/**
+ * Safe Rest (p.17): full HP, Hit Dice, mana and class resources; heal 1 Wound; temp HP expire.
+ * A dead hero (max Wounds, p.9) doesn't come back by resting.
+ */
+export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean; dead: boolean } {
+  if (draft.play.wounds >= sheet.wounds.max) return { woundHealed: false, dead: true };
   draft.play.hp = sheet.hp.max;
   draft.play.hitDiceSpent = 0;
   draft.play.tempHp = 0;
@@ -140,14 +145,15 @@ export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean
   recover(draft, sheet, "safeRest");
   recover(draft, sheet, "fieldRest");
   resetUses(draft, sheet, ["safeRest", "fieldRest", "encounter", "turn", "round", "day", "minute"]);
-  draft.play.combat = { active: false, round: 0, actions: 3, attacks: {}, reactionsUsed: [] };
-  return { woundHealed };
+  draft.play.combat = { active: false, round: 0, actions: sheet.actionsPerTurn, attacks: {}, reactionsUsed: [] };
+  return { woundHealed, dead: false };
 }
 
 /** Starts combat from an Initiative roll (p.12). */
 export function startCombat(draft: Character, sheet: Sheet, core: CoreRulesDefT, total: number, natural: number): { actions: number } {
   const actions = initiativeActions(total, natural, core.initiativeActions);
-  draft.play.combat = { active: true, round: 1, actions: sheet.dying ? Math.min(1, actions) : actions, attacks: {}, reactionsUsed: [] };
+  const withExtra = actions + (sheet.actionsPerTurn - 3);
+  draft.play.combat = { active: true, round: 1, actions: sheet.dying ? Math.min(sheet.actionsWhileDying, withExtra) : withExtra, attacks: {}, reactionsUsed: [] };
   draft.play.flags[OFF_TURN] = false;
   resetUses(draft, sheet, ["encounter", "turn", "round"]);
   recover(draft, sheet, "initiative");
@@ -157,7 +163,7 @@ export function startCombat(draft: Character, sheet: Sheet, core: CoreRulesDefT,
 /** End of your turn: all 3 actions come back (max 1 while Dying); 1/turn and 1/round reset (p.13–14). */
 export function endTurn(draft: Character, sheet: Sheet) {
   const debt = draft.play.uses["debt:actions"] ?? 0;
-  draft.play.combat.actions = Math.max(0, (sheet.dying ? 1 : 3) - debt);
+  draft.play.combat.actions = Math.max(0, (sheet.dying ? sheet.actionsWhileDying : sheet.actionsPerTurn) - debt);
   delete draft.play.uses["debt:actions"];
   draft.play.combat.attacks = {};
   draft.play.combat.reactionsUsed = [];
@@ -198,7 +204,7 @@ export function spendReaction(draft: Character, sheet: Sheet, name: Reaction) {
 }
 
 export function endCombat(draft: Character, sheet: Sheet) {
-  draft.play.combat = { active: false, round: 0, actions: 3, attacks: {}, reactionsUsed: [] };
+  draft.play.combat = { active: false, round: 0, actions: sheet.actionsPerTurn, attacks: {}, reactionsUsed: [] };
   draft.play.flags[OFF_TURN] = false;
   lose(draft, sheet, "combatEnd");
   recover(draft, sheet, "combatEnd");
@@ -228,6 +234,8 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
     const have = res ? (draft.play.resources[res.def.id]?.current ?? res.max) : 0;
     if (action.resourceCost.amount > have) problems.push(`Needs ${action.resourceCost.amount} ${res?.def.name ?? action.resourceCost.id}, you have ${have}.`);
   }
+  if (action.hitDiceCost && sheet.hitDice.remaining < action.hitDiceCost) problems.push(`Needs ${action.hitDiceCost} Hit Die, you have ${sheet.hitDice.remaining}.`);
+  if (action.consumes && !draft.play.inventory.some((i) => i.itemId === action.consumes && i.qty > 0)) problems.push("You don't have one left.");
   const offTurn = isOffTurn(draft);
   // 1/turn abilities can be used again on another creature's turn (p.13).
   const limited = action.limit && !(offTurn && action.limit.per === "turn");
@@ -249,6 +257,15 @@ export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { m
   if (action.resourceCost) {
     const res = sheet.resources.find((r) => r.def.id === action.resourceCost?.id);
     if (res) draft.play.resources[res.def.id] = { current: Math.max(0, (draft.play.resources[res.def.id]?.current ?? res.max) - action.resourceCost.amount) };
+  }
+  if (action.hitDiceCost) draft.play.hitDiceSpent = Math.min(sheet.hitDice.max, draft.play.hitDiceSpent + action.hitDiceCost);
+  if (action.consumes) {
+    const i = draft.play.inventory.findIndex((x) => x.itemId === action.consumes && x.qty > 0);
+    const item = draft.play.inventory[i];
+    if (item) {
+      item.qty -= 1;
+      if (item.qty <= 0) draft.play.inventory.splice(i, 1);
+    }
   }
   const offTurn = isOffTurn(draft);
   if (action.limit && !(offTurn && action.limit.per === "turn")) draft.play.uses[action.id] = (draft.play.uses[action.id] ?? 0) + 1;

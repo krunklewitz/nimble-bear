@@ -79,6 +79,14 @@ export function App({ version }: { version: string }) {
           This browser won't let Nimble Bear store data ({memoryOnly}). Changes last only until you close it. Save your character file often.
         </p>
       )}
+      {library.notice && (
+        <p className="banner" role="status">
+          {library.notice}{" "}
+          <button type="button" className="mini" onClick={() => library.dismissNotice()}>
+            OK
+          </button>
+        </p>
+      )}
       <main>
         {screen.name === "welcome" && (
           <Welcome

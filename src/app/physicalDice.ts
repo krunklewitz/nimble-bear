@@ -40,7 +40,7 @@ const MAX_PROBE = 60;
  * chain of exploding crits); past it, `fallback` (the app's own random numbers) rolls the rest.
  * Returns the result and how many throws were made.
  */
-export async function rollWithThrownDice<T>(roll: (rng: Rng) => T, throwDice: ThrowDice, fallback: Rng, maxThrows = 8): Promise<{ result: T; throws: number }> {
+export async function rollWithThrownDice<T>(roll: (rng: Rng) => T, throwDice: ThrowDice, fallback: Rng, maxThrows = 8): Promise<{ result: T; throws: number; error?: string }> {
   const asked: number[] = [];
   try {
     roll((sides) => {
@@ -68,10 +68,13 @@ export async function rollWithThrownDice<T>(roll: (rng: Rng) => T, throwDice: Th
   };
   await throwSome(asked);
 
+  // After the first throw everyone has seen those dice: if a later throw fails, keep them and
+  // roll only the rest in the app.
+  let error: string | undefined;
   for (;;) {
     const used = new Map<number, number>();
     const missing: number[] = [];
-    const outOfThrows = throws > maxThrows;
+    const outOfThrows = throws > maxThrows || error !== undefined;
     const result = roll((sides) => {
       const have = thrown.get(sides) ?? [];
       const i = used.get(sides) ?? 0;
@@ -83,7 +86,11 @@ export async function rollWithThrownDice<T>(roll: (rng: Rng) => T, throwDice: Th
       missing.push(sides);
       return sides >= 3 ? 2 : 1;
     });
-    if (!missing.length) return { result, throws };
-    await throwSome(missing);
+    if (!missing.length) return error === undefined ? { result, throws } : { result, throws, error };
+    try {
+      await throwSome(missing);
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
   }
 }

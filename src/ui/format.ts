@@ -21,4 +21,6 @@ export const SNAPSHOT_REASON: Record<SnapshotReason, string> = {
   "before-migration": "Before an app update changed the format",
   "before-delete": "Before deleting",
   "before-level-up": "Before levelling up",
+  "before-undo-level": "Before undoing a level",
+  "before-other-window": "This window's version, replaced by a newer one from another window",
 };

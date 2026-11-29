@@ -2,9 +2,10 @@ import { useState } from "react";
 import { getContent } from "../../data/content";
 import { itemInfo } from "../../rules/items";
 import { SourceTag } from "../common";
+import { rollTargetFor } from "./CombatTab";
 import type { TabProps } from "./shared";
 
-export function GearTab({ sheet, character, update }: Omit<TabProps, "onRoll">) {
+export function GearTab({ sheet, character, update, onRoll }: TabProps) {
   const content = getContent();
   const [pick, setPick] = useState("");
   const catalog = [
@@ -37,6 +38,14 @@ export function GearTab({ sheet, character, update }: Omit<TabProps, "onRoll">) 
                   </span>
                   <span className="row-meta">{info.summary}</span>
                 </summary>
+                {(() => {
+                  const drink = sheet.actions.find((a) => a.consumes && a.consumes === it.itemId);
+                  return drink ? (
+                    <button type="button" className="mini" onClick={() => onRoll(rollTargetFor(drink))}>
+                      Drink (1 action, heals {drink.roll?.formula})
+                    </button>
+                  ) : null;
+                })()}
                 {info.warnings.map((w) => (
                   <p key={w} className="small warn">
                     ⚠ {w}
