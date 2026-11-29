@@ -68,6 +68,8 @@ input[aria-invalid="true"] { border-color: var(--fail); }
 .banner.pass { background: color-mix(in srgb, var(--pass) 20%, transparent); border-left: 4px solid var(--pass); }
 .badge { font-size: 0.75rem; padding: 1px 6px; border-radius: 10px; border: 1px solid currentColor; }
 .badge.pass { color: var(--pass); }
+.uses { font-size: 0.85rem; white-space: nowrap; }
+.uses.spent { color: var(--fail); }
 .badge.fail { color: var(--fail); }
 .badge.pending { color: var(--pending); }
 .char-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }

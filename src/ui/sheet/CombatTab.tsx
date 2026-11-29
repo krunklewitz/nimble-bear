@@ -3,7 +3,7 @@ import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
-import { checkReaction, endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
+import { endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
 import { SourceTag, signed } from "../common";
 import { RevealedCreatures } from "../RevealedCreatures";
 import type { RollTarget } from "../RollDialog";
@@ -181,11 +181,8 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
   const attacks = sheet.actions.filter((a) => a.kind !== "passive" && isAttack(a));
 
   const ask = useConfirm();
-  const react = async (name: Reaction) => {
-    const problems = checkReaction(character, sheet, name);
-    if (problems.length && !(await ask(`${problems.join(" ")} Use it anyway?`, { yes: "Use it anyway" }))) return;
-    update(name, (d) => spendReaction(d, sheet, name));
-  };
+  // Never blocked: the tracker can be wrong, so a used reaction can still be taken.
+  const react = (name: Reaction) => update(name, (d) => spendReaction(d, sheet, name));
 
   const spellAction = (id: string): SheetAction | null => {
     const s = sheet.spells.known.find((k) => k.def.id === id);
@@ -348,7 +345,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
           const used = combat.reactionsUsed.includes(r);
           const ups = upgradesOf(sheet, [reactionId(r)]);
           return (
-            <button key={r} type="button" className={`reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} aria-label={`${r}${used ? " (used this round)" : ""}`} onClick={() => void react(r)}>
+            <button key={r} type="button" className={`reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} aria-label={`${r}${used ? " (used this round)" : ""}`} onClick={() => react(r)}>
               <strong>
                 {r}
                 <UpgradedMark ups={ups} />

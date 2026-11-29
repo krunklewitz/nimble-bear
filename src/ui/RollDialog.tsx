@@ -120,12 +120,15 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
 
   const shown = outcome && request ? describe(outcome, request) : null;
   // Choices made after seeing the roll (rerolls), shown with the result instead of before it.
-  const reminders = options.filter((v) => v.how === "reminder" && !(v.max !== null && v.used >= v.max)).map((v) => v.option.label);
+  const reminders = options.filter((v) => v.how === "reminder");
 
   return (
     <div className="dialog-backdrop" role="presentation" onClick={onClose}>
       <div className="dialog" role="dialog" aria-modal="true" aria-label={`Roll ${target.label}`} onClick={(e) => e.stopPropagation()}>
-        <h2>{target.label}</h2>
+        <h2>
+          {target.label}
+          {target.action?.limit && <UsesNote used={target.action.limit.used} max={target.action.limit.max} />}
+        </h2>
 
         {useOnly && (
           <div className="row">
@@ -151,16 +154,15 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               </button>
             </div>
             {options.filter((v) => v.how !== "reminder").map((v) => {
-              const spent = v.max !== null && v.used >= v.max;
               return (
                 <label key={v.option.id} className="option compact">
                   {v.how === "toggle" ? (
-                    <input type="checkbox" disabled={spent} checked={toggles.includes(v.option.id)} onChange={() => setToggles((t) => (t.includes(v.option.id) ? t.filter((x) => x !== v.option.id) : [...t, v.option.id]))} />
+                    <input type="checkbox" checked={toggles.includes(v.option.id)} onChange={() => setToggles((t) => (t.includes(v.option.id) ? t.filter((x) => x !== v.option.id) : [...t, v.option.id]))} />
                   ) : (
                     <span className="badge pass">{v.onCrit ? "on crit" : "auto"}</span>
                   )}
                   <strong>{v.option.label}</strong>
-                  {spent && <span className="small"> (used)</span>}
+                  {v.max !== null && <UsesNote used={v.used} max={v.max} />}
                 </label>
               );
             })}
@@ -210,7 +212,18 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 <li key={d}>{d}</li>
               ))}
             </ul>
-            {reminders.length > 0 && <p className="small">By hand: {reminders.join(", ")}</p>}
+            {reminders.length > 0 && (
+              <p className="small">
+                By hand:{" "}
+                {reminders.map((v, i) => (
+                  <span key={v.option.id}>
+                    {i > 0 && ", "}
+                    {v.option.label}
+                    {v.max !== null && <UsesNote used={v.used} max={v.max} />}
+                  </span>
+                ))}
+              </p>
+            )}
             <button type="button" className="primary" onClick={onClose}>
               Done
             </button>
@@ -219,6 +232,11 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       </div>
     </div>
   );
+}
+
+/** "Uses (1/2)", bold; red once they're used up. Never blocks using it again. */
+function UsesNote({ used, max }: { used: number; max: number }) {
+  return <strong className={`uses${used >= max ? " spent" : ""}`}> Uses ({used}/{max})</strong>;
 }
 
 export function RollLogView() {

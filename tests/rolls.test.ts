@@ -72,6 +72,26 @@ describe("roll service", () => {
     expect(three.kind === "attack" && three.result).toMatchObject({ crit: false, primary: 3, total: 5 });
   });
 
+  it("a used-up bonus is never blocked: a ticked Vicious Opportunist still applies", () => {
+    const options = optionsFor(sheet, "attack", { group: "melee" }, { [vicious]: 1 });
+    const v = options.find((o) => o.option.id === vicious);
+    expect(v).toMatchObject({ how: "toggle", used: 1, max: 1 });
+    const r = performRoll(sheet, attackReq({ options, toggles: [vicious] }), scriptedRng([2, 3, 5]));
+    expect(r.kind === "attack" && r.result).toMatchObject({ crit: true, primary: 4 });
+    expect(r.appliedIds).toContain(vicious);
+  });
+
+  it("a used-up automatic bonus becomes a tick box: off by default, applies when ticked", () => {
+    const sneakId = "roll.cheat.sneak-attack";
+    const options = optionsFor(sheet, "attack", { group: "melee" }, { [sneakId]: 1 });
+    expect(options.find((o) => o.option.id === sneakId)).toMatchObject({ how: "toggle", onCrit: true });
+    const off = performRoll(sheet, attackReq({ options }), scriptedRng([4, 2]));
+    expect(off.kind === "attack" && off.result.total).toBe(4 + 2 + 2);
+    const on = performRoll(sheet, attackReq({ options, toggles: [sneakId] }), scriptedRng([4, 2, 5]));
+    expect(on.kind === "attack" && on.result.total).toBe(4 + 2 + 5 + 2);
+    expect(on.appliedIds).toContain(sneakId);
+  });
+
   it("changes the Primary Die by a number: a 1 raised by 2 hits, raised to max crits", () => {
     const hit = performRoll(sheet, attackReq({ primaryAdjust: 2 }), scriptedRng([1]));
     expect(hit.kind === "attack" && hit.result).toMatchObject({ miss: false, primary: 3, total: 5 });

@@ -50,11 +50,15 @@ export function optionsFor(
       const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
       const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange"].includes(o.change);
       const fixed = conditionHolds(sheet, o.when) === true;
-      const how: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit || fixed) ? "auto" : "toggle";
       const max = o.limit ? Number(o.limit.uses.match(/^\d+$/) ? o.limit.uses : sheet.scope[o.limit.uses] ?? 1) : null;
       // 1/turn options are usable again on another creature's turn (Core p.13).
       const fresh = offTurn && o.limit?.per === "turn";
-      return { option: o, how, onCrit, critAuto: o.autoOnCrit === true, used: fresh ? 0 : (uses[o.id] ?? 0), max };
+      const used = fresh ? 0 : (uses[o.id] ?? 0);
+      // Used up: never blocked (the tracker can be wrong), but no longer applied by itself; the player ticks it.
+      const spent = max !== null && used >= max;
+      const autoHow: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit || fixed) ? "auto" : "toggle";
+      const how: OptionView["how"] = spent && autoHow === "auto" ? "toggle" : autoHow;
+      return { option: o, how, onCrit, critAuto: o.autoOnCrit === true && !spent, used, max };
     });
 }
 
@@ -100,7 +104,6 @@ function flatValue(sheet: Sheet, value: string | undefined): number {
 
 function applies(view: OptionView, toggles: string[]): boolean {
   if (view.how === "reminder") return false;
-  if (view.max !== null && view.used >= view.max) return false;
   return view.how === "auto" || toggles.includes(view.option.id);
 }
 
@@ -114,7 +117,7 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
   }
   // Flat adds: always, or only on a crit (Cunning Strike; Hex's +LVL when not picked on a hit).
   const addOf = (v: OptionView) => ({ label: v.option.label, value: flatValue(sheet, v.option.value) });
-  const adds = req.options.filter((v) => v.option.change === "add" && v.option.value && v.how !== "reminder" && (v.max === null || v.used < v.max));
+  const adds = req.options.filter((v) => v.option.change === "add" && v.option.value && v.how !== "reminder");
   const flat = adds.filter((v) => active.includes(v) && !v.onCrit).map(addOf);
   const critFlat = adds.filter((v) => (active.includes(v) && v.onCrit) || (v.critAuto && !active.includes(v))).map(addOf);
   const ids = (list: OptionView[]) => list.map((v) => v.option.id);
@@ -152,7 +155,7 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
     // when it was used, options tied to it likewise, and crit-auto toggles on a crit.
     const used = req.options.filter((v) => {
       const picked = active.includes(v);
-      const available = v.how !== "reminder" && (v.max === null || v.used < v.max);
+      const available = v.how !== "reminder";
       if (!picked && !(v.critAuto && available)) return false;
       if (v.onCrit || (v.critAuto && !picked)) return result.crit;
       if (v.option.change === "setPrimary") return result.primarySetBy?.id === v.option.id;
