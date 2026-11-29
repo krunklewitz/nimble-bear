@@ -137,3 +137,7 @@ Seven read-only checkers (sheet, Cheat+Shepherd, Hexbinder+Zephyr, GM tools, mon
 - Small UI: per-hero remembered tab (new heroes open on Combat), copy-as-text feedback, snapshot rows show the level, no leftover dev text, wizard skill totals include background, free languages can't be picked twice, steady +/− buttons, Faster crits only on attacks.
 - Open rules questions added: RQ-035 (Soothsayer Savant), RQ-036 (Rampant Blooms).
 - Gate (user, in Owlbear): End combat / Safe Rest / End fight ask in-app and work; open the same hero in two windows, change it in both, and check the notice and snapshot; a GM-only monster roll doesn't show in a player window; a Hexbinder Dagger crit; Hex with "+LVL"; Noxious Cloud never misses; drink a potion.
+
+### Leaner roll window, v0.7.1 (2026-11-29)
+User request: the roll window had too much text (a level 1 Cheat had to scroll to Roll). Now it shows only Advantage, class bonuses (name and badge or checkbox), the Primary Die box, and one row with Roll, Cancel, Show to and "3D dice". Removed: rules and flavour notes, the costs line, the adjacent-enemy checkbox, the Primary Die example text, Faster crits (crits always throw again in the tray), and the "Roll anyway" step when you're out of actions (it just rolls; costs never go below 0). Rushed Attack disadvantage now starts in the Advantage counter instead of being a note.
+- Gate (user, in Owlbear): open a Cheat's Dagger roll; Roll is visible without scrolling; with 0 actions left, Roll rolls at once.
