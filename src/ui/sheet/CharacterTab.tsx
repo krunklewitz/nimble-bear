@@ -1,10 +1,14 @@
 import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
-import { ChoicePicker, SourceTag, signed } from "../common";
+import { ChoicePicker, SourceTag, signed, UsesNote } from "../common";
+import { rollTargetFor } from "./CombatTab";
 import type { TabProps } from "./shared";
 
 export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
   const unanswered = sheet.choices.filter((c) => c.selected.length < c.choice.count && c.choice.from.kind !== "save" && typeof c.where === "number");
+  // Abilities kept off the Combat tab (rituals, exploration): their Use buttons and counters live here.
+  const offCombat = new Set(sheet.features.filter((f) => !f.replacedBy && f.def.combat === false).map((f) => f.def.id));
+  const otherActions = sheet.actions.filter((a) => offCombat.has(a.sourceId) && a.kind !== "passive");
   const groups = [
     { src: "class" as const, title: `Class Features (${sheet.cls?.name ?? ""})` },
     { src: "subclass" as const, title: `Subclass Features (${sheet.subclass?.name ?? ""})` },
@@ -67,6 +71,28 @@ export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
           </button>
         ))}
       </div>
+
+      {otherActions.length > 0 && (
+        <>
+          <h2>Other abilities</h2>
+          <ul className="rows">
+            {otherActions.map((a) => (
+              <li key={a.id} className="row-item">
+                <details>
+                  <summary>
+                    <span className="row-name">{a.name}</span>
+                    <span className="row-meta">{a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}</span>
+                  </summary>
+                  <p className="small">{a.text}</p>
+                </details>
+                <button type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
+                  {a.roll ? "Roll" : "Use"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h2>Features</h2>
       {groups.map(({ src, title }) => {

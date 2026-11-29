@@ -1031,7 +1031,17 @@
       "text": "(1/round) Whenever you roll a 6+ on one or more healing dice, the target may recover one Wound.",
       "effects": [
         {
-          "type": "text"
+          "type": "grant",
+          "action": {
+            "id": "action.shepherd.revitalizing-blessing",
+            "name": "Revitalizing Blessing",
+            "kind": "ability",
+            "limit": {
+              "uses": "1",
+              "per": "round"
+            },
+            "text": "(1/round) Whenever you roll a 6+ on one or more healing dice, the target may recover one Wound."
+          }
         }
       ],
       "automation": "manual",
@@ -1041,7 +1051,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "verified"
+        "status": "verified",
+        "note": "Use counter from the printed 1/round; its effect is still applied by hand."
       }
     },
     {

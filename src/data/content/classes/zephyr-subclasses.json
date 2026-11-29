@@ -67,7 +67,17 @@
         "text": "(1/round) Whenever you take damage, you can take half as much, and deal that much to another creature within Reach.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.zephyr.pain.share-my-pain",
+              "name": "Share My Pain",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) Whenever you take damage, you can take half as much, and deal that much to another creature within Reach."
+            }
           }
         ],
         "automation": "manual",
@@ -78,7 +88,7 @@
           "pdfPage": 5,
           "printedPage": 8,
           "status": "verified",
-          "note": "FAQ (PDF 8, printed 14): the damage from Share My Pain can be Defended or otherwise reduced, which also reduces the damage you deal in return."
+          "note": "FAQ (PDF 8, printed 14): the damage from Share My Pain can be Defended or otherwise reduced, which also reduces the damage you deal in return. Use counter from the printed 1/round; its effect is still applied by hand."
         }
       },
       {
@@ -351,7 +361,17 @@
         "text": "Whenever you crit, you may deal that much damage to a 2nd creature within Reach 1 of your target. (1/turn) When you HIT, you may gain a Wound to change it into a crit.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.zephyr.hurricanes.cleaving-gale",
+              "name": "Cleaving Gale (Wound for a crit)",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "Whenever you crit, you may deal that much damage to a 2nd creature within Reach 1 of your target. (1/turn) When you HIT, you may gain a Wound to change it into a crit."
+            }
           }
         ],
         "automation": "manual",
@@ -361,7 +381,8 @@
           "version": "3.1",
           "pdfPage": 6,
           "printedPage": 11,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/turn; its effect is still applied by hand."
         }
       },
       {
@@ -485,6 +506,19 @@
             "type": "hook",
             "on": "woundGained",
             "text": "Exploding Soul: make an Unarmed Strike, dealing the damage to ALL others within Reach 1."
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.zephyr.flame.exploding-soul",
+              "name": "Exploding Soul (suffer a Wound)",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "Whenever you gain one or more Wounds, make an Unarmed Strike, dealing the damage to ALL others within Reach 1. (1/round) On your turn, you may suffer a Wound."
+            }
           }
         ],
         "automation": "partial",
@@ -495,7 +529,7 @@
           "pdfPage": 7,
           "printedPage": 12,
           "status": "verified",
-          "note": "FAQ (PDF 8, printed 14): Exploding Soul can cause more Wounds while Dying if you fail the STR save on attacks while Dying."
+          "note": "FAQ (PDF 8, printed 14): Exploding Soul can cause more Wounds while Dying if you fail the STR save on attacks while Dying. Use counter from the printed 1/round; its effect is still applied by hand."
         }
       },
       {
@@ -527,7 +561,17 @@
         "text": "(1/turn) When you crit with an Unarmed Strike, deal fire damage equal to your STR+Momentum spent to creatures of your choice adjacent to your target. Repeat any number of times, targeting creatures not yet damaged by this effect this turn.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.zephyr.flame.chain-reaction",
+              "name": "Chain Reaction",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) When you crit with an Unarmed Strike, deal fire damage equal to your STR+Momentum spent to creatures of your choice adjacent to your target. Repeat any number of times, targeting creatures not yet damaged by this effect this turn."
+            }
           }
         ],
         "automation": "manual",
@@ -537,7 +581,8 @@
           "version": "3.1",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/turn; its effect is still applied by hand."
         }
       },
       {

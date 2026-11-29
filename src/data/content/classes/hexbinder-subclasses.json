@@ -107,7 +107,9 @@
         "text": "Your Enfeebled Affliction also Dazes the target when applied. You can inflict Doomed 2/encounter.",
         "effects": [
           {
-            "type": "text"
+            "type": "limitChange",
+            "target": "action.hexbinder.afflictions.doomed",
+            "uses": "2"
           }
         ],
         "automation": "manual",
@@ -121,7 +123,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "verified"
+          "status": "verified",
+          "note": "limitChange: Doomed's counter becomes 2/encounter."
         }
       }
     ],
@@ -268,7 +271,11 @@
         "name": "Hand of Fate",
         "text": "Gain 1 additional Futuresight Die each encounter, and increment your Futuresight Dice one step. You may use multiple Futuresight Dice to modify the same roll.",
         "effects": [
-          { "type": "setVar", "var": "futuresightDice", "value": "var.futuresightDice+1" },
+          {
+            "type": "setVar",
+            "var": "futuresightDice",
+            "value": "var.futuresightDice+1"
+          },
           {
             "type": "text"
           }
@@ -327,7 +334,17 @@
         "text": "(1/encounter) When you make an attack into a crit or a miss, roll one Futuresight Die.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.hexbinder.sight.renewed-vision",
+              "name": "Renewed Vision",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) When you make an attack into a crit or a miss, roll one Futuresight Die."
+            }
           }
         ],
         "automation": "manual",
@@ -341,7 +358,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 11,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/encounter; its effect is still applied by hand."
         }
       }
     ],
@@ -382,7 +400,17 @@
         "text": "Whenever you apply an Affliction, gain 10 temp HP for 1 min. (1/encounter) When you cast Life Bloom, damage an enemy equal to how much your target is healed (ignoring armor).",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.hexbinder.blooms.siphon-essence",
+              "name": "Siphon Essence (Life Bloom damage)",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "Whenever you apply an Affliction, gain 10 temp HP for 1 min. (1/encounter) When you cast Life Bloom, damage an enemy equal to how much your target is healed (ignoring armor)."
+            }
           }
         ],
         "automation": "manual",
@@ -395,7 +423,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/encounter; its effect is still applied by hand."
         }
       },
       {

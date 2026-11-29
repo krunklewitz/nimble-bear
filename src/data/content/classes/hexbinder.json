@@ -138,7 +138,7 @@
       "name": "Hex",
       "text": "Reach 4, Action: 1d4 damage. On hit: +LVL damage, OR apply an Affliction. On crit: do both.",
       "effects": [
-          {
+        {
           "type": "rollOption",
           "option": {
             "id": "roll.hexbinder.hex-damage",
@@ -149,7 +149,9 @@
             "action": "action.hexbinder.hex",
             "mode": "toggle",
             "autoOnCrit": true,
-            "when": { "situation": "On a hit, pick damage instead of an Affliction (on a crit you get both)" }
+            "when": {
+              "situation": "On a hit, pick damage instead of an Affliction (on a crit you get both)"
+            }
           }
         },
         {
@@ -306,6 +308,7 @@
     },
     {
       "id": "feature.hexbinder.consult-the-bones",
+      "combat": false,
       "name": "Consult the BONES",
       "text": "1/Safe Rest. Spend 10 min performing a ceremony to obtain information not otherwise available to you on a successful Insight check; rolled with disadvantage.",
       "effects": [
@@ -325,7 +328,6 @@
       ],
       "automation": "partial",
       "manualNote": "Roll the Insight check with disadvantage yourself; the GM decides what you learn.",
-      "combat": false,
       "source": {
         "file": "Hexbinder3.0.pdf",
         "version": "3.0",
@@ -1235,7 +1237,17 @@
         "text": "(1/encounter) Maximize the next roll against Afflicted target.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.hexbinder.afflictions.doomed",
+              "name": "Doomed",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Maximize the next roll against Afflicted target."
+            }
           }
         ],
         "automation": "manual",
@@ -1246,7 +1258,7 @@
           "pdfPage": 4,
           "printedPage": 6,
           "status": "verified",
-          "note": "FAQ (Hexbinder3.0.pdf PDF 8, printed 14): “Doomed. Maximizes only dice rolled against the target (e.g., not Fury or Judgment Dice). It can crit, but the extra crit die is rolled normally. In an AoE, only the Doomed creature takes max damage.”"
+          "note": "FAQ (Hexbinder3.0.pdf PDF 8, printed 14): “Doomed. Maximizes only dice rolled against the target (e.g., not Fury or Judgment Dice). It can crit, but the extra crit die is rolled normally. In an AoE, only the Doomed creature takes max damage.” Use counter from the printed 1/encounter; its effect is still applied by hand."
         }
       },
       {
@@ -1512,7 +1524,17 @@
         "text": "(1/encounter) Your Enfeebled Affliction also Restrains for 1 round.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.hexbinder.mystic-marks.sigil-of-root",
+              "name": "Sigil of Root",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Your Enfeebled Affliction also Restrains for 1 round."
+            }
           }
         ],
         "automation": "manual",
@@ -1525,7 +1547,8 @@
           "version": "3.0",
           "pdfPage": 4,
           "printedPage": 7,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/encounter; its effect is still applied by hand."
         }
       },
       {

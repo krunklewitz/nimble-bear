@@ -325,7 +325,16 @@
       "name": "Reactive Force",
       "text": "Whenever you gain a Wound, gain a Burst of Speed.",
       "effects": [
-        { "type": "resourceChange", "resource": "resource.zephyr.burst-of-speed", "addRecover": [{ "on": "woundGained", "amount": "1" }] },
+        {
+          "type": "resourceChange",
+          "resource": "resource.zephyr.burst-of-speed",
+          "addRecover": [
+            {
+              "on": "woundGained",
+              "amount": "1"
+            }
+          ]
+        },
         {
           "type": "hook",
           "on": "woundGained",
@@ -333,7 +342,7 @@
         }
       ],
       "automation": "full",
-            "modifies": [
+      "modifies": [
         "feature.zephyr.burst-of-speed"
       ],
       "source": {
@@ -901,7 +910,16 @@
       "name": "Blur",
       "text": "Gain 10 Momentum when you roll Initiative.",
       "effects": [
-        { "type": "resourceChange", "resource": "resource.zephyr.momentum", "addRecover": [{ "on": "initiative", "amount": "10" }] },
+        {
+          "type": "resourceChange",
+          "resource": "resource.zephyr.momentum",
+          "addRecover": [
+            {
+              "on": "initiative",
+              "amount": "10"
+            }
+          ]
+        },
         {
           "type": "hook",
           "on": "initiative",
@@ -909,7 +927,7 @@
         }
       ],
       "automation": "full",
-            "modifies": [
+      "modifies": [
         "feature.zephyr.momentum"
       ],
       "source": {
@@ -1127,7 +1145,11 @@
       "name": "Windborne",
       "text": "+1 to any 2 of your stats. +1 additional Burst of Speed when you roll Initiative. Permanently gain 1 action (while Dying, you have a max of 2 actions).",
       "effects": [
-        { "type": "setVar", "var": "extraActions", "value": "1" },
+        {
+          "type": "setVar",
+          "var": "extraActions",
+          "value": "1"
+        },
         {
           "type": "choice",
           "choice": {
@@ -1153,7 +1175,7 @@
         }
       ],
       "automation": "full",
-            "modifies": [
+      "modifies": [
         "feature.zephyr.burst-of-speed"
       ],
       "source": {
@@ -1292,7 +1314,17 @@
         "text": "(1/turn) Whenever you make a melee attack and spend no Momentum, gain DEX Momentum.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.zephyr.martial-arts.kinetic-barrage",
+              "name": "Kinetic Barrage",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) Whenever you make a melee attack and spend no Momentum, gain DEX Momentum."
+            }
           }
         ],
         "automation": "manual",
@@ -1305,7 +1337,8 @@
           "version": "3.1",
           "pdfPage": 4,
           "printedPage": 7,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/turn; its effect is still applied by hand."
         }
       },
       {

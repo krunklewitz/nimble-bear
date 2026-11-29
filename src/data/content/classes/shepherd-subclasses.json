@@ -27,7 +27,17 @@
         "text": "(1/round) Your companion’s attacks can target a 2nd adjacent enemy.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.shepherd.malice.soul-reaper",
+              "name": "Soul Reaper",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) Your companion’s attacks can target a 2nd adjacent enemy."
+            }
           }
         ],
         "automation": "manual",
@@ -40,7 +50,8 @@
           "version": "3.0",
           "pdfPage": 5,
           "printedPage": 8,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/round; its effect is still applied by hand."
         }
       },
       {
@@ -123,7 +134,10 @@
               "on": "attack",
               "change": "critRange",
               "value": "1",
-              "action": ["action.shepherd.spirit-harm", "spell.necrotic.withering-touch"],
+              "action": [
+                "action.shepherd.spirit-harm",
+                "spell.necrotic.withering-touch"
+              ],
               "mode": "auto"
             }
           },
@@ -132,7 +146,7 @@
           }
         ],
         "automation": "full",
-                "modifies": [
+        "modifies": [
           "action.shepherd.spirit-harm",
           "spell.necrotic.withering-touch"
         ],
@@ -149,7 +163,16 @@
         "name": "Conduit of Death",
         "text": "Your Veilwalker’s Blessing ability recharges when you roll Initiative.",
         "effects": [
-          { "type": "resourceChange", "resource": "resource.shepherd.veilwalkers-blessing", "addRecover": [{ "on": "initiative", "amount": "all" }] },
+          {
+            "type": "resourceChange",
+            "resource": "resource.shepherd.veilwalkers-blessing",
+            "addRecover": [
+              {
+                "on": "initiative",
+                "amount": "all"
+              }
+            ]
+          },
           {
             "type": "hook",
             "on": "initiative",
@@ -206,7 +229,17 @@
         "text": "You can use Mend on non-Dying creatures. While you are Dying, your Lifebinding Spirit can act 1/round without spending an action.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.shepherd.mercy.merciful-healing",
+              "name": "Merciful Healing (free Spirit action while Dying)",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "You can use Mend on non-Dying creatures. While you are Dying, your Lifebinding Spirit can act 1/round without spending an action."
+            }
           }
         ],
         "automation": "manual",
@@ -220,7 +253,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/round; its effect is still applied by hand."
         }
       },
       {
@@ -422,8 +456,14 @@
               "kind": "ability",
               "actions": 1,
               "reach": "4",
-              "roll": { "kind": "heal", "dice": "var.mendDice d20" },
-              "limit": { "uses": "1", "per": "encounter" },
+              "roll": {
+                "kind": "heal",
+                "dice": "var.mendDice d20"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
               "text": "(1/encounter) Use Mend without spending a charge. It restores WIL d20 HP to a Dying creature.",
               "creature": "companion"
             }
@@ -629,7 +669,17 @@
         "text": "(1/encounter) When a Smoldering enemy loses the condition, you may Restrain them until the end of their next turn.",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.shepherd.forge.quench-the-blaze",
+              "name": "Quench the Blaze",
+              "kind": "ability",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) When a Smoldering enemy loses the condition, you may Restrain them until the end of their next turn."
+            }
           }
         ],
         "automation": "manual",
@@ -639,7 +689,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "verified"
+          "status": "verified",
+          "note": "Use counter from the printed 1/encounter; its effect is still applied by hand."
         }
       }
     ],
