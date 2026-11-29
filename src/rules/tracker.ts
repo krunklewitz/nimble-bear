@@ -16,12 +16,19 @@ export function damageAfterArmor(amount: number, armor: Combatant["armor"], crit
   return crit ? n : Math.max(0, n - ARMOR_REDUCTION[armor]);
 }
 
+/** A hero joining a fight: a name, and the character id when a player shared that hero. */
+export type HeroEntry = string | { name: string; characterId?: string | undefined };
+
+export function heroCombatant(hero: HeroEntry, id: string): Combatant {
+  const h = typeof hero === "string" ? { name: hero } : hero;
+  return { id, kind: "hero", name: h.name.trim(), ...(h.characterId ? { characterId: h.characterId } : {}), armor: "none", minion: false, done: false, defeated: false, conditions: [] };
+}
+
 /** Combatants for an encounter: heroes first (in the order given), then each monster, numbered. */
-export function combatantsFor(encounter: Encounter, monsters: Monster[], heroNames: string[], newId: () => string): Combatant[] {
-  const names = heroNames.map((n) => n.trim()).filter(Boolean);
-  const out: Combatant[] = names.map((name) => ({ id: newId(), kind: "hero", name, armor: "none", minion: false, done: false, defeated: false, conditions: [] }));
+export function combatantsFor(encounter: Encounter, monsters: Monster[], heroes: HeroEntry[], newId: () => string): Combatant[] {
+  const out: Combatant[] = heroes.filter((h) => (typeof h === "string" ? h : h.name).trim()).map((h) => heroCombatant(h, newId()));
   // Legendary HP is per hero: the heroes named for the fight, else the encounter's hero levels.
-  const heroCount = Math.max(1, names.length || encounter.heroLevels.length);
+  const heroCount = Math.max(1, out.length || encounter.heroLevels.length);
   for (const entry of encounter.monsters) {
     const m = monsters.find((x) => x.id === entry.monsterId);
     if (!m) continue;
@@ -68,10 +75,19 @@ export function startLastStand(draft: Campaign, id: string): void {
   c.defeated = false;
 }
 
-export function startEncounter(draft: Campaign, encounterId: string, heroNames: string[], newId: () => string): void {
+export function startEncounter(draft: Campaign, encounterId: string, heroes: HeroEntry[], newId: () => string): void {
   const enc = draft.encounters.find((e) => e.id === encounterId);
   if (!enc) return;
-  draft.tracker = { active: true, round: 1, encounterId, combatants: combatantsFor(enc, draft.monsters, heroNames, newId) };
+  draft.tracker = { active: true, round: 1, encounterId, combatants: combatantsFor(enc, draft.monsters, heroes, newId) };
+}
+
+/** Links a combatant to a token on the map (or unlinks it with undefined). A token links to one combatant only. */
+export function linkToken(draft: Campaign, id: string, tokenId: string | undefined): void {
+  const c = find(draft, id);
+  if (!c) return;
+  if (tokenId) for (const other of draft.tracker.combatants) if (other.tokenId === tokenId) delete other.tokenId;
+  if (tokenId) c.tokenId = tokenId;
+  else delete c.tokenId;
 }
 
 export function endEncounter(draft: Campaign): void {

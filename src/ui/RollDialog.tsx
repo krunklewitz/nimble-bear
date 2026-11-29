@@ -4,11 +4,11 @@ import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
 import { checkUse, isOffTurn, payUse, startCombat } from "../rules/play";
 import { getContent } from "../data/content";
-import { cryptoRng } from "../platform/random";
 import type { RollMessage } from "../platform/types";
 import { signed } from "./common";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
+import { DiceTraySwitch, useDiceTray } from "./DiceTray";
 import { useRollLog } from "./RollContext";
 
 export interface RollTarget {
@@ -62,6 +62,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const [confirming, setConfirming] = useState(false);
   const [primaryValue, setPrimaryValue] = useState(1);
   const [adjacent, setAdjacent] = useState(false);
+  const [rolling, setRolling] = useState(false);
+  const tray = useDiceTray();
   const offTurn = isOffTurn(character);
 
   const options = useMemo(
@@ -96,7 +98,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       return;
     }
     const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage: advantage - (adjacent ? 1 : 0), rushed, toggles, options };
-    const out = performRoll(sheet, req, cryptoRng);
+    setRolling(true);
+    const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy).finally(() => setRolling(false));
     setRequest(req);
     setOutcome(out);
     try {
@@ -124,7 +127,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
 
   const applyPrimary = async () => {
     if (outcome?.kind !== "attack" || !request || !outcome.canSetPrimary) return;
-    const changed = changePrimary(outcome, primaryValue, cryptoRng);
+    const changed = await tray.roll((rng) => changePrimary(outcome, primaryValue, rng), privacy);
     setOutcome({ ...changed, canSetPrimary: undefined });
     const opt = outcome.canSetPrimary.option.id;
     library.update(character.id, (d) => void (d.play.uses[opt] = (d.play.uses[opt] ?? 0) + 1), outcome.canSetPrimary.option.label);
@@ -215,6 +218,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               </select>
             </label>
             {privacy === "gm" && <p className="small">GM-only rolls are hidden by every player's sheet, but aren't secret from someone inspecting network traffic.</p>}
+            <DiceTraySwitch tray={tray} />
             {confirming && (
               <ul className="problems">
                 {check.problems.map((p) => (
@@ -223,8 +227,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               </ul>
             )}
             <div className="row">
-              <button type="button" className="primary" onClick={() => void roll()}>
-                {confirming ? "Roll anyway" : "Roll"}
+              <button type="button" className="primary" disabled={rolling} onClick={() => void roll()}>
+                {rolling ? "Rolling…" : confirming ? "Roll anyway" : "Roll"}
               </button>
               <button type="button" onClick={onClose}>
                 Cancel

@@ -96,7 +96,9 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
     const rolled = rollAttackDice(input, rng);
     const result = resolveAttack(rolled, input, rng);
     const canSetPrimary = req.options.find((v) => v.option.change === "setPrimary" && (v.max === null || v.used < v.max) && (v.how === "auto" || req.toggles.includes(v.option.id)));
-    return { kind: "attack", input, rolled, result, appliedOptions: applied, canSetPrimary };
+    // On-crit options (Sneak Attack) only count as applied when the attack crit.
+    const appliedOptions = result.crit ? applied : active.filter((v) => !v.onCrit).map((v) => v.option.label);
+    return { kind: "attack", input, rolled, result, appliedOptions, canSetPrimary };
   }
 
   if (req.kind === "plain" && req.action?.roll) {

@@ -1,13 +1,62 @@
 import { useState } from "react";
+import { heroFor, heroStatus, partyHeroes } from "../../app/party";
 import { getContent } from "../../data/content";
+import type { HeroSummary } from "../../platform/types";
 import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, damageAfterArmor, damageCombatant, endEncounter, healCombatant, isBloodied, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, damageAfterArmor, damageCombatant, endEncounter, healCombatant, heroCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
+import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
 
-function CombatantRow({ c, first, last }: { c: Combatant; first: boolean; last: boolean }) {
+/** The token link for one combatant: link the selected token, find it on the map, or unlink. */
+function TokenLink({ c }: { c: Combatant }) {
   const book = useCampaign();
+  const { platform } = usePlatform();
+  const room = useRoom();
+  const [note, setNote] = useState("");
+  if (!room.sceneReady) return c.tokenId ? <p className="small">Linked to a token (open its map to find it).</p> : null;
+  const token = c.tokenId ? room.tokens.find((t) => t.id === c.tokenId) : undefined;
+  const link = async () => {
+    const picked = await platform.getSelectedTokens();
+    if (picked.length !== 1 || !picked[0]) {
+      setNote(picked.length ? "Select just one token on the map." : "Select the token on the map first, then press Link.");
+      return;
+    }
+    const t = picked[0];
+    setNote("");
+    void book.update(`Link ${c.name} to ${t.name}`, (d) => linkToken(d, c.id, t.id));
+  };
+  return (
+    <div className="row">
+      {token ? (
+        <>
+          <span className="small">Token: {token.name}</span>
+          <button type="button" className="mini" onClick={() => void platform.focusToken(token.id)}>
+            Find on map
+          </button>
+          <button type="button" className="mini" onClick={() => void book.update(`Unlink ${c.name}`, (d) => linkToken(d, c.id, undefined))}>
+            Unlink
+          </button>
+        </>
+      ) : (
+        <>
+          {c.tokenId && <span className="small">Its token isn't on this map.</span>}
+          <button type="button" className="mini" onClick={() => void link()}>
+            Link selected token
+          </button>
+        </>
+      )}
+      {note && <span className="small">{note}</span>}
+    </div>
+  );
+}
+
+function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined }) {
+  const book = useCampaign();
+  const room = useRoom();
+  const selected = c.tokenId !== undefined && room.selection.includes(c.tokenId);
   const monster = c.monsterId ? book.get().monsters.find((m) => m.id === c.monsterId) : undefined;
   const [amount, setAmount] = useState("");
   const [crit, setCrit] = useState(false);
@@ -17,16 +66,17 @@ function CombatantRow({ c, first, last }: { c: Combatant; first: boolean; last: 
   const conditions = getContent().conditions;
 
   return (
-    <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""}`}>
+    <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
       <input type="checkbox" aria-label={`${c.name} has acted this round`} checked={c.done} onChange={() => act("Turn", (d) => toggleDone(d, c.id))} />
-      <details>
+      <details open={selected || undefined}>
         <summary>
           <span className="row-name">
+            {c.tokenId ? "🔗 " : ""}
             {c.name}
             {c.defeated ? " ✝" : ""}
           </span>
           <span className="row-meta">
-            {[c.kind === "hero" ? "hero" : c.minion ? "minion" : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "", c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
+            {[c.kind === "hero" ? (hero ? heroStatus(hero) : "hero") : c.minion ? "minion" : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "", c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -85,7 +135,14 @@ function CombatantRow({ c, first, last }: { c: Combatant; first: boolean; last: 
             )}
           </>
         )}
-        {c.kind === "hero" && <p className="small">Heroes track their own HP on their sheets.</p>}
+        {c.kind === "hero" && (
+          <p className="small">
+            {hero
+              ? `${hero.name}: level ${hero.level} ${[hero.ancestry, hero.className].filter(Boolean).join(" ")}. Shared from their sheet, so HP, Wounds and conditions update as they play.`
+              : "Heroes track their own HP on their sheets. When the player has this hero open in Nimble Bear, its HP shows here."}
+          </p>
+        )}
+        <TokenLink c={c} />
         <div className="chips">
           {c.conditions.map((x) => (
             <span key={x} className="chip">
@@ -143,6 +200,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
   const { tracker, encounters } = book.get();
   const [name, setName] = useState("");
   const [hp, setHp] = useState("");
+  const heroes = partyHeroes(useRoom().party);
 
   if (!tracker.active) {
     return (
@@ -181,9 +239,32 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       </div>
       <ul className="rows">
         {list.map((c, i) => (
-          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} />
+          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} />
         ))}
       </ul>
+      {(() => {
+        const missing = heroes.filter((h) => !list.some((c) => heroFor(c, [h])));
+        return (
+          missing.length > 0 && (
+            <p className="small">
+              Shared heroes not in this fight: {missing.map((h) => h.name).join(", ")}.{" "}
+              <button
+                type="button"
+                className="link"
+                onClick={() =>
+                  void book.update("Add party heroes", (d) => {
+                    // Heroes go first: after the heroes already in the fight.
+                    const at = d.tracker.combatants.findLastIndex((c) => c.kind === "hero") + 1;
+                    d.tracker.combatants.splice(at, 0, ...missing.map((h) => heroCombatant({ name: h.name, characterId: h.characterId }, book.newId())));
+                  })
+                }
+              >
+                Add them
+              </button>
+            </p>
+          )
+        );
+      })()}
       <details>
         <summary className="small">Add someone to the fight</summary>
         <div className="row">

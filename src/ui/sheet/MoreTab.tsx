@@ -3,6 +3,8 @@ import { getContent } from "../../data/content";
 import { undoLastLevel } from "../../rules/build";
 import { fieldRest, safeRest, spendHitDice } from "../../rules/play";
 import { cryptoRng } from "../../platform/random";
+import { scriptedRng } from "../../rules/dice";
+import { useDiceTray } from "../DiceTray";
 import { RollLogView } from "../RollDialog";
 import type { TabProps } from "./shared";
 
@@ -29,6 +31,7 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
   const content = getContent();
   const [hd, setHd] = useState(1);
   const [note, setNote] = useState("");
+  const tray = useDiceTray();
   return (
     <div>
       <section className="card">
@@ -44,10 +47,12 @@ export function MoreTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
           <button
             type="button"
             disabled={sheet.hitDice.remaining === 0}
-            onClick={() => {
+            onClick={async () => {
+              // Thrown in the 3D tray when it is on (only this player sees them), then applied.
+              const faces = await tray.roll((rng) => spendHitDice(structuredClone(character), sheet, hd, "roll", rng).rolls, "self");
               let text = "";
               update("Catch Breath", (d) => {
-                const r = spendHitDice(d, sheet, hd, "roll", cryptoRng);
+                const r = spendHitDice(d, sheet, hd, "roll", scriptedRng(faces));
                 fieldRest(d, sheet);
                 text = `Rolled ${r.rolls.join(", ")}: healed ${r.healed}.`;
               });

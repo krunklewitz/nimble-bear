@@ -3,8 +3,8 @@ import { getContent } from "../data/content";
 import { applyLevelUp, levelChoices, levelUpPlan, rollLevelUpHp, validateLevelUp, type LevelUpInput } from "../rules/build";
 import { derive } from "../rules/derive";
 import { downloadTextFile } from "../platform/files";
-import { cryptoRng } from "../platform/random";
 import { ChoicePicker, FeatureCard, signed, type ChoiceOption } from "./common";
+import { useDiceTray } from "./DiceTray";
 import { useLibrary } from "./LibraryContext";
 
 /** Guided level-up (Core Rules p.21). Takes a snapshot first; offers to save a file after. */
@@ -20,6 +20,7 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
   const [move, setMove] = useState<{ from: string; to: string }>({ from: "", to: "" });
   const [choices, setChoices] = useState<Record<string, string[]>>({});
   const [done, setDone] = useState<number | null>(null);
+  const tray = useDiceTray();
   if (!character) return <p className="screen">Character not found.</p>;
   const sheet = derive(content, character);
   const plan = levelUpPlan(content, character, sheet);
@@ -43,8 +44,8 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
     }));
   };
 
-  const rollHp = () => {
-    const r = rollLevelUpHp(plan.hitDie, cryptoRng);
+  const rollHp = async () => {
+    const r = await tray.roll((rng) => rollLevelUpHp(plan.hitDie, rng), "self");
     setRolled(r.rolls);
     setHp({ method: "roll", value: r.kept });
   };
@@ -105,7 +106,7 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
           Roll your Hit Die ({plan.hitDie}) with advantage{average !== null ? `, or take the average (+${average})` : ""} (Core Rules p.21).
         </p>
         <div className="row">
-          <button type="button" onClick={rollHp} disabled={hp?.method === "roll"}>
+          <button type="button" onClick={() => void rollHp()} disabled={hp?.method === "roll"}>
             Roll {plan.hitDie} with advantage
           </button>
           {average !== null && (

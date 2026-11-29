@@ -88,6 +88,8 @@ export const CombatantSchema = z
     conditions: z.array(z.string()).max(30),
     /** Owlbear token this combatant is linked to (Phase 5 token links). */
     tokenId: z.string().optional(),
+    /** A hero: the character a player shared (party summary), to show their HP and conditions. */
+    characterId: z.string().optional(),
     /** A Legendary or Solo monster: shows Bloodied at half HP. */
     legendary: z.boolean().optional(),
     /** HP it regains at its Last Stand (Legendary monsters, per hero × heroes). */

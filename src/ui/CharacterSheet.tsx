@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isUnsaved } from "../app/library";
+import { heroSummary, summaryKey } from "../app/party";
 import { getContent } from "../data/content";
 import { levelUpPlan } from "../rules/build";
 import { derive } from "../rules/derive";
@@ -53,6 +54,20 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
   const entry = library.get(id);
   const character = entry?.status === "ok" ? entry.character : null;
   const sheet = character ? derive(content, character) : null;
+
+  // Share this hero with the GM (party summary), a moment after each change.
+  const sent = useRef("");
+  useEffect(() => {
+    if (!character || !sheet) return;
+    const summary = heroSummary(content, character, sheet, new Date().toISOString());
+    const key = summaryKey(summary);
+    if (key === sent.current) return;
+    const t = setTimeout(() => {
+      sent.current = key;
+      void platform.publishHero(summary).catch(() => (sent.current = ""));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [character, sheet, content, platform]);
 
   const setTab = (t: Tab) => {
     setTabState(t);

@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, splitDice, type DiceMention, type MonsterRollInput, type MonsterRollOne } from "../../rules/monsterRolls";
-import { cryptoRng } from "../../platform/random";
 import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
+import { DiceTraySwitch, useDiceTray } from "../DiceTray";
 import { useRollLog } from "../RollContext";
 
 const PRIVACY_KEY = "nimble-bear:gm-roll-privacy";
@@ -60,6 +60,8 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
   const [advantage, setAdvantage] = useState(0);
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(loadPrivacy);
   const [shown, setShown] = useState<Shown | null>(null);
+  const [rolling, setRolling] = useState(false);
+  const tray = useDiceTray();
   const tens = d.spec.groups[0]?.tens === true;
   // Minions roll one die each, ignoring 1s, and several on one target roll together (GMG p.6).
   const minion = target.minion && !tens;
@@ -67,13 +69,19 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
 
   const roll = async () => {
     let result: Shown;
-    if (minion) {
-      result = { ...describeMinionRoll(d.spec, rollMinions(d.spec, times, cryptoRng)), count: 1 };
-    } else {
-      // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9).
-    const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage: attack && !tens ? advantage : 0 };
-      const rolls: MonsterRollOne[] = rollMonster(input, cryptoRng);
-      result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
+    setRolling(true);
+    try {
+      if (minion) {
+        const r = await tray.roll((rng) => rollMinions(d.spec, times, rng), privacy);
+        result = { ...describeMinionRoll(d.spec, r), count: 1 };
+      } else {
+        // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9).
+        const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage: attack && !tens ? advantage : 0 };
+        const rolls: MonsterRollOne[] = await tray.roll((rng) => rollMonster(input, rng), privacy);
+        result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
+      }
+    } finally {
+      setRolling(false);
     }
     setShown(result);
     try {
@@ -158,9 +166,10 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
                 <option value="self">Only me</option>
               </select>
             </label>
+            <DiceTraySwitch tray={tray} />
             <div className="row">
-              <button type="button" className="primary" onClick={() => void roll()}>
-                Roll
+              <button type="button" className="primary" disabled={rolling} onClick={() => void roll()}>
+                {rolling ? "Rolling…" : "Roll"}
               </button>
               <button type="button" onClick={onClose}>
                 Cancel

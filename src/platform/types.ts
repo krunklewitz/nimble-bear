@@ -49,4 +49,75 @@ export interface Platform {
   sendRoll(message: RollMessage): Promise<void>;
   /** Rolls from other players that this player may see. Returns an unsubscribe function. */
   onRoll(callback: (message: RollMessage) => void): () => void;
+
+  /** Whether a map (scene) is open. Calls back now and on every change. */
+  onSceneReady(callback: (ready: boolean) => void): () => void;
+  /** Tokens (images on the Character, Mount and Prop layers) on the open map; [] without one. Calls back now and on every change. */
+  onTokens(callback: (tokens: TokenInfo[]) => void): () => void;
+  /** The tokens this player has selected; [] without a map. */
+  getSelectedTokens(): Promise<TokenInfo[]>;
+  /** Ids this player has selected. Calls back now and on every change. */
+  onSelection(callback: (ids: string[]) => void): () => void;
+  /** Selects a token and moves the view to it. */
+  focusToken(id: string): Promise<void>;
+
+  /** Shares this player's open hero with the GM (null clears it). */
+  publishHero(summary: HeroSummary | null): Promise<void>;
+  /** Everyone in the room (this player included) and their shared heroes. Calls back now and on every change. */
+  onParty(callback: (members: PartyMember[]) => void): () => void;
+
+  /** A 3D dice tray extension to throw dice in, if this host can have one. */
+  readonly diceTray: DiceTray | null;
+}
+
+/** A token on the Owlbear map. */
+export interface TokenInfo {
+  id: string;
+  name: string;
+}
+
+/**
+ * A player's open hero, shared with the GM through Owlbear player metadata (small: well under
+ * the 16 KB limit). Only what the GM's tracker needs.
+ */
+export interface HeroSummary {
+  v: 1;
+  characterId: string;
+  name: string;
+  level: number;
+  className: string;
+  ancestry: string;
+  hp: number;
+  hpMax: number;
+  tempHp: number;
+  wounds: number;
+  woundsMax: number;
+  dying: boolean;
+  dead: boolean;
+  conditions: string[];
+  updatedAt: string;
+}
+
+export interface PartyMember {
+  playerId: string;
+  playerName: string;
+  role: Role;
+  /** This is the person using this copy of the app. */
+  self: boolean;
+  hero?: HeroSummary | undefined;
+}
+
+/** Dice thrown in a 3D dice tray: count dice of each size. Values come back per group, in order. */
+export interface DiceThrowGroup {
+  sides: number;
+  count: number;
+}
+
+export interface DiceTray {
+  /** The name shown to the user, e.g. "Dice+". */
+  readonly name: string;
+  /** Whether the tray extension is in this room and answering. */
+  available(): Promise<boolean>;
+  /** Throws the dice and resolves with each group's values once they settle. */
+  throwDice(groups: DiceThrowGroup[], privacy: RollMessage["privacy"]): Promise<number[][]>;
 }

@@ -1,6 +1,7 @@
 // Stand-in used when the site is opened in a normal browser tab (development,
 // tests, and the pop-out fallback). No Owlbear calls.
-import type { AppTheme, Platform, Role } from "./types";
+import { cryptoRng } from "./random";
+import type { AppTheme, DiceTray, HeroSummary, PartyMember, Platform, Role, TokenInfo } from "./types";
 
 export const DARK_THEME: AppTheme = {
   mode: "DARK",
@@ -26,6 +27,21 @@ export interface MockOptions {
   role?: Role;
   playerName?: string;
   theme?: AppTheme;
+  /** Tokens on a pretend map (tests). */
+  tokens?: TokenInfo[];
+  /** Other players and their heroes (tests). */
+  party?: PartyMember[];
+  /** A pretend 3D dice tray (tests, and ?tray=mock in a browser tab). */
+  diceTray?: DiceTray | null;
+}
+
+/** A stand-in tray: random dice after a short wait, so the 3D path can be tried without Owlbear. */
+export function createMockDiceTray(delayMs = 300): DiceTray {
+  return {
+    name: "Test tray",
+    available: async () => true,
+    throwDice: (groups) => new Promise((resolve) => setTimeout(() => resolve(groups.map((g) => Array.from({ length: g.count }, () => cryptoRng(g.sides)))), delayMs)),
+  };
 }
 
 function systemTheme(): AppTheme {
@@ -35,7 +51,42 @@ function systemTheme(): AppTheme {
 
 export function createMockPlatform(options: MockOptions = {}): Platform {
   const notices: string[] = [];
+  const tokens = options.tokens ?? [];
+  // A pretend map starts with its first token selected.
+  let selection: string[] = tokens[0] ? [tokens[0].id] : [];
+  let hero: HeroSummary | null = null;
+  const partyListeners = new Set<(m: PartyMember[]) => void>();
+  const selectionListeners = new Set<(ids: string[]) => void>();
+  const party = (): PartyMember[] => [{ playerId: "self", playerName: options.playerName ?? "Test Player", role: options.role ?? "PLAYER", self: true, hero: hero ?? undefined }, ...(options.party ?? [])];
   return {
+    diceTray: options.diceTray ?? null,
+    onSceneReady: (callback) => {
+      callback(tokens.length > 0);
+      return () => undefined;
+    },
+    onTokens: (callback) => {
+      callback(tokens);
+      return () => undefined;
+    },
+    getSelectedTokens: async () => tokens.filter((t) => selection.includes(t.id)),
+    onSelection: (callback) => {
+      callback(selection);
+      selectionListeners.add(callback);
+      return () => selectionListeners.delete(callback);
+    },
+    focusToken: async (id) => {
+      selection = [id];
+      for (const l of selectionListeners) l(selection);
+    },
+    publishHero: async (summary) => {
+      hero = summary;
+      for (const l of partyListeners) l(party());
+    },
+    onParty: (callback) => {
+      callback(party());
+      partyListeners.add(callback);
+      return () => partyListeners.delete(callback);
+    },
     host: "standalone",
     ready: async () => undefined,
     getRole: async () => options.role ?? "PLAYER",

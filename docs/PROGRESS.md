@@ -1,6 +1,6 @@
 # Progress
 
-## Current: Phase 5 in progress (v0.5.4: monster rolls tested on goblins, bandits and orcs).
+## Current: Phase 5 built (v0.5.5: token links, party summaries, 3D dice through Dice+). Gate needs the user in Owlbear.
 
 ### Phase 0 (Plan), done 2026-11-26
 - Setup check: Windows 11 Home. Installed Git 2.56.1, Node 26.13.1 LTS / npm 11.20.0, Poppler 26.09.0, qpdf 12.4.2 (winget). Target browser: desktop Chrome 158.
@@ -97,6 +97,16 @@ Roll buttons: dice in monster ability text ("2d6+2", "(3×) 1d4", d66) are butto
 v0.5.3 (2026-11-28): browser test of 25 random monsters (GMG and Monsters & More: Solo, Legendary, minion, armored): every card matched the monster file (stats line, type/saves, abilities, notes, Last Stand, source), every dice expression had a button, and every roll added up (advantage drop, Primary Die miss/crit/exploding, repeats, minion groups); tracker: per-combatant rolls, roll log, Solo Bloodied → fixed Last Stand → death. Fixed from the test: repeats written in the ability name ("Claws (2×)"), minion die sizes ("10 tiny d4 minions") and same-sentence saves ("half on STR save") were read as attacks, and the advantage control showed on plain rolls without applying.
 
 v0.5.4 (2026-11-28): same browser test on every Goblin, Bandit and Orc in both books (53 monsters, including the adventure copies and Krogg/Vermis/Kerem Solos): all cards matched and all rolls added up. Tracker fight (2 goblin minions, 2 goblins, Bandit Captain, Bugbear vs three level 2 heroes): Very Deadly 150% budget, Armor Variety warning, rolls named per combatant, minion group roll, Medium Armor −10 and crits ignoring it, minion and goblin defeat. Fixed: a Bloodied damage boost ("damage increases to 2d8+2") now rolls as an attack.
+
+### Phase 5 (2026-11-29), part 3 (v0.5.5): token links, party summaries, 3D dice
+Sources checked: Owlbear docs (party, player, metadata, context menu, scene, scene items; SDK 3.1 types for Item, Image text, Player.selection, viewport.animateToBounds); Dice+ guide, Extension Integration (ready check, roll request, roll result and roll error channels), read 2026-11-28; the official Owlbear Dice extension's source (github.com/owlbear-rodeo/dice) has no way for another extension to roll, so only Dice+ is supported.
+Done:
+- Token links: each tracker row can link the token selected on the map ("Link selected token"), find it ("Find on map" selects it and moves the view), or unlink. One token links to one combatant. The row whose token is selected on the map is outlined and opened. Without a map open the tracker works as before.
+- Party summaries: the open hero is shared with the GM through Owlbear player metadata (com.krunklewitz.nimble-bear/hero: name, level, class, ancestry, HP, temp HP, Wounds, Dying/dead, conditions). The Encounters tab offers "Use these heroes" and "Use their levels for the budget"; tracker heroes show live HP, Wounds and conditions, and "Add them" adds shared heroes missing from the fight. Combatants gained an optional characterId (still schema v1, like the other optional fields).
+- 3D dice: when Dice+ is in the room, hero rolls, monster rolls, minion rolls, Catch Breath hit dice and level-up HP throw their dice in the Dice+ tray (a switch in each roll dialog, remembered per device). Nimble Bear reads the dice values back and applies the Nimble rules itself (Primary Die, a 1 misses, crits explode with a follow-up throw, advantage drops the lowest, minions). Dice+ popups are off (showResults false) because its own total doesn't know these rules. Show to maps to Dice+ targets: Everyone → everyone, Only me → self, GM only → dm (player) or self (GM). If Dice+ errors or doesn't answer in 30 s, the roll is made in the app with a warning.
+- In a normal browser tab, ?tray=mock and ?tokens=mock add a pretend tray and map for testing (browser test 2026-11-29: hero and monster rolls through the pretend tray, including crit explosions, repeats and minions; shared hero added to the tracker with live HP; token linked).
+- Fixed: on-crit options (Sneak Attack) were listed as "Applied" on attacks that didn't crit.
+Gate (user, in Owlbear with Dice+ added to the room): a GM window and a player window; the player opens a hero and the GM sees it on Encounters and Tracker; link tokens and use Find on map; roll from both windows with the tray on and off, with each Show to setting.
 
 ## Deferred until stable
 - Update check: drop the 5-minute repeat in src/ui/UpdateBanner.tsx (CHECK_EVERY_MS) and check only when the panel opens. User decision 2026-11-27; do it in Phase 6 polish or when the user calls a version stable.

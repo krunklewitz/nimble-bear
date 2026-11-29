@@ -1,0 +1,60 @@
+// Party summaries: the short version of a hero a player shares with the GM, and matching them
+// to the heroes in the GM's tracker. No React.
+import type { Content } from "../data/content";
+import type { Sheet } from "../rules/derive";
+import type { Character } from "../rules/persistence/character";
+import type { Combatant } from "../rules/persistence/campaign";
+import type { HeroSummary, PartyMember } from "../platform/types";
+
+export function heroSummary(content: Pick<Content, "conditions">, character: Character, sheet: Sheet, now: string): HeroSummary {
+  return {
+    v: 1,
+    characterId: character.id,
+    name: character.name,
+    level: sheet.level,
+    className: sheet.cls?.name ?? "",
+    ancestry: sheet.ancestry?.name ?? "",
+    hp: sheet.hp.current,
+    hpMax: sheet.hp.max,
+    tempHp: sheet.hp.temp,
+    wounds: sheet.wounds.current,
+    woundsMax: sheet.wounds.max,
+    dying: sheet.dying,
+    dead: sheet.dead,
+    conditions: character.play.conditions.map((c) => content.conditions.get(c.id)?.name ?? c.id).slice(0, 30),
+    updatedAt: now,
+  };
+}
+
+/** Everything but the time it was made, to skip sending a summary that hasn't changed. */
+export const summaryKey = (s: HeroSummary): string => JSON.stringify({ ...s, updatedAt: "" });
+
+/** The heroes the party has shared, one per character (a player with two windows open counts once). */
+export function partyHeroes(members: PartyMember[]): (HeroSummary & { playerName: string })[] {
+  const byId = new Map<string, HeroSummary & { playerName: string }>();
+  for (const m of members) {
+    if (!m.hero) continue;
+    const old = byId.get(m.hero.characterId);
+    if (!old || old.updatedAt < m.hero.updatedAt) byId.set(m.hero.characterId, { ...m.hero, playerName: m.playerName });
+  }
+  return [...byId.values()];
+}
+
+/** The shared hero for a tracker hero: by character id, else by name. */
+export function heroFor(c: Combatant, heroes: HeroSummary[]): HeroSummary | undefined {
+  if (c.kind !== "hero") return undefined;
+  const norm = (s: string) => s.trim().toLowerCase();
+  return (c.characterId ? heroes.find((h) => h.characterId === c.characterId) : undefined) ?? heroes.find((h) => norm(h.name) === norm(c.name));
+}
+
+/** "12/20 HP (+3 temp) · Wounds 1/6 · Dying · Prone" */
+export function heroStatus(h: HeroSummary): string {
+  return [
+    h.dead ? "Dead" : `${h.hp}/${h.hpMax} HP${h.tempHp ? ` (+${h.tempHp} temp)` : ""}`,
+    `Wounds ${h.wounds}/${h.woundsMax}`,
+    h.dying && !h.dead ? "Dying" : "",
+    ...h.conditions,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

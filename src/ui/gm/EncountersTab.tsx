@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, monsterBudget, suggestedMinionDice } from "../../rules/encounter";
 import type { Encounter, Monster } from "../../rules/persistence/campaign";
+import { partyHeroes } from "../../app/party";
 import { startEncounter } from "../../rules/tracker";
+import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { monsterLine, searchMonsters } from "./MonstersTab";
 
@@ -99,6 +101,7 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
   const [openId, setOpenId] = useState<string | null>(null);
   const [levelsText, setLevelsText] = useState("");
   const [heroNames, setHeroNames] = useState("");
+  const heroes = partyHeroes(useRoom().party);
 
   const open = campaign.encounters.find((e) => e.id === openId) ?? null;
   const change = (label: string, fn: (e: Encounter) => void) =>
@@ -186,6 +189,20 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
           Heroes in the fight (names, comma-separated; heroes go first)
           <input value={heroNames} onChange={(e) => setHeroNames(e.target.value)} placeholder="Brakka, Hazel, Pip" />
         </label>
+        {heroes.length > 0 && (
+          <p className="small">
+            Shared by players: {heroes.map((h) => `${h.name} (level ${h.level})`).join(", ")}.{" "}
+            <button type="button" className="link" onClick={() => setHeroNames(heroes.map((h) => h.name).join(", "))}>
+              Use these heroes
+            </button>{" "}
+            <button type="button" className="link" onClick={() => {
+                setLevelsText(heroes.map((h) => h.level).join(", "));
+                change("Hero levels from the party", (x) => void (x.heroLevels = heroes.map((h) => h.level)));
+              }}>
+              Use their levels for the budget
+            </button>
+          </p>
+        )}
         <div className="row">
           <button
             type="button"
@@ -193,7 +210,7 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
             disabled={open.monsters.length === 0}
             onClick={() => {
               if (campaign.tracker.active && !window.confirm("A fight is already running in the tracker. Replace it?")) return;
-              void book.update(`Start ${open.name}`, (c) => startEncounter(c, open.id, heroNames.split(","), () => book.newId())).then(onStarted);
+              void book.update(`Start ${open.name}`, (c) => startEncounter(c, open.id, heroNames.split(",").map((name) => ({ name, characterId: heroes.find((h) => h.name.trim().toLowerCase() === name.trim().toLowerCase())?.characterId })), () => book.newId())).then(onStarted);
             }}
           >
             Start in tracker

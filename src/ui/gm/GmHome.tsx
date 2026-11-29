@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RoomProvider } from "../RoomContext";
 import { CampaignProvider, useCampaign } from "./CampaignContext";
 import { CampaignTab } from "./CampaignTab";
 import { EncountersTab } from "./EncountersTab";
@@ -16,7 +17,9 @@ const TABS: { id: Tab; label: string }[] = [
 export function GmHome({ version, onBack }: { version: string; onBack: () => void }) {
   return (
     <CampaignProvider version={version}>
-      <GmTabs onBack={onBack} />
+      <RoomProvider>
+        <GmTabs onBack={onBack} />
+      </RoomProvider>
     </CampaignProvider>
   );
 }
