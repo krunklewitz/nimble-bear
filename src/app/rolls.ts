@@ -33,6 +33,13 @@ function conditionHolds(sheet: Sheet, when: RollOptionDefT["when"]): boolean | u
   return undefined;
 }
 
+/** A roll option's limit as used/max (1/turn options are fresh on another creature's turn, Core p.13). */
+export function optionUses(sheet: Sheet, o: RollOptionDefT, uses: Record<string, number>, offTurn = false): { used: number; max: number } | null {
+  if (!o.limit) return null;
+  const max = Number(o.limit.uses.match(/^\d+$/) ? o.limit.uses : sheet.scope[o.limit.uses] ?? 1);
+  return { used: offTurn && o.limit.per === "turn" ? 0 : (uses[o.id] ?? 0), max };
+}
+
 export function optionsFor(
   sheet: Sheet,
   kind: RollKind,
@@ -50,10 +57,9 @@ export function optionsFor(
       const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
       const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange"].includes(o.change);
       const fixed = conditionHolds(sheet, o.when) === true;
-      const max = o.limit ? Number(o.limit.uses.match(/^\d+$/) ? o.limit.uses : sheet.scope[o.limit.uses] ?? 1) : null;
-      // 1/turn options are usable again on another creature's turn (Core p.13).
-      const fresh = offTurn && o.limit?.per === "turn";
-      const used = fresh ? 0 : (uses[o.id] ?? 0);
+      const lim = optionUses(sheet, o, uses, offTurn);
+      const max = lim ? lim.max : null;
+      const used = lim ? lim.used : 0;
       // Used up: never blocked (the tracker can be wrong), but no longer applied by itself; the player ticks it.
       const spent = max !== null && used >= max;
       const autoHow: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit || fixed) ? "auto" : "toggle";

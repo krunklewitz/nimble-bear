@@ -4,7 +4,8 @@ import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
-import { SourceTag, signed } from "../common";
+import { SourceTag, signed, UsesNote } from "../common";
+import { optionUses } from "../../app/rolls";
 import { RevealedCreatures } from "../RevealedCreatures";
 import type { RollTarget } from "../RollDialog";
 import type { TabProps } from "./shared";
@@ -91,15 +92,34 @@ function Upgrades({ ups }: { ups: ActiveFeature[] }) {
 }
 
 /** Combat-relevant features: what each does, how the sheet handles it, and Use buttons for its actions. */
-function AbilityRows({ sheet, items, onRoll }: { sheet: Sheet; items: CombatFeature[]; onRoll: (t: RollTarget) => void }) {
+function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; items: CombatFeature[]; onRoll: (t: RollTarget) => void; uses: Record<string, number>; offTurn: boolean }) {
   return (
     <ul className="rows">
       {items.map((x) => {
-        const uses = [...x.actions, ...x.attacks].find((a) => a.limit)?.limit;
+        // Every limited thing the feature gives: its actions and its roll bonuses (Sneak Attack 1/turn…).
+        const limits = [
+          ...[...x.actions, ...x.attacks].flatMap((a) => (a.limit ? [{ id: a.id, name: a.name, used: a.limit.used, max: a.limit.max }] : [])),
+          ...x.options.flatMap((o) => {
+            const l = optionUses(sheet, o, uses, offTurn);
+            return l ? [{ id: o.id, name: o.label, ...l }] : [];
+          }),
+        ];
+        // The row shows one count (the first: its own action's, if it has one); all of them by name when opened.
+        const first = limits[0];
+        const usesNotes = first ? <UsesNote used={first.used} max={first.max} /> : null;
+        const allUses =
+          limits.length > 1 ? (
+            <ul className="small how">
+              {limits.map((l) => (
+                <li key={l.id}>
+                  {l.name}: <UsesNote used={l.used} max={l.max} />
+                </li>
+              ))}
+            </ul>
+          ) : null;
         const ups = upgradesOf(sheet, [x.feature.def.id, ...x.actions.map((a) => a.id)]);
         const one = x.single;
         if (one) {
-          const left = one.limit ? Math.max(0, one.limit.max - one.limit.used) + "/" + one.limit.max : "";
           return (
             <li key={x.feature.def.id} className="row-item ability">
               <details>
@@ -109,7 +129,8 @@ function AbilityRows({ sheet, items, onRoll }: { sheet: Sheet; items: CombatFeat
                     <UpgradedMark ups={ups} />
                   </span>
                   <span className="row-meta">
-                    {metaLine([one.roll ? diceText(one.roll.dice) : "", one.actions !== undefined ? `${one.actions}◆` : "", left, ...x.resources.map((r) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max))])}
+                    {usesNotes}{" "}
+                    {metaLine([one.roll ? diceText(one.roll.dice) : "", one.actions !== undefined ? `${one.actions}◆` : "", ...x.resources.map((r) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max))])}
                   </span>
                 </summary>
                 <p className="small">
@@ -136,9 +157,11 @@ function AbilityRows({ sheet, items, onRoll }: { sheet: Sheet; items: CombatFeat
                   <UpgradedMark ups={ups} />
                 </span>
                 <span className="row-meta">
-                  {metaLine([tag, uses ? Math.max(0, uses.max - uses.used) + "/" + uses.max : "", ...x.resources.map((r) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max))])}
+                  {usesNotes}{" "}
+                  {metaLine([tag, ...x.resources.map((r) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max))])}
                 </span>
               </summary>
+              {allUses}
               {x.how.length > 0 && (
                 <ul className="small how">
                   {x.how.map((h) => (
@@ -277,11 +300,11 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
           <span className="row-meta">{classAbilities.length}</span>
         </summary>
         {classAbilities.length === 0 && <p className="small">No combat abilities yet.</p>}
-        <AbilityRows sheet={sheet} items={classAbilities.filter((x) => x.feature.source !== "ancestry" && x.feature.source !== "background")} onRoll={onRoll} />
+        <AbilityRows sheet={sheet} items={classAbilities.filter((x) => x.feature.source !== "ancestry" && x.feature.source !== "background")} onRoll={onRoll} uses={character.play.uses} offTurn={isOffTurn(character)} />
         {classAbilities.some((x) => x.feature.source === "ancestry" || x.feature.source === "background") && (
           <>
             <p className="small subhead">From ancestry &amp; background</p>
-            <AbilityRows sheet={sheet} items={classAbilities.filter((x) => x.feature.source === "ancestry" || x.feature.source === "background")} onRoll={onRoll} />
+            <AbilityRows sheet={sheet} items={classAbilities.filter((x) => x.feature.source === "ancestry" || x.feature.source === "background")} onRoll={onRoll} uses={character.play.uses} offTurn={isOffTurn(character)} />
           </>
         )}
       </details>
@@ -306,7 +329,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                   <span className="row-meta">
                     {a.roll ? diceText(a.roll.dice) : ""}
                     {a.actions !== undefined ? ` · ${a.actions}◆` : ""}
-                    {a.limit ? ` · ${Math.max(0, a.limit.max - a.limit.used)}/${a.limit.max}` : ""}
+                    {a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}
                   </span>
                 </summary>
                 <p className="small">
@@ -403,6 +426,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                       <span className="row-meta">
                         {s.def.tier === 0 ? "cantrip" : s.def.tier === "utility" ? "utility" : `T${s.def.tier} · ${s.cost + extra} mana`}
                         {s.def.actions !== undefined ? ` · ${s.def.actions}◆` : ` · ${s.def.castingTime ?? ""}`}
+                        {s.def.limit && <UsesNote used={character.play.uses[s.def.id] ?? 0} max={Number(s.def.limit.uses) || 1} />}
                       </span>
                     </summary>
                     {s.def.restriction && <p className="small"><em>{s.def.restriction}</em></p>}

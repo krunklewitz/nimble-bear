@@ -5,7 +5,7 @@ import type { Sheet, SheetAction } from "../rules/derive";
 import { checkUse, isOffTurn, payUse, startCombat } from "../rules/play";
 import { getContent } from "../data/content";
 import type { RollMessage } from "../platform/types";
-import { signed } from "./common";
+import { signed, UsesNote } from "./common";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
 import { DiceTraySwitch, useDiceTray } from "./DiceTray";
@@ -232,11 +232,6 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       </div>
     </div>
   );
-}
-
-/** "Uses (1/2)", bold; red once they're used up. Never blocks using it again. */
-function UsesNote({ used, max }: { used: number; max: number }) {
-  return <strong className={`uses${used >= max ? " spent" : ""}`}> Uses ({used}/{max})</strong>;
 }
 
 export function RollLogView() {

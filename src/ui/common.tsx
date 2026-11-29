@@ -65,3 +65,8 @@ export function ChoicePicker({ choice, options, value, onChange }: { choice: Cho
 }
 
 export const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+
+/** "Uses (1/2)", bold; red once they're used up. Never blocks using it again. */
+export function UsesNote({ used, max, label }: { used: number; max: number; label?: string | undefined }) {
+  return <strong className={`uses${used >= max ? " spent" : ""}`}> {label ? `${label} ` : ""}Uses ({used}/{max})</strong>;
+}
