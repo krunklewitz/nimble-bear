@@ -25,20 +25,27 @@ export type TextPart = string | DiceMention;
 // 2d6+2, 1d8 + 3, d6, 1d10−2. Not "d8s" ("roll d8s instead of d6s").
 const DICE = /(?<![\w/])(\d{0,2})d(\d{1,3})(?:\s*([+\-−–])\s*(\d{1,3})(?![\dd]))?(?![\w])/g;
 // Damage that isn't an attack roll.
-const EFFECT_BEFORE = /\b(suffers?|takes?|deals?|loses?|regains?|heals?|fall damage|rolls?|reduce|size|save or|instead|summons?)\b[^.]{0,40}$/i;
+const EFFECT_BEFORE = /\b(suffers?|takes?|deals?|dealing|loses?|regains?|heals?|fall damage|rolls?|reduce|size|save or|instead|summons?)\b[^.]{0,40}$/i;
 // "attacks for 1d6+6", "strike them for 2d8", "bite them: 1d10+30", and a Bloodied boost to its attacks: "damage increases to 2d8+2".
 const ATTACK_BEFORE = /\b(attacks?|strikes?|bites?)\b[^.]{0,30}(\bfor|:)\s*$|\bdamage (?:increases|becomes) to\s*$/i;
 // Area attacks can't miss or crit (Core Rules 3.2 PDF 6, printed 10: "AoE"). Cones and Lines are
 // areas (Core Rules 3.2 PDF 28, printed 55, "Measuring AoEs"). Rolled as plain dice.
 const AREA = /\bAoE\b|\barea\b|\d+\s*[x×]\s*\d+\b(?!\))|\b(?:cone|line)\s*\d/i;
 // Damage that hits everyone around rather than one target is an area too: on-death bursts
-// ("On death, (Reach 1) 2d8"), "2d8 to all enemies within Reach 2", "4d6 to ALL in Reach 1".
+// ("On death, (Reach 1) 2d8"), "2d8 to all enemies within Reach 2", "4d6 to ALL in Reach 1",
+// "2d20 damage to any enemies within Reach 2", "(Reach 2) 3d6 damage to allies", "1d6 damage to
+// any creature she walks over".
 const ON_DEATH = /\b(?:on|upon) death\b/i;
-const ALL_TARGETS = /\bto (?:all|each|every(?:one)?)\b|\ball (?:enemies|heroes|creatures|others|adjacent)\b|\beveryone\b|\b(?:you )?(?:move|moved|pass) through\b|\bin your path\b/i;
+const ALL_TARGETS = /\bto (?:all|each|every(?:one)?)\b|\ball (?:enemies|heroes|creatures|others|adjacent)\b|\beveryone\b|\b(?:you )?(?:move|moved|pass) through\b|\bin your path\b|\bwalks? over\b|\bto any (?:enemies|creatures|heroes)\b|\bdamage to (?:enemies|allies|creatures|others|heroes)\b/i;
 // "this attack can crit" on an area ability: it still can't miss, but it can crit.
 const CAN_CRIT = /\bcan crit\b/i;
-const NO_CRIT = /can['’]t crit|cannot crit|doesn['’]t crit/i;
-const NO_MISS = /can['’]t miss|cannot miss|doesn['’]t miss|never miss|auto(?:matically)? hits?/i;
+// Not a condition ("Can't miss if a rat is next to your target": the GM decides, and can untick it).
+const NO_CRIT = /(?:can['’]t crit|cannot crit|doesn['’]t crit)(?!\s+(?:if|vs\.?|against|when|while)\b)/i;
+const NO_MISS = /(?:can['’]t miss|cannot miss|doesn['’]t miss|never miss|auto(?:matically)? hits?)(?!\s+(?:if|vs\.?|against|when|while)\b)/i;
+// What happens after a hit, and "your attacks can't miss" (a state, e.g. while Latched On), are
+// about later attacks: Stirge "1d4+2. Can't crit. On hit, Latched On: Riding; your attacks can't
+// miss". Only that sentence: Zombie "1d4+2. On damage, Grapple (escape DC 10). Can't crit." still can't crit.
+const AFTER_HIT = /\bOn (?:hit|damage|crit)\b[^.]*\.?|\b(?:your|its|their) attacks (?:can['’]t|cannot) miss\b/gi;
 // A save the target makes against the effect ("half on save", "DEX save or Prone") makes the
 // damage plain; a save for something else doesn't: "(Req: DC 12 WIL save to Interpose)",
 // "save to escape", "WIL save required to Help".
@@ -103,9 +110,13 @@ export function findDice(text: string, name = ""): DiceMention[] {
     // An attack's damage comes first in its sentence, after only a range/reach/target note:
     // "(Range 8) 1d6+2", "(Reach 2, 3×) 2d6", or straight after the ability name.
     const leadClean = lead.replace(/\([^)]*\)/g, "").replace(/[•*:,\s]/g, "");
-    let attack = !tens && !saveAfter && !bonus && !notDamage && !area && (ATTACK_BEFORE.test(lead) || (!EFFECT_BEFORE.test(lead) && leadClean.length <= 30));
-    let canMiss = attack && !NO_MISS.test(sentence);
-    let canCrit = attack && !NO_CRIT.test(sentence);
+    // "Deal 1d4+20 damage to up to 2 targets along the path. On hit, Prone." (Titan of the Deep
+    // Woods, GMG PDF 26): "On hit" right after means it's rolled to hit.
+    const onHitNext = /^[^.]*\.\s*On hit\b/i.test(after);
+    let attack = !tens && !saveAfter && !bonus && !notDamage && !area && (ATTACK_BEFORE.test(lead) || onHitNext || (!EFFECT_BEFORE.test(lead) && leadClean.length <= 30));
+    const own = sentence.replace(AFTER_HIT, "");
+    let canMiss = attack && !NO_MISS.test(own);
+    let canCrit = attack && !NO_CRIT.test(own);
     // An area that says it can crit: rolled for a crit, but it still can't miss.
     if (area && !tens && !saveAfter && !bonus && CAN_CRIT.test(sentence)) {
       attack = true;

@@ -152,3 +152,24 @@ describe("d44 / d66 / d88 with advantage (GMG p.26)", () => {
     expect(rollMonster({ spec, times: 1, attack: false, canMiss: true, canCrit: true, vicious: false, advantage: 0 }, scriptedRng([4, 4]))[0]).toMatchObject({ total: 44, crit: false });
   });
 });
+
+describe("found by checking every monster button (v0.7.8)", () => {
+  const one = (text: string, name = "") => findDice(text, name)[0];
+  it("'your attacks can't miss' after a hit is a later state, not this roll", () => {
+    expect(one("1d4+2. Can't crit. On hit, Latched: Riding; your attacks can't miss.")).toMatchObject({ attack: true, canMiss: true, canCrit: false });
+    expect(one("1d12+10. On hit: Latched. You follow it. Your attacks can't miss.")).toMatchObject({ attack: true, canMiss: true, canCrit: true });
+    // A rule after an "On damage" sentence still counts.
+    expect(one("1d4+2. On damage, Grapple (escape DC 10). Can't crit.")).toMatchObject({ canMiss: true, canCrit: false });
+  });
+  it("a conditional 'can't miss if…' is left to the GM", () => {
+    expect(one("(Range 8) 1d4+5. Can't miss if an ally is next to your target.")).toMatchObject({ attack: true, canMiss: true });
+  });
+  it("'deal … damage. On hit, …' is rolled to hit", () => {
+    expect(one("Move 10. Deal 1d4+20 damage to up to 2 targets along the path. On hit, Prone.")).toMatchObject({ attack: true, canMiss: true });
+  });
+  it("damage to any enemies, to allies around, or to whatever it walks over is plain", () => {
+    expect(one("2d20 damage to any enemies within Reach 2 of your move.")?.attack).toBe(false);
+    expect(one("Teleport up to 6 away, then (Reach 2) 3d6 damage to allies.")?.attack).toBe(false);
+    expect(one("It drips acid, dealing 1d6 damage to any creature it walks over.")?.attack).toBe(false);
+  });
+});

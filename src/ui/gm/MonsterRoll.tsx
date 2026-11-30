@@ -69,7 +69,8 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
   const tray = useDiceTray();
   const tens = d.spec.groups[0]?.tens === true;
   // Minions roll one die each, ignoring 1s, and several on one target roll together (GMG p.6).
-  const minion = target.minion && !tens;
+  // Not their area or on-death damage (Elemental Fireling's Explode): that's plain dice.
+  const minion = target.minion && !tens && d.attack;
   const label = `${target.ability ? `${target.ability.replace(/^[•\s]+/, "")} ` : ""}${d.text}`;
 
   const roll = async () => {
