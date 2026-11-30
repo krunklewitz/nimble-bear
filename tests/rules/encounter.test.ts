@@ -30,9 +30,15 @@ describe("encounter budget (GMG p.22–23)", () => {
     expect(encounterCost([{ level: "1/2", minion: false, count: 2 }], [1])).toBe(1);
   });
 
-  it("minions: 2 per hero count as 1 monster of the heroes' level (RQ-030)", () => {
+  it("minions: 2 per hero count as 1 monster of the heroes' level, 4 per hero as 2 (GMG p.23, RQ-030)", () => {
     const party = [3, 3, 3, 3];
-    expect(encounterCost([{ level: "", minion: true, count: 8 }], party)).toBe(12);
+    expect(encounterCost([{ level: "", minion: true, count: 8 }], party)).toBe(3);
+    expect(encounterCost([{ level: "", minion: true, count: 16 }], party)).toBe(6);
+  });
+
+  it("a minion costs less than the monster it's a weaker version of (user report)", () => {
+    const party = [3, 3, 3, 3];
+    expect(encounterCost([{ level: "", minion: true, count: 5 }], party)).toBeLessThan(encounterCost([{ level: "1/2", minion: false, count: 5 }], party));
   });
 
   it("warns outside 1–3 monsters per hero and about minion swarms", () => {

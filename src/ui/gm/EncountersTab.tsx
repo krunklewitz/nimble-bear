@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, MAX_ENCOUNTER_HEROES, monsterBudget, readHeroLevels, suggestedMinionDice } from "../../rules/encounter";
+import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, MAX_ENCOUNTER_HEROES, minionCost, monsterBudget, readHeroLevels, suggestedMinionDice } from "../../rules/encounter";
 import type { Encounter, Monster } from "../../rules/persistence/campaign";
 import { playerHeroes } from "../../app/party";
 import { startEncounter } from "../../rules/tracker";
@@ -62,7 +62,7 @@ function BudgetSummary({ encounter }: { encounter: Encounter }) {
       )}
       {hasMinions && (
         <p className="small">
-          Minions count as half the heroes' average level each. Suggested minion die: {suggestedMinionDice(averageLevel(encounter.heroLevels)).join(" or ")}.
+          Every 2 minions per hero count as 1 monster of the heroes' level ({fmt(minionCost(encounter.heroLevels))} each here). Suggested minion die: {suggestedMinionDice(averageLevel(encounter.heroLevels)).join(" or ")}.
         </p>
       )}
       {warnings.map((w) => (

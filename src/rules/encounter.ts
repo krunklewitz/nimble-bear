@@ -4,8 +4,10 @@
 // - Monster Budget = the total levels of the heroes. Using all of it is Hard.
 // - Easy 50%, Medium 75%, Hard 100%, Deadly 125%, Very Deadly 150%.
 // - Typical encounters have 1–3 monsters per hero, not counting minions.
-// - Minions: "2 minions/hero: Counts as 1 monster of equal level to a hero" (RQ-030: read as
-//   each minion costing half the party's average level).
+// - Minions: "2 minions/hero: Counts as 1 monster of equal level to a hero" and "3–4
+//   minions/hero: … 2 monsters of equal level to a hero" (RQ-030). The whole group of minions
+//   counts as that 1 (or 2) monster(s), so each minion costs the party's average level ÷ (2 ×
+//   heroes): 4 level-3 heroes and 8 minions = one level-3 monster = 3 levels.
 // - Monster levels can be fractions ("lvl 1/2 means 2 goblins are about as strong as a level 1
 //   hero", GMG PDF 4, printed 6), so a monster costs its level.
 // - Armor Variety (GMG PDF 12, printed 22): no Medium Armor monsters before level 3, no Heavy
@@ -65,15 +67,20 @@ export interface EncounterEntry {
 }
 
 /**
- * Monster levels the encounter spends. Minions cost half the party's average level each (RQ-030).
+ * Monster levels the encounter spends. Every 2 minions per hero cost one monster of the party's
+ * level, so each minion costs average level ÷ (2 × heroes) (RQ-030).
  * Legendary monsters aren't counted: they're judged by level instead (legendaryCheck).
  */
+export function minionCost(heroLevels: number[]): number {
+  return heroLevels.length ? averageLevel(heroLevels) / (2 * heroLevels.length) : 0;
+}
+
 export function encounterCost(entries: EncounterEntry[], heroLevels: number[]): number {
-  const minionCost = averageLevel(heroLevels) / 2;
+  const perMinion = minionCost(heroLevels);
   let cost = 0;
   for (const e of entries) {
     if (e.legendary) continue;
-    const each = e.minion ? minionCost : parseLevel(e.level);
+    const each = e.minion ? perMinion : parseLevel(e.level);
     if (Number.isFinite(each)) cost += each * Math.max(0, e.count);
   }
   return cost;
