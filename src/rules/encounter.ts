@@ -7,7 +7,8 @@
 // - Minions: "2 minions/hero: Counts as 1 monster of equal level to a hero" and "3–4
 //   minions/hero: … 2 monsters of equal level to a hero" (RQ-030). The whole group of minions
 //   counts as that 1 (or 2) monster(s), so each minion costs the party's average level ÷ (2 ×
-//   heroes): 4 level-3 heroes and 8 minions = one level-3 monster = 3 levels.
+//   heroes): 4 level-3 heroes and 8 minions = one level-3 monster = 3 levels. Confirmed by the
+//   user 2026-11-30: 4 level-4 heroes, 8 minions = one level-4 monster, so ½ level each.
 // - Monster levels can be fractions ("lvl 1/2 means 2 goblins are about as strong as a level 1
 //   hero", GMG PDF 4, printed 6), so a monster costs its level.
 // - Armor Variety (GMG PDF 12, printed 22): no Medium Armor monsters before level 3, no Heavy

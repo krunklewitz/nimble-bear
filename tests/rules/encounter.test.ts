@@ -34,6 +34,8 @@ describe("encounter budget (GMG p.22–23)", () => {
     const party = [3, 3, 3, 3];
     expect(encounterCost([{ level: "", minion: true, count: 8 }], party)).toBe(3);
     expect(encounterCost([{ level: "", minion: true, count: 16 }], party)).toBe(6);
+    // The user's example: 4 level-4 heroes, 8 minions = one level-4 monster, ½ level each.
+    expect(encounterCost([{ level: "", minion: true, count: 1 }], [4, 4, 4, 4])).toBe(0.5);
   });
 
   it("a minion costs less than the monster it's a weaker version of (user report)", () => {
