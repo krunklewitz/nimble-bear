@@ -37,7 +37,6 @@ export function PartyTab() {
         </ul>
       )}
       {without.length > 0 && <p className="small">In the room without a hero open: {without.map((m) => m.playerName).join(", ")}.</p>}
-      <p className="small">Players share only this summary. Their full sheets stay on their own computers.</p>
     </div>
   );
 }
