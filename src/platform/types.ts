@@ -113,6 +113,8 @@ export interface HeroSummary {
   dying: boolean;
   dead: boolean;
   conditions: string[];
+  /** In combat (on the player's own turn tracker): actions left, and whether it's others' turns. */
+  combat?: { round: number; actions: number; offTurn: boolean } | undefined;
   updatedAt: string;
 }
 

@@ -3,7 +3,7 @@ import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
-import { endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
+import { conditionLabel, conditionTakesX, endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
 import { RevealedCreatures } from "../RevealedCreatures";
@@ -211,6 +211,8 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
   const combat = character.play.combat;
   const offTurn = isOffTurn(character);
   const [addCondition, setAddCondition] = useState("");
+  /** The X of "Empowered X" / "Weakened X" being added. */
+  const [conditionX, setConditionX] = useState("1");
   const [upcast, setUpcast] = useState<Record<string, number>>({});
   // Hexbinder Diminution (Hexbinder 3.0 PDF 3, printed 4): -1 mana per condition picked.
   const [dim, setDim] = useState<Record<string, Diminution[]>>({});
@@ -513,8 +515,8 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
           const def = content.conditions.get(c.id);
           return (
             <span key={`${c.id}-${i}`} className="chip" title={def?.text}>
-              {def?.name ?? c.id}
-              <button type="button" aria-label={`Remove ${def?.name ?? c.id}`} onClick={() => update(`Remove ${def?.name ?? c.id}`, (d) => void d.play.conditions.splice(i, 1))}>
+              {conditionLabel(def?.name ?? c.id, c.note)}
+              <button type="button" aria-label={`Remove ${conditionLabel(def?.name ?? c.id, c.note)}`} onClick={() => update(`Remove ${conditionLabel(def?.name ?? c.id, c.note)}`, (d) => void d.play.conditions.splice(i, 1))}>
                 ×
               </button>
             </span>
@@ -531,13 +533,23 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
             </option>
           ))}
         </select>
+        {conditionTakesX(content.conditions.get(addCondition)?.name ?? "") && (
+          <input className="small-input" type="number" min={1} max={99} aria-label="X" value={conditionX} onChange={(e) => setConditionX(e.target.value)} />
+        )}
         <button
           type="button"
           disabled={!addCondition}
           onClick={() => {
             const def = content.conditions.get(addCondition);
-            update(`Add ${def?.name ?? addCondition}`, (d) => void d.play.conditions.push({ id: addCondition }));
+            const takesX = conditionTakesX(def?.name ?? "");
+            const x = String(Math.max(1, Math.min(99, Math.floor(Number(conditionX)) || 1)));
+            update(`Add ${conditionLabel(def?.name ?? addCondition, takesX ? x : undefined)}`, (d) => {
+              // One of each numbered condition: a new X replaces the old one.
+              if (takesX) d.play.conditions = d.play.conditions.filter((c) => c.id !== addCondition);
+              d.play.conditions.push(takesX ? { id: addCondition, note: x } : { id: addCondition });
+            });
             setAddCondition("");
+            setConditionX("1");
           }}
         >
           Add
@@ -550,7 +562,7 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
             const def = content.conditions.get(c.id);
             return def ? (
               <li key={`t-${c.id}-${i}`}>
-                <strong>{def.name}.</strong> {def.text}
+                <strong>{conditionLabel(def.name, c.note)}.</strong> {c.note && conditionTakesX(def.name) ? def.text.replace(/\bX\b/, c.note) : def.text}
               </li>
             ) : null;
           })}

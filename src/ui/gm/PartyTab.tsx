@@ -2,7 +2,7 @@
 // heroes the GM has copies of (or on this computer). Each one's sheet opens read-only.
 import { useEffect, useState } from "react";
 import { knownHeroFor } from "../../app/heroCopies";
-import { partyHeroes } from "../../app/party";
+import { heroActions, partyHeroes } from "../../app/party";
 import { addToTracker, heroInFight } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
@@ -65,6 +65,7 @@ export function PartyTab() {
                   )}
                   {addButton(h.name, h.characterId)}
                 </div>
+                {h.combat && <div className="small">Round {h.combat.round} · {heroActions(h)}</div>}
                 {h.conditions.length > 0 && <div className="small">{h.conditions.join(", ")}</div>}
                 <div className="small source">Updated {timeAgo(h.updatedAt)}</div>
               </li>
@@ -81,7 +82,7 @@ export function PartyTab() {
             {saved.map((k) => (
               <li key={k.characterId} className="row-item">
                 <span className="row-name">
-                  <strong>{k.name}</strong> <span className="small">{k.from === "player" ? `${k.playerName || "a player"} · updated ${timeAgo(k.asOf)}` : "on this computer"}</span>
+                  <strong>{k.name}</strong> {k.from === "player" && <span className="small">{`${k.playerName || "a player"} · updated ${timeAgo(k.asOf)}`}</span>}
                 </span>
                 <button type="button" className="mini" onClick={() => setOpen(k.characterId)}>
                   Sheet

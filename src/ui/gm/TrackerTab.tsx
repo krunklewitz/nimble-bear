@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
-import { heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
+import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 import { abilityLabel } from "../../app/reveals";
 import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant, Monster } from "../../rules/persistence/campaign";
 import { addCombatant, addCondition, addHeroes, heroesOnly, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { HeroViewer } from "./HeroViewer";
@@ -108,7 +109,7 @@ function savedStatus(k: KnownHero): string {
   try {
     const s = derive(getContent(), k.character);
     const hp = s.dead ? "Dead" : s.dying ? "Dying" : `${s.hp.current}/${s.hp.max} HP${s.hp.temp ? ` (+${s.hp.temp} temp)` : ""}`;
-    return [hp, `Wounds ${s.wounds.current}/${s.wounds.max}`, k.from === "player" ? `updated ${timeAgo(k.asOf)}` : "on this computer"].join(" · ");
+    return [hp, `Wounds ${s.wounds.current}/${s.wounds.max}`, k.from === "player" ? `updated ${timeAgo(k.asOf)}` : ""].filter(Boolean).join(" · ");
   } catch {
     return "hero";
   }
@@ -124,6 +125,8 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
   const [amount, setAmount] = useState("");
   const [crit, setCrit] = useState(false);
   const [condition, setCondition] = useState("");
+  /** The X of "Empowered X" / "Weakened X" being added. */
+  const [conditionX, setConditionX] = useState("1");
   const n = Math.max(0, Math.floor(Number(amount) || 0));
   const act = (label: string, fn: Parameters<typeof book.update>[1]) => void book.update(`${label}: ${c.name}`, fn);
   const conditions = getContent().conditions;
@@ -140,7 +143,7 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
           </span>
           <span className="row-meta">
             {[
-              c.kind === "hero" ? (hero ? `${heroStatus(hero)} · updated ${timeAgo(hero.updatedAt || null)}` : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "",
+              c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "",
 c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
@@ -230,12 +233,15 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
               </option>
             ))}
           </select>
+          {conditionTakesX(condition) && <input className="small-input" type="number" min={1} max={99} aria-label={`X for ${condition}`} value={conditionX} onChange={(e) => setConditionX(e.target.value)} />}
           <button
             type="button"
             disabled={!condition}
             onClick={() => {
-              act(`Add ${condition}`, (d) => addCondition(d, c.id, condition));
+              const label = conditionTakesX(condition) ? conditionLabel(condition, String(Math.max(1, Math.min(99, Math.floor(Number(conditionX)) || 1)))) : condition;
+              act(`Add ${label}`, (d) => addCondition(d, c.id, label));
               setCondition("");
+              setConditionX("1");
             }}
           >
             Add

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import type { KnownHero } from "../../app/heroCopies";
 import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
+import { conditionLabel } from "../../rules/play";
 import { timeAgo } from "../format";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { CharacterTab } from "../sheet/CharacterTab";
@@ -72,7 +73,7 @@ function HeroSheet({ hero, onClose }: { hero: KnownHero; onClose: () => void }) 
             {c.name} {sheet?.cls && <span className="small">{sheet.cls.name} {sheet.level}</span>}
           </h1>
         </div>
-        <p className="small hero-viewer-from">{hero.from === "player" ? `${hero.playerName || "A player"}'s hero · updated ${timeAgo(hero.asOf)}` : "On this computer"}</p>
+        {hero.from === "player" && <p className="small hero-viewer-from">{`${hero.playerName || "A player"}'s hero · updated ${timeAgo(hero.asOf)}`}</p>}
         {sheet && (
           <div className="bar-row vitals-row">
             <span className="vital">
@@ -101,7 +102,7 @@ function HeroSheet({ hero, onClose }: { hero: KnownHero; onClose: () => void }) 
                 {r.def.name} {r.max >= 99 ? r.current : `${r.current}/${r.max}`}
               </span>
             ))}
-            {c.play.conditions.length > 0 && <span className="chip warn-chip">{c.play.conditions.map((x) => content.conditions.get(x.id)?.name ?? x.id).join(", ")}</span>}
+            {c.play.conditions.length > 0 && <span className="chip warn-chip">{c.play.conditions.map((x) => conditionLabel(content.conditions.get(x.id)?.name ?? x.id, x.note)).join(", ")}</span>}
           </div>
         )}
         <nav className="tabs" role="tablist" aria-label="Hero sections">

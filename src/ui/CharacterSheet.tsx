@@ -7,7 +7,7 @@ import { levelUpPlan } from "../rules/build";
 import { derive } from "../rules/derive";
 import type { Character } from "../rules/persistence/character";
 import { fingerprint } from "../rules/persistence/canonical";
-import { applyDamage, heal, setResource } from "../rules/play";
+import { applyDamage, conditionLabel, heal, setResource } from "../rules/play";
 import { copyText, downloadTextFile } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
@@ -249,7 +249,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
             ))}
             {character.play.conditions.length > 0 && (
               <span className="chip warn-chip" title="Conditions">
-                {character.play.conditions.map((c) => content.conditions.get(c.id)?.name ?? c.id).join(", ")}
+                {character.play.conditions.map((c) => conditionLabel(content.conditions.get(c.id)?.name ?? c.id, c.note)).join(", ")}
               </span>
             )}
           </div>

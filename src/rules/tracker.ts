@@ -234,9 +234,16 @@ export function moveCombatant(draft: Campaign, id: string, by: -1 | 1): void {
   list[j] = a;
 }
 
+/** Adds a condition. A numbered one ("Empowered 2") replaces the same condition with another number. */
 export function addCondition(draft: Campaign, id: string, condition: string): void {
   const c = find(draft, id);
-  if (c && condition && !c.conditions.includes(condition)) c.conditions.push(condition);
+  if (!c || !condition || c.conditions.includes(condition)) return;
+  const numbered = /^(.*\S)\s+\d+$/.exec(condition);
+  if (numbered?.[1]) {
+    const base = numbered[1];
+    c.conditions = c.conditions.filter((x) => !(x.startsWith(`${base} `) && /^\d+$/.test(x.slice(base.length + 1))));
+  }
+  c.conditions.push(condition);
 }
 
 export function removeCondition(draft: Campaign, id: string, condition: string): void {

@@ -37,6 +37,9 @@ export function parseHeroSummary(d: unknown): HeroSummary | undefined {
     dying: d["dying"] === true,
     dead: d["dead"] === true,
     conditions: strings(d["conditions"], 30, 60),
+    ...(isObj(d["combat"]) && int(d["combat"]["actions"], 0, 99) !== undefined
+      ? { combat: { round: int(d["combat"]["round"], 0, 9999) ?? 0, actions: int(d["combat"]["actions"], 0, 99) ?? 0, offTurn: d["combat"]["offTurn"] === true } }
+      : {}),
     updatedAt: str(d["updatedAt"], 40) ?? "",
   };
 }

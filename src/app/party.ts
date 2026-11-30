@@ -5,6 +5,7 @@ import type { Sheet } from "../rules/derive";
 import type { Character } from "../rules/persistence/character";
 import type { Combatant } from "../rules/persistence/campaign";
 import type { HeroSummary, PartyMember } from "../platform/types";
+import { conditionLabel, isOffTurn } from "../rules/play";
 
 export function heroSummary(content: Pick<Content, "conditions">, character: Character, sheet: Sheet, now: string): HeroSummary {
   return {
@@ -21,7 +22,8 @@ export function heroSummary(content: Pick<Content, "conditions">, character: Cha
     woundsMax: sheet.wounds.max,
     dying: sheet.dying,
     dead: sheet.dead,
-    conditions: character.play.conditions.map((c) => content.conditions.get(c.id)?.name ?? c.id).slice(0, 30),
+    conditions: character.play.conditions.map((c) => conditionLabel(content.conditions.get(c.id)?.name ?? c.id, c.note)).slice(0, 30),
+    ...(character.play.combat.active ? { combat: { round: character.play.combat.round, actions: character.play.combat.actions, offTurn: isOffTurn(character) } } : {}),
     updatedAt: now,
   };
 }
@@ -53,6 +55,13 @@ export function heroFor(c: Combatant, heroes: HeroSummary[]): HeroSummary | unde
   if (c.kind !== "hero") return undefined;
   const norm = (s: string) => s.trim().toLowerCase();
   return (c.characterId ? heroes.find((h) => h.characterId === c.characterId) : undefined) ?? heroes.find((h) => norm(h.name) === norm(c.name));
+}
+
+/** "◆◆◇ 2 actions" while the hero is in combat on their sheet, else "". */
+export function heroActions(h: HeroSummary): string {
+  if (!h.combat) return "";
+  const n = h.combat.actions;
+  return `${"◆".repeat(Math.min(n, 6))}${"◇".repeat(Math.max(0, 3 - n))} ${n} action${n === 1 ? "" : "s"}${h.combat.offTurn ? "" : " (their turn)"}`;
 }
 
 /** "12/20 HP (+3 temp) · Wounds 1/6 · Dying · Prone" */

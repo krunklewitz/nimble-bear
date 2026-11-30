@@ -281,3 +281,12 @@ export function setResource(draft: Character, sheet: Sheet, id: string, value: n
   if (!r) return;
   draft.play.resources[id] = { current: Math.max(0, r.def.uncapped ? Math.floor(value) : Math.min(r.max, Math.floor(value))) };
 }
+
+/** True for a condition with a number in it: "Empowered X", "Weakened X" (Core Rules 3.2 PDF 29, printed 56). */
+export const conditionTakesX = (name: string): boolean => /\bX\b/.test(name);
+
+/** A condition's name with its number filled in: "Empowered X" + "2" → "Empowered 2". */
+export function conditionLabel(name: string, note?: string): string {
+  if (note && conditionTakesX(name)) return name.replace(/\bX\b/, note);
+  return note ? `${name} (${note})` : name;
+}

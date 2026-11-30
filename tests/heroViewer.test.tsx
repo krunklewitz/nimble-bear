@@ -51,7 +51,7 @@ describe("GM hero viewer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sheet" }));
     const v = viewer();
     expect(within(v).getByText("Vex")).toBeTruthy();
-    expect(within(v).getByText("On this computer")).toBeTruthy();
+    expect(within(v).queryByText(/on this computer/i)).toBeNull();
     // Combat: abilities and attacks shown, nothing to press.
     expect(within(v).getByText("Dagger")).toBeTruthy();
     expect(within(v).queryByRole("button", { name: /Roll Initiative/ })).toBeNull();
@@ -88,7 +88,7 @@ describe("GM hero viewer", () => {
     await store.putSetting("campaign", JSON.stringify(campaign));
     await setup(store);
     fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
-    expect(await screen.findByText(/\d+\/\d+ HP · Wounds 0\/\d+ · on this computer/)).toBeTruthy();
+    expect(await screen.findByText(/^\d+\/\d+ HP · Wounds 0\/\d+$/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "vex's sheet" }));
     expect(within(viewer()).getByText("Vex")).toBeTruthy();
     fireEvent.click(within(viewer()).getByRole("button", { name: "Back" }));
