@@ -89,6 +89,24 @@ export function rescaleLegendary(draft: Campaign): void {
 }
 
 /** Heroes joining a running fight: after the heroes already in it (heroes go first). Legendary HP follows. */
+/** True when a hero (by character id, else by name, any case) is already in the fight. */
+export function heroInFight(draft: Campaign, hero: { name: string; characterId?: string | undefined }): boolean {
+  const norm = (x: string) => x.trim().toLowerCase();
+  return draft.tracker.active && draft.tracker.combatants.some((c) => c.kind === "hero" && ((hero.characterId !== undefined && c.characterId === hero.characterId) || norm(c.name) === norm(hero.name)));
+}
+
+/**
+ * Adds heroes to the tracker (Party tab "Add to tracker"). With no fight running, starts one with
+ * just them; an encounter started later keeps them (startEncounter). Heroes already in are skipped.
+ */
+export function addToTracker(draft: Campaign, heroes: { name: string; characterId?: string | undefined }[], newId: () => string): void {
+  if (!draft.tracker.active) draft.tracker = { active: true, round: 1, combatants: [] };
+  addHeroes(draft, heroes.filter((h) => !heroInFight(draft, h)), newId);
+}
+
+/** A fight with heroes in it but no monsters yet (started from the Party tab). */
+export const heroesOnly = (draft: Campaign): boolean => draft.tracker.active && draft.tracker.combatants.length > 0 && draft.tracker.combatants.every((c) => c.kind === "hero");
+
 export function addHeroes(draft: Campaign, heroes: HeroEntry[], newId: () => string): void {
   const list = draft.tracker.combatants;
   const at = list.findLastIndex((c) => c.kind === "hero") + 1;
@@ -124,7 +142,14 @@ export function startLastStand(draft: Campaign, id: string): void {
 export function startEncounter(draft: Campaign, encounterId: string, heroes: HeroEntry[], newId: () => string): void {
   const enc = draft.encounters.find((e) => e.id === encounterId);
   if (!enc) return;
-  draft.tracker = { active: true, round: 1, encounterId, combatants: combatantsFor(enc, draft.monsters, heroes, newId) };
+  // Heroes already waiting in a fight with no monsters (added from the Party tab) stay, first.
+  const waiting: HeroEntry[] = heroesOnly(draft) ? draft.tracker.combatants.map((c) => ({ name: c.name, characterId: c.characterId })) : [];
+  const norm = (x: string) => x.trim().toLowerCase();
+  const isWaiting = (h: HeroEntry) => {
+    const e = typeof h === "string" ? { name: h, characterId: undefined } : h;
+    return waiting.some((w) => typeof w !== "string" && ((e.characterId !== undefined && w.characterId === e.characterId) || norm(w.name) === norm(e.name)));
+  };
+  draft.tracker = { active: true, round: 1, encounterId, combatants: combatantsFor(enc, draft.monsters, [...waiting, ...heroes.filter((h) => !isWaiting(h))], newId) };
 }
 
 /** Links a combatant to a token on the map (or unlinks it with undefined). A token links to one combatant only. */

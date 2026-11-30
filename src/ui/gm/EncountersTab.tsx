@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, MAX_ENCOUNTER_HEROES, minionCost, monsterBudget, readHeroLevels, suggestedMinionDice } from "../../rules/encounter";
 import type { Encounter, Monster } from "../../rules/persistence/campaign";
-import { playerHeroes } from "../../app/party";
-import { startEncounter } from "../../rules/tracker";
+import { heroesOnly, startEncounter } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
-import { useRoom } from "../RoomContext";
+import { useKnownHeroes } from "../HeroCopiesContext";
 import { useCampaign } from "./CampaignContext";
 import { monsterLine, searchMonsters } from "./MonstersTab";
 
@@ -105,10 +104,16 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
   const [openId, setOpenId] = useState<string | null>(null);
   const [levelsText, setLevelsText] = useState("");
   const [heroNames, setHeroNames] = useState("");
+  /** Heroes picked for the fight, by character id, in order. */
+  const [picked, setPicked] = useState<string[]>([]);
   const [nameNote, setNameNote] = useState("");
   const [startNote, setStartNote] = useState("");
-  const heroes = playerHeroes(useRoom().party);
+  const { heroes: known, request } = useKnownHeroes();
+  // Fresh copies of the heroes players have open, for the hero list.
+  useEffect(() => request(), [request]);
   const ask = useConfirm();
+  const pickedHeroes = picked.flatMap((id) => known.filter((k) => k.characterId === id));
+  const levelOf = (c: (typeof known)[number]["character"]) => Math.max(1, c.build.levels.length);
 
   const open = campaign.encounters.find((e) => e.id === openId) ?? null;
   const change = (label: string, fn: (e: Encounter) => void) =>
@@ -211,24 +216,64 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
         )}
 
         <h2>Run it</h2>
-        <label className="field">
-          Heroes in the fight (names, comma-separated; heroes go first)
-          <input value={heroNames} onChange={(e) => setHeroNames(e.target.value)} placeholder="Brakka, Hazel, Pip" />
-        </label>
-        {heroes.length > 0 && (
-          <p className="small">
-            Shared by players: {heroes.map((h) => `${h.name} (level ${h.level})`).join(", ")}.{" "}
-            <button type="button" className="link" onClick={() => setHeroNames(heroes.map((h) => h.name).join(", "))}>
-              Use these heroes
-            </button>{" "}
-            <button type="button" className="link" onClick={() => {
-                setLevelsText(heroes.map((h) => h.level).join(", "));
-                change("Hero levels from the party", (x) => void (x.heroLevels = parseHeroLevels(heroes.map((h) => h.level).join(","))));
-              }}>
-              Use their levels for the budget
-            </button>
-          </p>
+        <p className="small subhead">Heroes in the fight (they go first)</p>
+        {heroesOnly(campaign) && <p className="small">Already in the tracker, joining this fight: {campaign.tracker.combatants.map((c) => c.name).join(", ")}.</p>}
+        {pickedHeroes.length > 0 && (
+          <div className="chips">
+            {pickedHeroes.map((k) => (
+              <span key={k.characterId} className="chip">
+                {k.name} <span className="small">lv {levelOf(k.character)}</span>
+                <button type="button" aria-label={`Take ${k.name} out`} onClick={() => setPicked((p) => p.filter((x) => x !== k.characterId))}>
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
         )}
+        {(() => {
+          const rest = known.filter((k) => !picked.includes(k.characterId));
+          return (
+            <div className="row">
+              {rest.length > 0 ? (
+                <select aria-label="Add a hero to the fight" value="" onChange={(e) => e.target.value && setPicked((p) => [...p, e.target.value])}>
+                  <option value="">Add a hero…</option>
+                  {rest.map((k) => (
+                    <option key={k.characterId} value={k.characterId}>
+                      {k.name} (level {levelOf(k.character)}){k.from === "player" && k.playerName ? ` · ${k.playerName}` : ""}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                known.length === 0 && <span className="small">No heroes yet: they appear here when players open them in Nimble Bear, or from this computer's character list.</span>
+              )}
+              {rest.length > 1 && (
+                <button type="button" className="mini" onClick={() => setPicked((p) => [...p, ...rest.map((k) => k.characterId)])}>
+                  Add all
+                </button>
+              )}
+            </div>
+          );
+        })()}
+        {pickedHeroes.length > 0 && (
+          <button
+            type="button"
+            className="link small"
+            onClick={() => {
+              const levels = pickedHeroes.map((k) => levelOf(k.character)).join(", ");
+              setLevelsText(levels);
+              change("Hero levels from the heroes picked", (x) => void (x.heroLevels = parseHeroLevels(levels)));
+            }}
+          >
+            Use these heroes' levels for the budget
+          </button>
+        )}
+        <details>
+          <summary className="small">Someone else (type names)</summary>
+          <label className="field">
+            Other heroes (names, comma-separated)
+            <input value={heroNames} onChange={(e) => setHeroNames(e.target.value)} placeholder="Brakka, Hazel, Pip" />
+          </label>
+        </details>
         <div className="row">
           <button
             type="button"
@@ -236,11 +281,13 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
             disabled={open.monsters.length === 0}
             onClick={() =>
               void (async () => {
-                if (campaign.tracker.active && !(await ask("A fight is already running in the tracker. Replace it?", { yes: "Replace it" }))) return;
+                // A fight with only heroes in it (from the Party tab) isn't replaced: its heroes join this one.
+                if (campaign.tracker.active && !heroesOnly(campaign) && !(await ask("A fight is already running in the tracker. Replace it?", { yes: "Replace it" }))) return;
                 const names = heroNames.split(",").filter((name) => name.trim());
                 if (names.some((name) => name.trim().length > 80)) return setStartNote("Each hero's name can be at most 80 letters long.");
                 setStartNote("");
-                await book.update(`Start ${open.name}`, (c) => startEncounter(c, open.id, names.map((name) => ({ name, characterId: heroes.find((h) => h.name.trim().toLowerCase() === name.trim().toLowerCase())?.characterId })), () => book.newId()));
+                const typed = names.map((name) => ({ name, characterId: known.find((k) => k.name.trim().toLowerCase() === name.trim().toLowerCase())?.characterId }));
+                await book.update(`Start ${open.name}`, (c) => startEncounter(c, open.id, [...pickedHeroes.map((k) => ({ name: k.name, characterId: k.characterId })), ...typed], () => book.newId()));
                 onStarted();
               })()
             }

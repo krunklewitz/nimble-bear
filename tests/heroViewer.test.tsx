@@ -119,4 +119,29 @@ describe("GM hero viewer", () => {
     await waitFor(() => expect(got.length).toBeGreaterThan(0));
     expect(JSON.stringify(got[0])).toContain("\"name\":\"Vex\"");
   });
+
+  it("Party tab: Add to tracker starts a fight with the hero; an encounter from the hero list keeps them", async () => {
+    const store = createMemoryStore();
+    await store.putCharacter({ id: "h1", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Vex", "h1"), meta: emptyMeta() });
+    await store.putCharacter({ id: "h3", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Ash", "h3"), meta: emptyMeta() });
+    const campaign = newCampaign("camp", "2026-11-30T00:00:00Z");
+    campaign.monsters.push({ id: "m.blob", name: "Blob", level: "1", minion: false, hp: 10, armor: "none", abilities: [] });
+    campaign.encounters.push({ id: "e1", name: "Blobs", heroLevels: [5, 5], monsters: [{ monsterId: "m.blob", count: 1 }] });
+    await store.putSetting("campaign", JSON.stringify(campaign));
+    await setup(store);
+    fireEvent.click(await screen.findByRole("tab", { name: "Party" }));
+    const vexRow = (await screen.findByText("Vex")).closest("li") as HTMLElement;
+    fireEvent.click(within(vexRow).getByRole("button", { name: "Add to tracker" }));
+    await waitFor(() => expect(within(vexRow).getByText("In the fight")).toBeTruthy());
+    // Encounters: pick Ash from the list and start; Vex (already waiting) joins too, with no "replace" question.
+    fireEvent.click(screen.getByRole("tab", { name: "Encounters" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Blobs/ }));
+    expect(screen.getByText(/joining this fight: Vex/)).toBeTruthy();
+    fireEvent.change(screen.getByRole("combobox", { name: "Add a hero to the fight" }), { target: { value: "h3" } });
+    expect(screen.getByRole("button", { name: "Take Ash out" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start in tracker" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Vex's sheet" })).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Ash's sheet" })).toBeTruthy();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
 });

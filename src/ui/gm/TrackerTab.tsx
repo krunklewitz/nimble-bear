@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant, Monster } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, heroesOnly, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { HeroViewer } from "./HeroViewer";
@@ -311,6 +311,15 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         </strong>
         <span className="small">{standing} monsters standing</span>
       </div>
+      {heroesOnly(book.get()) && (
+        <p className="small note">
+          No monsters yet. Start an encounter from the{" "}
+          <button type="button" className="link" onClick={onPlan}>
+            Encounters tab
+          </button>
+          : these heroes join it.
+        </p>
+      )}
       <p className="small">Heroes go first (any order); monsters usually act last, each group at the same time every round (Core p.13). Tick each one as it acts.</p>
       <div className="row">
         <button type="button" className="primary" onClick={() => void book.update("Next round", (d) => nextRound(d))}>

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { readHeroLevels } from "../src/rules/encounter";
 import { newCampaign, type Monster } from "../src/rules/persistence/campaign";
-import { addCombatant, addHeroes, damageCombatant, damageTakenWithoutHp, healCombatant, heroCombatant, removeCombatant, startEncounter, startLastStand, statusWord } from "../src/rules/tracker";
+import { addCombatant, addHeroes, addToTracker, damageCombatant, heroesOnly, heroInFight, damageTakenWithoutHp, healCombatant, heroCombatant, removeCombatant, startEncounter, startLastStand, statusWord } from "../src/rules/tracker";
 
 // Made-up monster (no book data): 20 HP per hero, Last Stand 5 per hero.
 const boss: Monster = { id: "m.boss", name: "Test Boss", level: "3", minion: false, armor: "none", abilities: [], legendary: "Legendary", hpPerHero: 20, lastStandHpPerHero: 5 };
@@ -83,5 +83,35 @@ describe("typed hero levels", () => {
     expect(many.levels).toHaveLength(12);
     expect(many.tooMany).toBe(true);
     expect(readHeroLevels("  ")).toEqual({ levels: [], ignored: [], tooMany: false });
+  });
+});
+
+describe("adding heroes from the Party tab (v0.8.1)", () => {
+  it("starts a fight with just the heroes when none is running, and skips heroes already in", () => {
+    const c = newCampaign("camp", "2026-11-30T00:00:00Z");
+    let n = 0;
+    const newId = () => `h${++n}`;
+    addToTracker(c, [{ name: "Ann", characterId: "char.ann" }], newId);
+    expect(c.tracker).toMatchObject({ active: true, round: 1 });
+    expect(heroesOnly(c)).toBe(true);
+    addToTracker(c, [{ name: "ann" }, { name: "Bo", characterId: "char.bo" }], newId);
+    expect(c.tracker.combatants.map((x) => x.name)).toEqual(["Ann", "Bo"]);
+    expect(heroInFight(c, { name: "Someone", characterId: "char.bo" })).toBe(true);
+  });
+  it("an encounter started next keeps those heroes, without repeating them", () => {
+    const { c } = fight([]);
+    c.tracker = { active: false, round: 0, combatants: [] };
+    let n = 0;
+    addToTracker(c, [{ name: "Ann", characterId: "char.ann" }], () => `w${++n}`);
+    startEncounter(c, "e1", [{ name: "Ann", characterId: "char.ann" }, "Bo"], () => `s${++n}`);
+    expect(c.tracker.combatants.map((x) => x.name)).toEqual(["Ann", "Bo", "Test Boss"]);
+    expect(c.tracker.combatants[0]?.characterId).toBe("char.ann");
+    // Legendary HP counts both heroes.
+    expect(c.tracker.combatants.find((x) => x.monsterId === "m.boss")?.hpMax).toBe(40);
+  });
+  it("a fight with monsters isn't kept when a new encounter starts", () => {
+    const { c, newId } = fight(["Ann"]);
+    startEncounter(c, "e1", ["Cy"], newId);
+    expect(c.tracker.combatants.map((x) => x.name)).toEqual(["Cy", "Test Boss"]);
   });
 });

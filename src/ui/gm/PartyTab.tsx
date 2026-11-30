@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { knownHeroFor } from "../../app/heroCopies";
 import { partyHeroes } from "../../app/party";
+import { addToTracker, heroInFight } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
+import { useCampaign } from "./CampaignContext";
 import { timeAgo } from "../format";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { useRoom } from "../RoomContext";
@@ -13,7 +15,19 @@ export function PartyTab() {
   const room = useRoom();
   const { heroes: known, copies, request } = useKnownHeroes();
   const ask = useConfirm();
+  const book = useCampaign();
+  const campaign = book.get();
   const [open, setOpen] = useState<string | null>(null);
+  const fighting = campaign.tracker.active;
+  /** "Add to tracker" (or "In the fight" once added). */
+  const addButton = (name: string, characterId: string) =>
+    heroInFight(campaign, { name, characterId }) ? (
+      <span className="small">In the fight</span>
+    ) : (
+      <button type="button" className="mini" onClick={() => void book.update(`Add ${name} to the tracker`, (d) => addToTracker(d, [{ name, characterId }], () => book.newId()))}>
+        {fighting ? "Add to fight" : "Add to tracker"}
+      </button>
+    );
   // Fresh copies of the open heroes when the tab is shown.
   useEffect(() => request(), [request]);
   const heroes = partyHeroes(room.party);
@@ -49,6 +63,7 @@ export function PartyTab() {
                       Sheet
                     </button>
                   )}
+                  {addButton(h.name, h.characterId)}
                 </div>
                 {h.conditions.length > 0 && <div className="small">{h.conditions.join(", ")}</div>}
                 <div className="small source">Updated {timeAgo(h.updatedAt)}</div>
@@ -71,6 +86,7 @@ export function PartyTab() {
                 <button type="button" className="mini" onClick={() => setOpen(k.characterId)}>
                   Sheet
                 </button>
+                {addButton(k.name, k.characterId)}
                 {k.from === "player" && copies && (
                   <button
                     type="button"
