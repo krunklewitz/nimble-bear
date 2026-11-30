@@ -1,6 +1,12 @@
 # Progress
 
-## Current: v0.8.0: GM views players' sheets (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
+## Current: v0.8.2: GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
+
+## Later (user wants these in a later build; not started)
+- **Tracker sends changes to players' sheets** (user, 2026-11-30: "this would start transforming this into a genuine VTT"). Today the GM tells players their damage and conditions and they update their own sheets; the tracker shows the result. Later, built like hero sheets (DESIGN.md §5.3 item 8: broadcast messages; the GM's window holds a change until that player's sheet is open):
+  - Damage: a damage box on hero rows, applied on the player's sheet with their armor and temp HP worked out, as if they'd entered it.
+  - Conditions: one shared list per hero, so the tracker and the sheet can't disagree (numbered ones like Empowered X included).
+  - Every change arrives on the player's sheet as an ordinary change they can undo.
 
 ### Phase 0 (Plan), done 2026-11-26
 - Setup check: Windows 11 Home. Installed Git 2.56.1, Node 26.13.1 LTS / npm 11.20.0, Poppler 26.09.0, qpdf 12.4.2 (winget). Target browser: desktop Chrome 158.
