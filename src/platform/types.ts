@@ -79,6 +79,12 @@ export interface Platform {
   /** The GM asked for open heroes. Returns an unsubscribe function. */
   onHeroSheetRequest(callback: () => void): () => void;
 
+  /**
+   * GM: what linked monster tokens show everyone on the map (an HP bar, conditions), by token id.
+   * Replaces what was shown before: tokens left out lose theirs. Does nothing without a map.
+   */
+  setTokenOverlays(overlays: Record<string, TokenOverlay>): Promise<void>;
+
   /** GM: shows players the revealed creatures (null clears it). */
   publishReveals(board: RevealBoard | null): Promise<void>;
   /** What the GM has revealed. Calls back now and on every change. */
@@ -86,6 +92,12 @@ export interface Platform {
 
   /** A 3D dice tray extension to throw dice in, if this host can have one. */
   readonly diceTray: DiceTray | null;
+}
+
+/** What a monster's token shows on the map: an HP bar (when given) and its conditions. */
+export interface TokenOverlay {
+  hp?: { current: number; max: number } | undefined;
+  conditions: string[];
 }
 
 /** A token on the Owlbear map. */

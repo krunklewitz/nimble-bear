@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { boardKey, buildReveals } from "../../app/reveals";
+import { overlaysFor, overlaysKey } from "../../app/tokenOverlays";
 import { reloadToVersion } from "../../platform/updates";
 import { usePlatform } from "../PlatformContext";
-import { RoomProvider } from "../RoomContext";
+import { RoomProvider, useRoom } from "../RoomContext";
 import { CampaignProvider, useCampaign } from "./CampaignContext";
 import { CampaignTab } from "./CampaignTab";
 import { EncountersTab } from "./EncountersTab";
@@ -72,9 +73,36 @@ function useRevealSync() {
   useEffect(() => () => send(), [send]);
 }
 
+/**
+ * Keeps linked monster tokens showing their HP bar and conditions (app/tokenOverlays.ts). Sent
+ * once when the GM tools open (clearing any left from an earlier fight), then whenever what tokens
+ * should show changes, or a map opens or tokens come and go.
+ */
+function useTokenOverlaySync() {
+  const book = useCampaign();
+  const { platform } = usePlatform();
+  const room = useRoom();
+  const sent = useRef<string | null>(null);
+  const blocked = book.newerVersion !== null;
+  const overlays = overlaysFor(book.get());
+  const tokens = room.tokens.map((t) => t.id).sort().join(",");
+  const key = `${room.sceneReady}|${tokens}|${overlaysKey(overlays)}`;
+  useEffect(() => {
+    if (blocked || key === sent.current) return;
+    const t = setTimeout(() => {
+      sent.current = key;
+      void platform.setTokenOverlays(overlays).catch(() => (sent.current = null));
+    }, 300);
+    return () => clearTimeout(t);
+    // `overlays` is rebuilt every render; `key` says when it really changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, blocked, platform]);
+}
+
 function GmTabs({ onBack }: { onBack: () => void }) {
   const book = useCampaign();
   useRevealSync();
+  useTokenOverlaySync();
   const [tab, setTab] = useState<Tab>(book.get().tracker.active ? "tracker" : "encounters");
   const undo = book.canUndo();
 

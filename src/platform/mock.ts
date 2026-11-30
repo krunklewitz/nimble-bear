@@ -1,7 +1,7 @@
 // Stand-in used when the site is opened in a normal browser tab (development,
 // tests, and the pop-out fallback). No Owlbear calls.
 import { cryptoRng } from "./random";
-import type { AppTheme, DiceTray, HeroSummary, PartyMember, Platform, RevealBoard, Role, TokenInfo } from "./types";
+import type { AppTheme, DiceTray, HeroSummary, PartyMember, Platform, RevealBoard, Role, TokenInfo, TokenOverlay } from "./types";
 
 export const DARK_THEME: AppTheme = {
   mode: "DARK",
@@ -31,6 +31,8 @@ export interface MockOptions {
   tokens?: TokenInfo[];
   /** Other players and their heroes (tests). */
   party?: PartyMember[];
+  /** Called with what tokens would show (tests). */
+  onTokenOverlays?: (overlays: Record<string, TokenOverlay>) => void;
   /** A pretend 3D dice tray (tests, and ?tray=mock in a browser tab). */
   diceTray?: DiceTray | null;
 }
@@ -81,6 +83,9 @@ export function createMockPlatform(options: MockOptions = {}): Platform {
     focusToken: async (id) => {
       selection = [id];
       for (const l of selectionListeners) l(selection);
+    },
+    setTokenOverlays: async (overlays) => {
+      options.onTokenOverlays?.(overlays);
     },
     publishReveals: async (b) => {
       board = b;

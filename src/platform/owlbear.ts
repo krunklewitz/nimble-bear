@@ -11,6 +11,7 @@
 import OBR, { isImage, type Item, type Player, type Theme } from "@owlbear-rodeo/sdk";
 import { createDicePlusTray } from "./dicePlus";
 import { parsePart, Reassembler, splitText } from "./chunks";
+import { syncTokenOverlays } from "./tokenOverlays";
 import { newId } from "./files";
 import type { AppTheme, NotifyVariant, PartyMember, Platform, Role, RollMessage, TokenInfo } from "./types";
 import { parseHeroSummary, parseRevealBoard, parseRollMessage } from "./validate";
@@ -188,6 +189,7 @@ export function createOwlbearPlatform(): Platform {
         await OBR.viewport.animateToBounds(await OBR.scene.items.getItemBounds([id]));
       }),
 
+    setTokenOverlays: (overlays) => syncTokenOverlays(overlays).catch(() => undefined),
     publishReveals: async (board) => {
       await OBR.room.setMetadata({ [REVEALS_KEY]: board ?? undefined });
     },

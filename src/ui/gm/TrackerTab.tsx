@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant, Monster } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, heroesOnly, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, heroesOnly, setTokenShows, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -57,7 +57,31 @@ function TokenLink({ c }: { c: Combatant }) {
         </>
       )}
       {note && <span className="small">{note}</span>}
+      {c.kind === "monster" && c.tokenId && <TokenShows c={c} />}
     </div>
+  );
+}
+
+/** What a linked monster's token shows everyone on the map. */
+function TokenShows({ c }: { c: Combatant }) {
+  const book = useCampaign();
+  const shows = c.tokenShows ?? { hp: true, conditions: true };
+  const hasHp = !c.minion && c.hpMax !== undefined && c.hpMax > 0;
+  const set = (label: string, change: Partial<typeof shows>) => void book.update(`${label}: ${c.name}`, (d) => setTokenShows(d, c.id, change));
+  return (
+    <span className="row">
+      <span className="small">On its token:</span>
+      {hasHp && (
+        <label className="option compact">
+          <input type="checkbox" checked={shows.hp} onChange={() => set(shows.hp ? "Hide HP bar" : "Show HP bar", { hp: !shows.hp })} />
+          <span>HP bar</span>
+        </label>
+      )}
+      <label className="option compact">
+        <input type="checkbox" checked={shows.conditions} onChange={() => set(shows.conditions ? "Hide conditions on token" : "Show conditions on token", { conditions: !shows.conditions })} />
+        <span>Conditions</span>
+      </label>
+    </span>
   );
 }
 

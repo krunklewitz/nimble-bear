@@ -8,7 +8,7 @@
 // print HP per hero, plus Bloodied and Last Stand abilities.
 //
 // Fields added since the first campaign files (group, type, legendary, hpPerHero,
-// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand) are all optional, so every
+// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand/tokenShows) are all optional, so every
 // earlier v1 file still reads the same: no schema version bump was needed.
 import { z } from "zod";
 import { checksumOf, type Hasher } from "./canonical";
@@ -88,6 +88,8 @@ export const CombatantSchema = z
     conditions: z.array(z.string()).max(30),
     /** Owlbear token this combatant is linked to (Phase 5 token links). */
     tokenId: z.string().optional(),
+    /** What a linked monster's token shows everyone (v0.8.4): an HP bar and its conditions. Both on when absent. */
+    tokenShows: z.object({ hp: z.boolean(), conditions: z.boolean() }).strict().optional(),
     /** A hero: the character a player shared (party summary), to show their HP and conditions. */
     characterId: z.string().optional(),
     /** What players are shown about this monster (Phase 6 reveals). Nothing is shown without it. */
