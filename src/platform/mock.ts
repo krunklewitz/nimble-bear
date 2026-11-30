@@ -59,6 +59,8 @@ export function createMockPlatform(options: MockOptions = {}): Platform {
   let board: RevealBoard | null = null;
   const boardListeners = new Set<(b: RevealBoard | null) => void>();
   const selectionListeners = new Set<(ids: string[]) => void>();
+  const sheetListeners = new Set<(payload: unknown) => void>();
+  const requestListeners = new Set<() => void>();
   const party = (): PartyMember[] => [{ playerId: "self", playerName: options.playerName ?? "Test Player", role: options.role ?? "PLAYER", self: true, hero: hero ?? undefined }, ...(options.party ?? [])];
   return {
     diceTray: options.diceTray ?? null,
@@ -88,6 +90,23 @@ export function createMockPlatform(options: MockOptions = {}): Platform {
       callback(board);
       boardListeners.add(callback);
       return () => boardListeners.delete(callback);
+    },
+    // One browser tab plays both sides: a hero this tab sends comes straight back to its GM tools.
+    sendHeroSheet: async (payload) => {
+      const copy: unknown = JSON.parse(JSON.stringify(payload));
+      for (const l of sheetListeners) l(copy);
+      return true;
+    },
+    onHeroSheet: (callback) => {
+      sheetListeners.add(callback);
+      return () => sheetListeners.delete(callback);
+    },
+    requestHeroSheets: async () => {
+      for (const l of requestListeners) l();
+    },
+    onHeroSheetRequest: (callback) => {
+      requestListeners.add(callback);
+      return () => requestListeners.delete(callback);
     },
     publishHero: async (summary) => {
       hero = summary;

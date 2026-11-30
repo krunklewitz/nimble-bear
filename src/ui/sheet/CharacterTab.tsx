@@ -6,7 +6,7 @@ import type { ActiveFeature } from "../../rules/derive";
 import { rollTargetFor } from "./CombatTab";
 import type { TabProps } from "./shared";
 
-export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
+export function CharacterTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
   const unanswered = sheet.choices.filter((c) => c.selected.length < c.choice.count && c.choice.from.kind !== "save" && typeof c.where === "number");
   // Abilities kept off the Combat tab (Consult the BONES): their Use button and counter sit on the feature's row.
   const offCombatActions = (f: ActiveFeature) => (f.def.combat === false ? sheet.actions.filter((a) => a.sourceId === f.def.id && a.kind !== "passive") : []);
@@ -22,7 +22,7 @@ export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
   ];
   return (
     <div>
-      {unanswered.length > 0 && (
+      {!readOnly && unanswered.length > 0 && (
         <section className="card attention">
           <h2>Choices to make</h2>
           {unanswered.map((c) => (
@@ -43,7 +43,7 @@ export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
       )}
 
       <h2>Stats &amp; saves</h2>
-      <p className="small">Tap a save to roll it. ▲ advantage · ▼ disadvantage.</p>
+      <p className="small">{readOnly ? "" : "Tap a save to roll it. "}▲ advantage · ▼ disadvantage.</p>
       <div className="stat-grid">
         {STAT_IDS.map((s) => {
           const save = sheet.saves[s];

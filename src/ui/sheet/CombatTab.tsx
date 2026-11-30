@@ -206,7 +206,7 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
   );
 }
 
-export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
+export function CombatTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
   const content = getContent();
   const combat = character.play.combat;
   const offTurn = isOffTurn(character);
@@ -259,8 +259,15 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
 
   return (
     <div>
-      <RevealedCreatures />
-      {/* Turn tracker */}
+      {!readOnly && <RevealedCreatures />}
+      {/* Turn tracker (viewed by the GM: just where the hero is in the fight) */}
+      {readOnly ? (
+        combat.active && (
+          <p className="small">
+            Round {combat.round} · {offTurn ? "others' turns" : "their turn"} · {combat.actions} action{combat.actions === 1 ? "" : "s"} left
+          </p>
+        )
+      ) : (
       <section className="card" aria-label="Combat">
         {combat.active ? (
           <>
@@ -307,6 +314,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
           </button>
         )}
       </section>
+      )}
 
       {/* Class Abilities */}
       <details className="combat-section" open>
@@ -513,6 +521,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
           );
         })}
       </div>
+      {!readOnly && (
       <div className="row">
         <select value={addCondition} onChange={(e) => setAddCondition(e.target.value)} aria-label="Add a condition">
           <option value="">Add a condition…</option>
@@ -534,6 +543,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
           Add
         </button>
       </div>
+      )}
       {character.play.conditions.length > 0 && (
         <ul className="small">
           {character.play.conditions.map((c, i) => {

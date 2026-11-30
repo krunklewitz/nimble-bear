@@ -66,6 +66,19 @@ export interface Platform {
   /** Everyone in the room (this player included) and their shared heroes. Calls back now and on every change. */
   onParty(callback: (members: PartyMember[]) => void): () => void;
 
+  /**
+   * Sends this player's open hero (the whole character, see app/heroCopies.ts) to the GM. Sent as
+   * broadcast messages, in parts when long; never stored in the room. Resolves false when it's too
+   * long to send.
+   */
+  sendHeroSheet(payload: unknown): Promise<boolean>;
+  /** GM: heroes players send, unchecked (app/heroCopies.ts checks them). Returns an unsubscribe function. */
+  onHeroSheet(callback: (payload: unknown) => void): () => void;
+  /** GM: asks every player's Nimble Bear to send its open hero now. */
+  requestHeroSheets(): Promise<void>;
+  /** The GM asked for open heroes. Returns an unsubscribe function. */
+  onHeroSheetRequest(callback: () => void): () => void;
+
   /** GM: shows players the revealed creatures (null clears it). */
   publishReveals(board: RevealBoard | null): Promise<void>;
   /** What the GM has revealed. Calls back now and on every change. */

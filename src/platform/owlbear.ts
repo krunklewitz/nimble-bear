@@ -10,6 +10,8 @@
 // (and every broadcast) goes through the checks in validate.ts: bad entries and fields are dropped.
 import OBR, { isImage, type Item, type Player, type Theme } from "@owlbear-rodeo/sdk";
 import { createDicePlusTray } from "./dicePlus";
+import { parsePart, Reassembler, splitText } from "./chunks";
+import { newId } from "./files";
 import type { AppTheme, NotifyVariant, PartyMember, Platform, Role, RollMessage, TokenInfo } from "./types";
 import { parseHeroSummary, parseRevealBoard, parseRollMessage } from "./validate";
 
@@ -54,11 +56,41 @@ function toAppTheme(theme: Theme): AppTheme {
   };
 }
 
+/** Broadcast channels for heroes sent to the GM, in parts (chunks.ts), and the GM asking for them. */
+export const HERO_SHEET_CHANNEL = "com.krunklewitz.nimble-bear/hero-sheet";
+export const HERO_REQUEST_CHANNEL = "com.krunklewitz.nimble-bear/hero-request";
+
 export function createOwlbearPlatform(): Platform {
   let role: Role = "PLAYER";
   const diceTray = createDicePlusTray();
+  const parts = new Reassembler();
   return {
     diceTray,
+    sendHeroSheet: async (payload) => {
+      const list = splitText(newId(), JSON.stringify(payload));
+      if (!list) return false;
+      // A broadcast reaches every other client; only the GM's copy of the app keeps it.
+      for (const p of list) await OBR.broadcast.sendMessage(HERO_SHEET_CHANNEL, p, { destination: "REMOTE" });
+      return true;
+    },
+    onHeroSheet: (callback) => {
+      void OBR.player.getRole().then((r) => void (role = r), () => undefined);
+      return OBR.broadcast.onMessage(HERO_SHEET_CHANNEL, (event) => {
+        if (role !== "GM") return;
+        const p = parsePart(event.data);
+        const text = p ? parts.add(event.connectionId, p) : null;
+        if (text === null) return;
+        try {
+          callback(JSON.parse(text));
+        } catch {
+          /* not JSON: ignored */
+        }
+      });
+    },
+    requestHeroSheets: async () => {
+      await OBR.broadcast.sendMessage(HERO_REQUEST_CHANNEL, { v: 1 }, { destination: "REMOTE" });
+    },
+    onHeroSheetRequest: (callback) => OBR.broadcast.onMessage(HERO_REQUEST_CHANNEL, () => callback()),
     host: "owlbear",
     ready: () =>
       new Promise<void>((resolve) => {

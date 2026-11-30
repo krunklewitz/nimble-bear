@@ -5,7 +5,7 @@ import { SourceTag } from "../common";
 import { rollTargetFor } from "./CombatTab";
 import type { TabProps } from "./shared";
 
-export function GearTab({ sheet, character, update, onRoll }: TabProps) {
+export function GearTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
   const content = getContent();
   const [pick, setPick] = useState("");
   const catalog = [
@@ -99,6 +99,8 @@ export function GearTab({ sheet, character, update, onRoll }: TabProps) {
         })}
       </ul>
 
+      {!readOnly && (
+      <>
       <h2>Add an item</h2>
       <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Choose an item">
         <option value="">Choose…</option>
@@ -138,6 +140,8 @@ export function GearTab({ sheet, character, update, onRoll }: TabProps) {
             Add {picked.name}
           </button>
         </div>
+      )}
+      </>
       )}
 
       <label className="field">

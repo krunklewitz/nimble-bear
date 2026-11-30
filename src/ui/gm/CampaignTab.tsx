@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { CampaignImport, UnreadableCopy } from "../../app/campaign";
 import { downloadTextFile, readFileText } from "../../platform/files";
+import { readStoredCopies, storedForm } from "../../app/heroCopies";
 import { useConfirm } from "../Confirm";
+import { useKnownHeroes } from "../HeroCopiesContext";
 import { useCampaign } from "./CampaignContext";
 
 export function CampaignTab() {
   const book = useCampaign();
   const ask = useConfirm();
+  const { copies } = useKnownHeroes();
   const campaign = book.get();
   const fileInput = useRef<HTMLInputElement>(null);
   const [plan, setPlan] = useState<CampaignImport | null>(null);
@@ -21,7 +24,8 @@ export function CampaignTab() {
   }, [book, campaign.revision]);
 
   const save = async () => {
-    const file = await book.buildFile();
+    // The copies of players' heroes go in the file too, so another computer gets them.
+    const file = await book.buildFile(storedForm(copies?.list() ?? []));
     downloadTextFile(file.fileName, file.text);
     await book.markSaved(file.checksum);
     setMessage(`Saved ${file.fileName}.`);
@@ -125,7 +129,9 @@ export function CampaignTab() {
             type="button"
             className="primary"
             onClick={() =>
-              void book.useCampaign(plan.campaign, plan.checksum).then(() => {
+              void book.useCampaign(plan.campaign, plan.checksum).then(async () => {
+                // Hero copies in the file are kept where they're newer than this device's.
+                await copies?.save(readStoredCopies(plan.heroes));
                 setPlan(null);
                 setMessage(`Loaded ${plan.campaign.name}.`);
               })

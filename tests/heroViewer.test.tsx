@@ -1,0 +1,122 @@
+// The GM looks at players' heroes, read-only, from the Party tab and the tracker (v0.8.0).
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { heroPayload } from "../src/app/heroCopies";
+import { createMockPlatform } from "../src/platform/mock";
+import { createMemoryStore } from "../src/platform/storage/memory";
+import type { CharacterStore } from "../src/platform/storage/types";
+import { newCampaign } from "../src/rules/persistence/campaign";
+import { CURRENT_SCHEMA_VERSION } from "../src/rules/persistence/migrations";
+import { emptyMeta } from "../src/rules/persistence/loadDecision";
+import { addHeroes } from "../src/rules/tracker";
+import { App } from "../src/ui/App";
+import { LibraryProvider } from "../src/ui/LibraryContext";
+import { PlatformProvider } from "../src/ui/PlatformContext";
+import { heroes } from "./helpers/heroes";
+
+function cheat(name: string, id: string) {
+  const c = heroes("class.cheat", 1, 5)[0];
+  if (!c) throw new Error("no hero");
+  return { ...c, id, name };
+}
+
+async function setup(store: CharacterStore) {
+  const platform = createMockPlatform({ role: "GM" });
+  render(
+    <PlatformProvider platform={platform}>
+      <LibraryProvider version="0.8.0" store={store}>
+        <App version="0.8.0" />
+      </LibraryProvider>
+    </PlatformProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: /^GM tools/ }));
+  return platform;
+}
+
+const viewer = () => screen.getByRole("dialog");
+
+describe("GM hero viewer", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
+  });
+  afterEach(cleanup);
+
+  it("opens a hero on this computer from the Party tab, read-only", async () => {
+    const store = createMemoryStore();
+    await store.putCharacter({ id: "h1", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Vex", "h1"), meta: emptyMeta() });
+    await setup(store);
+    fireEvent.click(await screen.findByRole("tab", { name: "Party" }));
+    expect(await screen.findByText("Other heroes")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sheet" }));
+    const v = viewer();
+    expect(within(v).getByText("Vex")).toBeTruthy();
+    expect(within(v).getByText("On this computer")).toBeTruthy();
+    // Combat: abilities and attacks shown, nothing to press.
+    expect(within(v).getByText("Dagger")).toBeTruthy();
+    expect(within(v).queryByRole("button", { name: /Roll Initiative/ })).toBeNull();
+    const body = v.querySelector("fieldset.readonly-sheet");
+    expect(body?.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(within(v).getByRole("tab", { name: "Character" }));
+    expect(within(v).getByText("Stats & saves")).toBeTruthy();
+    fireEvent.click(within(v).getByRole("tab", { name: "Gear" }));
+    expect(within(v).queryByText("Add an item")).toBeNull();
+    fireEvent.click(within(v).getByRole("button", { name: "Back" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps a hero a player sends, and shows it with who sent it", async () => {
+    const platform = await setup(createMemoryStore());
+    fireEvent.click(await screen.findByRole("tab", { name: "Party" }));
+    await act(async () => {
+      await platform.sendHeroSheet(heroPayload(cheat("Nyx", "h2"), "Sam", "2026-11-30T10:00:00Z"));
+    });
+    expect(await screen.findByText("Nyx")).toBeTruthy();
+    expect(screen.getByText(/^Sam · updated/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sheet" }));
+    expect(within(viewer()).getByText(/Sam's hero · updated/)).toBeTruthy();
+  });
+
+  it("tracker: a hero row shows its saved HP and opens its sheet; known heroes can be added", async () => {
+    const store = createMemoryStore();
+    await store.putCharacter({ id: "h1", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Vex", "h1"), meta: emptyMeta() });
+    await store.putCharacter({ id: "h3", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Ash", "h3"), meta: emptyMeta() });
+    const campaign = newCampaign("camp", "2026-11-30T00:00:00Z");
+    campaign.tracker.active = true;
+    campaign.tracker.round = 1;
+    addHeroes(campaign, ["vex"], () => "row1");
+    await store.putSetting("campaign", JSON.stringify(campaign));
+    await setup(store);
+    fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
+    expect(await screen.findByText(/\d+\/\d+ HP · Wounds 0\/\d+ · on this computer/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "vex's sheet" }));
+    expect(within(viewer()).getByText("Vex")).toBeTruthy();
+    fireEvent.click(within(viewer()).getByRole("button", { name: "Back" }));
+    const pick = screen.getByRole("combobox", { name: "Add a hero" });
+    fireEvent.change(pick, { target: { value: "h3" } });
+    fireEvent.click(within(pick.parentElement as HTMLElement).getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Ash's sheet" })).toBeTruthy());
+  });
+
+  it("player side: an open sheet sends its hero when the GM asks", async () => {
+    const store = createMemoryStore();
+    await store.putCharacter({ id: "h1", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Vex", "h1"), meta: emptyMeta() });
+    const platform = createMockPlatform();
+    const got: unknown[] = [];
+    platform.onHeroSheet((x) => got.push(x));
+    render(
+      <PlatformProvider platform={platform}>
+        <LibraryProvider version="0.8.0" store={store}>
+          <App version="0.8.0" />
+        </LibraryProvider>
+      </PlatformProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /^Vex/ }));
+    await screen.findByRole("heading", { name: /Vex/ });
+    await act(async () => {
+      await platform.requestHeroSheets();
+    });
+    await waitFor(() => expect(got.length).toBeGreaterThan(0));
+    expect(JSON.stringify(got[0])).toContain("\"name\":\"Vex\"");
+  });
+});

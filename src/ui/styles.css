@@ -259,3 +259,10 @@ button.dice-roll { display: inline; padding: 0 5px; margin: 0 1px; font: inherit
   min-width: 16ch;
   text-align: center;
 }
+
+/* GM: a player's hero, read-only (HeroViewer). */
+.hero-viewer { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg); }
+.hero-viewer-from { margin: 0 0 4px; }
+fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
+.readonly-sheet .roll-btn, .readonly-sheet .mini, .readonly-sheet .chip button { display: none; }
+.readonly-sheet button:disabled, .readonly-sheet input:disabled, .readonly-sheet select:disabled { opacity: 1; cursor: default; }

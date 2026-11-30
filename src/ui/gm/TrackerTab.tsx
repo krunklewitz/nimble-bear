@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 import { abilityLabel } from "../../app/reveals";
 import { getContent } from "../../data/content";
+import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant, Monster } from "../../rules/persistence/campaign";
 import { addCombatant, addCondition, addHeroes, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
+import { useKnownHeroes } from "../HeroCopiesContext";
+import { HeroViewer } from "./HeroViewer";
 import { timeAgo } from "../format";
 import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
@@ -99,7 +103,18 @@ function RevealControls({ c, monster }: { c: Combatant; monster: Monster | undef
   );
 }
 
-function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined }) {
+/** "12/20 HP · Wounds 1/6 · updated 2 h ago" from a saved copy, for a hero whose player isn't sharing right now. */
+function savedStatus(k: KnownHero): string {
+  try {
+    const s = derive(getContent(), k.character);
+    const hp = s.dead ? "Dead" : s.dying ? "Dying" : `${s.hp.current}/${s.hp.max} HP${s.hp.temp ? ` (+${s.hp.temp} temp)` : ""}`;
+    return [hp, `Wounds ${s.wounds.current}/${s.wounds.max}`, k.from === "player" ? `updated ${timeAgo(k.asOf)}` : "on this computer"].join(" · ");
+  } catch {
+    return "hero";
+  }
+}
+
+function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void }) {
   const book = useCampaign();
   const room = useRoom();
   const ask = useConfirm();
@@ -125,7 +140,7 @@ function CombatantRow({ c, first, last, hero }: { c: Combatant; first: boolean; 
           </span>
           <span className="row-meta">
             {[
-              c.kind === "hero" ? (hero ? `${heroStatus(hero)} · updated ${timeAgo(hero.updatedAt || null)}` : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "",
+              c.kind === "hero" ? (hero ? `${heroStatus(hero)} · updated ${timeAgo(hero.updatedAt || null)}` : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "",
 c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
@@ -189,8 +204,10 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
         {c.kind === "hero" && (
           <p className="small">
             {hero
-              ? `${hero.name}: level ${hero.level} ${[hero.ancestry, hero.className].filter(Boolean).join(" ")}. Shared from their sheet, so HP, Wounds and conditions update as they play.`
-              : "Heroes track their own HP on their sheets. When the player has this hero open in Nimble Bear, its HP shows here."}
+              ? `${hero.name}: level ${hero.level} ${[hero.ancestry, hero.className].filter(Boolean).join(" ")}. HP, Wounds and conditions update as they play.`
+              : known
+                ? "HP and Wounds as of the last copy of this hero. They update while the player has it open in Nimble Bear."
+                : "Heroes track their own HP on their sheets. When the player has this hero open in Nimble Bear, its HP shows here."}
           </p>
         )}
         <TokenLink c={c} />
@@ -243,6 +260,11 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
           </button>
         </div>
       </details>
+      {known && (
+        <button type="button" className="mini" onClick={() => onSheet(known.characterId)} aria-label={`${c.name}'s sheet`}>
+          Sheet
+        </button>
+      )}
     </li>
   );
 }
@@ -257,6 +279,11 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
   // Rows show any shared hero (the GM's own too); suggestions leave out the GM's own.
   const heroes = partyHeroes(party);
   const suggested = playerHeroes(party);
+  const { heroes: known, request } = useKnownHeroes();
+  // Fresh copies of the heroes players have open, for the Sheet buttons.
+  useEffect(() => request(), [request]);
+  const [sheetOf, setSheetOf] = useState<string | null>(null);
+  const [pickHero, setPickHero] = useState("");
 
   if (!tracker.active) {
     return (
@@ -295,7 +322,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       </div>
       <ul className="rows">
         {list.map((c, i) => (
-          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} />
+          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} />
         ))}
       </ul>
       {(() => {
@@ -326,6 +353,35 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       })()}
       <details>
         <summary className="small">Add someone to the fight</summary>
+        {(() => {
+          const notIn = known.filter((k) => !list.some((c) => c.kind === "hero" && knownHeroFor(c, [k])));
+          return (
+            notIn.length > 0 && (
+              <div className="row">
+                <select aria-label="Add a hero" value={pickHero} onChange={(e) => setPickHero(e.target.value)}>
+                  <option value="">Add a hero…</option>
+                  {notIn.map((k) => (
+                    <option key={k.characterId} value={k.characterId}>
+                      {k.name}
+                      {k.from === "player" && k.playerName ? ` (${k.playerName})` : ""}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!pickHero}
+                  onClick={() => {
+                    const k = notIn.find((x) => x.characterId === pickHero);
+                    if (k) void book.update(`Add ${k.name}`, (d) => addHeroes(d, [{ name: k.name, characterId: k.characterId }], () => book.newId()));
+                    setPickHero("");
+                  }}
+                >
+                  Add
+                </button>
+              </div>
+            )
+          );
+        })()}
         <div className="row">
           <input aria-label="Name" placeholder="Name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           <input className="small-input" aria-label="HP (blank for a hero)" placeholder="HP" inputMode="numeric" value={hp} onChange={(e) => setHp(e.target.value)} />
@@ -351,6 +407,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         <summary>Rolls</summary>
         <RollLogView />
       </details>
+      {sheetOf && <HeroViewer characterId={sheetOf} onClose={() => setSheetOf(null)} />}
     </div>
   );
 }

@@ -145,16 +145,22 @@ export interface CampaignFile {
   savedAt: string;
   checksum: string;
   campaign: Campaign;
+  /**
+   * Copies of the players' heroes the GM received (app/heroCopies.ts), outside the campaign and its
+   * checksum: they refresh by themselves and don't count as unsaved changes. Older versions of
+   * Nimble Bear ignore this field.
+   */
+  heroes?: unknown[];
 }
 
-export async function buildCampaignFile(campaign: Campaign, appVersion: string, savedAt: string, hash: Hasher): Promise<{ text: string; checksum: string }> {
+export async function buildCampaignFile(campaign: Campaign, appVersion: string, savedAt: string, hash: Hasher, heroes: unknown[] = []): Promise<{ text: string; checksum: string }> {
   const checksum = await checksumOf(campaign, hash);
-  const file: CampaignFile = { format: CAMPAIGN_FILE_FORMAT, schemaVersion: CAMPAIGN_SCHEMA_VERSION, appVersion, savedAt, checksum, campaign };
+  const file: CampaignFile = { format: CAMPAIGN_FILE_FORMAT, schemaVersion: CAMPAIGN_SCHEMA_VERSION, appVersion, savedAt, checksum, campaign, ...(heroes.length ? { heroes } : {}) };
   return { text: `${JSON.stringify(file, null, 2)}\n`, checksum };
 }
 
 export type ParsedCampaignFile =
-  | { ok: true; kind: "campaign"; campaign: Campaign; checksum: string; checksumMatches: boolean; savedAt: string | null }
+  | { ok: true; kind: "campaign"; campaign: Campaign; checksum: string; checksumMatches: boolean; savedAt: string | null; heroes: unknown[] }
   | { ok: true; kind: "monsters"; monsters: Monster[]; skipped: { name: string; reason: string }[] }
   | { ok: false; error: string };
 
@@ -196,7 +202,7 @@ export async function parseCampaignFile(text: string, hash: Hasher): Promise<Par
   const parsed = CampaignSchema.safeParse(env["campaign"]);
   if (!parsed.success) return { ok: false, error: `Campaign file problem: ${issues(parsed.error)}` };
   const checksum = await checksumOf(parsed.data, hash);
-  return { ok: true, kind: "campaign", campaign: parsed.data, checksum, checksumMatches: env["checksum"] === checksum, savedAt: typeof env["savedAt"] === "string" ? env["savedAt"] : null };
+  return { ok: true, kind: "campaign", campaign: parsed.data, checksum, checksumMatches: env["checksum"] === checksum, savedAt: typeof env["savedAt"] === "string" ? env["savedAt"] : null, heroes: Array.isArray(env["heroes"]) ? (env["heroes"] as unknown[]) : [] };
 }
 
 export function campaignFileName(campaign: Campaign, date: string): string {

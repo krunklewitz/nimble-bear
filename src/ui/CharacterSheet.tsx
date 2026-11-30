@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isUnsaved } from "../app/library";
 import { heroSummary, summaryKey } from "../app/party";
+import { heroPayload } from "../app/heroCopies";
 import { getContent } from "../data/content";
 import { levelUpPlan } from "../rules/build";
 import { derive } from "../rules/derive";
@@ -84,6 +85,35 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
     },
     [platform],
   );
+
+  // Send the whole hero to the GM (app/heroCopies.ts): a couple of seconds after it changes, and
+  // whenever the GM asks. Broadcast messages only; nothing is stored in the room.
+  const latest = useRef<Character | null>(null);
+  useEffect(() => {
+    latest.current = character;
+  }, [character]);
+  const sheetSent = useRef("");
+  const playerName = useRef("");
+  useEffect(() => {
+    void platform.getPlayerName().then((n) => (playerName.current = n), () => undefined);
+  }, [platform]);
+  const sendSheet = useCallback(
+    (force: boolean) => {
+      const c = latest.current;
+      if (!c) return;
+      const key = `${c.id}:${c.revision}:${c.updatedAt}`;
+      if (!force && key === sheetSent.current) return;
+      sheetSent.current = key;
+      void platform.sendHeroSheet(heroPayload(c, playerName.current, new Date().toISOString())).catch(() => (sheetSent.current = ""));
+    },
+    [platform],
+  );
+  useEffect(() => {
+    if (!character) return;
+    const t = setTimeout(() => sendSheet(false), 2000);
+    return () => clearTimeout(t);
+  }, [character, sendSheet]);
+  useEffect(() => platform.onHeroSheetRequest(() => sendSheet(true)), [platform, sendSheet]);
 
   const setTab = (t: Tab) => {
     setTabState(t);

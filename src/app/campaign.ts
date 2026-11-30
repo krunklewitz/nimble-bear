@@ -41,6 +41,8 @@ export type CampaignImport =
       checksum: string;
       checksumMatches: boolean;
       savedAt: string | null;
+      /** Hero copies in the file, unchecked (app/heroCopies.ts reads them). */
+      heroes: unknown[];
       localUnsaved: boolean;
       /** The file is the same campaign as this device's. */
       sameCampaign: boolean;
@@ -250,9 +252,9 @@ export class CampaignBook {
     await this.persist();
   }
 
-  /** The campaign file's text and name. Call markSaved once it's downloaded. */
-  async buildFile(): Promise<{ text: string; fileName: string; checksum: string }> {
-    const { text, checksum } = await buildCampaignFile(this.campaign, this.deps.appVersion, this.deps.now().toISOString(), this.deps.hash);
+  /** The campaign file's text and name, with the hero copies given. Call markSaved once it's downloaded. */
+  async buildFile(heroes: unknown[] = []): Promise<{ text: string; fileName: string; checksum: string }> {
+    const { text, checksum } = await buildCampaignFile(this.campaign, this.deps.appVersion, this.deps.now().toISOString(), this.deps.hash, heroes);
     return { text, checksum, fileName: campaignFileName(this.campaign, this.deps.dateStamp()) };
   }
 
@@ -284,6 +286,7 @@ export class CampaignBook {
       checksum: parsed.checksum,
       checksumMatches: parsed.checksumMatches,
       savedAt: parsed.savedAt,
+      heroes: parsed.heroes,
       localUnsaved: this.isUnsaved(),
       sameCampaign,
       olderThanDevice,

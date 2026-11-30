@@ -6,6 +6,7 @@ import { CharacterSheet } from "./CharacterSheet";
 import { CreationWizard } from "./CreationWizard";
 import { LevelUpWizard } from "./LevelUpWizard";
 import { RollProvider } from "./RollContext";
+import { HeroCopiesProvider } from "./HeroCopiesContext";
 import { ImportReview } from "./ImportReview";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
@@ -72,6 +73,7 @@ export function App({ version }: { version: string }) {
 
   return (
     <RollProvider>
+    <HeroCopiesProvider>
     <div className="app">
       <UpdateBanner version={version} />
       {memoryOnly && (
@@ -140,6 +142,7 @@ export function App({ version }: { version: string }) {
         </footer>
       )}
     </div>
+    </HeroCopiesProvider>
     </RollProvider>
   );
 }
