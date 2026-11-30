@@ -9,7 +9,11 @@ import { layout } from "./overlayLayout";
 import type { TokenOverlay } from "./types";
 
 export const OVERLAY_KEY = "com.krunklewitz.nimble-bear/overlay";
-type Part = "hp-back" | "hp-fill" | "conditions";
+// Stacking order within the layer. The builder's default zIndex is the current time, so both
+// parts set theirs: the coloured fill must sit above the dark back (v0.8.4 got this wrong).
+const BACK_Z = 0;
+const FILL_Z = 1;
+type Part ="hp-back" | "hp-fill" | "conditions";
 interface Mark {
   tokenId: string;
   part: Part;
@@ -49,23 +53,25 @@ export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>):
       const bar = l.bar;
       want(
         "hp-back",
-        () => buildShape().shapeType("RECTANGLE").width(bar.width).height(bar.height).position({ x: bar.x, y: bar.y }).fillColor("#000000").fillOpacity(0.55).strokeWidth(0).layer("ATTACHMENT").attachedTo(tokenId).disableHit(true).locked(true).name("HP bar").metadata(base(tokenId, "hp-back").metadata).build(),
+        () => buildShape().shapeType("RECTANGLE").width(bar.width).height(bar.height).position({ x: bar.x, y: bar.y }).fillColor("#000000").fillOpacity(0.55).strokeWidth(0).layer("ATTACHMENT").attachedTo(tokenId).disableHit(true).locked(true).zIndex(BACK_Z).name("HP bar").metadata(base(tokenId, "hp-back").metadata).build(),
         (i) => {
           if (!isShape(i)) return;
           i.width = bar.width;
           i.height = bar.height;
           i.position = { x: bar.x, y: bar.y };
+          i.zIndex = BACK_Z;
         },
       );
       want(
         "hp-fill",
-        () => buildShape().shapeType("RECTANGLE").width(bar.fillWidth).height(bar.height).position({ x: bar.x, y: bar.y }).fillColor(bar.color).fillOpacity(0.9).strokeWidth(0).layer("ATTACHMENT").attachedTo(tokenId).disableHit(true).locked(true).zIndex(1).name("HP").metadata(base(tokenId, "hp-fill").metadata).build(),
+        () => buildShape().shapeType("RECTANGLE").width(bar.fillWidth).height(bar.height).position({ x: bar.x, y: bar.y }).fillColor(bar.color).fillOpacity(0.9).strokeWidth(0).layer("ATTACHMENT").attachedTo(tokenId).disableHit(true).locked(true).zIndex(FILL_Z).name("HP").metadata(base(tokenId, "hp-fill").metadata).build(),
         (i) => {
           if (!isShape(i)) return;
           i.width = bar.fillWidth;
           i.height = bar.height;
           i.position = { x: bar.x, y: bar.y };
           i.style.fillColor = bar.color;
+          i.zIndex = FILL_Z;
         },
       );
     }
