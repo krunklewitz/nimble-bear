@@ -633,7 +633,10 @@ function main() {
     }
     const monster = Object.fromEntries(Object.entries(fieldsOf(fix)).filter(([, v]) => v !== null));
     lastStandFrom(monster);
-    monsters.push({ id, ...monster });
+    // Next to the rest of its group (the Shadow Dragon's Umbral Minion), not at the end of the list.
+    const at = monster.group ? monsters.findLastIndex((m) => m.group === monster.group) : -1;
+    if (at >= 0) monsters.splice(at + 1, 0, { id, ...monster });
+    else monsters.push({ id, ...monster });
     report.push(`ok added by hand (${monster.source ?? "?"}) ${monster.name}`);
   }
 

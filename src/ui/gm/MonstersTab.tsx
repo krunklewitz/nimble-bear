@@ -110,13 +110,30 @@ export function bookOf(m: Monster): string {
 }
 
 /** Finds monsters by name, group or type (all words must match). */
+/**
+ * Monsters in list order with each book group kept together, in the order the groups first appear:
+ * a monster added to a group later (the Shadow Dragon's Umbral Minion) sits with its group, not at the end.
+ */
+export function groupTogether(monsters: Monster[]): Monster[] {
+  const order = new Map<string, Monster[]>();
+  for (const m of monsters) {
+    const key = m.group ? `${bookOf(m)}\u0000${m.group}` : `\u0001${m.id}`;
+    const list = order.get(key);
+    if (list) list.push(m);
+    else order.set(key, [m]);
+  }
+  return [...order.values()].flat();
+}
+
 export function searchMonsters(monsters: Monster[], query: string, book = ""): Monster[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return monsters.filter((m) => {
-    if (book && bookOf(m) !== book) return false;
-    const hay = `${m.name} ${m.group ?? ""} ${m.type ?? ""} ${m.legendary ?? ""} ${m.minion ? "minion" : ""}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
+  return groupTogether(
+    monsters.filter((m) => {
+      if (book && bookOf(m) !== book) return false;
+      const hay = `${m.name} ${m.group ?? ""} ${m.type ?? ""} ${m.legendary ?? ""} ${m.minion ? "minion" : ""}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    }),
+  );
 }
 
 const PAGE = 60;
