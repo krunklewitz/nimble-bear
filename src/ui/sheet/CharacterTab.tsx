@@ -1,14 +1,17 @@
 import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
 import { ChoicePicker, SourceTag, signed, UsesNote } from "../common";
+import { isBookkeeping } from "../../rules/combat";
+import type { ActiveFeature } from "../../rules/derive";
 import { rollTargetFor } from "./CombatTab";
 import type { TabProps } from "./shared";
 
 export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
   const unanswered = sheet.choices.filter((c) => c.selected.length < c.choice.count && c.choice.from.kind !== "save" && typeof c.where === "number");
-  // Abilities kept off the Combat tab (rituals, exploration): their Use buttons and counters live here.
-  const offCombat = new Set(sheet.features.filter((f) => !f.replacedBy && f.def.combat === false).map((f) => f.def.id));
-  const otherActions = sheet.actions.filter((a) => offCombat.has(a.sourceId) && a.kind !== "passive");
+  // Abilities kept off the Combat tab (Consult the BONES): their Use button and counter sit on the feature's row.
+  const offCombatActions = (f: ActiveFeature) => (f.def.combat === false ? sheet.actions.filter((a) => a.sourceId === f.def.id && a.kind !== "passive") : []);
+  // A reference of what the hero can do: leave out what the leveler already did (stat increases, picks, spell tiers).
+  const listed = (f: ActiveFeature) => !f.replacedBy && !((f.source === "class" || f.source === "subclass") && isBookkeeping(f.def));
   const groups = [
     { src: "class" as const, title: `Class Features (${sheet.cls?.name ?? ""})` },
     { src: "subclass" as const, title: `Subclass Features (${sheet.subclass?.name ?? ""})` },
@@ -72,31 +75,9 @@ export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
         ))}
       </div>
 
-      {otherActions.length > 0 && (
-        <>
-          <h2>Other abilities</h2>
-          <ul className="rows">
-            {otherActions.map((a) => (
-              <li key={a.id} className="row-item">
-                <details>
-                  <summary>
-                    <span className="row-name">{a.name}</span>
-                    <span className="row-meta">{a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}</span>
-                  </summary>
-                  <p className="small">{a.text}</p>
-                </details>
-                <button type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
-                  {a.roll ? "Roll" : "Use"}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
       <h2>Features</h2>
       {groups.map(({ src, title }) => {
-        const list = sheet.features.filter((f) => f.source === src);
+        const list = sheet.features.filter((f) => f.source === src && listed(f));
         if (!list.length) return null;
         return (
           <details key={src} className="spell-group" open={src === "class"}>
@@ -107,23 +88,31 @@ export function CharacterTab({ sheet, character, update, onRoll }: TabProps) {
               </span>
             </summary>
             <ul className="rows">
-              {list.map((f) => (
-                <li key={f.def.id} className={`row-item ${f.replacedBy ? "replaced" : ""}`}>
-                  <details>
-                    <summary>
-                      <span className="row-name">{f.def.name}</span>
-                      <span className="row-meta">
-                        {f.level ? `Lv ${f.level}` : ""}
-                        {f.def.automation !== "full" ? (f.def.automation === "manual" ? " · by hand" : " · partly by hand") : ""}
-                        {f.replacedBy ? " · replaced" : ""}
-                      </span>
-                    </summary>
-                    <p className="small feature-text">{f.def.text}</p>
-                    {f.def.manualNote && <p className="small">✋ {f.def.manualNote}</p>}
-                    <SourceTag source={f.def.source} />
-                  </details>
-                </li>
-              ))}
+              {list.map((f) => {
+                const uses = offCombatActions(f);
+                return (
+                  <li key={f.def.id} className="row-item">
+                    <details>
+                      <summary>
+                        <span className="row-name">{f.def.name}</span>
+                        <span className="row-meta">
+                          {f.level ? `Lv ${f.level}` : ""}
+                          {f.def.automation !== "full" ? (f.def.automation === "manual" ? " · by hand" : " · partly by hand") : ""}
+                          {uses.map((a) => a.limit && <UsesNote key={a.id} used={a.limit.used} max={a.limit.max} />)}
+                        </span>
+                      </summary>
+                      <p className="small feature-text">{f.def.text}</p>
+                      {f.def.manualNote && <p className="small">✋ {f.def.manualNote}</p>}
+                      <SourceTag source={f.def.source} />
+                    </details>
+                    {uses.map((a) => (
+                      <button key={a.id} type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
+                        {a.roll ? "Roll" : "Use"}
+                      </button>
+                    ))}
+                  </li>
+                );
+              })}
             </ul>
           </details>
         );

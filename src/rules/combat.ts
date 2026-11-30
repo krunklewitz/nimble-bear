@@ -5,7 +5,7 @@
 //
 // Features that change another ability (FeatureDef.modifies, e.g. Soul Reaper changes the
 // Lifebinding Spirit cantrip and its Harm attack) are shown with that ability instead.
-import type { Effect } from "../data/schema";
+import type { Effect, FeatureDefT } from "../data/schema";
 import type { ActiveFeature, Sheet, SheetAction, SheetResource } from "./derive";
 import { isAttack, REACTIONS, type Reaction } from "./play";
 
@@ -32,6 +32,22 @@ const WRAPPER_EFFECTS = new Set<Effect["type"]>(["spells", "grant", "resource", 
 const COMBAT_TEXT = /\b(attacks?|attacking|damage|crits?|Initiative|Defend(ing)?|Interpose|actions?|reactions?|encounters?|combat|round|turn|Dying|Wounds?|Defense|advantage|disadvantage|Reach|Range|Momentum|Burst)\b/i;
 const COMBAT_TARGETS = /^(defense|initiative|speed|damage\.|var\.|maxWounds|saveDc)/;
 const NOT_COMBAT_TEXT = /^Gain your .* subclass feature\.?$|^You may now cast/i;
+
+/** Effects the leveler and the sheet take care of completely: picks, spell access, numbers. */
+const BOOKKEEPING_EFFECTS = new Set<Effect["type"]>(["choice", "spells", "setVar", "modifier", "proficiency", "replace"]);
+
+/**
+ * True for features a player never needs to look up: stat increases, "choose a 2nd X" (the
+ * pick is listed itself), "gain your subclass feature", spell tiers and their mana pool, and
+ * upgrades that only change a number shown elsewhere (Sneak Attack becomes 1d8). Features with
+ * anything done by hand, an ability, a trigger or a rule of their own are kept.
+ */
+export function isBookkeeping(def: FeatureDefT): boolean {
+  if (/\.subclass(-\d+)?$/.test(def.id)) return true;
+  if (def.automation !== "full" || def.effects.length === 0) return false;
+  const spellAccess = def.effects.some((e) => e.type === "spells");
+  return def.effects.every((e) => BOOKKEEPING_EFFECTS.has(e.type) || (e.type === "resource" && spellAccess));
+}
 
 /** The id a feature's `modifies` uses for a basic reaction, e.g. "reaction.opportunity-attack". */
 export function reactionId(name: Reaction): string {

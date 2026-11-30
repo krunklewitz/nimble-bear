@@ -53,7 +53,7 @@ describe("use counters are shown for every limited ability", () => {
       for (const sheet of heroes(cls)) {
         const cf = combatFeatures(sheet);
         const offCombat = new Set(sheet.features.filter((f) => f.def.combat === false).map((f) => f.def.id));
-        // Attack rows, ability rows (Combat tab), spell rows, or Other abilities (Character tab).
+        // Attack rows, ability rows (Combat tab), spell rows, or the off-combat feature rows (Character tab).
         for (const a of sheet.actions.filter((x) => x.limit)) if (!isAttack(a) && !cf.some((x) => x.actions.includes(a)) && !offCombat.has(a.sourceId)) missing.push(`action ${a.name}`);
         for (const o of sheet.rollOptions.filter((x) => x.limit)) if (!cf.some((x) => x.options.includes(o))) missing.push(`bonus ${o.label}`);
         // A limit printed in the text needs a counter.
