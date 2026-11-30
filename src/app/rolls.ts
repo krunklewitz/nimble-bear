@@ -52,7 +52,8 @@ export function optionsFor(
     .filter((o) => on.includes(o.on))
     .filter((o) => !o.scope || o.scope === scope.skill || o.scope === scope.stat || o.scope === scope.group)
     .filter((o) => !o.action || (scope.action !== undefined && [o.action].flat().includes(scope.action)))
-    .filter((o) => conditionHolds(sheet, o.when) !== false)
+    // A condition the sheet thinks is false (not at full HP, not Dying) doesn't hide the bonus: the
+    // tracker can be wrong, so it's offered unticked and the player can tick it.
     .map((o) => {
       const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
       const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange"].includes(o.change);

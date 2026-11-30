@@ -2,7 +2,7 @@ import { useState } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
-import { combatFeatures, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
+import { combatFeatures, isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
@@ -60,18 +60,25 @@ function upgradesOf(sheet: Sheet, ids: string[]): ActiveFeature[] {
   return [...out.values()];
 }
 
-/** Marker after an ability's name when your features change it. */
-function UpgradedMark({ ups }: { ups: ActiveFeature[] }) {
+/** Use counters of a feature that is only a counter (Soul Reaper 1/round): shown with the ability it changes. */
+const countersOf = (sheet: Sheet, f: ActiveFeature) =>
+  f.def.effects.every((e) => e.type === "grant") ? sheet.actions.filter((a) => a.sourceId === f.def.id && isCounterOnly(a)) : [];
+
+/** Marker after an ability's name when your features change it, with their use counters. */
+function UpgradedMark({ ups, sheet }: { ups: ActiveFeature[]; sheet: Sheet }) {
   if (ups.length === 0) return null;
   return (
-    <span className="upgraded" title={"Changed by " + ups.map((f) => f.def.name).join(", ")}>
-      {" "}✦
-    </span>
+    <>
+      <span className="upgraded" title={"Changed by " + ups.map((f) => f.def.name).join(", ")}>
+        {" "}✦
+      </span>
+      {ups.flatMap((f) => countersOf(sheet, f)).map((a) => a.limit && <UsesNote key={a.id} used={a.limit.used} max={a.limit.max} label={a.name} />)}
+    </>
   );
 }
 
-/** The rules text of every feature that changes this ability, shown with it. */
-function Upgrades({ ups }: { ups: ActiveFeature[] }) {
+/** The rules text of every feature that changes this ability, shown with it (and a Use button for a counter). */
+function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: Sheet; onRoll: (t: RollTarget) => void }) {
   if (ups.length === 0) return null;
   return (
     <div className="upgrades">
@@ -84,6 +91,14 @@ function Upgrades({ ups }: { ups: ActiveFeature[] }) {
               {f.level ? ` (level ${f.level})` : ""}.
             </strong>{" "}
             {f.def.text}
+            {countersOf(sheet, f).map((a) => (
+              <span key={a.id}>
+                {" "}
+                <button type="button" className="mini" onClick={() => onRoll(rollTargetFor(a))}>
+                  Use
+                </button>
+              </span>
+            ))}
           </li>
         ))}
       </ul>
@@ -126,7 +141,7 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
                 <summary>
                   <span className="row-name">
                     {one.name}
-                    <UpgradedMark ups={ups} />
+                    <UpgradedMark ups={ups} sheet={sheet} />
                   </span>
                   <span className="row-meta">
                     {usesNotes}{" "}
@@ -138,7 +153,7 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
                   {one.range ? `Range ${one.range}. ` : ""}
                   {one.text}
                 </p>
-                <Upgrades ups={ups} />
+                <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
                 <SourceTag source={x.feature.def.source} />
               </details>
               <button type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(one))}>
@@ -154,7 +169,7 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
               <summary>
                 <span className="row-name">
                   {x.feature.def.name}
-                  <UpgradedMark ups={ups} />
+                  <UpgradedMark ups={ups} sheet={sheet} />
                 </span>
                 <span className="row-meta">
                   {usesNotes}{" "}
@@ -171,7 +186,7 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
               )}
               <p className="small feature-text">{x.feature.def.text}</p>
               {x.feature.def.manualNote && <p className="small">✋ {x.feature.def.manualNote}</p>}
-              <Upgrades ups={ups} />
+              <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
               {x.attacks.length > 0 && <p className="small">Its attacks are under Attacks: {x.attacks.map((a) => a.name).join(", ")}.</p>}
               <SourceTag source={x.feature.def.source} />
             </details>
@@ -324,7 +339,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                 <summary>
                   <span className="row-name">
                     {a.name}
-                    <UpgradedMark ups={ups} />
+                    <UpgradedMark ups={ups} sheet={sheet} />
                   </span>
                   <span className="row-meta">
                     {a.roll ? diceText(a.roll.dice) : ""}
@@ -337,7 +352,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                   {a.range ? `Range ${a.range}. ` : ""}
                   {a.text}
                 </p>
-                <Upgrades ups={ups} />
+                <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
               </details>
               <button type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
                 {a.roll ? "Roll" : "Use"}
@@ -371,7 +386,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
             <button key={r} type="button" className={`reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} aria-label={`${r}${used ? " (used this round)" : ""}`} onClick={() => react(r)}>
               <strong>
                 {r}
-                <UpgradedMark ups={ups} />
+                <UpgradedMark ups={ups} sheet={sheet} />
               </strong>
               <span className="small">{used ? "used this round" : `${reactionCost(sheet, r)}◆`}</span>
             </button>
@@ -383,7 +398,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
         return ups.length > 0 ? (
           <details key={r} className="reaction-upgrades">
             <summary className="small">✦ {r}: changed by {ups.map((f) => f.def.name).join(", ")}</summary>
-            <Upgrades ups={ups} />
+            <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
           </details>
         ) : null;
       })}
@@ -421,7 +436,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                     <summary>
                       <span className="row-name">
                         {s.def.name}
-                        <UpgradedMark ups={ups} />
+                        <UpgradedMark ups={ups} sheet={sheet} />
                       </span>
                       <span className="row-meta">
                         {s.def.tier === 0 ? "cantrip" : s.def.tier === "utility" ? "utility" : `T${s.def.tier} · ${s.cost + extra} mana`}
@@ -433,7 +448,7 @@ export function CombatTab({ sheet, character, update, onRoll }: TabProps) {
                     <p className="small">{s.def.text}</p>
                     {s.def.upcast && <p className="small"><strong>Upcast:</strong> {s.def.upcast}</p>}
                     {s.def.highLevels && <p className="small"><strong>High Levels:</strong> {s.def.highLevels}</p>}
-                    <Upgrades ups={ups} />
+                    <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
                     {tierNum > 0 && s.def.upcast && sheet.spells.maxTier > tierNum && (
                       <label className="small">
                         Upcast with +

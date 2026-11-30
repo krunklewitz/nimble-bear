@@ -33,6 +33,11 @@ const COMBAT_TEXT = /\b(attacks?|attacking|damage|crits?|Initiative|Defend(ing)?
 const COMBAT_TARGETS = /^(defense|initiative|speed|damage\.|var\.|maxWounds|saveDc)/;
 const NOT_COMBAT_TEXT = /^Gain your .* subclass feature\.?$|^You may now cast/i;
 
+/** An action that only counts uses of a printed limit: no roll and no cost besides the limit. */
+export function isCounterOnly(a: SheetAction): boolean {
+  return !a.roll && a.limit !== undefined && !a.actions && !a.manaCost && !a.resourceCost && !a.hitDiceCost && !a.consumes;
+}
+
 /** Effects the leveler and the sheet take care of completely: picks, spell access, numbers. */
 const BOOKKEEPING_EFFECTS = new Set<Effect["type"]>(["choice", "spells", "setVar", "modifier", "proficiency", "replace"]);
 
@@ -141,7 +146,9 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
   };
   const movesUnder = (f: ActiveFeature, path: Set<string>): boolean => {
     const x = out.find((c) => c.feature.def.id === f.def.id);
-    if (x && (x.actions.length > 0 || x.resources.length > 0)) return false;
+    // A use counter alone (Soul Reaper 1/round) moves with it: its Use button is shown there.
+    const counterOnly = f.def.effects.every((e) => e.type === "grant") && (x?.actions ?? []).every(isCounterOnly);
+    if (x && ((x.actions.length > 0 && !counterOnly) || x.resources.length > 0)) return false;
     return (f.def.modifies ?? []).some((t) => isShown(t, path));
   };
   return out.filter((x) => !movesUnder(x.feature, new Set([x.feature.def.id])));
