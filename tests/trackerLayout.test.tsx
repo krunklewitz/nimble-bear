@@ -52,6 +52,11 @@ describe("tracker monster layout", () => {
     expect(before(hp, damage)).toBe(true);
     expect(before(damage, roll)).toBe(true);
     expect(before(roll, condition)).toBe(true);
+    // v0.8.10: no token name, no "Show to players"; the Acted button is in the row's header, so
+    // the opened row uses the full width.
+    expect(screen.queryByText(/Ogre token/)).toBeNull();
+    expect(screen.queryByText(/Show to players|Shown to players/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Test Ogre has acted this round" }).closest("summary")).toBeTruthy();
   });
 
   it("Link selected token sits above the HP bar too", async () => {

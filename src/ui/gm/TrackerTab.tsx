@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
-import { abilityLabel } from "../../app/reveals";
+
 import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
-import type { Combatant, Monster } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, heroesOnly, setTokenShows, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, NOTHING_REVEALED, setReveal, statusWord, type Reveal, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import type { Combatant } from "../../rules/persistence/campaign";
+import { addCombatant, addCondition, addHeroes, heroesOnly, setTokenShows, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -40,7 +40,6 @@ function TokenLink({ c }: { c: Combatant }) {
     <div className="row">
       {token ? (
         <>
-          <span className="small">Token: {token.name}</span>
           <button type="button" className="mini" onClick={() => void platform.focusToken(token.id)}>
             Find on map
           </button>
@@ -70,7 +69,7 @@ function TokenShows({ c }: { c: Combatant }) {
   const set = (label: string, change: Partial<typeof shows>) => void book.update(`${label}: ${c.name}`, (d) => setTokenShows(d, c.id, change));
   return (
     <span className="row">
-      <span className="small">On its token:</span>
+      <span className="small">Token shows:</span>
       {hasHp && (
         <label className="option compact">
           <input type="checkbox" checked={shows.hp} onChange={() => set(shows.hp ? "Hide HP bar" : "Show HP bar", { hp: !shows.hp })} />
@@ -82,49 +81,6 @@ function TokenShows({ c }: { c: Combatant }) {
         <span>Conditions</span>
       </label>
     </span>
-  );
-}
-
-/** What players see about this monster: nothing until the GM ticks something. */
-function RevealControls({ c, monster }: { c: Combatant; monster: Monster | undefined }) {
-  const book = useCampaign();
-  const r = c.reveal ?? NOTHING_REVEALED;
-  const set = (label: string, next: Reveal) => void book.update(`${label}: ${c.name}`, (d) => setReveal(d, c.id, next));
-  const box = (key: "name" | "status" | "conditions", label: string) => (
-    <label className="option compact">
-      <input type="checkbox" checked={r[key]} onChange={(e) => set(`${e.target.checked ? "Show" : "Hide"} ${key}`, { ...r, [key]: e.target.checked })} />
-      <span>{label}</span>
-    </label>
-  );
-  const shown = c.reveal !== undefined;
-  return (
-    <details className="reveal">
-      <summary className="small">{shown ? "👁 Shown to players" : "Show to players"}</summary>
-      {box("name", `Name (otherwise "Unknown creature")`)}
-      {box("status", `How it's doing, in a word (now: ${statusWord(c)}; no HP numbers)`)}
-      {box("conditions", "Its conditions")}
-      {(monster?.abilities ?? []).length > 0 && (
-        <fieldset className="choice">
-          <legend className="small">Abilities (name and text)</legend>
-          {(monster?.abilities ?? []).map((a) => (
-            <label key={a.name} className="option compact">
-              <input
-                type="checkbox"
-                checked={r.abilities.includes(a.name)}
-                onChange={(e) => set(`${e.target.checked ? "Show" : "Hide"} ${a.name}`, { ...r, abilities: e.target.checked ? [...r.abilities, a.name] : r.abilities.filter((x) => x !== a.name) })}
-              />
-              <span>{abilityLabel(a.name)}</span>
-            </label>
-          ))}
-        </fieldset>
-      )}
-      {shown && (
-        <button type="button" className="mini" onClick={() => set("Hide all", NOTHING_REVEALED)}>
-          Hide everything
-        </button>
-      )}
-      <p className="small">Players only get what is ticked here; HP numbers, armor, notes and other abilities stay on your computer.</p>
-    </details>
   );
 }
 
@@ -168,13 +124,24 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
 
   return (
     <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
-      {/* Who has acted this round (user request, v0.8.9: the old checkbox was easy to miss).
-          Cleared for everyone by Next round. */}
-      <button type="button" className={`acted-btn ${c.done ? "acted" : ""}`} aria-pressed={c.done} aria-label={`${c.name} has acted this round`} title={c.done ? "Acted this round (press to undo)" : "Press when it has acted"} onClick={() => act(c.done ? "Not acted" : "Acted", (d) => toggleDone(d, c.id))}>
-        {c.done ? "✓ Acted" : "To act"}
-      </button>
       <details open={selected || undefined}>
         <summary>
+          {/* Who has acted this round (v0.8.9). In the header, so the opened row uses the full
+              width (v0.8.10); pressing it doesn't open or close the row. */}
+          <button
+            type="button"
+            className={`acted-btn ${c.done ? "acted" : ""}`}
+            aria-pressed={c.done}
+            aria-label={`${c.name} has acted this round`}
+            title={c.done ? "Acted this round (press to undo)" : "Press when it has acted"}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              act(c.done ? "Not acted" : "Acted", (d) => toggleDone(d, c.id));
+            }}
+          >
+            {c.done ? "✓ Acted" : "To act"}
+          </button>
           <span className="row-name">
             {c.tokenId ? "🔗 " : ""}
             {c.name}
@@ -194,9 +161,10 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
         {c.kind === "monster" && (
           <>
             <TokenLink c={c} />
-            {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
-              // Like the character sheet's HP bar: −1 / HP / +1 (user request, v0.8.8).
-              <div className="row vitals-row monster-hp">
+            {/* HP and Damage on one line (v0.8.10: the whole row should fit without scrolling). */}
+            <div className="row monster-hp">
+              {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
+                <>
                 <button type="button" className="mini" aria-label={`${c.name} loses 1 HP`} onClick={() => act("Lose 1 HP", (d) => void damageCombatant(d, c.id, 1, true))}>
                   −1
                 </button>
@@ -212,16 +180,15 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
                 <button type="button" className="mini" aria-label={`${c.name} heals 1 HP`} onClick={() => act("Heal 1", (d) => healCombatant(d, c.id, 1))}>
                   +1
                 </button>
-              </div>
-            )}
-            <div className="row">
+                </>
+              )}
               <label className="row damage-entry">
                 <span>Damage</span>
                 <input
                   className="small-input"
                   inputMode="numeric"
                   aria-label={`Damage to ${c.name}`}
-                  title="Press Enter. A negative number heals."
+                  title={canHeal ? "Press Enter. A negative number heals (−5 heals 5)." : "Press Enter."}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   onKeyDown={(e) => {
@@ -229,14 +196,13 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
                     e.preventDefault();
                     apply();
                   }}
-                  placeholder="0"
+                  placeholder="⏎"
                 />
               </label>
               <label className="option compact">
                 <input type="checkbox" checked={crit} onChange={(e) => setCrit(e.target.checked)} />
                 <span>Crit</span>
               </label>
-              <span className="small">Enter to apply{canHeal ? "; −5 heals 5" : ""}</span>
             </div>
             {n > 0 && c.armor !== "none" && (
               <p className="small">
@@ -247,7 +213,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
             {/* Its actions right under Damage (user request, v0.8.9). */}
             {monster && <MonsterDetails m={monster} who={c.name} />}
             {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
-            {c.minion && <p className="small">Minion: any damage kills it. Its attacks use one damage die, can't crit, miss on a 1 and ignore advantage (Core p.15; GMG p.6).</p>}
+            {c.minion && <p className="small">Minion: any damage kills it; its attacks can't crit and miss on a 1 (GMG p.6).</p>}
             {c.legendary && (
               <p className="small">
                 {c.lastStand
@@ -285,9 +251,10 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
             </span>
           ))}
         </div>
-        <div className="row">
+        {/* Conditions and the row's own buttons share a line (v0.8.10). */}
+        <div className="row row-tools">
           <select aria-label={`Condition for ${c.name}`} value={condition} onChange={(e) => setCondition(e.target.value)}>
-            <option value="">Add a condition…</option>
+            <option value="">Condition…</option>
             {[...conditions.values()].map((x) => (
               <option key={x.id} value={x.name}>
                 {x.name}
@@ -296,7 +263,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
           </select>
           {conditionTakesX(condition) && <input className="small-input" type="number" min={1} max={99} aria-label={`X for ${condition}`} value={conditionX} onChange={(e) => setConditionX(e.target.value)} />}
           <button
-            type="button"
+            type="button" className="mini"
             disabled={!condition}
             onClick={() => {
               const label = conditionTakesX(condition) ? conditionLabel(condition, String(Math.max(1, Math.min(99, Math.floor(Number(conditionX)) || 1)))) : condition;
@@ -307,9 +274,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
           >
             Add
           </button>
-        </div>
-        {c.kind === "monster" && <RevealControls c={c} monster={monster} />}
-        <div className="row">
+          <span className="spacer" />
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
             ↑
           </button>
@@ -386,7 +351,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           : these heroes join it.
         </p>
       )}
-      <p className="small">Heroes go first (any order); monsters usually act last, each group at the same time every round (Core p.13). Press “To act” on each one when it has acted; Next round clears them.</p>
+      <p className="small">Heroes first, then monsters (Core p.13). Press “To act” as each one acts.</p>
       <div className="row">
         <button type="button" className="primary" onClick={() => void book.update("Next round", (d) => nextRound(d))}>
           Next round
