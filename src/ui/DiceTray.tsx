@@ -31,7 +31,7 @@ export interface DiceTrayChoice {
   on: boolean;
   setOn: (on: boolean) => void;
   /** Works out a roll, with thrown dice when the tray is on, else the app's random numbers. */
-  roll: <T>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"]) => Promise<T>;
+  roll: <T>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"], label?: string) => Promise<T>;
 }
 
 export function useDiceTray(): DiceTrayChoice {
@@ -59,7 +59,7 @@ export function useDiceTray(): DiceTrayChoice {
     save(KEY, v);
   };
 
-  const roll = async <T,>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"]): Promise<T> => {
+  const roll = async <T,>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"], label?: string): Promise<T> => {
     // In a room where the tray never answered, don't make every roll wait for it.
     if (!tray || !on || (!available && !trayAnswered)) return fn(cryptoRng);
     // Ask again at every roll: the answer from when the dialog opened may be stale, and a silent
@@ -72,7 +72,7 @@ export function useDiceTray(): DiceTrayChoice {
       return fn(cryptoRng);
     }
     try {
-      const r = await rollWithThrownDice(fn, (groups) => tray.throwDice(groups, privacy), cryptoRng, 8);
+      const r = await rollWithThrownDice(fn, (groups) => tray.throwDice(groups, privacy, label), cryptoRng, 8);
       if (r.error) void platform.notify(`${tray.name}: ${r.error}. The dice already thrown were kept; the rest were rolled in Nimble Bear.`, "WARNING");
       return r.result;
     } catch (e) {

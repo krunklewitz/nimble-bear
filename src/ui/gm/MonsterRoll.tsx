@@ -78,13 +78,13 @@ function MonsterRollDialog({ target, onClose }: { target: Target; onClose: () =>
     setRolling(true);
     try {
       if (minion) {
-        const r = await tray.roll((rng) => rollMinions(d.spec, times, rng), privacy);
+        const r = await tray.roll((rng) => rollMinions(d.spec, times, rng), privacy, label);
         result = { ...describeMinionRoll(d.spec, r), count: 1 };
       } else {
         // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9), and
         // d44/d66/d88 (roll 1 extra, drop the lowest; GMG PDF 14, printed 26).
         const input: MonsterRollInput = { spec: d.spec, times, attack: attack && !tens, canMiss, canCrit, vicious, advantage: attack || tens ? advantage : 0 };
-        const rolls: MonsterRollOne[] = await tray.roll((rng) => rollMonster(input, rng), privacy);
+        const rolls: MonsterRollOne[] = await tray.roll((rng) => rollMonster(input, rng), privacy, label);
         result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
       }
     } finally {

@@ -150,8 +150,9 @@ export interface DiceTray {
   readonly name: string;
   /** Whether the tray extension is in this room and answering. */
   available(): Promise<boolean>;
-  /** Throws the dice and resolves with each group's values once they settle. */
-  throwDice(groups: DiceThrowGroup[], privacy: RollMessage["privacy"]): Promise<number[][]>;
+  /** Throws the dice and resolves with each group's values once they settle. `label` names the
+   * roll in the tray's own results ("Vex: Dagger"). */
+  throwDice(groups: DiceThrowGroup[], privacy: RollMessage["privacy"], label?: string): Promise<number[][]>;
 }
 
 /** What the GM has chosen to show players about the fight (Owlbear room metadata, kept small). */

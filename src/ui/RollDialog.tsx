@@ -88,7 +88,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const roll = async () => {
     const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage, rushed: 0, toggles, options, ...(primarySides ? { primaryValue, primaryAdjust } : {}) };
     setRolling(true);
-    const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy).finally(() => setRolling(false));
+    const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy, `${character.name}: ${target.label}`).finally(() => setRolling(false));
     setRequest(req);
     setOutcome(out);
     // Pay costs and mark limited options used, as one undoable change.

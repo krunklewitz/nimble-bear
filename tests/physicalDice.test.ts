@@ -88,6 +88,10 @@ describe("Dice+ messages", () => {
   it("writes notation and reads values back by group", () => {
     const groups = [{ sides: 6, count: 2 }, { sides: 8, count: 1 }];
     expect(notationFor(groups)).toBe("2d6+1d8");
+    // A label names the roll in Dice+'s results; characters that would end it early become spaces.
+    expect(notationFor(groups, "Vex: Dagger")).toBe("2d6+1d8 #Vex: Dagger");
+    expect(notationFor(groups, "Ogre (Bash) 1d8+2, #2")).toBe("2d6+1d8 #Ogre Bash 1d8 2 2");
+    expect(notationFor(groups, "  ")).toBe("2d6+1d8");
     expect(valuesFrom(groups, [{ diceType: "d6", dice: [{ value: 4 }, { value: 1 }] }, { diceType: "d8", dice: [{ value: 8 }] }])).toEqual([[4, 1], [8]]);
     expect(() => valuesFrom(groups, [{ diceType: "d6", dice: [{ value: 4 }] }])).toThrow();
     expect(() => valuesFrom(groups, [{ diceType: "d6", dice: [{ value: 4 }, { value: 7 }] }, { diceType: "d8", dice: [{ value: 8 }] }])).toThrow();

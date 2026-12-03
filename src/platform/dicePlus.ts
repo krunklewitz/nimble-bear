@@ -48,9 +48,13 @@ function targetFor(privacy: RollMessage["privacy"], role: "GM" | "PLAYER"): Roll
   return role === "GM" ? "self" : "dm";
 }
 
-/** Dice+ notation for the groups: "3d6+1d8". */
-export function notationFor(groups: DiceThrowGroup[]): string {
-  return groups.map((g) => `${g.count}d${g.sides}`).join("+");
+/** Dice+ notation for the groups: "3d6+1d8", with a label if given ("3d6 #Vex: Dagger"). */
+export function notationFor(groups: DiceThrowGroup[], label?: string): string {
+  const dice = groups.map((g) => `${g.count}d${g.sides}`).join("+");
+  // A Dice+ label ends at + - * / , ( ) and can't hold another # (Dice+ guide, "Roll
+  // Descriptions/Labels", read 2026-12-02), so those become spaces.
+  const name = (label ?? "").replace(/[+\-*/,()#]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  return name ? `${dice} #${name}` : dice;
 }
 
 /** Reads each group's die values from a Dice+ result, checking they match what was asked for. */
@@ -103,7 +107,7 @@ export function createDicePlusTray(): DiceTray {
       if (ok) seen = true;
       return ok;
     },
-    throwDice: async (groups, privacy) => {
+    throwDice: async (groups, privacy, label) => {
       const rollId = `nimble-bear-${crypto.randomUUID()}`;
       const [playerName, role] = await Promise.all([OBR.player.getName(), OBR.player.getRole()]);
       return new Promise<number[][]>((resolve, reject) => {
@@ -139,7 +143,7 @@ export function createDicePlusTray(): DiceTray {
         void OBR.broadcast
           .sendMessage(
             REQUEST,
-            { rollId, playerId: OBR.player.id, playerName, rollTarget: targetFor(privacy, role), diceNotation: notationFor(groups), showResults: false, timestamp: Date.now(), source: SOURCE },
+            { rollId, playerId: OBR.player.id, playerName, rollTarget: targetFor(privacy, role), diceNotation: notationFor(groups, label), showResults: true, timestamp: Date.now(), source: SOURCE },
             { destination: "ALL" },
           )
           .catch((e: unknown) => {
