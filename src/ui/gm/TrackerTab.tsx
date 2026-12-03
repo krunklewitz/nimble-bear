@@ -151,8 +151,19 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
   const [condition, setCondition] = useState("");
   /** The X of "Empowered X" / "Weakened X" being added. */
   const [conditionX, setConditionX] = useState("1");
-  const n = Math.max(0, Math.floor(Number(amount) || 0));
+  // One Damage box: a positive number is damage, a negative one healing.
+  const value = Math.trunc(Number(amount.replace(/[−–]/g, "-")) || 0);
+  const n = Math.max(0, value);
+  const hasHp = !c.minion && c.hpMax !== undefined;
+  const canHeal = !c.minion && c.hp !== undefined && (c.hpMax !== undefined || c.hp < 0);
   const act = (label: string, fn: Parameters<typeof book.update>[1]) => void book.update(`${label}: ${c.name}`, fn);
+  const apply = () => {
+    if (value > 0) act(`Damage ${value}${crit ? " (crit)" : ""}`, (d) => void damageCombatant(d, c.id, value, crit));
+    else if (value < 0 && canHeal) act(`Heal ${-value}`, (d) => healCombatant(d, c.id, -value));
+    else return;
+    setAmount("");
+    setCrit(false);
+  };
   const conditions = getContent().conditions;
 
   return (
@@ -165,43 +176,62 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
             {c.name}
             {c.defeated ? " ✝" : ""}
           </span>
+          {hasHp && c.hp !== undefined && (
+            <strong className={`hp-pill ${c.defeated ? "out" : isBloodied(c) || c.lastStand ? "low" : ""}`} aria-hidden="true">
+              {c.hp}/{c.hpMax} HP
+            </strong>
+          )}
           <span className="row-meta">
             {[
-              c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined ? `${c.hp}/${c.hpMax ?? c.hp} HP` : "",
+              c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
 c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
           <>
+            {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
+              // Like the character sheet's HP bar: −1 / HP / +1 (user request, v0.8.8).
+              <div className="row vitals-row monster-hp">
+                <button type="button" className="mini" aria-label={`${c.name} loses 1 HP`} onClick={() => act("Lose 1 HP", (d) => void damageCombatant(d, c.id, 1, true))}>
+                  −1
+                </button>
+                <span className={`hp-btn ${isBloodied(c) ? "bloodied" : ""} ${c.lastStand ? "dying" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
+                  <span className="hp-num">
+                    {c.hp}/{c.hpMax}
+                  </span>
+                  <span className="hp-label">{c.defeated ? "Defeated" : c.lastStand ? "Last Stand" : isBloodied(c) ? "Bloodied" : "HP"}</span>
+                  <span className="hp-track" aria-hidden="true">
+                    <span style={{ width: `${c.hpMax > 0 ? Math.max(0, Math.min(100, (c.hp / c.hpMax) * 100)) : 0}%` }} />
+                  </span>
+                </span>
+                <button type="button" className="mini" aria-label={`${c.name} heals 1 HP`} onClick={() => act("Heal 1", (d) => healCombatant(d, c.id, 1))}>
+                  +1
+                </button>
+              </div>
+            )}
             <div className="row">
-              <input className="small-input" inputMode="numeric" aria-label={`Amount for ${c.name}`} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
+              <label className="row damage-entry">
+                <span>Damage</span>
+                <input
+                  className="small-input"
+                  inputMode="numeric"
+                  aria-label={`Damage to ${c.name}`}
+                  title="Press Enter. A negative number heals."
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    apply();
+                  }}
+                  placeholder="0"
+                />
+              </label>
               <label className="option compact">
                 <input type="checkbox" checked={crit} onChange={(e) => setCrit(e.target.checked)} />
                 <span>Crit</span>
               </label>
-              <button
-                type="button"
-                disabled={n === 0}
-                onClick={() => {
-                  act(`Damage ${n}${crit ? " (crit)" : ""}`, (d) => void damageCombatant(d, c.id, n, crit));
-                  setAmount("");
-                  setCrit(false);
-                }}
-              >
-                Damage
-              </button>
-              {!c.minion && c.hp !== undefined && (c.hpMax !== undefined || c.hp < 0) && (
-                <button
-                  type="button"
-                  disabled={n === 0}
-                  onClick={() => {
-                    act(`Heal ${n}`, (d) => healCombatant(d, c.id, n));
-                    setAmount("");
-                  }}
-                >
-                  Heal
-                </button>
-              )}
+              <span className="small">Enter to apply{canHeal ? "; −5 heals 5" : ""}</span>
             </div>
             {n > 0 && c.armor !== "none" && (
               <p className="small">

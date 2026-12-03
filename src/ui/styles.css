@@ -250,8 +250,17 @@ p.warn { color: var(--pending); }
 .combatant.selected { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 .source { opacity: 0.7; font-style: italic; }
 
-/* Roll buttons in monster ability text: the dice stay readable as printed. */
-button.dice-roll { display: inline; padding: 0 5px; margin: 0 1px; font: inherit; font-weight: 700; border-radius: 4px; line-height: 1.4; }
+/* Roll buttons in monster ability text: the dice stay readable as printed, sized like the
+   sheet's Roll buttons so they're easy to hit (v0.8.8). */
+button.dice-roll { display: inline-block; padding: 3px 10px; margin: 2px 2px; font: inherit; font-weight: 700; border-radius: 6px; line-height: 1.4; min-height: 1.9rem; vertical-align: baseline; }
+
+/* Monster HP in the tracker, like the sheet's (v0.8.8). */
+.monster-hp { margin: 6px 0; }
+.monster-hp .hp-btn { border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 6px; background: var(--paper); cursor: default; }
+.hp-pill { font-size: 0.95rem; font-weight: 800; white-space: nowrap; margin: 0 6px; color: var(--pass); }
+.hp-pill.low { color: var(--pending); }
+.hp-pill.out { color: var(--fail); }
+.damage-entry { gap: 6px; font-weight: 600; }
 
 /* Advantage and Primary Die counters keep their width so the + button stays put. */
 .counter {
