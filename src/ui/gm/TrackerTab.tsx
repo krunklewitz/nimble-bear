@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 
@@ -95,7 +95,7 @@ function savedStatus(k: KnownHero): string {
   }
 }
 
-function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void }) {
+function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void; open: boolean; onOpen: (open: boolean) => void }) {
   const book = useCampaign();
   const room = useRoom();
   const ask = useConfirm();
@@ -121,13 +121,31 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
     setCrit(false);
   };
   const conditions = getContent().conditions;
+  // A monster that falls folds its row away (v0.8.11); opening it again later keeps it open.
+  const wasDefeated = useRef(c.defeated);
+  useEffect(() => {
+    if (c.defeated && !wasDefeated.current && open) onOpen(false);
+    wasDefeated.current = c.defeated;
+  }, [c.defeated, open, onOpen]);
+  // Defeated monsters are out of the fight: no Last Stand or Bloodied word, no Acted button.
+  const lastStand = Boolean(c.lastStand) && !c.defeated;
+  const bloodied = isBloodied(c) && !c.defeated;
 
   return (
     <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
-      <details open={selected || undefined}>
-        <summary>
+      {/* One row open at a time (v0.8.11), so the list stays short. */}
+      <details open={open}>
+        <summary
+          onClick={(e) => {
+            e.preventDefault();
+            onOpen(!open);
+          }}
+        >
           {/* Who has acted this round (v0.8.9). In the header, so the opened row uses the full
               width (v0.8.10); pressing it doesn't open or close the row. */}
+          {c.defeated ? (
+            <span className="acted-btn out">Out</span>
+          ) : (
           <button
             type="button"
             className={`acted-btn ${c.done ? "acted" : ""}`}
@@ -142,20 +160,21 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
           >
             {c.done ? "✓ Acted" : "To act"}
           </button>
+          )}
           <span className="row-name">
             {c.tokenId ? "🔗 " : ""}
             {c.name}
             {c.defeated ? " ✝" : ""}
           </span>
           {hasHp && c.hp !== undefined && (
-            <strong className={`hp-pill ${c.defeated ? "out" : isBloodied(c) || c.lastStand ? "low" : ""}`} aria-hidden="true">
+            <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand ? "low" : ""}`} aria-hidden="true">
               {c.hp}/{c.hpMax} HP
             </strong>
           )}
           <span className="row-meta">
             {[
               c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
-c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
+lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -168,7 +187,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
                 <button type="button" className="mini" aria-label={`${c.name} loses 1 HP`} onClick={() => act("Lose 1 HP", (d) => void damageCombatant(d, c.id, 1, true))}>
                   −1
                 </button>
-                <span className={`hp-btn ${isBloodied(c) ? "bloodied" : ""} ${c.lastStand ? "dying" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
+                <span className={`hp-btn ${bloodied ? "bloodied" : ""} ${lastStand ? "dying" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
                   <span className="hp-num">
                     {c.hp}/{c.hpMax}
                   </span>
@@ -214,7 +233,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
             {monster && <MonsterDetails m={monster} who={c.name} />}
             {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
             {c.minion && <p className="small">Minion: any damage kills it; its attacks can't crit and miss on a 1 (GMG p.6).</p>}
-            {c.legendary && (
+            {c.legendary && !c.defeated && (
               <p className="small">
                 {c.lastStand
                   ? "Last Stand: it is Dying, and dies when these HP are gone (GMG p.39)."
@@ -224,7 +243,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
                 {!c.lastStand && c.lastStandHp !== undefined && ` At 0 HP its Last Stand starts by itself: it is Dying with ${c.lastStandHp} HP, and dies when they are gone.`}
               </p>
             )}
-            {c.legendary && !c.lastStand && c.lastStandHp !== undefined && (
+            {c.legendary && !c.defeated && !c.lastStand && c.lastStandHp !== undefined && (
               <button type="button" className="mini" onClick={() => act("Last Stand", (d) => startLastStand(d, c.id))}>
                 Start Last Stand now
               </button>
@@ -241,7 +260,9 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
           </p>
         )}
         {c.kind !== "monster" && <TokenLink c={c} />}
-        <div className="chips">
+        {/* Conditions on one line (chips, then the picker), the row's own buttons on the next:
+            the same on every row at Owlbear's panel width (v0.8.11). */}
+        <div className="row row-conditions">
           {c.conditions.map((x) => (
             <span key={x} className="chip">
               {x}
@@ -250,9 +271,6 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
               </button>
             </span>
           ))}
-        </div>
-        {/* Conditions and the row's own buttons share a line (v0.8.10). */}
-        <div className="row row-tools">
           <select aria-label={`Condition for ${c.name}`} value={condition} onChange={(e) => setCondition(e.target.value)}>
             <option value="">Condition…</option>
             {[...conditions.values()].map((x) => (
@@ -274,7 +292,8 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
           >
             Add
           </button>
-          <span className="spacer" />
+        </div>
+        <div className="row row-tools">
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
             ↑
           </button>
@@ -306,7 +325,17 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
   const [name, setName] = useState("");
   const [hp, setHp] = useState("");
   const ask = useConfirm();
-  const party = useRoom().party;
+  const room = useRoom();
+  const party = room.party;
+  // Which row is open: one at a time. Selecting a linked token on the map opens its row.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const selKey = room.selection.join(" ");
+  const [seenSel, setSeenSel] = useState(selKey);
+  if (selKey !== seenSel) {
+    setSeenSel(selKey);
+    const hit = tracker.combatants.find((c) => c.tokenId !== undefined && room.selection.includes(c.tokenId));
+    if (hit) setOpenId(hit.id);
+  }
   // Rows show any shared hero (the GM's own too); suggestions leave out the GM's own.
   const heroes = partyHeroes(party);
   const suggested = playerHeroes(party);
@@ -340,7 +369,9 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         <strong>
           {encounter?.name ?? "Fight"} · Round {tracker.round}
         </strong>
-        <span className="small">{standing} monsters standing</span>
+        <span className="small">
+          {standing} {standing === 1 ? "monster" : "monsters"} standing
+        </span>
       </div>
       {heroesOnly(book.get()) && (
         <p className="small note">
@@ -362,7 +393,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       </div>
       <ul className="rows">
         {list.map((c, i) => (
-          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} />
+          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} open={openId === c.id} onOpen={(o) => setOpenId((cur) => (o ? c.id : cur === c.id ? null : cur))} />
         ))}
       </ul>
       {(() => {
