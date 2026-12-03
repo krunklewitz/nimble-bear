@@ -12,6 +12,7 @@ import OBR, { isImage, type Item, type Player, type Theme } from "@owlbear-rodeo
 import { createDicePlusTray } from "./dicePlus";
 import { parsePart, Reassembler, splitText } from "./chunks";
 import { syncTokenOverlays } from "./tokenOverlays";
+import { viewToFind } from "./viewportMath";
 import { newId } from "./files";
 import type { AppTheme, NotifyVariant, PartyMember, Platform, Role, RollMessage, TokenInfo } from "./types";
 import { parseHeroSummary, parseRevealBoard, parseRollMessage } from "./validate";
@@ -186,7 +187,9 @@ export function createOwlbearPlatform(): Platform {
         const found = await OBR.scene.items.getItems([id]);
         if (!found.length) return;
         await OBR.player.select([id], true);
-        await OBR.viewport.animateToBounds(await OBR.scene.items.getItemBounds([id]));
+        // Centre on it at about the current zoom, not filling the screen (platform/viewportMath.ts).
+        const [bounds, scale, width, height] = await Promise.all([OBR.scene.items.getItemBounds([id]), OBR.viewport.getScale(), OBR.viewport.getWidth(), OBR.viewport.getHeight()]);
+        await OBR.viewport.animateTo(viewToFind(bounds, scale, width, height));
       }),
 
     setTokenOverlays: (overlays) => syncTokenOverlays(overlays).catch(() => undefined),

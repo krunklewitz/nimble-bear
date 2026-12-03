@@ -168,7 +168,11 @@ function CombatantRow({ c, first, last, hero, known, onSheet }: { c: Combatant; 
 
   return (
     <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
-      <input type="checkbox" aria-label={`${c.name} has acted this round`} checked={c.done} onChange={() => act("Turn", (d) => toggleDone(d, c.id))} />
+      {/* Who has acted this round (user request, v0.8.9: the old checkbox was easy to miss).
+          Cleared for everyone by Next round. */}
+      <button type="button" className={`acted-btn ${c.done ? "acted" : ""}`} aria-pressed={c.done} aria-label={`${c.name} has acted this round`} title={c.done ? "Acted this round (press to undo)" : "Press when it has acted"} onClick={() => act(c.done ? "Not acted" : "Acted", (d) => toggleDone(d, c.id))}>
+        {c.done ? "✓ Acted" : "To act"}
+      </button>
       <details open={selected || undefined}>
         <summary>
           <span className="row-name">
@@ -189,6 +193,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
         </summary>
         {c.kind === "monster" && (
           <>
+            <TokenLink c={c} />
             {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
               // Like the character sheet's HP bar: −1 / HP / +1 (user request, v0.8.8).
               <div className="row vitals-row monster-hp">
@@ -239,6 +244,8 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
                 {crit ? " (crits ignore armor)" : ""}.
               </p>
             )}
+            {/* Its actions right under Damage (user request, v0.8.9). */}
+            {monster && <MonsterDetails m={monster} who={c.name} />}
             {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
             {c.minion && <p className="small">Minion: any damage kills it. Its attacks use one damage die, can't crit, miss on a 1 and ignore advantage (Core p.15; GMG p.6).</p>}
             {c.legendary && (
@@ -267,7 +274,7 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
                 : "Heroes track their own HP on their sheets. When the player has this hero open in Nimble Bear, its HP shows here."}
           </p>
         )}
-        <TokenLink c={c} />
+        {c.kind !== "monster" && <TokenLink c={c} />}
         <div className="chips">
           {c.conditions.map((x) => (
             <span key={x} className="chip">
@@ -302,7 +309,6 @@ c.lastStand ? "LAST STAND" : isBloodied(c) ? "BLOODIED" : "", ARMOR_LABEL[c.armo
           </button>
         </div>
         {c.kind === "monster" && <RevealControls c={c} monster={monster} />}
-        {monster && <MonsterDetails m={monster} who={c.name} />}
         <div className="row">
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
             ↑
@@ -380,7 +386,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           : these heroes join it.
         </p>
       )}
-      <p className="small">Heroes go first (any order); monsters usually act last, each group at the same time every round (Core p.13). Tick each one as it acts.</p>
+      <p className="small">Heroes go first (any order); monsters usually act last, each group at the same time every round (Core p.13). Press “To act” on each one when it has acted; Next round clears them.</p>
       <div className="row">
         <button type="button" className="primary" onClick={() => void book.update("Next round", (d) => nextRound(d))}>
           Next round
