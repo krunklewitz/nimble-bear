@@ -7,6 +7,8 @@ import type { RollMessage } from "../platform/types";
 import { usePlatform } from "./PlatformContext";
 
 const KEY = "nimble-bear:3d-dice";
+/** The tray answered at least once since the app opened. */
+let trayAnswered = false;
 const load = (key: string, fallback: boolean): boolean => {
   try {
     const v = localStorage.getItem(key);
@@ -40,7 +42,13 @@ export function useDiceTray(): DiceTrayChoice {
 
   useEffect(() => {
     let live = true;
-    void tray?.available().then((ok) => live && setAvailable(ok), () => undefined);
+    void tray?.available().then(
+      (ok) => {
+        if (ok) trayAnswered = true;
+        if (live) setAvailable(ok);
+      },
+      () => undefined,
+    );
     return () => {
       live = false;
     };
@@ -52,7 +60,17 @@ export function useDiceTray(): DiceTrayChoice {
   };
 
   const roll = async <T,>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"]): Promise<T> => {
-    if (!tray || !available || !on) return fn(cryptoRng);
+    // In a room where the tray never answered, don't make every roll wait for it.
+    if (!tray || !on || (!available && !trayAnswered)) return fn(cryptoRng);
+    // Ask again at every roll: the answer from when the dialog opened may be stale, and a silent
+    // fall-back to the app's own dice is what hid players' rolls from the GM (v0.8.6).
+    const ok = await tray.available().catch(() => false);
+    setAvailable(ok);
+    if (ok) trayAnswered = true;
+    if (!ok) {
+      void platform.notify(`${tray.name} didn't answer, so this roll was made in Nimble Bear (no 3D dice).`, "WARNING");
+      return fn(cryptoRng);
+    }
     try {
       const r = await rollWithThrownDice(fn, (groups) => tray.throwDice(groups, privacy), cryptoRng, 8);
       if (r.error) void platform.notify(`${tray.name}: ${r.error}. The dice already thrown were kept; the rest were rolled in Nimble Bear.`, "WARNING");

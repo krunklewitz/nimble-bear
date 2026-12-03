@@ -31,7 +31,7 @@ export function spellGroups<T extends { def: { tier: number | "utility" } }>(spe
 
 type Diminution = "humble" | "slow" | "weak";
 const DIMINUTIONS: { id: Diminution; label: string; text: string; applies: (spell: { reach?: string | undefined; range?: string | undefined; roll?: unknown; actions?: number | undefined }) => boolean }[] = [
-  { id: "humble", label: "Humble", text: "Range/Reach halved (apply by hand)", applies: (sp) => !!(sp.reach || sp.range) },
+  { id: "humble", label: "Humble", text: "Range/Reach halved", applies: (sp) => !!(sp.reach || sp.range) },
   { id: "slow", label: "Slow", text: "Spend 1 more action", applies: (sp) => sp.actions !== undefined },
   { id: "weak", label: "Weak", text: "Roll with disadvantage", applies: (sp) => !!sp.roll },
 ];
@@ -162,7 +162,6 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
             </li>
           );
         }
-        const tag = x.how.some((h) => /automatically/.test(h)) ? "auto" : x.how.some((h) => /roll window/.test(h)) ? "toggle" : x.feature.def.automation === "manual" ? "by hand" : "";
         return (
           <li key={x.feature.def.id} className="row-item ability">
             <details>
@@ -173,7 +172,7 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
                 </span>
                 <span className="row-meta">
                   {usesNotes}{" "}
-                  {metaLine([tag, ...x.resources.map((r) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max))])}
+                  {metaLine([...x.resources.map((r) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max))])}
                 </span>
               </summary>
               {allUses}
@@ -185,7 +184,6 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
                 </ul>
               )}
               <p className="small feature-text">{x.feature.def.text}</p>
-              {x.feature.def.manualNote && <p className="small">✋ {x.feature.def.manualNote}</p>}
               <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
               {x.attacks.length > 0 && <p className="small">Its attacks are under Attacks: {x.attacks.map((a) => a.name).join(", ")}.</p>}
               <SourceTag source={x.feature.def.source} />

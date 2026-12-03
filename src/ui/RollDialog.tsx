@@ -26,14 +26,11 @@ export interface RollTarget {
   manaCost?: number | undefined;
 }
 
-const PRIVACY_KEY = "nimble-bear:roll-privacy";
-const loadPrivacy = (): RollMessage["privacy"] => {
-  try {
-    const v = localStorage.getItem(PRIVACY_KEY);
-    return v === "gm" || v === "self" ? v : "public";
-  } catch {
-    return "public";
-  }
+/** Who a roll is not shown to, said plainly when it isn't everyone. */
+const PRIVACY_NOTE: Record<RollMessage["privacy"], string | null> = {
+  public: null,
+  gm: "Only you and the GM will see this roll.",
+  self: "Only you will see this roll. The GM won't.",
 };
 
 /** What using this costs, in words: "1 action · 2 mana · 1 Burst of Speed · 1 of 2 uses left". */
@@ -58,7 +55,9 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const check = target.action ? checkUse(character, sheet, target.action, { mana: target.manaCost, creature: target.creature }) : { ok: true, problems: [], rushed: 0 };
   const [advantage, setAdvantage] = useState((target.baseAdvantage ?? 0) - check.rushed);
   const [toggles, setToggles] = useState<string[]>([]);
-  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(loadPrivacy);
+  // Every roll starts shown to everyone. "Show to" used to be remembered, so one hidden roll hid
+  // all of a player's later rolls from the GM without them noticing (first session, v0.8.6).
+  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>("public");
   const [outcome, setOutcome] = useState<RollOutcome | null>(null);
   const [request, setRequest] = useState<RollRequest | null>(null);
   const primarySides = target.kind === "attack" && target.action?.roll && !target.action.roll.dice.groups[0]?.tens ? target.action.roll.dice.groups[0]?.sides : undefined;
@@ -92,11 +91,6 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
     const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy).finally(() => setRolling(false));
     setRequest(req);
     setOutcome(out);
-    try {
-      localStorage.setItem(PRIVACY_KEY, privacy);
-    } catch {
-      /* per-device convenience only */
-    }
     // Pay costs and mark limited options used, as one undoable change.
     const inCombat = character.play.combat.active;
     library.update(
@@ -198,6 +192,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               </select>
               <DiceTraySwitch tray={tray} />
             </div>
+            {PRIVACY_NOTE[privacy] && <p className="small warn">{PRIVACY_NOTE[privacy]}</p>}
           </>
         )}
 
@@ -214,7 +209,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
             </ul>
             {reminders.length > 0 && (
               <p className="small">
-                By hand:{" "}
+                Not included in this roll:{" "}
                 {reminders.map((v, i) => (
                   <span key={v.option.id}>
                     {i > 0 && ", "}

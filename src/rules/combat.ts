@@ -119,9 +119,9 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
       else if (o.change === "critRange") how.push(`${o.label}: applied automatically`);
       else if (o.mode === "auto" && !o.when) how.push(`${o.label}: applied automatically`);
       else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary"].includes(o.change)) how.push(`${o.label}: switch on in the roll window${situation ? ` (${situation})` : ""}`);
-      else how.push(`${o.label}: apply by hand`);
+      // Anything else isn't noted: players read the feature's own text (user request, v0.8.6:
+      // "Apply by hand" read like a rules term).
     }
-    if (f.def.automation === "manual" && how.length === 0) how.push("Apply by hand");
     const actions = granted.filter((a) => !isAttack(a));
     const item: CombatFeature = { feature: f, actions, attacks: granted.filter((a) => isAttack(a)), options, resources, how };
     const only = actions.length === 1 ? actions[0] : undefined;

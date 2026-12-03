@@ -15,10 +15,8 @@ export function FeatureCard({ feature, note }: { feature: FeatureDefT; note?: st
     <div className="feature">
       <div className="feature-head">
         <strong>{feature.name}</strong>
-        {feature.automation !== "full" && <span className={`badge ${feature.automation === "manual" ? "fail" : "pending"}`}>{feature.automation === "manual" ? "By hand" : "Partly by hand"}</span>}
       </div>
       <p className="feature-text">{feature.text}</p>
-      {feature.manualNote && <p className="small">✋ {feature.manualNote}</p>}
       {note && <p className="small">{note}</p>}
       <SourceTag source={feature.source} />
     </div>

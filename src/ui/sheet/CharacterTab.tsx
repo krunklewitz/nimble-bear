@@ -97,12 +97,10 @@ export function CharacterTab({ sheet, character, update, onRoll, readOnly = fals
                         <span className="row-name">{f.def.name}</span>
                         <span className="row-meta">
                           {f.level ? `Lv ${f.level}` : ""}
-                          {f.def.automation !== "full" ? (f.def.automation === "manual" ? " · by hand" : " · partly by hand") : ""}
                           {uses.map((a) => a.limit && <UsesNote key={a.id} used={a.limit.used} max={a.limit.max} />)}
                         </span>
                       </summary>
                       <p className="small feature-text">{f.def.text}</p>
-                      {f.def.manualNote && <p className="small">✋ {f.def.manualNote}</p>}
                       <SourceTag source={f.def.source} />
                     </details>
                     {uses.map((a) => (

@@ -85,16 +85,22 @@ export function createDicePlusTray(): DiceTray {
         if (isObj(d) && d["ready"] === true && d["requestId"] === requestId) finish(true);
       });
       void OBR.broadcast.sendMessage(READY, { requestId, timestamp: Date.now() }, { destination: "ALL" }).catch(() => finish(false));
-      setTimeout(() => finish(false), 1000);
+      // Dice+ can be slow to answer while it loads new dice (a changed dice bag).
+      setTimeout(() => finish(false), 2500);
     });
+  let seen = false;
 
   return {
     name: "Dice+",
     available: async () => {
-      // Remember the answer for a while; ask again after a minute (Dice+ may be added later).
-      if (checked && Date.now() - checked.at < (checked.ok ? 5 * 60_000 : 60_000)) return checked.ok;
+      // Remember a yes for half a minute. A no is only remembered (for a minute) in a room where
+      // Dice+ never answered: once it has, every roll asks again, so a Dice+ that was busy for a
+      // moment (players changing their dice, v0.8.6) doesn't switch the 3D dice off for a while.
+      const keep = checked?.ok ? 30_000 : seen ? 0 : 60_000;
+      if (checked && Date.now() - checked.at < keep) return checked.ok;
       const ok = await ping();
       checked = { at: Date.now(), ok };
+      if (ok) seen = true;
       return ok;
     },
     throwDice: async (groups, privacy) => {
