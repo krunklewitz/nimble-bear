@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { readFileText } from "../../platform/files";
 import type { Armor, Monster } from "../../rules/persistence/campaign";
 import { bloodiedDice, ownRollRules, withoutMinionMark } from "../../rules/monsterRolls";
+import { bookOf, olderCopies, removeMonsters } from "../../rules/monsters";
 import { AbilityText } from "./MonsterRoll";
 import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
@@ -106,12 +107,7 @@ function parseAbilities(text: string): Monster["abilities"] {
 
 const whole = (s: string) => (s.trim() ? Math.max(0, Math.floor(Number(s))) : undefined);
 
-/** The book a monster came from, from its source note ("GMG p.28" → "GMG"). */
-export function bookOf(m: Monster): string {
-  const s = m.source?.trim();
-  if (!s) return "Yours";
-  return s.replace(/\s*p\.?\s*\d+.*$/i, "").trim() || "Yours";
-}
+export { bookOf };
 
 /** Finds monsters by name, group or type (all words must match). */
 /**
@@ -229,7 +225,28 @@ export function MonstersTab() {
     if (plan.kind === "campaign") return setMessage("That's a whole campaign file: load it on the Campaign tab.");
     await book.addMonsters(plan.monsters);
     const skipped = plan.skipped.length ? ` ${plan.skipped.length} couldn't be read and were left out: ${plan.skipped.slice(0, 5).map((s) => s.name).join(", ")}${plan.skipped.length > 5 ? "…" : ""}.` : "";
-    setMessage(`Loaded ${plan.monsters.length} monsters (${plan.added} new, ${plan.replaced} updated).${skipped}`);
+    const loaded = `Loaded ${plan.monsters.length} monsters (${plan.added} new, ${plan.replaced} updated).${skipped}`;
+    setMessage(loaded);
+    // A new file for a book can leave monsters out (v0.8.13: the GMG file skips the ones Monsters &
+    // More also prints): offer to remove the old copies still in the campaign.
+    const old = olderCopies(book.get().monsters, plan.monsters);
+    const from = plan.monsters[0] ? bookOf(plan.monsters[0]) : "";
+    if (!old.length) return;
+    const names = `${old.slice(0, 4).map((m) => m.name).join(", ")}${old.length > 4 ? "…" : ""}`;
+    const ok = await ask(`Your campaign still has ${old.length} ${from} monster${old.length === 1 ? "" : "s"} this file leaves out (${names}). Remove them? Encounters using one switch to the monster of the same name from another book.`, {
+      yes: "Remove them",
+      no: "Keep them",
+    });
+    if (!ok) return;
+    let result = { switched: 0, dropped: 0 };
+    await book.update(`Remove ${old.length} old ${from} monsters`, (c) => {
+      result = removeMonsters(
+        c,
+        old.map((m) => m.id),
+      );
+    });
+    const dropped = result.dropped ? ` ${result.dropped} encounter entr${result.dropped === 1 ? "y" : "ies"} had no other copy and ${result.dropped === 1 ? "was" : "were"} removed.` : "";
+    setMessage(`${loaded} Removed ${old.length} old ${from} monsters.${dropped}`);
   };
 
   if (editing) {

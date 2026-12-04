@@ -20,7 +20,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const BOOKS = {
-  gmg: { label: "GMG", file: "NimbleGMG3.0.pdf" },
+  // Monsters & More is the newer printing: the GMG file leaves out every monster it also has
+  // (by name), keeping only the GMG's own (v0.8.13, at the GM's request).
+  gmg: { label: "GMG", file: "NimbleGMG3.0.pdf", newer: "mm" },
   mm: { label: "Monsters & More", short: "M&M", file: "MonstersAndMore-v0.1.pdf" },
 };
 const SIZES = ["tiny", "small", "medium", "large", "huge", "gargantuan"];
@@ -642,6 +644,18 @@ function main() {
 
   const outDir = join("private", "monsters");
   mkdirSync(outDir, { recursive: true });
+  if (book.newer) {
+    const newerFile = join(outDir, `${book.newer}.nimble-monsters.json`);
+    if (!existsSync(newerFile)) {
+      console.error(`Make the ${BOOKS[book.newer].label} file first (node scripts/extract-monsters.mjs ${book.newer}): this file leaves out its monsters.`);
+      process.exit(1);
+    }
+    const key = (name) => name.trim().toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, " ");
+    const names = new Set(JSON.parse(readFileSync(newerFile, "utf8")).monsters.map((m) => key(m.name)));
+    const kept = monsters.filter((m) => !names.has(key(m.name)));
+    for (const m of monsters) if (!kept.includes(m)) report.push(`-- (${m.source}) ${m.name} left out: ${BOOKS[book.newer].label} has it`);
+    monsters.splice(0, monsters.length, ...kept);
+  }
   const file = {
     format: "nimble-bear/monsters",
     note: `Extracted from the GM's own copy of ${book.label} (${book.file}) for private use at the table. Never share or publish.`,

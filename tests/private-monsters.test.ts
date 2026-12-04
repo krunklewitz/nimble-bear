@@ -17,8 +17,14 @@ describe.skipIf(files.length === 0)("private monster files", () => {
       expect(parsed.ok).toBe(true);
       if (!parsed.ok || parsed.kind !== "monsters") return;
       expect(parsed.skipped).toEqual([]);
-      expect(parsed.monsters.length).toBeGreaterThan(50);
+      // The GMG file holds only the GMG's own monsters (31); the rest come from Monsters & More.
+      expect(parsed.monsters.length).toBeGreaterThan(f.startsWith("gmg.") ? 25 : 50);
       expect(new Set(parsed.monsters.map((m) => m.id)).size).toBe(parsed.monsters.length);
     });
   }
+  it.skipIf(!files.includes("gmg.nimble-monsters.json") || !files.includes("mm.nimble-monsters.json"))("the GMG file leaves out every monster Monsters & More has", () => {
+    const names = (f: string) => (JSON.parse(readFileSync(join(dir, f), "utf8")) as { monsters: { name: string }[] }).monsters.map((m) => m.name.trim().toLowerCase());
+    const mm = new Set(names("mm.nimble-monsters.json"));
+    expect(names("gmg.nimble-monsters.json").filter((n) => mm.has(n))).toEqual([]);
+  });
 });
