@@ -63,7 +63,7 @@ describe("loading a new monster file for a book", () => {
   });
   afterEach(cleanup);
 
-  it("offers to remove the old copies, and does when asked", async () => {
+  async function openTab(tab: string) {
     const store = createMemoryStore();
     await store.putSetting("campaign", JSON.stringify(campaign()));
     render(
@@ -76,16 +76,28 @@ describe("loading a new monster file for a book", () => {
       </PlatformProvider>,
     );
     fireEvent.click(await screen.findByRole("button", { name: /^GM tools/ }));
-    fireEvent.click(await screen.findByRole("tab", { name: "Monsters" }));
+    fireEvent.click(await screen.findByRole("tab", { name: tab }));
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error("no file input");
     const file = new File([JSON.stringify({ format: MONSTER_FILE_FORMAT, monsters: [oldWisp] })], "ob.nimble-monsters.json", { type: "application/json" });
     fireEvent.change(input, { target: { files: [file] } });
+  }
+
+  it("Monsters tab: offers to remove the old copies, and does when asked", async () => {
+    await openTab("Monsters");
     expect(await screen.findByText(/still has 2 OB monsters this file leaves out \(Test Brute, Test Imp\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Remove them" }));
     await screen.findByText(/Removed 2 old OB monsters\. 1 encounter entry had no other copy and was removed\./);
     await waitFor(() => expect(screen.getByText("Test Wisp")).toBeTruthy());
     expect(screen.queryByText("Test Imp")).toBeNull();
     expect(screen.getAllByText("Test Brute")).toHaveLength(1);
+  });
+
+  it("Campaign tab: the same offer after Add them", async () => {
+    await openTab("Campaign");
+    fireEvent.click(await screen.findByRole("button", { name: "Add them" }));
+    expect(await screen.findByText(/still has 2 OB monsters this file leaves out/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove them" }));
+    await screen.findByText(/Loaded 1 monsters. Removed 2 old OB monsters./);
   });
 });

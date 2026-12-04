@@ -5,10 +5,12 @@ import { readStoredCopies, storedForm } from "../../app/heroCopies";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { useCampaign } from "./CampaignContext";
+import { useOlderCopies } from "./useOlderCopies";
 
 export function CampaignTab() {
   const book = useCampaign();
   const ask = useConfirm();
+  const offerOlderCopies = useOlderCopies();
   const { copies } = useKnownHeroes();
   const campaign = book.get();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -92,9 +94,11 @@ export function CampaignTab() {
             type="button"
             className="primary"
             onClick={() =>
-              void book.addMonsters(plan.monsters).then(() => {
+              void book.addMonsters(plan.monsters).then(async () => {
                 setPlan(null);
                 setMessage(`Loaded ${plan.monsters.length} monsters.`);
+                const removed = await offerOlderCopies(plan.monsters);
+                if (removed) setMessage(`Loaded ${plan.monsters.length} monsters.${removed}`);
               })
             }
           >
