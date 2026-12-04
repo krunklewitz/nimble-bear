@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, heroesOnly, setTokenShows, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn,setTokenShows, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -17,6 +17,7 @@ import { RollLogView } from "../RollDialog";
 import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
+import { MonsterPicker } from "./EncountersTab";
 
 /** The token link for one combatant: link the selected token, find it on the map, or unlink. */
 function TokenLink({ c }: { c: Combatant }) {
@@ -130,6 +131,7 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   // Defeated monsters are out of the fight: no Last Stand or Bloodied word, no Acted button.
   const lastStand = Boolean(c.lastStand) && !c.defeated;
   const bloodied = isBloodied(c) && !c.defeated;
+  const heroes = heroTurns(book.get());
 
   return (
     <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
@@ -145,6 +147,23 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
               width (v0.8.10); pressing it doesn't open or close the row. */}
           {c.defeated ? (
             <span className="acted-btn out">Out</span>
+          ) : c.legendary ? (
+            // A Legendary monster acts after EACH hero's turn (GMG PDF 20, printed 39), so it
+            // counts its turns: one press per turn, all done after the last hero's (v0.8.12).
+            <button
+              type="button"
+              className={`acted-btn ${c.done ? "acted" : ""}`}
+              aria-pressed={c.done}
+              aria-label={`${c.name}: turns taken this round, ${c.turns ?? 0} of ${heroes}`}
+              title={c.done ? "All its turns this round (press to start over)" : "Press after each of its turns (it acts after each hero's turn)"}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                act(c.done ? "Turns start over" : "Legendary turn", (d) => legendaryTurn(d, c.id));
+              }}
+            >
+              {c.done ? "✓" : "Turn"} {c.turns ?? 0}/{heroes}
+            </button>
           ) : (
           <button
             type="button"
@@ -230,7 +249,8 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.c
               </p>
             )}
             {/* Its actions right under Damage (user request, v0.8.9). */}
-            {monster && <MonsterDetails m={monster} who={c.name} />}
+            {/* Bloodied (and still so at its Last Stand): a Bloodied change to its damage dice shows on the roll buttons. */}
+            {monster && <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} />}
             {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
             {c.minion && <p className="small">Minion: any damage kills it; its attacks can't crit and miss on a 1 (GMG p.6).</p>}
             {c.legendary && !c.defeated && (
@@ -382,7 +402,18 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           : these heroes join it.
         </p>
       )}
-      <p className="small">Heroes first, then monsters (Core p.13). Press “To act” as each one acts.</p>
+      {standing === 0 && list.some((c) => c.kind === "monster") ? (
+        // Every monster is down (v0.8.12): offer to end the fight, without ending it by itself.
+        <p className="small note" role="status">
+          All the monsters are down.{" "}
+          <button type="button" className="link" onClick={() => void ask("End this fight?", { yes: "End fight" }).then((ok) => ok && void book.update("End fight", (d) => endEncounter(d)))}>
+            End the fight
+          </button>{" "}
+          or add more below.
+        </p>
+      ) : (
+        <p className="small">Heroes first, then monsters (Core p.13). Press “To act” as each one acts.</p>
+      )}
       <div className="row">
         <button type="button" className="primary" onClick={() => void book.update("Next round", (d) => nextRound(d))}>
           Next round
@@ -424,6 +455,8 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       })()}
       <details>
         <summary className="small">Add someone to the fight</summary>
+        {/* Reinforcements from the Monsters tab, with their stat blocks (v0.8.12). */}
+        {book.get().monsters.length > 0 && <MonsterPicker monsters={book.get().monsters} label="Find a monster to add to the fight" onAdd={(id) => void book.update("Add a monster to the fight", (d) => addMonsters(d, id, 1, () => book.newId()))} />}
         {(() => {
           const notIn = known.filter((k) => !list.some((c) => c.kind === "hero" && knownHeroFor(c, [k])));
           return (
@@ -472,7 +505,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
             Add
           </button>
         </div>
-        <p className="small">Leave HP blank to add a hero.</p>
+        <p className="small">Or just a name: with HP it's a monster without a stat block; leave HP blank for a hero.</p>
       </details>
       <details open>
         <summary>Rolls</summary>

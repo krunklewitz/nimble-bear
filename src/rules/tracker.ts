@@ -36,22 +36,70 @@ export function combatantsFor(encounter: Encounter, monsters: Monster[], heroes:
   for (const entry of encounter.monsters) {
     const m = monsters.find((x) => x.id === entry.monsterId);
     if (!m) continue;
-    for (let i = 1; i <= entry.count; i++) {
-      out.push({
-        id: newId(),
-        kind: "monster",
-        name: entry.count > 1 ? `${m.name} ${i}` : m.name,
-        monsterId: m.id,
-        ...hpFor(m, heroCount),
-        armor: m.armor,
-        minion: m.minion,
-        done: false,
-        defeated: false,
-        conditions: [],
-      });
-    }
+    out.push(...monsterCombatants(m, entry.count, 0, heroCount, newId));
   }
   return out;
+}
+
+/** `count` combatants for a monster, numbered after the `already` of it in the fight ("Goblin 4"). */
+function monsterCombatants(m: Monster, count: number, already: number, heroCount: number, newId: () => string): Combatant[] {
+  const numbered = already + count > 1;
+  return Array.from({ length: count }, (_, i) => ({
+    id: newId(),
+    kind: "monster" as const,
+    name: numbered ? `${m.name} ${already + i + 1}` : m.name,
+    monsterId: m.id,
+    ...hpFor(m, heroCount),
+    armor: m.armor,
+    minion: m.minion,
+    done: false,
+    defeated: false,
+    conditions: [],
+  }));
+}
+
+/**
+ * A book monster joining a running fight (reinforcements, v0.8.12), at the end, with its stat
+ * block. Numbered after the ones of it already in the fight; Legendary HP for the heroes in it.
+ */
+export function addMonsters(draft: Campaign, monsterId: string, count: number, newId: () => string): void {
+  const m = draft.monsters.find((x) => x.id === monsterId);
+  const t = draft.tracker;
+  if (!m || !t.active) return;
+  const n = Math.max(1, Math.min(20, Math.floor(count)));
+  const already = t.combatants.filter((c) => c.monsterId === m.id).length;
+  // A lone "Goblin" becomes "Goblin 1" when a second one joins, so the names stay apart.
+  if (already === 1) {
+    const only = t.combatants.find((c) => c.monsterId === m.id);
+    if (only && only.name === m.name) only.name = `${m.name} 1`;
+  }
+  const encounter = draft.encounters.find((e) => e.id === t.encounterId);
+  const heroCount = heroCountFor(t.combatants.filter((c) => c.kind === "hero").length, encounter);
+  t.combatants.push(...monsterCombatants(m, n, already, heroCount, newId));
+}
+
+/** Heroes in the fight, for a Legendary monster's turns each round (at least 1). */
+export function heroTurns(draft: Campaign): number {
+  return Math.max(1, draft.tracker.combatants.filter((c) => c.kind === "hero").length);
+}
+
+/**
+ * A Legendary monster takes one of its turns: it acts after EACH hero's turn (GMG PDF 20,
+ * printed 39). After the last one it has acted this round; pressed again, its count starts over.
+ */
+export function legendaryTurn(draft: Campaign, id: string): void {
+  const c = find(draft, id);
+  if (!c) return;
+  if (c.done) {
+    delete c.turns;
+    c.done = false;
+    return;
+  }
+  const turns = (c.turns ?? 0) + 1;
+  if (turns >= heroTurns(draft)) {
+    c.done = true;
+    c.turns = heroTurns(draft);
+  } else c.turns = turns;
 }
 
 /** Heroes a Legendary monster's HP is multiplied by: the heroes in the fight, else the encounter's hero levels, at least 1. */
@@ -219,7 +267,10 @@ export function toggleDone(draft: Campaign, id: string): void {
 /** Starts the next round: everyone may act again. */
 export function nextRound(draft: Campaign): void {
   draft.tracker.round += 1;
-  for (const c of draft.tracker.combatants) c.done = false;
+  for (const c of draft.tracker.combatants) {
+    c.done = false;
+    delete c.turns;
+  }
 }
 
 export function moveCombatant(draft: Campaign, id: string, by: -1 | 1): void {

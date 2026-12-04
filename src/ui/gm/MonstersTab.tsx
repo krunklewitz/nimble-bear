@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { readFileText } from "../../platform/files";
 import type { Armor, Monster } from "../../rules/persistence/campaign";
-import { ownRollRules } from "../../rules/monsterRolls";
+import { bloodiedDice, ownRollRules, withoutMinionMark } from "../../rules/monsterRolls";
 import { AbilityText } from "./MonsterRoll";
 import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
@@ -20,15 +20,19 @@ export function monsterLine(m: Monster): string {
   return [m.minion ? "minion" : `lvl ${m.level}`, m.legendary, m.size, hpText(m), ARMOR_LABEL[m.armor], m.speed ? `Speed ${m.speed}` : ""].filter(Boolean).join(" · ");
 }
 
-/** Abilities and notes, as shown on the Monsters tab and in the tracker. */
-export function MonsterDetails({ m, who }: { m: Monster; who?: string }) {
+/**
+ * Abilities and notes, as shown on the Monsters tab and in the tracker. `bloodied`: the tracker's
+ * monster is Bloodied, so a Bloodied change to its damage dice shows on its roll buttons.
+ */
+export function MonsterDetails({ m, who, bloodied = false }: { m: Monster; who?: string; bloodied?: boolean }) {
+  const change = bloodied ? bloodiedDice(m.abilities) : undefined;
   return (
     <>
       {(m.type || m.saves) && <p className="small">{[m.type, m.saves ? `Saves: ${m.saves}` : ""].filter(Boolean).join(" · ")}</p>}
       {m.abilities.map((a, i) => (
         <p key={i} className="small">
           {a.name && <strong>{a.name}{/[.!?:]$/.test(a.name) ? " " : ". "}</strong>}
-          <AbilityText text={a.text} who={who ?? m.name} ability={a.name} minion={m.minion} rules={ownRollRules(m.abilities)} />
+          <AbilityText text={withoutMinionMark(a.text, m.minion)} who={who ?? m.name} ability={a.name} minion={m.minion} rules={ownRollRules(m.abilities)} bloodied={/bbloodiedb/i.test(a.name) ? undefined : change} />
         </p>
       ))}
       {m.lastStandHpPerHero !== undefined && <p className="small">Last Stand: regains {m.lastStandHpPerHero} HP per hero.</p>}
@@ -134,6 +138,35 @@ export function searchMonsters(monsters: Monster[], query: string, book = ""): M
       return words.every((w) => hay.includes(w));
     }),
   );
+}
+
+/** Same stat block printed again in the same book: name, level, HP, armor, minion and its abilities' names. */
+const blockKey = (m: Monster) => [bookOf(m), m.name.trim().toLowerCase(), m.level, m.minion, m.hp ?? "", m.hpPerHero ?? "", m.armor, m.abilities.map((a) => a.name.trim().toLowerCase()).join("|")].join("\u0000");
+const pageOf = (m: Monster) => /p\.?\s*(\d+)/i.exec(m.source ?? "")?.[1];
+
+/**
+ * One entry per stat block (v0.8.12): books print some monsters again in an adventure (the GMG
+ * Goblin on p.7, p.11 and p.30). Keeps the copy in the biggest family in `all` (the bestiary's
+ * "Goblins" rather than an adventure's scene), and lists the other pages.
+ */
+export function withoutReprints(found: Monster[], all: Monster[]): { monster: Monster; alsoOn: string[] }[] {
+  const family = new Map<string, number>();
+  const familyKey = (m: Monster) => `${bookOf(m)}\u0000${m.group ?? ""}`;
+  for (const m of all) if (m.group) family.set(familyKey(m), (family.get(familyKey(m)) ?? 0) + 1);
+  const size = (m: Monster) => (m.group ? (family.get(familyKey(m)) ?? 0) : 0);
+  const byKey = new Map<string, Monster[]>();
+  for (const m of found) {
+    const k = blockKey(m);
+    byKey.set(k, [...(byKey.get(k) ?? []), m]);
+  }
+  const out: { monster: Monster; alsoOn: string[] }[] = [];
+  for (const m of found) {
+    const copies = byKey.get(blockKey(m)) ?? [m];
+    const keep = copies.reduce((best, x) => (size(x) > size(best) ? x : best));
+    if (keep !== m) continue;
+    out.push({ monster: m, alsoOn: copies.filter((x) => x !== m).flatMap((x) => (pageOf(x) ? [`p.${pageOf(x)}`] : [])) });
+  }
+  return out;
 }
 
 const PAGE = 60;
@@ -367,7 +400,10 @@ export function MonstersTab() {
             <details>
               <summary>
                 <span className="row-name">{m.name}</span>
-                <span className="row-meta">{monsterLine(m)}</span>
+                <span className="row-meta">
+                  {monsterLine(m)}
+                  {m.source ? ` · ${m.source}` : ""}
+                </span>
               </summary>
               <MonsterDetails m={m} />
               <div className="row">

@@ -109,6 +109,8 @@ export const CombatantSchema = z
     lastStandHp: nonNegInt.optional(),
     /** Its Last Stand has started. */
     lastStand: z.boolean().optional(),
+    /** A Legendary monster: turns taken this round (it acts after each hero's turn, GMG PDF 20, printed 39). */
+    turns: nonNegInt.optional(),
   })
   .strict();
 export type Combatant = z.infer<typeof CombatantSchema>;

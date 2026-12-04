@@ -255,7 +255,13 @@ export class RollLog {
   private entries: RollMessage[] = [];
   private readonly listeners = new Set<() => void>();
   private version = 0;
-  constructor(private readonly max = 100) {}
+  /** `initial`: rolls kept from earlier in the session (newest first). */
+  constructor(
+    private readonly max = 100,
+    initial: RollMessage[] = [],
+  ) {
+    this.entries = initial.slice(0, max);
+  }
   add(m: RollMessage) {
     if (this.entries.some((e) => e.id === m.id)) return;
     this.entries = [m, ...this.entries].slice(0, this.max);

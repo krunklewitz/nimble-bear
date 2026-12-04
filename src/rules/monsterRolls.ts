@@ -252,3 +252,43 @@ export function describeMinionRoll(spec: DiceSpec, r: { dice: RolledDie[]; hits:
   if (spec.flat && r.hits) detail.push(`+${spec.flat} per hit × ${r.hits}`);
   return { summary: `${n}×${die} minions → ${r.total}${r.hits === 0 ? " (all miss)" : ""}`, detail, total: r.total, crit: false, miss: r.hits === 0 };
 }
+
+/** How a Bloodied ability changes the monster's damage dice: new die sides, or a whole new roll. */
+export type BloodiedDice = { sides: number } | { spec: DiceSpec; text: string };
+
+const BLOODIED_SIDES = /\bdamage (?:increases|becomes) to d(\d{1,2})s\b/i;
+const BLOODIED_SPEC = /\bdamage (?:increases|becomes) to (\d{1,2})d(\d{1,2})(?:\s*([+\-−–])\s*(\d{1,3}))?(?![\dd])/i;
+
+/**
+ * A Bloodied ability that changes the monster's own damage dice (v0.8.12): "Krogg's damage
+ * increases to d8s" (GMG 3.0, PDF 8, printed 14) and "Krogg's damage increases to 2d8+2"
+ * (Monsters & More v0.1, PDF 4, printed 7). Other Bloodied abilities add something new and are
+ * left alone.
+ */
+export function bloodiedDice(abilities: { name: string; text: string }[]): BloodiedDice | undefined {
+  const a = abilities.find((x) => /\bbloodied\b/i.test(x.name));
+  if (!a) return undefined;
+  const sides = BLOODIED_SIDES.exec(a.text);
+  if (sides) return { sides: Number(sides[1]) };
+  const m = BLOODIED_SPEC.exec(a.text);
+  if (!m) return undefined;
+  const flat = m[4] ? (m[3] === "+" ? 1 : -1) * Number(m[4]) : 0;
+  return { spec: { groups: [{ count: Number(m[1]), sides: Number(m[2]), tens: false }], flat }, text: diceText({ groups: [{ count: Number(m[1]), sides: Number(m[2]), tens: false }], flat }) };
+}
+
+/** A damage roll as it is while Bloodied; d44/d66/d88 and dice that aren't damage stay as printed. */
+export function withBloodied(d: DiceMention, change: BloodiedDice): DiceMention {
+  const g = d.spec.groups[0];
+  if (!g || g.tens) return d;
+  if ("spec" in change) return { ...d, spec: change.spec, text: change.text };
+  const spec: DiceSpec = { ...d.spec, groups: d.spec.groups.map((x) => ({ ...x, sides: change.sides })) };
+  return { ...d, spec, text: diceText(spec) };
+}
+
+/**
+ * Ability text without the book's minion marker: a minion's attack ends in "*" ("Stab. 1d6.*"),
+ * which the book explains as "*follows minion rules" (GMG 3.0, PDF 16, printed 30).
+ */
+export function withoutMinionMark(text: string, minion: boolean): string {
+  return minion ? text.replace(/(?<=[\w.)])\*+\s*$/, "") : text;
+}

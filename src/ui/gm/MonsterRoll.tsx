@@ -1,7 +1,7 @@
 // Roll buttons for dice in monster ability text, and the dialog that rolls them.
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, splitDice, type DiceMention, type MonsterRollInput, type MonsterRollOne } from "../../rules/monsterRolls";
+import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, splitDice, withBloodied, type BloodiedDice, type DiceMention, type MonsterRollInput, type MonsterRollOne } from "../../rules/monsterRolls";
 import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
@@ -32,8 +32,9 @@ type Shown = { summary: string; detail: string[]; total: number; crit: boolean; 
 /**
  * Ability text with a roll button on each dice expression ("2d6+2"). The text stays as printed.
  * `rules`: the monster's own miss/crit rules (ownRollRules), shown in the dialog as a reminder.
+ * `bloodied`: a Bloodied change to its damage dice (bloodiedDice): the buttons roll the new dice.
  */
-export function AbilityText({ text, who, ability, minion = false, rules = [] }: { text: string; who: string; ability: string; minion?: boolean; rules?: string[] }) {
+export function AbilityText({ text, who, ability, minion = false, rules = [], bloodied }: { text: string; who: string; ability: string; minion?: boolean; rules?: string[]; bloodied?: BloodiedDice | undefined }) {
   const [target, setTarget] = useState<Target | null>(null);
   return (
     <>
@@ -41,9 +42,16 @@ export function AbilityText({ text, who, ability, minion = false, rules = [] }: 
         typeof p === "string" ? (
           <span key={i}>{p}</span>
         ) : (
-          <button key={i} type="button" className="dice-roll" title={`Roll ${p.repeat > 1 ? `${p.repeat}× ` : ""}${p.text}`} aria-label={`Roll ${p.text} for ${ability || who}`} onClick={() => setTarget({ who, ability, dice: p, minion, rules })}>
-            🎲 {p.text}
-          </button>
+          (() => {
+            const d = bloodied ? withBloodied(p, bloodied) : p;
+            const changed = d.text !== p.text;
+            return (
+              <button key={i} type="button" className={`dice-roll ${changed ? "bloodied" : ""}`} title={`Roll ${d.repeat > 1 ? `${d.repeat}× ` : ""}${d.text}${changed ? ` (Bloodied; printed ${p.text})` : ""}`} aria-label={`Roll ${d.text} for ${ability || who}`} onClick={() => setTarget({ who, ability, dice: d, minion, rules })}>
+                🎲 {d.text}
+                {changed && <span className="small"> (Bloodied)</span>}
+              </button>
+            );
+          })()
         ),
       )}
       {/* On <body>: the text sits in a paragraph inside a collapsible card. */}

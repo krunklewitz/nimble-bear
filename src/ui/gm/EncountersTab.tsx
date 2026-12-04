@@ -5,7 +5,7 @@ import { heroesOnly, startEncounter } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { useCampaign } from "./CampaignContext";
-import { monsterLine, searchMonsters } from "./MonstersTab";
+import { monsterLine, searchMonsters, withoutReprints } from "./MonstersTab";
 
 /** "3, 3, 4" → [3, 3, 4] (levels 1–20 only, at most 12). */
 export function parseHeroLevels(text: string): number[] {
@@ -74,19 +74,28 @@ function BudgetSummary({ encounter }: { encounter: Encounter }) {
   );
 }
 
-/** Search box over the monster list (hundreds of monsters once a book's file is loaded). */
-function MonsterPicker({ monsters, onAdd }: { monsters: Monster[]; onAdd: (id: string) => void }) {
+/**
+ * Search box over the monster list (hundreds of monsters once a book's file is loaded). A stat
+ * block the book prints more than once shows once, with its other pages (withoutReprints).
+ */
+export function MonsterPicker({ monsters, onAdd, label = "Find a monster to add" }: { monsters: Monster[]; onAdd: (id: string) => void; label?: string }) {
   const [query, setQuery] = useState("");
-  const found = query.trim() ? searchMonsters(monsters, query).slice(0, 12) : [];
+  const found = query.trim() ? withoutReprints(searchMonsters(monsters, query), monsters).slice(0, 12) : [];
   return (
     <div>
-      <input aria-label="Find a monster to add" placeholder="Add a monster: type a name, group or type…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input aria-label={label} placeholder="Add a monster: type a name, group or type…" value={query} onChange={(e) => setQuery(e.target.value)} />
       {query.trim() && found.length === 0 && <p className="small">No monster matches.</p>}
       <ul className="rows">
-        {found.map((m) => (
+        {found.map(({ monster: m, alsoOn }) => (
           <li key={m.id} className="row-item">
             <span style={{ flex: 1 }}>
-              <strong>{m.name}</strong> <span className="small">{monsterLine(m)}{m.source ? ` · ${m.source}` : ""}</span>
+              <strong>{m.name}</strong>{" "}
+              <span className="small">
+                {monsterLine(m)}
+                {m.group ? ` · ${m.group}` : ""}
+                {m.source ? ` · ${m.source}` : ""}
+                {alsoOn.length ? ` (also ${alsoOn.join(", ")})` : ""}
+              </span>
             </span>
             <button type="button" className="mini" aria-label={`Add ${m.name}`} onClick={() => onAdd(m.id)}>
               Add

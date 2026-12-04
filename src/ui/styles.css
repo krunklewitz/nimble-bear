@@ -264,6 +264,9 @@ button.dice-roll { display: inline-block; padding: 3px 10px; margin: 2px 2px; fo
 .monster-hp { margin: 4px 0; flex-wrap: nowrap; gap: 4px; }
 .monster-hp .hp-btn { flex: 1 1 auto; min-width: 5.5rem; border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 6px; background: var(--paper); cursor: default; padding: 2px 6px; }
 .monster-hp .hp-num { font-size: 1.15rem; }
+/* The word (HP, Bloodied, Last Stand, Defeated) under the number, so it is never cut off (v0.8.12). */
+.monster-hp .hp-btn { grid-template-columns: 1fr; }
+.monster-hp .hp-label { line-height: 1.1; white-space: nowrap; }
 .damage-entry { margin: 0; gap: 4px; font-weight: 600; flex-wrap: nowrap; }
 .damage-entry .small-input { width: 3.4rem; }
 /* Opened tracker rows: tight spacing so a whole monster fits on screen (v0.8.10). */
