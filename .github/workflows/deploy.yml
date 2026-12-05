@@ -1,5 +1,11 @@
 name: Check and deploy to GitHub Pages
 
+# GitHub Pages serves one site per repository, so every deploy builds both versions:
+#   main → https://krunklewitz.github.io/nimble-bear/      (Nimble Bear)
+#   lab  → https://krunklewitz.github.io/nimble-bear/lab/  (Nimble Bear Lab: UI experiments)
+# Every run checks both and deploys both together. Only main may deploy to Pages, so a push to lab
+# starts this workflow on main (lab-push.yml).
+
 on:
   push:
     branches: [main]
@@ -20,23 +26,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+          path: site
+      - name: Is there a lab branch?
+        id: lab
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" lab >/dev/null; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.lab.outputs.exists == 'true' && github.event_name != 'pull_request'
+        with:
+          ref: lab
+          path: lab
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: site/.nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+          cache-dependency-path: "*/package-lock.json"
+
+      - name: Nimble Bear (main)
+        working-directory: site
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Nimble Bear Lab (lab)
+        if: steps.lab.outputs.exists == 'true' && github.event_name != 'pull_request'
+        working-directory: lab
+        env:
+          SITE_URL: https://krunklewitz.github.io/nimble-bear/lab/
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+          cp -r dist ../site/dist/lab
+
       # Guard: rulebooks must never be published.
       - name: No PDFs in the build
         run: |
-          if find dist -iname '*.pdf' | grep -q .; then echo "PDF found in dist/"; exit 1; fi
+          if find site/dist -iname '*.pdf' | grep -q .; then echo "PDF found in dist/"; exit 1; fi
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: dist
+          path: site/dist
 
   deploy:
     if: github.event_name != 'pull_request'

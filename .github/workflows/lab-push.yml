@@ -1,0 +1,19 @@
+name: Deploy after a push to lab
+
+# GitHub Pages only accepts deploys from main, so a push to the lab branch (Nimble Bear Lab)
+# starts the main deploy, which builds main and lab together (deploy.yml).
+
+on:
+  push:
+    branches: [lab]
+
+permissions:
+  actions: write
+
+jobs:
+  start-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yml --ref main --repo "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -16,6 +16,12 @@ Read first: `nimble-sheet-prompt.md` (requirements, decides what gets built), `d
 - Classes: only The Cheat, Hexbinder, Shepherd, Zephyr (more later via data). No homebrew, no multiclassing.
 - Desktop Chrome only. No mobile work. GitHub Pages hosting.
 
+## Two versions (since 2026-12-05)
+- `main` = Nimble Bear, the version in use: https://krunklewitz.github.io/nimble-bear/. Keep its UI as it is; fixes only unless the user says otherwise.
+- `lab` = Nimble Bear Lab, UI experiments (inspired by Nimble Fray's tracker): https://krunklewitz.github.io/nimble-bear/lab/ (manifest at lab/manifest.json). Its own storage (IndexedDB `nimble-bear-lab`, `nimble-bear-lab:` keys) and Owlbear keys (`com.krunklewitz.nimble-bear-lab`), so it never touches real data; move data by campaign/character file.
+- Every deploy builds both branches (.github/workflows/deploy.yml); a push to lab starts it on main (lab-push.yml). A failing lab check blocks main's deploy too.
+- Bring main fixes into lab by merging main into lab, never the other way without the user's say-so.
+
 ## Deploying
 - Bump package.json version for every user-visible deploy: the app compares it with the live manifest.json and shows an Update banner. GitHub Pages caches index.html for 10 minutes (max-age=600), so without a version bump users can keep seeing an old build.
 
