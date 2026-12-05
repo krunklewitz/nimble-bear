@@ -371,8 +371,8 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - Keep the five tabs (no icons-and-menu header).
 - Reordering the combatant list: drag handles on the list rows (Move up/down stays in ⋯ as the fallback).
 - One-tap rolling for monsters (they have no rush rules); options behind ▾ Options.
+- Advantage: only the stepper on the monster screen (Dis 2 … Normal … Adv 2), set before tapping a dice button. No Shift/Ctrl-click, no Adv/Dis buttons after the roll.
 
 **To decide**
 1. Damage box: `12+7` as separate attacks (armor off each), or one total per entry?
-2. How to set advantage without a dialog (stepper on the screen, Shift/Ctrl-click, or Adv/Dis after the roll).
-3. Keep from today's tracker: rule reminders from the ability text, d44/d66 table rolls, rows that open in place.
+2. Keep from today's tracker: rule reminders from the ability text, d44/d66 table rolls, rows that open in place.
