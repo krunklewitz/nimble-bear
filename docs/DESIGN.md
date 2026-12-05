@@ -374,6 +374,6 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - Advantage: only the stepper on the monster screen (Dis 2 … Normal … Adv 2), set before tapping a dice button. No Shift/Ctrl-click, no Adv/Dis buttons after the roll.
 - Damage box: `12+7` is two attacks and armor comes off each. One **Ignore armor** box (replaces Crit): tick it for a crit or an ability whose text says "ignoring armor" (Core 3.2 PDF 8, printed 15: only crits ignore armor in general; spells only when they say so). `18!+7` marks one attack. Vulnerable/Resistant (±10) stay by hand.
 - Armor as a number (damage taken off each incoming attack). Monster entries stay as printed in the manual (No armor / Medium / Heavy). An encounter's monster entry gets an armor number, filled in from the manual (Medium 10, Heavy 20) and changeable in the encounter builder; the fight starts from that number and it can be changed on the monster screen (↶ Undo covers it). Lab save-format change: schema bump with a migration (bands → 0/10/20).
+- Kept from today's tracker: the roll result sheet lists the rule reminders from the ability text that the roll doesn't apply (e.g. "then Grappled"), and d44/d66/d88 table rolls work as now (tens and ones, advantage adds a die; GMG PDF 14, printed 26). The separate monster screen replaces rows that open in place.
 
-**To decide**
-1. Keep from today's tracker: rule reminders from the ability text, d44/d66 table rolls, rows that open in place.
+Nothing left to decide; waiting for approval to build.
