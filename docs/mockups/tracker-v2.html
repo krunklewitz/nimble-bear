@@ -1,0 +1,317 @@
+<!doctype html>
+<!--
+  Nimble Bear Lab: tracker redesign mockup (2026-12-05). Clickable, no app code.
+  Ideas taken as patterns (not a copy) from Nimble Fray's tracker: a one-line list with a separate
+  screen per combatant, fight controls pinned to the bottom, HP bars and badges in the list, a
+  Legendary banner, one roll-mode switch, use dots. Made-up monsters only (the repo is public).
+  Open: http://localhost:5173/docs/mockups/tracker-v2.html while the dev server runs.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tracker v2 mockup · Nimble Bear Lab</title>
+<style>
+  :root {
+    --bg: #1e2231; --paper: #2b3044; --paper-2: #353b52; --line: #41475f;
+    --text: #fff; --text-2: #b8bdd1; --primary: #bb99ff; --primary-contrast: #1e2231;
+    --pass: #3fb27f; --fail: #e5534b; --pending: #d4a72c;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.4; color-scheme: dark;
+  }
+  :root.light { --bg: #f4f4f7; --paper: #fff; --paper-2: #ececf3; --line: #d9d9e3; --text: #1e2231; --text-2: #5b6078; --primary: #6d3fd6; --primary-contrast: #fff; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #111420; color: var(--text); display: flex; gap: 24px; padding: 20px; align-items: flex-start; flex-wrap: wrap; }
+  :root.light body { background: #cfd0da; }
+  .frame { width: 400px; height: 600px; background: var(--bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 30px #0008; position: relative; }
+  .side { max-width: 380px; color: #c9cde0; font-size: 14px; }
+  :root.light .side { color: #2b3044; }
+  .side h1 { font-size: 18px; margin: 0 0 8px; }
+  .side li { margin-bottom: 6px; }
+  .side button { margin: 4px 4px 0 0; }
+  button { font: inherit; color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover { border-color: var(--primary); }
+  button.primary { background: var(--primary); color: var(--primary-contrast); border-color: var(--primary); font-weight: 600; }
+  button.icon { background: none; border: none; padding: 4px 6px; font-size: 17px; color: var(--text-2); }
+  button.icon:hover { color: var(--primary); }
+  button.link { background: none; border: none; color: var(--fail); font-weight: 600; padding: 4px 8px; }
+  input, select { font: inherit; color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 4px; padding: 8px 10px 6px 14px; border-bottom: 1px solid var(--line); }
+  .top .title { flex: 1; min-width: 0; }
+  .top .title b { display: block; font-size: 16px; }
+  .top .title span { font-size: 12px; color: var(--primary); }
+  .scroll { flex: 1; overflow-y: auto; }
+
+  /* legendary banner */
+  .legend { margin: 8px 10px 4px; padding: 6px 10px; border: 1px solid var(--primary); border-radius: 8px; background: color-mix(in srgb, var(--primary) 12%, var(--paper)); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .legend .who { flex: 1; min-width: 0; font-size: 13px; }
+  .legend .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .legend .who span { color: var(--text-2); font-size: 12px; }
+  .dots { display: flex; gap: 4px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--primary); }
+  .dot.on { background: var(--primary); }
+
+  /* sections and rows */
+  .section { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 3px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .section .diff { text-transform: none; letter-spacing: 0; }
+  .diff b { color: var(--pending); }
+  .row { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; border-top: 1px solid var(--line); cursor: pointer; }
+  .row:hover { background: var(--paper); }
+  .row.done .name { color: var(--text-2); }
+  .row.out { opacity: .5; }
+  .row.out .name { text-decoration: line-through; }
+  .acted { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--text-2); background: none; padding: 0; font-size: 13px; flex: none; color: var(--primary-contrast); }
+  .acted.on { background: var(--pass); border-color: var(--pass); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; border: 2px solid transparent; }
+  .avatar.hero { border-color: var(--primary); }
+  .avatar.monster { border-color: var(--fail); }
+  .main { flex: 1; min-width: 0; }
+  .line1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 0 5px; border-radius: 4px; background: var(--paper-2); color: var(--text-2); flex: none; text-transform: uppercase; }
+  .badge.bloodied { background: #5a1f22; color: #ffb3ad; }
+  .badge.stand { background: #5a3d0f; color: #ffd98a; }
+  :root.light .badge.bloodied { background: #ffd9d6; color: #8a1c15; }
+  :root.light .badge.stand { background: #ffe9bf; color: #6b4600; }
+  .chips { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 2px; }
+  .chip { font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-2); }
+  .bar { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .track { flex: 1; height: 6px; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
+  .fill { height: 100%; background: var(--pass); }
+  .fill.mid { background: var(--pending); }
+  .fill.low { background: var(--fail); }
+  .hp { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; flex: none; }
+  .pm { flex: none; width: 30px; height: 30px; padding: 0; font-size: 16px; }
+  .pad { display: flex; gap: 4px; padding: 6px 10px 8px 44px; background: var(--paper); align-items: center; flex-wrap: wrap; }
+  .pad input[type=text] { width: 84px; }
+  .pad .preview, .padrow .preview { font-size: 12px; color: var(--text-2); width: 100%; }
+  .fold { padding: 6px 14px; font-size: 12px; color: var(--text-2); cursor: pointer; border-top: 1px solid var(--line); }
+
+  /* footer */
+  .foot { display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 14px; border-top: 1px solid var(--line); background: var(--paper); }
+  .foot .round { flex: 1; }
+  .foot .round b { display: block; font-size: 13px; color: var(--primary); letter-spacing: .05em; }
+  .foot .round span { font-size: 12px; color: var(--text-2); }
+
+  /* detail */
+  .dhead { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 6px; border-bottom: 1px solid var(--line); }
+  .dhead .main b { display: block; font-size: 16px; }
+  .dhead .badges { display: flex; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+  .block { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .hpbig { display: flex; align-items: baseline; gap: 6px; }
+  .hpbig .num { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hpbig .max { color: var(--text-2); }
+  .hpbig .grow { flex: 1; }
+  .padrow { display: flex; gap: 4px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .padrow input[type=text] { width: 96px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; padding: 3px 10px; font-size: 13px; background: var(--paper); }
+  .seg button.on { background: var(--primary); color: var(--primary-contrast); font-weight: 600; }
+  .label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .ability { margin-bottom: 9px; }
+  .ability .ah { display: flex; align-items: center; gap: 6px; }
+  .ability .ah b { flex: 1; }
+  .ability p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+  .dice { background: var(--primary); color: var(--primary-contrast); border: none; font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 6px; }
+  .uses { display: flex; gap: 3px; }
+  .use { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); border: 2px solid var(--primary); cursor: pointer; }
+  .use.spent { background: none; }
+  .menu { position: absolute; right: 8px; top: 46px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 4px; z-index: 5; min-width: 190px; box-shadow: 0 6px 20px #0007; }
+  .menu button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 6px 10px; }
+  .menu button:hover { background: var(--paper-2); }
+  .menu hr { border: none; border-top: 1px solid var(--line); margin: 4px 0; }
+  .toast { position: absolute; left: 10px; right: 10px; bottom: 58px; background: var(--paper-2); border: 1px solid var(--primary); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .note { font-size: 12px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<div class="frame" id="app"></div>
+<div class="side">
+  <h1>Tracker v2 mockup</h1>
+  <p>Owlbear popover size (400×600). Everything is clickable; nothing is saved. Made-up monsters.</p>
+  <ul>
+    <li><b>List:</b> one line per combatant. Tap a row to open it; tap <b>±</b> for a quick damage pad without leaving the list.</li>
+    <li><b>Circle on the left</b> = acted this round (Nimble: heroes first, any order, then monsters; Core p.13).</li>
+    <li><b>Legendary banner</b>: tap it after each hero's turn.</li>
+    <li><b>Damage box takes one number per attack</b> (try <code>12+7</code> on the Rime Tyrant): armor comes off each attack (Core p.15), and it shows the result before you apply it.</li>
+    <li><b>Monster screen</b>: one Dis/Normal/Adv switch for every dice button; use dots; ⋯ menu holds token, reorder, defeated and remove.</li>
+    <li><b>Out</b> monsters fold to the bottom.</li>
+    <li><b>Next round</b> and <b>End</b> stay pinned at the bottom.</li>
+  </ul>
+  <button id="theme">Light / dark</button>
+  <button id="reset">Reset</button>
+</div>
+<script>
+const START = () => ({
+  round: 2,
+  people: [
+    { id: "h1", kind: "hero", name: "Ari", init: "A", hp: 18, max: 24, acted: true, cond: [] },
+    { id: "h2", kind: "hero", name: "Bram", init: "B", hp: 9, max: 30, acted: false, cond: ["Dazed"] },
+    { id: "h3", kind: "hero", name: "Cyra", init: "C", hp: null, max: null, acted: false, cond: [] },
+    { id: "m1", kind: "monster", name: "Rime Tyrant", init: "R", level: 6, armor: "medium", hp: 70, max: 90, legendary: true, turns: 1, acted: false, cond: [], lastStand: 30, abilities: [
+      { name: "Frost Grip", text: "(Reach 2) then Grappled.", dice: "2d8+4" },
+      { name: "Hail Burst", text: "(Range 8, 2×2 AoE) area: can't miss or crit.", dice: "3d6" },
+      { name: "Glacial Shell", text: "(Reaction) Takes half damage from one attack.", uses: 2, spent: 1 },
+      { name: "BLOODIED", text: "Its damage increases to d10s." },
+      { name: "LAST STAND", text: "Regains 10 HP per hero." } ], saves: ["STR+", "WIL+"] },
+    { id: "m2", kind: "monster", name: "Frost Ghoul 1", init: "F", level: 2, armor: "none", hp: 9, max: 22, acted: true, cond: ["Slowed"], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
+    { id: "m3", kind: "monster", name: "Frost Ghoul 2", init: "F", level: 2, armor: "none", hp: 22, max: 22, acted: false, cond: [], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
+    { id: "m4", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
+    { id: "m5", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, out: true, acted: false, cond: [], abilities: [] },
+  ],
+});
+let s = START();
+let view = { screen: "list", id: null, pad: null, menu: false, mode: "Normal", toast: "", showOut: false };
+const app = document.getElementById("app");
+const heroes = () => s.people.filter((p) => p.kind === "hero");
+const byId = (id) => s.people.find((p) => p.id === id);
+const armorCut = { none: 0, medium: 10, heavy: 20 }; // as the app: src/rules/tracker.ts ARMOR_REDUCTION, crits ignore it
+/** "12+7" = two attacks: armor comes off each one ("-10 damage from incoming attacks", Core 3.2 PDF 8, printed 15). */
+function hits(expr) {
+  if (!/^\s*\d+(\s*\+\s*\d+)*\s*$/.test(expr || "")) return null;
+  return expr.split("+").map((n) => Number(n.trim()));
+}
+function afterArmor(list, p, crit) {
+  const cut = crit ? 0 : armorCut[p.armor];
+  return list.map((n) => Math.max(0, n - cut));
+}
+const sum = (list) => list.reduce((t, n) => t + n, 0);
+function state(p) {
+  if (p.out) return "out";
+  if (p.kind === "monster" && !p.minion && p.hp <= p.max / 2) return "bloodied";
+  return "";
+}
+function bar(p) {
+  if (p.minion) return `<div class="bar"><span class="hp">minion · any damage kills it</span></div>`;
+  if (p.hp == null) return `<div class="bar"><span class="hp">sheet not shared</span></div>`;
+  const f = Math.max(0, p.hp / p.max), cls = f <= .25 ? "low" : f <= .5 ? "mid" : "";
+  return `<div class="bar"><div class="track"><div class="fill ${cls}" style="width:${f * 100}%"></div></div><span class="hp">${p.hp}/${p.max}</span></div>`;
+}
+function badges(p) {
+  const b = [];
+  if (p.legendary) b.push(`<span class="badge">Legendary</span>`);
+  if (p.minion) b.push(`<span class="badge">Minion</span>`);
+  if (p.armor === "medium") b.push(`<span class="badge" title="Medium Armor">M</span>`);
+  if (p.armor === "heavy") b.push(`<span class="badge" title="Heavy Armor">H</span>`);
+  if (state(p) === "bloodied") b.push(`<span class="badge bloodied">Bloodied</span>`);
+  if (p.out) b.push(`<span class="badge">Out</span>`);
+  return b.join("");
+}
+function row(p) {
+  const chips = p.cond.length ? `<div class="chips">${p.cond.map((c) => `<span class="chip">${c}</span>`).join("")}</div>` : "";
+  const pm = p.kind === "monster" && !p.out ? `<button class="pm" data-pad="${p.id}" title="Damage or heal ${p.name}">±</button>` : "";
+  const acted = p.out ? `<span style="width:26px"></span>` : `<button class="acted ${p.acted ? "on" : ""}" data-act="${p.id}" title="${p.name} has ${p.acted ? "" : "not "}acted">${p.acted ? "✓" : ""}</button>`;
+  let html = `<div class="row ${p.acted ? "done" : ""} ${p.out ? "out" : ""}" data-open="${p.id}">${acted}<div class="avatar ${p.kind}">${p.init}</div><div class="main"><div class="line1"><span class="name">${p.name}</span>${badges(p)}</div>${bar(p)}${chips}</div>${pm}</div>`;
+  if (view.pad === p.id) html += padHtml(p, "quick");
+  return html;
+}
+function padHtml(p, where) {
+  return `<div class="${where === "quick" ? "pad" : "padrow"}"><input type="text" id="dmg" placeholder="12+7" autocomplete="off"><label class="note"><input type="checkbox" id="crit"> Crit</label><button class="primary" data-dmg="${p.id}">Damage</button><button data-heal="${p.id}">Heal</button><div class="preview" id="preview">${p.minion ? "Any damage defeats a minion." : `Armor: ${p.armor === "none" ? "none" : p.armor + " (a crit ignores it)"}`}</div></div>`;
+}
+function list() {
+  const legend = s.people.find((p) => p.legendary && !p.out);
+  const n = heroes().length;
+  const banner = legend ? `<div class="legend" data-turn="${legend.id}" title="Tap after each hero's turn"><div class="who"><b>★ ${legend.name}</b><span>Acts after each hero's turn · tap to count it</span></div><div class="dots">${Array.from({ length: n }, (_, i) => `<span class="dot ${i < legend.turns ? "on" : ""}"></span>`).join("")}</div></div>` : "";
+  const hs = heroes(), ms = s.people.filter((p) => p.kind === "monster" && !p.out), outs = s.people.filter((p) => p.out);
+  const toAct = s.people.filter((p) => !p.out && !p.acted).length;
+  app.innerHTML = `
+    <div class="top"><div class="title"><b>Ice Cave Ambush</b><span>Round ${s.round} · heroes first, then monsters</span></div>
+      <button class="icon" title="Monsters (book)">📖</button><button class="icon" title="Add someone to the fight">＋</button><button class="icon" title="Rolls">🎲</button><button class="icon" title="Party, encounters, campaign, settings">☰</button></div>
+    <div class="scroll">${banner}
+      <div class="section"><span>Heroes ${hs.length}</span></div>${hs.map(row).join("")}
+      <div class="section"><span>Monsters ${ms.length}</span><span class="diff" title="Encounter budget (GMG p.22)"><b>Hard</b> · 13 of 13 levels</span></div>${ms.map(row).join("")}
+      ${outs.length ? `<div class="fold" data-fold="1">${view.showOut ? "▾" : "▸"} Out (${outs.length})</div>${view.showOut ? outs.map(row).join("") : ""}` : ""}
+    </div>
+    ${foot(toAct)}${view.toast ? `<div class="toast">${view.toast}</div>` : ""}`;
+}
+function foot(toAct) {
+  return `<div class="foot"><div class="round"><b>ROUND ${s.round}</b><span>${toAct ? `${toAct} still to act` : "Everyone has acted"}</span></div><button class="link" data-end="1">End</button><button class="primary" data-next="1">Next round ▸</button></div>`;
+}
+function detail() {
+  const p = byId(view.id);
+  const order = s.people.filter((x) => !x.out), i = order.indexOf(p);
+  const prev = order[i - 1], next = order[i + 1];
+  const st = state(p);
+  const lvl = p.kind === "monster" ? `<span class="badge">Level ${p.level}</span><span class="badge">${p.armor === "none" ? "No armor" : p.armor + " armor"}</span>` : `<span class="badge">Hero</span>`;
+  let body = "";
+  if (p.kind === "hero") {
+    body = `<div class="block"><div class="hpbig">${p.hp == null ? `<span class="note">This player hasn't shared their sheet. Heroes track their own HP.</span>` : `<span class="num">${p.hp}</span><span class="max">/ ${p.max} HP</span>`}</div>${p.hp == null ? "" : bar(p)}</div>
+      ${condBlock(p)}<div class="block"><button>Open ${p.name}'s sheet</button></div>`;
+  } else {
+    const abil = (p.abilities || []).map((a) => {
+      const uses = a.uses ? `<span class="uses" title="${a.uses - a.spent} of ${a.uses} left">${Array.from({ length: a.uses }, (_, k) => `<span class="use ${k < a.spent ? "spent" : ""}" data-use="${p.id}|${a.name}|${k}"></span>`).join("")}</span>` : "";
+      const isBig = /BLOODIED|LAST STAND/.test(a.name);
+      const lit = (a.name === "BLOODIED" && st === "bloodied") ? ` style="color:var(--fail)"` : "";
+      const dice = a.dice ? `<button class="dice" data-roll="${a.name}|${a.dice}">🎲 ${st === "bloodied" && p.legendary ? a.dice.replace(/d\d+/, "d10") : a.dice}</button>` : "";
+      return `<div class="ability"><div class="ah"><b${lit}>${a.name}${isBig ? "" : "."}</b>${uses}${dice}</div><p>${a.text}</p></div>`;
+    }).join("");
+    body = `<div class="block"><div class="hpbig">${p.minion ? `<span class="note">Minion: no HP; any damage defeats it.</span>` : `<span class="num">${p.hp}</span><span class="max">/ ${p.max} HP</span>`}<span class="grow"></span>${st === "bloodied" ? `<span class="badge bloodied">Bloodied</span>` : ""}${p.minion ? "" : `<button class="pm" data-hp="${p.id}|-1">−</button><button class="pm" data-hp="${p.id}|1">+</button>`}</div>${p.minion ? "" : bar(p)}${padHtml(p, "detail")}</div>
+      ${condBlock(p)}
+      <div class="block"><div class="label"><span>Actions</span><span class="seg">${["Dis", "Normal", "Adv"].map((m) => `<button class="${view.mode === m ? "on" : ""}" data-mode="${m}">${m}</button>`).join("")}</span></div>${abil}
+        ${p.saves ? `<div class="label" style="margin-top:6px"><span>Saves</span></div><div class="chips">${p.saves.map((x) => `<span class="chip">${x}</span>`).join("")}</div>` : ""}</div>
+      <div class="block note">▸ Notes and tactics</div>`;
+  }
+  app.innerHTML = `
+    <div class="dhead"><button class="icon" data-back="1" title="Back to the list">←</button><div class="avatar ${p.kind}">${p.init}</div><div class="main"><b>${p.name}</b><div class="badges">${lvl}</div></div>
+      <button class="icon" ${prev ? `data-open="${prev.id}"` : "disabled"} title="Previous">‹</button><button class="icon" ${next ? `data-open="${next.id}"` : "disabled"} title="Next">›</button><button class="icon" data-menu="1" title="More">⋯</button></div>
+    ${view.menu ? `<div class="menu">${p.kind === "monster" ? `<button>Find on map</button><button>Token shows: HP bar ✓</button><button>Token shows: conditions ✓</button><hr>` : ""}<button>Move up</button><button>Move down</button><button data-defeat="${p.id}">${p.kind === "monster" ? "Defeated" : "Mark down"}</button><hr><button style="color:var(--fail)" data-remove="${p.id}">Remove from fight</button></div>` : ""}
+    <div class="scroll">${body}</div>${foot(s.people.filter((x) => !x.out && !x.acted).length)}${view.toast ? `<div class="toast">${view.toast}</div>` : ""}`;
+}
+function condBlock(p) {
+  return `<div class="block"><div class="label"><span>Conditions</span></div><div class="chips" style="align-items:center;gap:6px">${p.cond.map((c) => `<span class="chip">${c} <a href="#" data-uncond="${p.id}|${c}" style="color:var(--text-2);text-decoration:none">×</a></span>`).join("")}
+    <select data-cond="${p.id}"><option value="">+ Condition</option>${["Blind", "Charmed", "Dazed", "Frightened", "Grappled", "Poisoned", "Prone", "Restrained", "Slowed"].map((c) => `<option>${c}</option>`).join("")}</select></div></div>`;
+}
+function render() { view.screen === "list" ? list() : detail(); wirePreview(); }
+function wirePreview() {
+  const box = document.getElementById("dmg"); if (!box) return;
+  const p = byId(view.pad || view.id);
+  const show = () => {
+    const h = hits(box.value), crit = document.getElementById("crit").checked, prev = document.getElementById("preview");
+    if (!box.value) return;
+    if (h == null) { prev.textContent = "A number, or one per attack: 12+7"; return; }
+    if (p.minion) { prev.textContent = "Defeats it"; return; }
+    const a = afterArmor(h, p, crit), cut = crit ? 0 : armorCut[p.armor];
+    const parts = cut ? `${h.map((n, k) => `${n}→${a[k]}`).join(", ")} (${p.armor} armor −${cut} each): ` : h.length > 1 ? `${h.join(" + ")} = ` : "";
+    prev.textContent = `${parts}${sum(a)} damage → HP ${Math.max(0, p.hp - sum(a))}/${p.max}`;
+  };
+  box.addEventListener("input", show); document.getElementById("crit").addEventListener("change", show);
+  box.focus();
+}
+function flash(t) { view.toast = t; render(); clearTimeout(flash.t); flash.t = setTimeout(() => { view.toast = ""; render(); }, 2200); }
+app.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-act],[data-pad],[data-open],[data-turn],[data-next],[data-end],[data-back],[data-menu],[data-mode],[data-dmg],[data-heal],[data-hp],[data-use],[data-roll],[data-fold],[data-defeat],[data-remove],[data-uncond],.menu");
+  if (!t) { if (view.menu) { view.menu = false; render(); } return; }
+  const d = t.dataset;
+  if (d.act) { const p = byId(d.act); p.acted = !p.acted; return render(); }
+  if (d.pad) { view.pad = view.pad === d.pad ? null : d.pad; return render(); }
+  if (d.turn) { const p = byId(d.turn); p.turns = p.turns >= heroes().length ? 0 : p.turns + 1; if (p.turns >= heroes().length) p.acted = true; return render(); }
+  if (d.next) { s.round++; s.people.forEach((p) => { p.acted = false; if (p.legendary) p.turns = 0; }); view.screen = "list"; return flash(`Round ${s.round}. Everyone can act again.`); }
+  if (d.end) { if (confirm("End this fight? (mockup)")) { s = START(); view = { ...view, screen: "list", pad: null }; render(); } return; }
+  if (d.back) { view = { ...view, screen: "list", id: null, menu: false }; return render(); }
+  if (d.open && !e.target.closest("button.acted,button.pm")) { view = { ...view, screen: "detail", id: d.open, pad: null, menu: false }; return render(); }
+  if (d.menu) { view.menu = !view.menu; return render(); }
+  if (d.mode) { view.mode = d.mode; return render(); }
+  if (d.hp) { const [id, n] = d.hp.split("|"); const p = byId(id); p.hp = Math.min(p.max, Math.max(0, p.hp + Number(n))); return render(); }
+  if (d.dmg || d.heal) {
+    const p = byId(d.dmg || d.heal), h = hits(document.getElementById("dmg").value), crit = document.getElementById("crit").checked;
+    if (h == null) return flash("Type a number, or one per attack like 12+7.");
+    const v = sum(h);
+    if (p.minion && d.dmg) { p.out = true; view.pad = null; if (view.screen === "detail") view.screen = "list"; return flash(`${p.name} is defeated.`); }
+    if (d.dmg) { const after = sum(afterArmor(h, p, crit)); p.hp = Math.max(0, p.hp - after); if (p.hp === 0) { if (p.legendary && p.lastStand) { p.hp = p.lastStand; p.max = p.lastStand; p.lastStand = 0; view.pad = null; return flash(`${p.name} starts its LAST STAND.`); } p.out = true; } view.pad = null; return flash(`${p.name} takes ${after}${after !== v ? ` (${v} − armor)` : ""}.`); }
+    p.hp = Math.min(p.max, p.hp + v); view.pad = null; return flash(`${p.name} heals ${v}.`);
+  }
+  if (d.use) { const [id, name, k] = d.use.split("|"); const a = byId(id).abilities.find((x) => x.name === name); a.spent = Number(k) < a.spent ? Number(k) : Number(k) + 1; return render(); }
+  if (d.roll) { const [name, dice] = d.roll.split("|"); return flash(`🎲 ${name}: ${dice} (${view.mode}) → rolled in the dice tray`); }
+  if (d.fold) { view.showOut = !view.showOut; return render(); }
+  if (d.defeat) { byId(d.defeat).out = true; view = { ...view, screen: "list", menu: false }; return render(); }
+  if (d.remove) { s.people = s.people.filter((p) => p.id !== d.remove); view = { ...view, screen: "list", menu: false }; return render(); }
+  if (d.uncond) { e.preventDefault(); const [id, c] = d.uncond.split("|"); const p = byId(id); p.cond = p.cond.filter((x) => x !== c); return render(); }
+});
+app.addEventListener("change", (e) => { const id = e.target.dataset.cond; if (id && e.target.value) { byId(id).cond.push(e.target.value); render(); } });
+app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "dmg") app.querySelector("[data-dmg]")?.click(); });
+document.getElementById("theme").onclick = () => document.documentElement.classList.toggle("light");
+document.getElementById("reset").onclick = () => { s = START(); view = { screen: "list", id: null, pad: null, menu: false, mode: "Normal", toast: "", showOut: false }; render(); };
+render();
+</script>
+</body>
+</html>

@@ -333,3 +333,29 @@ Sources: Core p.9 (PDF 5), p.21 (PDF 11), p.33 (PDF 17), p.54–55 (PDF 28); GMG
 | **Complex / Simpler Characters** (p.54) | Two backgrounds and/or ancestry bonuses, or none | All four | Defer |
 | **Blaze of Glory, Playing Dead** (p.54) | Dying-flow reminders | All four | Text reminders only |
 | Movement variants, Level 0 funnels, Retreat, High Ground, Sucker Punch, Dramatic Leveling, Custom Weapon Dice, Thrown Potions | Map, GM or narrative rules; nothing on the character sheet | — | Not built |
+
+## 12. Lab: tracker v2 (proposed 2026-12-05, waiting for approval)
+
+Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable mockup: `docs/mockups/tracker-v2.html` (open it at http://localhost:5173/docs/mockups/tracker-v2.html with the dev server running). Patterns taken from Nimble Fray's tracker, not its look; same rules and data as now, no save-format change.
+
+**List screen (the whole fight fits in the 400×600 popover)**
+- One line per combatant: acted circle, avatar, name with badges (Legendary, Minion, M/H armor, Bloodied, Last Stand), HP bar with HP numbers, conditions as small chips. Heroes show their shared sheet's HP or "sheet not shared".
+- Sections: Heroes (n), Monsters (n) with the encounter difficulty (GMG p.22), and Out (n) folded at the bottom.
+- ± on a monster row opens a damage pad under it without leaving the list.
+- Legendary banner at the top: one dot per hero, tap after each hero's turn (replaces the Turn n/m button; GMG PDF 20, printed 39).
+- Footer pinned at the bottom: Round n, "n still to act", End, Next round. Turn order unchanged: heroes first in any order, then monsters (Core p.13); no strict initiative stepping.
+- Header: fight name and round, with icons for Monsters, Add someone, Rolls, and a menu (Party, Encounters, Campaign, settings) in place of the five tabs.
+
+**Combatant screen (tap a row; ← back, ‹ › to step through the list)**
+- Monster: level and armor badges; big HP with −1/+1 and an HP bar; damage pad; conditions as removable chips with an Add list; actions with dice buttons on the right; one Dis / Normal / Adv switch for all of them (areas still roll as areas automatically); use dots for "(1 use)", "2 uses", "1/encounter"; saves as chips; Notes and tactics folded.
+- ⋯ menu: Find on map, Token shows HP bar / conditions, Move up / down, Defeated, Remove.
+- Hero: HP from the shared sheet, conditions, Open sheet.
+
+**Damage box**
+- Takes one number per attack: `12+7` is two attacks, and armor comes off each one (Medium −10, Heavy −20 "from incoming attacks", crits ignore it; Core 3.2 PDF 8, printed 15). It shows the result before you apply it: "18→8, 7→0 (medium armor −10 each): 8 damage → HP 62/90". Crit ticks off armor for all of them.
+
+**To decide**
+1. `+` as separate attacks (above), or as one total?
+2. Five tabs → icons and a menu: OK, or keep the tabs?
+3. Reordering: Move up/down in the ⋯ menu, or drag handles on the list?
+4. Anything from the current tracker you'd miss (e.g. Rolls list placement, "Add someone" form)?
