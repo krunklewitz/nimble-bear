@@ -6,7 +6,7 @@ import { cryptoRng } from "../platform/random";
 import type { RollMessage } from "../platform/types";
 import { usePlatform } from "./PlatformContext";
 
-const KEY = "nimble-bear:3d-dice";
+const KEY = "nimble-bear-lab:3d-dice";
 /** The tray answered at least once since the app opened. */
 let trayAnswered = false;
 const load = (key: string, fallback: boolean): boolean => {

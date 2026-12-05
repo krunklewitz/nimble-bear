@@ -129,9 +129,9 @@ describe("roll list kept through a reload", () => {
   it("saves and loads, skipping anything malformed", () => {
     saveRollHistory([roll("r1"), roll("r2")]);
     expect(loadRollHistory().map((m) => m.id)).toEqual(["r1", "r2"]);
-    sessionStorage.setItem("nimble-bear:rolls", JSON.stringify([roll("r3"), { v: 1, id: 5 }, "junk"]));
+    sessionStorage.setItem("nimble-bear-lab:rolls", JSON.stringify([roll("r3"), { v: 1, id: 5 }, "junk"]));
     expect(loadRollHistory().map((m) => m.id)).toEqual(["r3"]);
-    sessionStorage.setItem("nimble-bear:rolls", "{not json");
+    sessionStorage.setItem("nimble-bear-lab:rolls", "{not json");
     expect(loadRollHistory()).toEqual([]);
   });
   it("a new roll log starts with them", () => {
@@ -145,7 +145,7 @@ describe("tracker screen", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    localStorage.setItem("nimble-bear:welcome-seen", "1");
+    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
   });
   afterEach(cleanup);
 

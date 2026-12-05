@@ -20,15 +20,15 @@ export interface OwlbearManifest {
 export function buildManifest(siteUrl: string, version: string): OwlbearManifest {
   const base = siteUrl.endsWith("/") ? siteUrl : `${siteUrl}/`;
   return {
-    name: "Nimble Bear",
+    name: "Nimble Bear Lab",
     version,
     manifest_version: 1,
-    description: "Unofficial, free Nimble 2 character sheet for Owlbear Rodeo. Not affiliated with Nimble Co.",
+    description: "Test version of Nimble Bear (UI experiments; its own saved data). Unofficial Nimble 2 sheet. Not affiliated with Nimble Co.",
     author: "krunklewitz",
     homepage_url: base,
     icon: `${base}icon.svg`,
     action: {
-      title: "Nimble Bear",
+      title: "Nimble Bear Lab",
       icon: `${base}icon.svg`,
       // Versioned so a manifest refresh bypasses the browser cache (GitHub Pages: max-age=600).
       popover: `${base}index.html?v=${version}`,

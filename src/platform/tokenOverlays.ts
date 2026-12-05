@@ -8,7 +8,7 @@ import OBR, { buildLabel, buildShape, isLabel, isShape, type Item } from "@owlbe
 import { layout } from "./overlayLayout";
 import type { TokenOverlay } from "./types";
 
-export const OVERLAY_KEY = "com.krunklewitz.nimble-bear/overlay";
+export const OVERLAY_KEY = "com.krunklewitz.nimble-bear-lab/overlay";
 // Stacking order within the layer. The builder's default zIndex is the current time, so both
 // parts set theirs: the coloured fill must sit above the dark back (v0.8.4 got this wrong).
 const BACK_Z = 0;

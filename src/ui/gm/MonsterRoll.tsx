@@ -8,7 +8,7 @@ import { usePlatform } from "../PlatformContext";
 import { DiceTraySwitch, useDiceTray } from "../DiceTray";
 import { useRollLog } from "../RollContext";
 
-const PRIVACY_KEY = "nimble-bear:gm-roll-privacy";
+const PRIVACY_KEY = "nimble-bear-lab:gm-roll-privacy";
 const loadPrivacy = (): RollMessage["privacy"] => {
   try {
     const v = localStorage.getItem(PRIVACY_KEY);

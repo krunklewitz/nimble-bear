@@ -27,7 +27,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "gear", label: "Gear" },
   { id: "more", label: "More" },
 ];
-const TAB_KEY = "nimble-bear:sheet-tab";
+const TAB_KEY = "nimble-bear-lab:sheet-tab";
 // Remembered per hero, so a new hero opens on Combat.
 const loadTab = (id: string): Tab => {
   try {

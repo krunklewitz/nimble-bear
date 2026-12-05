@@ -38,7 +38,7 @@ const enter = (name: string, value: string) => {
 describe("monster HP in the tracker", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear:welcome-seen", "1");
+    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
   });
   afterEach(cleanup);
 

@@ -1,6 +1,8 @@
 # Progress
 
-## Current: v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
+## Lab branch (Nimble Bear Lab) v0.9.0: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Nothing redesigned yet.
+
+## Current (main): v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
 ## Later (user wants these in a later build; not started)
 - **Tracker sends changes to players' sheets** (user, 2026-11-30: "this would start transforming this into a genuine VTT"). Today the GM tells players their damage and conditions and they update their own sheets; the tracker shows the result. Later, built like hero sheets (DESIGN.md §5.3 item 8: broadcast messages; the GM's window holds a change until that player's sheet is open):

@@ -28,7 +28,7 @@ type Screen =
   | { name: "check" }
   | { name: "gm" };
 
-const WELCOME_KEY = "nimble-bear:welcome-seen";
+const WELCOME_KEY = "nimble-bear-lab:welcome-seen";
 
 function welcomeSeen(): boolean {
   try {
@@ -135,6 +135,7 @@ export function App({ version }: { version: string }) {
       </main>
       {screen.name !== "welcome" && (
         <footer>
+          <span className="lab-badge" title="Nimble Bear Lab: test version with UI experiments. It keeps its own saved data, separate from Nimble Bear.">Lab</span>{" "}
           <span>Free, unofficial fan tool.</span>{" "}
           <button type="button" className="link" onClick={() => setScreen({ name: "about" })}>
             About &amp; license

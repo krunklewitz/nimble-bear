@@ -298,3 +298,16 @@ button.dice-roll { display: inline-block; padding: 3px 10px; margin: 2px 2px; fo
 fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .readonly-sheet .roll-btn, .readonly-sheet .mini, .readonly-sheet .chip button { display: none; }
 .readonly-sheet button:disabled, .readonly-sheet input:disabled, .readonly-sheet select:disabled { opacity: 1; cursor: default; }
+
+/* Nimble Bear Lab: marks the test version (lab branch) so it's never mistaken for the real one. */
+.lab-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #7c3aed;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

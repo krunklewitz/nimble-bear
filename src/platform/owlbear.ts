@@ -18,10 +18,10 @@ import type { AppTheme, NotifyVariant, PartyMember, Platform, Role, RollMessage,
 import { parseHeroSummary, parseRevealBoard, parseRollMessage } from "./validate";
 
 /** Room metadata key for what the GM has revealed (docs: room metadata, under 16 kB in total). */
-export const REVEALS_KEY = "com.krunklewitz.nimble-bear/reveals";
+export const REVEALS_KEY = "com.krunklewitz.nimble-bear-lab/reveals";
 
 /** Player metadata key for the hero this player has open. */
-export const HERO_KEY = "com.krunklewitz.nimble-bear/hero";
+export const HERO_KEY = "com.krunklewitz.nimble-bear-lab/hero";
 const TOKEN_LAYERS = new Set(["CHARACTER", "MOUNT", "PROP"]);
 
 function tokenOf(item: Item): TokenInfo {
@@ -44,7 +44,7 @@ async function withScene<T>(fallback: T, fn: () => Promise<T>): Promise<T> {
 }
 
 /** Broadcast channel for rolls (docs: OBR.broadcast, 16 KB limit, destination REMOTE). */
-export const ROLL_CHANNEL = "com.krunklewitz.nimble-bear/roll";
+export const ROLL_CHANNEL = "com.krunklewitz.nimble-bear-lab/roll";
 
 function toAppTheme(theme: Theme): AppTheme {
   return {
@@ -59,8 +59,8 @@ function toAppTheme(theme: Theme): AppTheme {
 }
 
 /** Broadcast channels for heroes sent to the GM, in parts (chunks.ts), and the GM asking for them. */
-export const HERO_SHEET_CHANNEL = "com.krunklewitz.nimble-bear/hero-sheet";
-export const HERO_REQUEST_CHANNEL = "com.krunklewitz.nimble-bear/hero-request";
+export const HERO_SHEET_CHANNEL = "com.krunklewitz.nimble-bear-lab/hero-sheet";
+export const HERO_REQUEST_CHANNEL = "com.krunklewitz.nimble-bear-lab/hero-request";
 
 export function createOwlbearPlatform(): Platform {
   let role: Role = "PLAYER";
