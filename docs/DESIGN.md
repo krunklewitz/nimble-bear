@@ -367,9 +367,12 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - Damage box: `18!+7` marks one attack as a crit, so only it ignores armor; "All crit" for every attack. −1 / +1 on HP.
 - Legendary turns: tapping the banner when it's full starts over; acted circles toggle by hand.
 
+**Decided (2026-12-05)**
+- Keep the five tabs (no icons-and-menu header).
+- Reordering the combatant list: drag handles on the list rows (Move up/down stays in ⋯ as the fallback).
+- One-tap rolling for monsters (they have no rush rules); options behind ▾ Options.
+
 **To decide**
-1. `+` as separate attacks (above), or as one total?
-2. Five tabs → icons and a menu: OK, or keep the tabs?
-3. Reordering: Move up/down in the ⋯ menu, or drag handles on the list?
-4. One-tap rolling with options behind ▾ Options, or keep the settings dialog before each roll?
-5. Anything from the current tracker you'd miss (e.g. Rolls list placement, "Add someone" form)?
+1. Damage box: `12+7` as separate attacks (armor off each), or one total per entry?
+2. How to set advantage without a dialog (stepper on the screen, Shift/Ctrl-click, or Adv/Dis after the roll).
+3. Keep from today's tracker: rule reminders from the ability text, d44/d66 table rolls, rows that open in place.
