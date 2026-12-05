@@ -175,7 +175,7 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   const heroes = heroTurns(book.get());
 
   return (
-    <li className={`row-item combatant ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
+    <li className={`row-item combatant ${c.kind} ${open ? "open" : ""} ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
       {/* One row open at a time (v0.8.11), so the list stays short. */}
       <details open={open}>
         <summary
@@ -277,11 +277,14 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                   placeholder="⏎"
                 />
               </label>
+            </div>
+            {/* Armor on its own line, so the HP and Damage line fits the popover without side scrolling. */}
+            <div className="row armor-row">
+              <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
               <label className="option compact" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
                 <input type="checkbox" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
                 <span>Ignore armor</span>
               </label>
-              <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
             </div>
             {typed !== "" && !hits && !heal && <p className="small">A number, or one per attack: 12+7 (18!+7: the 18 ignores armor).</p>}
             {hits && total >= 0 && (armor > 0 || hits.length > 1) && (
