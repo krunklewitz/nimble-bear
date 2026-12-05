@@ -118,7 +118,8 @@ describe.skipIf(files.length === 0)("monster dice buttons roll correctly", () =>
           }
         }
       }
-      expect(rolls).toBeGreaterThan(1000);
+      // A whole book rolls thousands of buttons; a hand-converted file (rotf) only a few.
+      expect(rolls).toBeGreaterThan(/^(gmg|mm)\./.test(f) ? 1000 : 0);
       expect([...new Set(problems)].slice(0, 40)).toEqual([]);
     });
   }
