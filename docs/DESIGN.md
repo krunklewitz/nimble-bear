@@ -351,6 +351,10 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - ⋯ menu: Find on map, Token shows HP bar / conditions, Move up / down, Defeated, Remove.
 - Hero: HP from the shared sheet, conditions, Open sheet.
 
+**Rolling a monster's action**
+- Today a 🎲 button opens a settings dialog first, then Roll. In v2 one tap rolls at once, using the screen's Dis / Normal / Adv switch and the "who sees it" choice (GM only / Everyone / Only me, remembered) next to it.
+- The result slides up from the bottom over the monster screen: the total, Crit! or Miss, each die (the dropped advantage die struck through, the primary die outlined, exploding dice marked !), why it rolled that way (attack, area, minion), and Roll again / Done. ▾ Options opens what the dialog has today: Times (or minions attacking this target), Attack roll, Can't miss, Can't crit, 3D dice. Same roller and roll list as now.
+
 **Damage box**
 - Takes one number per attack: `12+7` is two attacks, and armor comes off each one (Medium −10, Heavy −20 "from incoming attacks", crits ignore it; Core 3.2 PDF 8, printed 15). It shows the result before you apply it: "18→8, 7→0 (medium armor −10 each): 8 damage → HP 62/90". Crit ticks off armor for all of them.
 
@@ -358,4 +362,5 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 1. `+` as separate attacks (above), or as one total?
 2. Five tabs → icons and a menu: OK, or keep the tabs?
 3. Reordering: Move up/down in the ⋯ menu, or drag handles on the list?
-4. Anything from the current tracker you'd miss (e.g. Rolls list placement, "Add someone" form)?
+4. One-tap rolling with options behind ▾ Options, or keep the settings dialog before each roll?
+5. Anything from the current tracker you'd miss (e.g. Rolls list placement, "Add someone" form)?
