@@ -132,6 +132,7 @@
   .result { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 2px; }
   .result .big { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
   .result .tag { font-weight: 800; letter-spacing: .05em; text-transform: uppercase; font-size: 13px; padding: 2px 8px; border-radius: 6px; }
+  .armor-edit input { width: 3.2em; padding: 0 2px; font: inherit; background: transparent; color: inherit; border: 1px solid var(--line, #555); border-radius: 4px; }
   .tag.crit { background: var(--pass); color: #08130d; }
   .tag.miss { background: var(--fail); color: #fff; }
   .diceline { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 6px 0; font-variant-numeric: tabular-nums; }
@@ -163,7 +164,7 @@
     <li><b>List:</b> one line per combatant. Tap a row to open it; tap <b>±</b> for a quick damage pad without leaving the list.</li>
     <li><b>Circle on the left</b> = acted this round (Nimble: heroes first, any order, then monsters; Core p.13).</li>
     <li><b>Legendary banner</b>: tap it after each hero's turn.</li>
-    <li><b>Damage box takes one number per attack</b> (try <code>18+7</code> on the Rime Tyrant): armor comes off each attack (Core p.15). Put <b>!</b> after one that crit (<code>18!+7</code>): only that one ignores armor. The result shows before you apply it.</li>
+    <li><b>Damage box takes one number per attack</b> (try <code>18+7</code> on the Rime Tyrant): armor comes off each attack (Core p.15). Armor is a number: it starts from the encounter builder (which starts from the manual: Medium 10, Heavy 20) and you can change it on the monster screen. <b>Ignore armor</b> for a crit or an ability that says "ignoring armor"; or put <b>!</b> after one attack (<code>18!+7</code>) so only it ignores armor. The result shows before you apply it.</li>
     <li><b>Monster screen</b>: one advantage control for every dice button that stacks (− Dis 2 … Normal … Adv 2 +); use dots; ⋯ menu holds token, Start/End Last Stand, reorder, Defeated / Bring back and Remove.</li>
     <li><b>Rolling:</b> open a monster and tap a 🎲 button: it rolls at once with the advantage control and the "who sees it" setting beside it, and the result slides up from the bottom. ▾ Options holds Times, attack roll, can't miss, can't crit, Vicious, Bloodied or printed dice, and 3D dice. (Mockup dice; the app keeps its tested roller.)</li>
     <li><b>Out</b> monsters fold to the bottom; open one to <b>Bring back</b>.</li>
@@ -180,16 +181,16 @@ const START = () => ({
     { id: "h1", kind: "hero", name: "Ari", init: "A", hp: 18, max: 24, acted: true, cond: [] },
     { id: "h2", kind: "hero", name: "Bram", init: "B", hp: 9, max: 30, acted: false, cond: ["Dazed"] },
     { id: "h3", kind: "hero", name: "Cyra", init: "C", hp: null, max: null, acted: false, cond: [] },
-    { id: "m1", kind: "monster", name: "Rime Tyrant", init: "R", level: 6, armor: "medium", hp: 70, max: 90, legendary: true, turns: 1, acted: false, cond: [], lastStand: 30, abilities: [
+    { id: "m1", kind: "monster", name: "Rime Tyrant", init: "R", level: 6, armor: 10, bookArmor: 10, hp: 70, max: 90, legendary: true, turns: 1, acted: false, cond: [], lastStand: 30, abilities: [
       { name: "Frost Grip", text: "(Reach 2) then Grappled.", dice: "2d8+4" },
       { name: "Hail Burst", text: "(Range 8, 2×2 AoE) area: can't miss or crit.", dice: "3d6" },
       { name: "Glacial Shell", text: "(Reaction) Takes half damage from one attack.", uses: 2, spent: 1 },
       { name: "BLOODIED", text: "Its damage increases to d10s." },
       { name: "LAST STAND", text: "Regains 10 HP per hero." } ], saves: ["STR+", "WIL+"] },
-    { id: "m2", kind: "monster", name: "Frost Ghoul 1", init: "F", level: 2, armor: "none", hp: 9, max: 22, acted: true, cond: ["Slowed"], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
-    { id: "m3", kind: "monster", name: "Frost Ghoul 2", init: "F", level: 2, armor: "none", hp: 22, max: 22, acted: false, cond: [], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
-    { id: "m4", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
-    { id: "m5", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, out: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
+    { id: "m2", kind: "monster", name: "Frost Ghoul 1", init: "F", level: 2, armor: 0, bookArmor: 0, hp: 9, max: 22, acted: true, cond: ["Slowed"], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
+    { id: "m3", kind: "monster", name: "Frost Ghoul 2", init: "F", level: 2, armor: 0, bookArmor: 0, hp: 22, max: 22, acted: false, cond: [], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
+    { id: "m4", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: 0, bookArmor: 0, minion: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
+    { id: "m5", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: 0, bookArmor: 0, minion: true, out: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
   ],
 });
 const FRESH_VIEW = () => ({ screen: "list", id: null, pad: null, menu: false, adv: 0, toast: "", showOut: false, roll: null, privacy: "GM only", opts: false });
@@ -198,7 +199,10 @@ let view = FRESH_VIEW();
 const app = document.getElementById("app");
 const heroes = () => s.people.filter((p) => p.kind === "hero");
 const byId = (id) => s.people.find((p) => p.id === id);
-const armorCut = { none: 0, medium: 10, heavy: 20 }; // as the app: src/rules/tracker.ts ARMOR_REDUCTION, crits ignore it
+// Monster entries keep the manual's armor (Medium, Heavy). The fight uses a number (damage taken off each incoming attack): it
+// starts from the encounter builder, which starts from the manual (Medium 10, Heavy 20; Core 3.2 PDF 8, printed 15), and can be
+// changed in the fight.
+const manualArmor = (n) => (n === 20 ? "Heavy" : n === 10 ? "Medium" : "No armor"); // Crits, and abilities whose text says "ignoring armor", skip it.
 
 /* ---- Override 1: Undo. Every change keeps a copy first; the header's ↶ puts it back. ---- */
 let undo = [];
@@ -209,12 +213,12 @@ function undoBtn() {
 }
 
 /* ---- Damage box. "12+7" = two attacks, armor off each (Core 3.2 PDF 8, printed 15: "-10 damage from incoming attacks").
-   Override 6: "12!+7" marks the first attack as a crit, so only that one ignores armor. ---- */
+   Override 6: "12!+7" marks the first attack as ignoring armor (a crit, or its text says so). ---- */
 function hits(expr) {
   if (!/^\s*\d+!?(\s*\+\s*\d+!?)*\s*$/.test(expr || "")) return null;
   return expr.split("+").map((x) => ({ n: Number(x.replace("!", "").trim()), crit: x.includes("!") }));
 }
-function afterArmor(list, p, critAll) { return list.map((h) => Math.max(0, h.n - (critAll || h.crit ? 0 : armorCut[p.armor]))); }
+function afterArmor(list, p, ignoreAll) { return list.map((h) => Math.max(0, h.n - (ignoreAll || h.crit ? 0 : p.armor))); }
 const sum = (list) => list.reduce((t, n) => t + n, 0);
 
 function state(p) {
@@ -233,8 +237,7 @@ function badges(p) {
   const b = [];
   if (p.legendary) b.push(`<span class="badge">Legendary</span>`);
   if (p.minion) b.push(`<span class="badge">Minion</span>`);
-  if (p.armor === "medium") b.push(`<span class="badge" title="Medium Armor">M</span>`);
-  if (p.armor === "heavy") b.push(`<span class="badge" title="Heavy Armor">H</span>`);
+  if (p.armor) b.push(`<span class="badge" title="Armor: ${p.armor} off each incoming attack">Armor ${p.armor}</span>`);
   if (state(p) === "bloodied") b.push(`<span class="badge bloodied">Bloodied</span>`);
   if (state(p) === "stand") b.push(`<span class="badge stand">Last Stand</span>`);
   if (p.out) b.push(`<span class="badge">Out</span>`);
@@ -249,7 +252,7 @@ function row(p) {
   return html;
 }
 function padHtml(p, where) {
-  return `<div class="${where === "quick" ? "pad" : "padrow"}"><input type="text" id="dmg" placeholder="12+7" autocomplete="off" title="One number per attack. Add ! after one that crit: 12!+7"><label class="note"><input type="checkbox" id="crit"> All crit</label><button class="primary" data-dmg="${p.id}">Damage</button><button data-heal="${p.id}">Heal</button><div class="preview" id="preview">${p.minion ? "Any damage defeats a minion." : p.armor === "none" ? "No armor." : `${p.armor} armor −${armorCut[p.armor]} per attack. A crit ignores it: mark one with ! (12!+7).`}</div></div>`;
+  return `<div class="${where === "quick" ? "pad" : "padrow"}"><input type="text" id="dmg" placeholder="12+7" autocomplete="off" title="One number per attack. Add ! after one that ignores armor (a crit, or its text says so): 12!+7"><label class="note" title="Crits ignore armor, and so do abilities whose text says ignoring armor"><input type="checkbox" id="crit"> Ignore armor</label><button class="primary" data-dmg="${p.id}">Damage</button><button data-heal="${p.id}">Heal</button><div class="preview" id="preview">${p.minion ? "Any damage defeats a minion." : !p.armor ? "No armor." : `Armor ${p.armor}: −${p.armor} per attack. Tick Ignore armor for a crit or an ability that says so, or mark one attack with ! (12!+7).`}</div></div>`;
 }
 function list() {
   const legend = s.people.find((p) => p.legendary && !p.out);
@@ -282,7 +285,7 @@ function detail() {
   const order = s.people.filter((x) => !x.out), i = order.indexOf(p);
   const prev = i >= 0 ? order[i - 1] : undefined, next = i >= 0 ? order[i + 1] : undefined;
   const st = state(p);
-  const lvl = p.kind === "monster" ? `<span class="badge">Level ${p.level}</span><span class="badge">${p.armor === "none" ? "No armor" : p.armor + " armor"}</span>${st === "stand" ? `<span class="badge stand">Last Stand</span>` : ""}${p.out ? `<span class="badge">Out</span>` : ""}` : `<span class="badge">Hero</span>`;
+  const lvl = p.kind === "monster" ? `<span class="badge">Level ${p.level}</span><label class="badge armor-edit" title="Damage taken off each incoming attack. Change it for this fight. Manual: ${manualArmor(p.bookArmor)}.">Armor <input type="number" min="0" max="99" data-armor="${p.id}" value="${p.armor}" aria-label="${p.name} armor"></label>${p.armor !== p.bookArmor ? `<span class="badge" style="color:var(--pending)">changed (manual: ${manualArmor(p.bookArmor)})</span>` : ""}${st === "stand" ? `<span class="badge stand">Last Stand</span>` : ""}${p.out ? `<span class="badge">Out</span>` : ""}` : `<span class="badge">Hero</span>`;
   let body = "";
   if (p.kind === "hero") {
     body = `<div class="block"><div class="hpbig">${p.hp == null ? `<span class="note">This player hasn't shared their sheet. Heroes track their own HP.</span>` : `<span class="num">${p.hp}</span><span class="max">/ ${p.max} HP</span>`}</div>${p.hp == null ? "" : bar(p)}</div>
@@ -385,10 +388,10 @@ function wirePreview() {
   const show = () => {
     const h = hits(box.value), critAll = document.getElementById("crit").checked, prev = document.getElementById("preview");
     if (!box.value) return;
-    if (h == null) { prev.textContent = "A number, or one per attack: 12+7 (add ! after a crit: 12!+7)"; return; }
+    if (h == null) { prev.textContent = "A number, or one per attack: 12+7 (add ! after one that ignores armor: 12!+7)"; return; }
     if (p.minion) { prev.textContent = "Defeats it"; return; }
-    const a = afterArmor(h, p, critAll), cut = armorCut[p.armor];
-    const parts = cut ? `${h.map((x, k) => `${x.n}${x.crit || critAll ? " crit" : ""}→${a[k]}`).join(", ")} (${p.armor} armor −${cut} each, not on crits): ` : h.length > 1 ? `${h.map((x) => x.n).join(" + ")} = ` : "";
+    const a = afterArmor(h, p, critAll), cut = p.armor;
+    const parts = cut ? `${h.map((x, k) => `${x.n}${x.crit || critAll ? " (ignores armor)" : ""}→${a[k]}`).join(", ")} (armor −${cut} each): ` : h.length > 1 ? `${h.map((x) => x.n).join(" + ")} = ` : "";
     prev.textContent = `${parts}${sum(a)} damage → HP ${Math.max(0, p.hp - sum(a))}/${p.max}`;
   };
   box.addEventListener("input", show); document.getElementById("crit").addEventListener("change", show);
@@ -446,6 +449,7 @@ app.addEventListener("click", (e) => {
 app.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset.privacy) { view.privacy = t.value; return render(); }
+  if (t.dataset.armor) { const p = byId(t.dataset.armor), v = Math.max(0, Math.min(99, Math.round(Number(t.value) || 0))); if (v !== p.armor) { save(`Armor ${p.armor}→${v} on ${p.name}`); p.armor = v; } return render(); }
   if (t.dataset.opt && view.roll) {
     const o = view.roll.o, k = t.dataset.opt;
     if (k === "times") o.times = Math.max(1, Math.min(10, Number(t.value) || 1));
