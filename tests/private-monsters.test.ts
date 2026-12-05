@@ -17,8 +17,10 @@ describe.skipIf(files.length === 0)("private monster files", () => {
       expect(parsed.ok).toBe(true);
       if (!parsed.ok || parsed.kind !== "monsters") return;
       expect(parsed.skipped).toEqual([]);
-      // The GMG file holds only the GMG's own monsters (31); the rest come from Monsters & More.
-      expect(parsed.monsters.length).toBeGreaterThan(f.startsWith("gmg.") ? 25 : 50);
+      // The extracted books: the GMG file holds only the GMG's own monsters (31), the rest come from
+      // Monsters & More. Hand-converted files (rotf: 5e monsters) can hold just a few.
+      const least = f.startsWith("gmg.") ? 26 : f.startsWith("mm.") ? 51 : 1;
+      expect(parsed.monsters.length).toBeGreaterThanOrEqual(least);
       expect(new Set(parsed.monsters.map((m) => m.id)).size).toBe(parsed.monsters.length);
     });
   }
