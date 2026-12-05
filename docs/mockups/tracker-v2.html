@@ -146,6 +146,11 @@
   .sheet .btns { display: flex; gap: 6px; margin-top: 10px; }
   .sheet .btns .grow { flex: 1; }
   .privacy { font-size: 12px; padding: 2px 4px; }
+  .undo { font-size: 12px; padding: 2px 8px; flex: none; }
+  .undo:disabled { opacity: .4; cursor: default; }
+  .seg.adv { align-items: center; }
+  .seg.adv b { min-width: 58px; text-align: center; font-size: 13px; padding: 0 4px; }
+  .seg.adv b.on { color: var(--primary); }
 </style>
 </head>
 <body>
@@ -157,10 +162,11 @@
     <li><b>List:</b> one line per combatant. Tap a row to open it; tap <b>±</b> for a quick damage pad without leaving the list.</li>
     <li><b>Circle on the left</b> = acted this round (Nimble: heroes first, any order, then monsters; Core p.13).</li>
     <li><b>Legendary banner</b>: tap it after each hero's turn.</li>
-    <li><b>Damage box takes one number per attack</b> (try <code>12+7</code> on the Rime Tyrant): armor comes off each attack (Core p.15), and it shows the result before you apply it.</li>
-    <li><b>Monster screen</b>: one Dis/Normal/Adv switch for every dice button; use dots; ⋯ menu holds token, reorder, defeated and remove.</li>
-    <li><b>Rolling:</b> open a monster and tap a 🎲 button: it rolls at once with the Dis/Normal/Adv switch and the "who sees it" setting beside it, and the result slides up from the bottom. ▾ Options holds Times, attack roll, can't miss/crit and 3D dice. (Mockup dice; the app keeps its tested roller.)</li>
-    <li><b>Out</b> monsters fold to the bottom.</li>
+    <li><b>Damage box takes one number per attack</b> (try <code>18+7</code> on the Rime Tyrant): armor comes off each attack (Core p.15). Put <b>!</b> after one that crit (<code>18!+7</code>): only that one ignores armor. The result shows before you apply it.</li>
+    <li><b>Monster screen</b>: one advantage control for every dice button that stacks (− Dis 2 … Normal … Adv 2 +); use dots; ⋯ menu holds token, Start/End Last Stand, reorder, Defeated / Bring back and Remove.</li>
+    <li><b>Rolling:</b> open a monster and tap a 🎲 button: it rolls at once with the advantage control and the "who sees it" setting beside it, and the result slides up from the bottom. ▾ Options holds Times, attack roll, can't miss, can't crit, Vicious, Bloodied or printed dice, and 3D dice. (Mockup dice; the app keeps its tested roller.)</li>
+    <li><b>Out</b> monsters fold to the bottom; open one to <b>Bring back</b>.</li>
+    <li><b>Overrides:</b> everything automatic can be changed back: <b>↶ Undo</b> in the header undoes the last change (try defeating someone, then Undo).</li>
     <li><b>Next round</b> and <b>End</b> stay pinned at the bottom.</li>
   </ul>
   <button id="theme">Light / dark</button>
@@ -182,27 +188,37 @@ const START = () => ({
     { id: "m2", kind: "monster", name: "Frost Ghoul 1", init: "F", level: 2, armor: "none", hp: 9, max: 22, acted: true, cond: ["Slowed"], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
     { id: "m3", kind: "monster", name: "Frost Ghoul 2", init: "F", level: 2, armor: "none", hp: 22, max: 22, acted: false, cond: [], abilities: [{ name: "Chill Claw", text: "On damage, Slowed.", dice: "1d8+3" }] },
     { id: "m4", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
-    { id: "m5", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, out: true, acted: false, cond: [], abilities: [] },
+    { id: "m5", kind: "monster", name: "Snow Imp", init: "S", level: "1/2", armor: "none", minion: true, out: true, acted: false, cond: [], abilities: [{ name: "Icicle", text: "(Range 6) Minion: misses on a 1, can't crit.", dice: "1d6" }] },
   ],
 });
+const FRESH_VIEW = () => ({ screen: "list", id: null, pad: null, menu: false, adv: 0, toast: "", showOut: false, roll: null, privacy: "GM only", opts: false });
 let s = START();
-let view = { screen: "list", id: null, pad: null, menu: false, mode: "Normal", toast: "", showOut: false, roll: null, privacy: "GM only", opts: false };
+let view = FRESH_VIEW();
 const app = document.getElementById("app");
 const heroes = () => s.people.filter((p) => p.kind === "hero");
 const byId = (id) => s.people.find((p) => p.id === id);
 const armorCut = { none: 0, medium: 10, heavy: 20 }; // as the app: src/rules/tracker.ts ARMOR_REDUCTION, crits ignore it
-/** "12+7" = two attacks: armor comes off each one ("-10 damage from incoming attacks", Core 3.2 PDF 8, printed 15). */
+
+/* ---- Override 1: Undo. Every change keeps a copy first; the header's ↶ puts it back. ---- */
+let undo = [];
+function save(label) { undo.push({ label, snap: JSON.stringify(s) }); if (undo.length > 30) undo.shift(); }
+function undoBtn() {
+  const last = undo[undo.length - 1];
+  return `<button class="undo" data-undo="1" ${last ? "" : "disabled"} title="${last ? `Undo: ${last.label}` : "Nothing to undo"}">↶ Undo</button>`;
+}
+
+/* ---- Damage box. "12+7" = two attacks, armor off each (Core 3.2 PDF 8, printed 15: "-10 damage from incoming attacks").
+   Override 6: "12!+7" marks the first attack as a crit, so only that one ignores armor. ---- */
 function hits(expr) {
-  if (!/^\s*\d+(\s*\+\s*\d+)*\s*$/.test(expr || "")) return null;
-  return expr.split("+").map((n) => Number(n.trim()));
+  if (!/^\s*\d+!?(\s*\+\s*\d+!?)*\s*$/.test(expr || "")) return null;
+  return expr.split("+").map((x) => ({ n: Number(x.replace("!", "").trim()), crit: x.includes("!") }));
 }
-function afterArmor(list, p, crit) {
-  const cut = crit ? 0 : armorCut[p.armor];
-  return list.map((n) => Math.max(0, n - cut));
-}
+function afterArmor(list, p, critAll) { return list.map((h) => Math.max(0, h.n - (critAll || h.crit ? 0 : armorCut[p.armor]))); }
 const sum = (list) => list.reduce((t, n) => t + n, 0);
+
 function state(p) {
   if (p.out) return "out";
+  if (p.inStand) return "stand";
   if (p.kind === "monster" && !p.minion && p.hp <= p.max / 2) return "bloodied";
   return "";
 }
@@ -219,6 +235,7 @@ function badges(p) {
   if (p.armor === "medium") b.push(`<span class="badge" title="Medium Armor">M</span>`);
   if (p.armor === "heavy") b.push(`<span class="badge" title="Heavy Armor">H</span>`);
   if (state(p) === "bloodied") b.push(`<span class="badge bloodied">Bloodied</span>`);
+  if (state(p) === "stand") b.push(`<span class="badge stand">Last Stand</span>`);
   if (p.out) b.push(`<span class="badge">Out</span>`);
   return b.join("");
 }
@@ -231,7 +248,7 @@ function row(p) {
   return html;
 }
 function padHtml(p, where) {
-  return `<div class="${where === "quick" ? "pad" : "padrow"}"><input type="text" id="dmg" placeholder="12+7" autocomplete="off"><label class="note"><input type="checkbox" id="crit"> Crit</label><button class="primary" data-dmg="${p.id}">Damage</button><button data-heal="${p.id}">Heal</button><div class="preview" id="preview">${p.minion ? "Any damage defeats a minion." : `Armor: ${p.armor === "none" ? "none" : p.armor + " (a crit ignores it)"}`}</div></div>`;
+  return `<div class="${where === "quick" ? "pad" : "padrow"}"><input type="text" id="dmg" placeholder="12+7" autocomplete="off" title="One number per attack. Add ! after one that crit: 12!+7"><label class="note"><input type="checkbox" id="crit"> All crit</label><button class="primary" data-dmg="${p.id}">Damage</button><button data-heal="${p.id}">Heal</button><div class="preview" id="preview">${p.minion ? "Any damage defeats a minion." : p.armor === "none" ? "No armor." : `${p.armor} armor −${armorCut[p.armor]} per attack. A crit ignores it: mark one with ! (12!+7).`}</div></div>`;
 }
 function list() {
   const legend = s.people.find((p) => p.legendary && !p.out);
@@ -240,89 +257,112 @@ function list() {
   const hs = heroes(), ms = s.people.filter((p) => p.kind === "monster" && !p.out), outs = s.people.filter((p) => p.out);
   const toAct = s.people.filter((p) => !p.out && !p.acted).length;
   app.innerHTML = `
-    <div class="top"><div class="title"><b>Ice Cave Ambush</b><span>Round ${s.round} · heroes first, then monsters</span></div>
-      <button class="icon" title="Monsters (book)">📖</button><button class="icon" title="Add someone to the fight">＋</button><button class="icon" title="Rolls">🎲</button><button class="icon" title="Party, encounters, campaign, settings">☰</button></div>
+    <div class="top"><div class="title"><b>Ice Cave Ambush</b><span>Round ${s.round} · heroes, then monsters</span></div>
+      ${undoBtn()}<button class="icon" title="Monsters (book)">📖</button><button class="icon" title="Add someone to the fight">＋</button><button class="icon" title="Rolls">🎲</button><button class="icon" title="Party, encounters, campaign, settings">☰</button></div>
     <div class="scroll">${banner}
       <div class="section"><span>Heroes ${hs.length}</span></div>${hs.map(row).join("")}
       <div class="section"><span>Monsters ${ms.length}</span><span class="diff" title="Encounter budget (GMG p.22)"><b>Hard</b> · 13 of 13 levels</span></div>${ms.map(row).join("")}
-      ${outs.length ? `<div class="fold" data-fold="1">${view.showOut ? "▾" : "▸"} Out (${outs.length})</div>${view.showOut ? outs.map(row).join("") : ""}` : ""}
+      ${outs.length ? `<div class="fold" data-fold="1">${view.showOut ? "▾" : "▸"} Out (${outs.length}) · open one to bring it back</div>${view.showOut ? outs.map(row).join("") : ""}` : ""}
     </div>
     ${foot(toAct)}${view.toast ? `<div class="toast">${view.toast}</div>` : ""}`;
 }
 function foot(toAct) {
   return `<div class="foot"><div class="round"><b>ROUND ${s.round}</b><span>${toAct ? `${toAct} still to act` : "Everyone has acted"}</span></div><button class="link" data-end="1">End</button><button class="primary" data-next="1">Next round ▸</button></div>`;
 }
+
+/* ---- Override 4: stacked advantage (Core p.13: rushed attacks get cumulative disadvantage). ---- */
+const advLabel = (n) => (n === 0 ? "Normal" : n > 0 ? `Adv${n > 1 ? " " + n : ""}` : `Dis${n < -1 ? " " + -n : ""}`);
+
+/* ---- Override 7: a Bloodied monster's buttons roll its new dice; Options can roll the printed ones. ---- */
+function diceFor(p, a, printed) { return !printed && a.dice && state(p) === "bloodied" && p.legendary ? a.dice.replace(/d\d+/, "d10") : a.dice; }
+
 function detail() {
   const p = byId(view.id);
   const order = s.people.filter((x) => !x.out), i = order.indexOf(p);
-  const prev = order[i - 1], next = order[i + 1];
+  const prev = i >= 0 ? order[i - 1] : undefined, next = i >= 0 ? order[i + 1] : undefined;
   const st = state(p);
-  const lvl = p.kind === "monster" ? `<span class="badge">Level ${p.level}</span><span class="badge">${p.armor === "none" ? "No armor" : p.armor + " armor"}</span>` : `<span class="badge">Hero</span>`;
+  const lvl = p.kind === "monster" ? `<span class="badge">Level ${p.level}</span><span class="badge">${p.armor === "none" ? "No armor" : p.armor + " armor"}</span>${st === "stand" ? `<span class="badge stand">Last Stand</span>` : ""}${p.out ? `<span class="badge">Out</span>` : ""}` : `<span class="badge">Hero</span>`;
   let body = "";
   if (p.kind === "hero") {
     body = `<div class="block"><div class="hpbig">${p.hp == null ? `<span class="note">This player hasn't shared their sheet. Heroes track their own HP.</span>` : `<span class="num">${p.hp}</span><span class="max">/ ${p.max} HP</span>`}</div>${p.hp == null ? "" : bar(p)}</div>
       ${condBlock(p)}<div class="block"><button>Open ${p.name}'s sheet</button></div>`;
   } else {
     const abil = (p.abilities || []).map((a) => {
-      const uses = a.uses ? `<span class="uses" title="${a.uses - a.spent} of ${a.uses} left">${Array.from({ length: a.uses }, (_, k) => `<span class="use ${k < a.spent ? "spent" : ""}" data-use="${p.id}|${a.name}|${k}"></span>`).join("")}</span>` : "";
+      const uses = a.uses ? `<span class="uses" title="${a.uses - a.spent} of ${a.uses} left · tap a dot to change">${Array.from({ length: a.uses }, (_, k) => `<span class="use ${k < a.spent ? "spent" : ""}" data-use="${p.id}|${a.name}|${k}"></span>`).join("")}</span>` : "";
       const isBig = /BLOODIED|LAST STAND/.test(a.name);
-      const lit = (a.name === "BLOODIED" && st === "bloodied") ? ` style="color:var(--fail)"` : "";
-      const shownDice = a.dice && st === "bloodied" && p.legendary ? a.dice.replace(/d\d+/, "d10") : a.dice;
-      const dice = a.dice ? `<button class="dice" data-roll="${a.name}|${shownDice}" title="Roll ${shownDice} (${view.mode}, ${view.privacy})">🎲 ${shownDice}</button>` : "";
+      const lit = (a.name === "BLOODIED" && st === "bloodied") || (a.name === "LAST STAND" && st === "stand") ? ` style="color:var(--fail)"` : "";
+      const shown = diceFor(p, a, false), changed = shown !== a.dice;
+      const dice = a.dice ? `<button class="dice" data-roll="${a.name}" title="Roll ${shown}${changed ? ` (Bloodied; printed ${a.dice})` : ""} · ${advLabel(view.adv)} · ${view.privacy}">🎲 ${shown}${changed ? " ✦" : ""}</button>` : "";
       return `<div class="ability"><div class="ah"><b${lit}>${a.name}${isBig ? "" : "."}</b>${uses}${dice}</div><p>${a.text}</p></div>`;
     }).join("");
-    body = `<div class="block"><div class="hpbig">${p.minion ? `<span class="note">Minion: no HP; any damage defeats it.</span>` : `<span class="num">${p.hp}</span><span class="max">/ ${p.max} HP</span>`}<span class="grow"></span>${st === "bloodied" ? `<span class="badge bloodied">Bloodied</span>` : ""}${p.minion ? "" : `<button class="pm" data-hp="${p.id}|-1">−</button><button class="pm" data-hp="${p.id}|1">+</button>`}</div>${p.minion ? "" : bar(p)}${padHtml(p, "detail")}</div>
+    const outNote = p.out ? `<div class="block"><span class="note">${p.name} is out of the fight.</span> <button class="primary" data-revive="${p.id}">Bring back</button></div>` : "";
+    body = `${outNote}<div class="block"><div class="hpbig">${p.minion ? `<span class="note">Minion: no HP; any damage defeats it.</span>` : `<span class="num">${p.hp}</span><span class="max">/ ${p.max} HP</span>`}<span class="grow"></span>${st === "bloodied" ? `<span class="badge bloodied">Bloodied</span>` : ""}${p.minion ? "" : `<button class="pm" data-hp="${p.id}|-1">−</button><button class="pm" data-hp="${p.id}|1">+</button>`}</div>${p.minion ? "" : bar(p)}${p.out ? "" : padHtml(p, "detail")}</div>
       ${condBlock(p)}
-      <div class="block"><div class="label"><span>Actions</span><span style="display:flex;gap:4px;align-items:center"><select class="privacy" data-privacy="1" title="Who sees the rolls">${["GM only", "Everyone", "Only me"].map((x) => `<option ${view.privacy === x ? "selected" : ""}>${x}</option>`).join("")}</select><span class="seg">${["Dis", "Normal", "Adv"].map((m) => `<button class="${view.mode === m ? "on" : ""}" data-mode="${m}">${m}</button>`).join("")}</span></span></div>${abil}
+      <div class="block"><div class="label"><span>Actions</span><span style="display:flex;gap:4px;align-items:center"><select class="privacy" data-privacy="1" title="Who sees the rolls">${["GM only", "Everyone", "Only me"].map((x) => `<option ${view.privacy === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+        <span class="seg adv" title="Advantage for every roll on this screen; it stacks"><button data-adv="-1" title="Less advantage">−</button><b class="${view.adv ? "on" : ""}">${advLabel(view.adv)}</b><button data-adv="1" title="More advantage">+</button></span></span></div>${abil}
         ${p.saves ? `<div class="label" style="margin-top:6px"><span>Saves</span></div><div class="chips">${p.saves.map((x) => `<span class="chip">${x}</span>`).join("")}</div>` : ""}</div>
       <div class="block note">▸ Notes and tactics</div>`;
   }
+  const canStand = p.legendary && p.lastStand && !p.inStand && !p.out;
   app.innerHTML = `
     <div class="dhead"><button class="icon" data-back="1" title="Back to the list">←</button><div class="avatar ${p.kind}">${p.init}</div><div class="main"><b>${p.name}</b><div class="badges">${lvl}</div></div>
-      <button class="icon" ${prev ? `data-open="${prev.id}"` : "disabled"} title="Previous">‹</button><button class="icon" ${next ? `data-open="${next.id}"` : "disabled"} title="Next">›</button><button class="icon" data-menu="1" title="More">⋯</button></div>
-    ${view.menu ? `<div class="menu">${p.kind === "monster" ? `<button>Find on map</button><button>Token shows: HP bar ✓</button><button>Token shows: conditions ✓</button><hr>` : ""}<button>Move up</button><button>Move down</button><button data-defeat="${p.id}">${p.kind === "monster" ? "Defeated" : "Mark down"}</button><hr><button style="color:var(--fail)" data-remove="${p.id}">Remove from fight</button></div>` : ""}
+      ${undoBtn()}<button class="icon" ${prev ? `data-open="${prev.id}"` : "disabled"} title="Previous">‹</button><button class="icon" ${next ? `data-open="${next.id}"` : "disabled"} title="Next">›</button><button class="icon" data-menu="1" title="More">⋯</button></div>
+    ${view.menu ? `<div class="menu">${p.kind === "monster" ? `<button>Find on map</button><button>Token shows: HP bar ✓</button><button>Token shows: conditions ✓</button><hr>` : ""}
+      ${canStand ? `<button data-stand="${p.id}">Start Last Stand now</button>` : ""}${p.inStand ? `<button data-unstand="${p.id}">End Last Stand</button>` : ""}
+      <button>Move up</button><button>Move down</button>
+      ${p.out ? `<button data-revive="${p.id}">Bring back</button>` : `<button data-defeat="${p.id}">${p.kind === "monster" ? "Defeated" : "Mark down"}</button>`}
+      <hr><button style="color:var(--fail)" data-remove="${p.id}">Remove from fight</button></div>` : ""}
     <div class="scroll">${body}</div>${foot(s.people.filter((x) => !x.out && !x.acted).length)}${view.toast ? `<div class="toast">${view.toast}</div>` : ""}${sheet(p)}`;
 }
+
 /* ---- rolling (mockup dice; the app keeps its tested roller: src/rules/monsterRolls.ts) ---- */
 function parseDice(t) { const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(t); return m ? { n: Number(m[1] || 1), sides: Number(m[2]), flat: Number(m[3] || 0) } : null; }
-const d = (sides) => 1 + Math.floor(Math.random() * sides);
-function rollIt(p, ability, diceText, o) {
-  const a = p.abilities.find((x) => x.name === ability), spec = parseDice(diceText);
+const die = (sides) => 1 + Math.floor(Math.random() * sides);
+function rollIt(p, ability, o) {
+  const a = p.abilities.find((x) => x.name === ability);
+  const printedDice = a.dice, bloodiedDice = diceFor(p, a, false), diceText = o.printed ? printedDice : bloodiedDice, spec = parseDice(diceText);
   const area = /AoE|area/i.test(a.text);
   const attack = o.attack ?? !area;
+  const adv = attack && !p.minion ? view.adv : 0;
   const results = [];
   for (let t = 0; t < o.times; t++) {
-    if (p.minion) { const v = d(spec.sides); results.push({ dice: [{ v, cls: v === 1 ? "one" : "" }], total: v === 1 ? 0 : v + spec.flat, miss: v === 1, crit: false }); continue; }
-    const extra = attack && view.mode !== "Normal" ? 1 : 0;
-    const first = Array.from({ length: 1 + extra }, () => d(spec.sides));
-    const keepIdx = view.mode === "Adv" && extra ? first.indexOf(Math.max(...first)) : view.mode === "Dis" && extra ? first.indexOf(Math.min(...first)) : 0;
+    if (p.minion) { const v = die(spec.sides); results.push({ dice: [{ v, cls: v === 1 ? "one" : "" }], total: v === 1 ? 0 : v + spec.flat, miss: v === 1, crit: false }); continue; }
+    const first = Array.from({ length: 1 + Math.abs(adv) }, () => die(spec.sides));
+    const keepIdx = adv > 0 ? first.indexOf(Math.max(...first)) : adv < 0 ? first.indexOf(Math.min(...first)) : 0;
     const keep = first[keepIdx];
     const dice = first.map((v, k) => ({ v, cls: "primary", dropped: k !== keepIdx }));
     const miss = attack && o.canMiss && keep === 1;
     const crit = attack && o.canCrit && keep === spec.sides;
-    const kept = dice.find((x) => !x.dropped); if (miss) kept.cls += " one"; if (crit) kept.cls += " max";
-    let sumv = keep;
-    for (let k = 1; k < spec.n; k++) { const v = d(spec.sides); dice.push({ v, cls: "" }); sumv += v; }
-    if (crit) { let v; do { v = d(spec.sides); dice.push({ v, cls: v === spec.sides ? "max" : "", note: "!" }); sumv += v; } while (v === spec.sides && o.canCrit); }
-    results.push({ dice, total: miss ? 0 : sumv + spec.flat, miss, crit });
+    const kept = dice[keepIdx]; if (miss) kept.cls += " one"; if (crit) kept.cls += " max";
+    let total = keep;
+    for (let k = 1; k < spec.n; k++) { const v = die(spec.sides); dice.push({ v, cls: "" }); total += v; }
+    if (crit) {
+      let v; do { v = die(spec.sides); dice.push({ v, cls: v === spec.sides ? "max" : "", note: "!" }); total += v; } while (v === spec.sides);
+      if (o.vicious) { const vv = die(spec.sides); dice.push({ v: vv, cls: "", note: "v" }); total += vv; } // Override 5: Vicious, 1 extra die on a crit
+    }
+    results.push({ dice, total: miss ? 0 : total + spec.flat, miss, crit });
   }
-  return { who: p.name, ability, diceText, area, attack, minion: !!p.minion, mode: attack && !p.minion ? view.mode : "Normal", privacy: view.privacy, results, o };
+  return { who: p.name, ability, diceText, printedDice, bloodiedDice, area, attack, minion: !!p.minion, adv, privacy: view.privacy, results, o };
 }
 function sheet(p) {
   const r = view.roll; if (!r) return "";
   const total = r.results.reduce((t, x) => t + x.total, 0), one = r.results.length === 1 ? r.results[0] : null;
-  const why = r.minion ? "Minion: one die each, a 1 misses, can't crit (GMG p.6)" : r.area ? "Area: can't miss or crit (Core p.10)" : r.attack ? "Attack: the primary die misses on a 1, crits and explodes on its max (Core p.14)" : "Plain damage";
-  const lines = r.results.map((x, k) => `<div class="diceline">${r.results.length > 1 ? `<span class="note">#${k + 1}</span>` : ""}${x.dice.map((dd) => `<span class="die ${dd.cls} ${dd.dropped ? "dropped" : ""}">${dd.v}${dd.note || ""}</span>`).join("")}${parseDice(r.diceText).flat ? `<span class="note">+${parseDice(r.diceText).flat}</span>` : ""}<span class="note">= ${x.total}${x.miss ? " (miss)" : x.crit ? " (crit)" : ""}</span></div>`).join("");
-  const o = r.o;
+  const flat = parseDice(r.diceText).flat;
+  const why = r.minion ? "Minion: one die each, a 1 misses, can't crit (GMG p.6)" : r.area && !r.attack ? "Area: can't miss or crit (Core p.10)" : r.attack ? `Attack: the primary die misses on a 1, crits and explodes on its max (Core p.14)${r.o.vicious ? "; Vicious adds a die on a crit (v)" : ""}` : "Plain damage";
+  const lines = r.results.map((x, k) => `<div class="diceline">${r.results.length > 1 ? `<span class="note">#${k + 1}</span>` : ""}${x.dice.map((dd) => `<span class="die ${dd.cls} ${dd.dropped ? "dropped" : ""}">${dd.v}${dd.note || ""}</span>`).join("")}${flat ? `<span class="note">+${flat}</span>` : ""}<span class="note">= ${x.total}${x.miss ? " (miss)" : x.crit ? " (crit)" : ""}</span></div>`).join("");
+  const o = r.o, bloodiedChoice = r.printedDice !== r.bloodiedDice;
+  const changed = [o.attack !== undefined && "attack roll changed", !o.canMiss && "can't miss", !o.canCrit && !r.minion && "can't crit", o.vicious && "Vicious", o.printed && "printed dice"].filter(Boolean);
   return `<div class="shade" data-done="1"></div><div class="sheet" role="dialog" aria-label="Roll result"><div class="grab"></div>
-    <h3>${r.who} · ${r.ability}</h3><div class="sub">${r.diceText}${o.times > 1 ? ` ×${o.times}` : ""} · ${r.mode} · ${r.privacy} · in the roll list${r.privacy === "Everyone" ? " and for everyone" : ""}</div>
+    <h3>${r.who} · ${r.ability}</h3><div class="sub">${r.diceText}${o.times > 1 ? ` ×${o.times}` : ""}${bloodiedChoice && !o.printed ? " (Bloodied)" : ""} · ${advLabel(r.adv)} · ${r.privacy}${changed.length ? ` · <b style="color:var(--pending)">${changed.join(", ")}</b>` : ""}</div>
     <div class="result"><span class="big">${total}</span>${one?.crit ? `<span class="tag crit">Crit!</span>` : ""}${one?.miss ? `<span class="tag miss">Miss</span>` : ""}</div>
     ${lines}<div class="note">${why}.</div>
     ${view.opts ? `<div class="opts">
       <label>${r.minion ? "Minions attacking this target" : "Times"} <input type="number" min="1" max="10" value="${o.times}" data-opt="times"></label>
-      ${r.minion ? "" : `<label><input type="checkbox" data-opt="attack" ${r.attack ? "checked" : ""}> Attack roll (off for areas, saves and plain damage)</label>
+      ${bloodiedChoice ? `<label><input type="radio" name="dset" data-opt="bloodied" ${o.printed ? "" : "checked"}> Bloodied dice: ${r.bloodiedDice}</label><label><input type="radio" name="dset" data-opt="printed" ${o.printed ? "checked" : ""}> Printed dice: ${r.printedDice}</label>` : ""}
+      ${r.minion ? "" : `<label><input type="checkbox" data-opt="attack" ${(o.attack ?? !r.area) ? "checked" : ""}> Attack roll (off for areas, saves and plain damage)</label>
       <label><input type="checkbox" data-opt="canMiss" ${o.canMiss ? "" : "checked"}> Can't miss</label>
-      <label><input type="checkbox" data-opt="canCrit" ${o.canCrit ? "" : "checked"}> Can't crit</label>`}
+      <label><input type="checkbox" data-opt="canCrit" ${o.canCrit ? "" : "checked"}> Can't crit</label>
+      <label><input type="checkbox" data-opt="vicious" ${o.vicious ? "checked" : ""}> Vicious (1 extra die on a crit)</label>`}
       <label><input type="checkbox" checked> Roll 3D dice (Dice+)</label>
       <div class="note">Changes apply when you press Roll again.</div></div>` : ""}
     <div class="btns"><button data-opts="1">${view.opts ? "▴ Fewer options" : "▾ Options"}</button><span class="grow"></span><button data-reroll="1">Roll again</button><button class="primary" data-done="1">Done</button></div></div>`;
@@ -336,59 +376,79 @@ function wirePreview() {
   const box = document.getElementById("dmg"); if (!box) return;
   const p = byId(view.pad || view.id);
   const show = () => {
-    const h = hits(box.value), crit = document.getElementById("crit").checked, prev = document.getElementById("preview");
+    const h = hits(box.value), critAll = document.getElementById("crit").checked, prev = document.getElementById("preview");
     if (!box.value) return;
-    if (h == null) { prev.textContent = "A number, or one per attack: 12+7"; return; }
+    if (h == null) { prev.textContent = "A number, or one per attack: 12+7 (add ! after a crit: 12!+7)"; return; }
     if (p.minion) { prev.textContent = "Defeats it"; return; }
-    const a = afterArmor(h, p, crit), cut = crit ? 0 : armorCut[p.armor];
-    const parts = cut ? `${h.map((n, k) => `${n}→${a[k]}`).join(", ")} (${p.armor} armor −${cut} each): ` : h.length > 1 ? `${h.join(" + ")} = ` : "";
+    const a = afterArmor(h, p, critAll), cut = armorCut[p.armor];
+    const parts = cut ? `${h.map((x, k) => `${x.n}${x.crit || critAll ? " crit" : ""}→${a[k]}`).join(", ")} (${p.armor} armor −${cut} each, not on crits): ` : h.length > 1 ? `${h.map((x) => x.n).join(" + ")} = ` : "";
     prev.textContent = `${parts}${sum(a)} damage → HP ${Math.max(0, p.hp - sum(a))}/${p.max}`;
   };
   box.addEventListener("input", show); document.getElementById("crit").addEventListener("change", show);
-  box.focus();
+  if (!view.roll) box.focus();
 }
-function flash(t) { view.toast = t; render(); clearTimeout(flash.t); flash.t = setTimeout(() => { view.toast = ""; render(); }, 2200); }
+function flash(t) { view.toast = t; render(); clearTimeout(flash.t); flash.t = setTimeout(() => { view.toast = ""; render(); }, 2400); }
+function startStand(p) { p.inStand = true; p.hp = p.lastStand; p.max = p.lastStand; p.lastStand = 0; }
+
 app.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-act],[data-pad],[data-open],[data-turn],[data-next],[data-end],[data-back],[data-menu],[data-mode],[data-dmg],[data-heal],[data-hp],[data-use],[data-roll],[data-fold],[data-defeat],[data-remove],[data-uncond],[data-done],[data-reroll],[data-opts],.menu");
+  const t = e.target.closest("[data-act],[data-pad],[data-open],[data-turn],[data-next],[data-end],[data-back],[data-menu],[data-adv],[data-dmg],[data-heal],[data-hp],[data-use],[data-roll],[data-fold],[data-defeat],[data-revive],[data-stand],[data-unstand],[data-remove],[data-uncond],[data-done],[data-reroll],[data-opts],[data-undo],.menu");
   if (!t) { if (view.menu) { view.menu = false; render(); } return; }
   const d = t.dataset;
-  if (d.act) { const p = byId(d.act); p.acted = !p.acted; return render(); }
+  if (d.undo) { const last = undo.pop(); if (!last) return; s = JSON.parse(last.snap); if (view.id && !byId(view.id)) view = { ...view, screen: "list", id: null }; view.menu = false; view.pad = null; return flash(`Undone: ${last.label}`); }
+  if (d.act) { const p = byId(d.act); save(`${p.name} ${p.acted ? "not acted" : "acted"}`); p.acted = !p.acted; return render(); }
   if (d.pad) { view.pad = view.pad === d.pad ? null : d.pad; return render(); }
-  if (d.turn) { const p = byId(d.turn); p.turns = p.turns >= heroes().length ? 0 : p.turns + 1; if (p.turns >= heroes().length) p.acted = true; return render(); }
-  if (d.next) { s.round++; s.people.forEach((p) => { p.acted = false; if (p.legendary) p.turns = 0; }); view.screen = "list"; return flash(`Round ${s.round}. Everyone can act again.`); }
-  if (d.end) { if (confirm("End this fight? (mockup)")) { s = START(); view = { ...view, screen: "list", pad: null }; render(); } return; }
-  if (d.back) { view = { ...view, screen: "list", id: null, menu: false }; return render(); }
-  if (d.open && !e.target.closest("button.acted,button.pm")) { view = { ...view, screen: "detail", id: d.open, pad: null, menu: false }; return render(); }
+  if (d.turn) { const p = byId(d.turn); save(`${p.name}'s turn count`); p.turns = p.turns >= heroes().length ? 0 : p.turns + 1; if (p.turns >= heroes().length) p.acted = true; return render(); }
+  if (d.next) { save("Next round"); s.round++; s.people.forEach((p) => { p.acted = false; if (p.legendary) p.turns = 0; }); view.screen = "list"; return flash(`Round ${s.round}. Everyone can act again.`); }
+  if (d.end) { if (confirm("End this fight? (mockup)")) { save("End fight"); s = START(); view = { ...view, screen: "list", pad: null }; render(); } return; }
+  if (d.back) { view = { ...view, screen: "list", id: null, menu: false, roll: null }; return render(); }
+  if (d.open && !e.target.closest("button.acted,button.pm")) { view = { ...view, screen: "detail", id: d.open, pad: null, menu: false, roll: null }; return render(); }
   if (d.menu) { view.menu = !view.menu; return render(); }
-  if (d.mode) { view.mode = d.mode; return render(); }
-  if (d.hp) { const [id, n] = d.hp.split("|"); const p = byId(id); p.hp = Math.min(p.max, Math.max(0, p.hp + Number(n))); return render(); }
+  if (d.adv) { view.adv = Math.max(-4, Math.min(4, view.adv + Number(d.adv))); return render(); }
+  if (d.hp) { const [id, n] = d.hp.split("|"); const p = byId(id); save(`${p.name} ${Number(n) < 0 ? "−1" : "+1"} HP`); p.hp = Math.min(p.max, Math.max(0, p.hp + Number(n))); return render(); }
   if (d.dmg || d.heal) {
-    const p = byId(d.dmg || d.heal), h = hits(document.getElementById("dmg").value), crit = document.getElementById("crit").checked;
-    if (h == null) return flash("Type a number, or one per attack like 12+7.");
-    const v = sum(h);
-    if (p.minion && d.dmg) { p.out = true; view.pad = null; if (view.screen === "detail") view.screen = "list"; return flash(`${p.name} is defeated.`); }
-    if (d.dmg) { const after = sum(afterArmor(h, p, crit)); p.hp = Math.max(0, p.hp - after); if (p.hp === 0) { if (p.legendary && p.lastStand) { p.hp = p.lastStand; p.max = p.lastStand; p.lastStand = 0; view.pad = null; return flash(`${p.name} starts its LAST STAND.`); } p.out = true; } view.pad = null; return flash(`${p.name} takes ${after}${after !== v ? ` (${v} − armor)` : ""}.`); }
-    p.hp = Math.min(p.max, p.hp + v); view.pad = null; return flash(`${p.name} heals ${v}.`);
+    const p = byId(d.dmg || d.heal), h = hits(document.getElementById("dmg").value), critAll = document.getElementById("crit").checked;
+    if (h == null) return flash("Type a number, or one per attack like 12+7 (12!+7 for a crit).");
+    const v = sum(h.map((x) => x.n));
+    if (p.minion && d.dmg) { save(`Defeat ${p.name}`); p.out = true; view.pad = null; if (view.screen === "detail") view.screen = "list"; return flash(`${p.name} is defeated. ↶ Undo, or open it under Out to bring it back.`); }
+    if (d.dmg) {
+      save(`Damage ${p.name}`);
+      const after = sum(afterArmor(h, p, critAll)); p.hp = Math.max(0, p.hp - after); view.pad = null;
+      if (p.hp === 0) { if (p.legendary && p.lastStand) { startStand(p); return flash(`${p.name} starts its LAST STAND. (⋯ → End Last Stand to change it.)`); } p.out = true; return flash(`${p.name} is out. ↶ Undo, or Bring back from its screen.`); }
+      return flash(`${p.name} takes ${after}${after !== v ? ` (${v} before armor)` : ""}.`);
+    }
+    save(`Heal ${p.name}`); p.hp = Math.min(p.max, p.hp + v); view.pad = null; return flash(`${p.name} heals ${v}.`);
   }
-  if (d.use) { const [id, name, k] = d.use.split("|"); const a = byId(id).abilities.find((x) => x.name === name); a.spent = Number(k) < a.spent ? Number(k) : Number(k) + 1; return render(); }
-  if (d.roll) { const [name, dice] = d.roll.split("|"); const p = byId(view.id); view.opts = false; view.roll = rollIt(p, name, dice, { times: 1, canMiss: true, canCrit: !p.minion }); return render(); }
-  if (d.reroll) { const r = view.roll; view.roll = rollIt(byId(view.id), r.ability, r.diceText, r.o); return render(); }
+  if (d.use) { const [id, name, k] = d.use.split("|"); const a = byId(id).abilities.find((x) => x.name === name); save(`${name} uses`); a.spent = Number(k) < a.spent ? Number(k) : Number(k) + 1; return render(); }
+  if (d.roll) { const p = byId(view.id); view.opts = false; view.roll = rollIt(p, d.roll, { times: 1, canMiss: true, canCrit: !p.minion, vicious: false, printed: false }); return render(); }
+  if (d.reroll) { const r = view.roll; view.roll = rollIt(byId(view.id), r.ability, r.o); return render(); }
   if (d.opts) { view.opts = !view.opts; return render(); }
   if (d.done) { view.roll = null; view.opts = false; return render(); }
   if (d.fold) { view.showOut = !view.showOut; return render(); }
-  if (d.defeat) { byId(d.defeat).out = true; view = { ...view, screen: "list", menu: false }; return render(); }
-  if (d.remove) { s.people = s.people.filter((p) => p.id !== d.remove); view = { ...view, screen: "list", menu: false }; return render(); }
-  if (d.uncond) { e.preventDefault(); const [id, c] = d.uncond.split("|"); const p = byId(id); p.cond = p.cond.filter((x) => x !== c); return render(); }
+  if (d.defeat) { const p = byId(d.defeat); save(`Defeat ${p.name}`); p.out = true; view = { ...view, screen: "list", menu: false }; return render(); }
+  if (d.revive) { const p = byId(d.revive); save(`Bring back ${p.name}`); p.out = false; if (!p.minion && p.hp <= 0) p.hp = 1; view.menu = false; return flash(`${p.name} is back in the fight${p.minion ? "" : ` at ${p.hp} HP (use + to change it)`}.`); }
+  if (d.stand) { const p = byId(d.stand); save(`Start ${p.name}'s Last Stand`); startStand(p); view.menu = false; return flash(`${p.name} starts its Last Stand by hand.`); }
+  if (d.unstand) { const p = byId(d.unstand); save(`End ${p.name}'s Last Stand`); p.inStand = false; view.menu = false; return flash(`${p.name}'s Last Stand ended (↶ Undo restores it).`); }
+  if (d.remove) { const p = byId(d.remove); save(`Remove ${p.name}`); s.people = s.people.filter((x) => x.id !== d.remove); view = { ...view, screen: "list", menu: false }; return flash(`${p.name} removed. ↶ Undo brings it back.`); }
+  if (d.uncond) { e.preventDefault(); const [id, c] = d.uncond.split("|"); const p = byId(id); save(`Remove ${c} from ${p.name}`); p.cond = p.cond.filter((x) => x !== c); return render(); }
 });
 app.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset.privacy) { view.privacy = t.value; return render(); }
-  if (t.dataset.opt && view.roll) { const o = view.roll.o, k = t.dataset.opt; if (k === "times") o.times = Math.max(1, Math.min(10, Number(t.value) || 1)); else if (k === "attack") o.attack = t.checked; else o[k] = !t.checked; return; }
-  const id = t.dataset.cond; if (id && t.value) { byId(id).cond.push(t.value); render(); }
+  if (t.dataset.opt && view.roll) {
+    const o = view.roll.o, k = t.dataset.opt;
+    if (k === "times") o.times = Math.max(1, Math.min(10, Number(t.value) || 1));
+    else if (k === "attack") o.attack = t.checked;
+    else if (k === "vicious") o.vicious = t.checked;
+    else if (k === "printed") o.printed = true;
+    else if (k === "bloodied") o.printed = false;
+    else o[k] = !t.checked;
+    return;
+  }
+  const id = t.dataset.cond; if (id && t.value) { const p = byId(id); save(`Add ${t.value} to ${p.name}`); p.cond.push(t.value); render(); }
 });
 app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "dmg") app.querySelector("[data-dmg]")?.click(); });
 document.getElementById("theme").onclick = () => document.documentElement.classList.toggle("light");
-document.getElementById("reset").onclick = () => { s = START(); view = { screen: "list", id: null, pad: null, menu: false, mode: "Normal", toast: "", showOut: false, roll: null, privacy: "GM only", opts: false }; render(); };
+document.getElementById("reset").onclick = () => { s = START(); undo = []; view = FRESH_VIEW(); render(); };
 render();
 </script>
 </body>

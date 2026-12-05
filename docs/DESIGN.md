@@ -358,6 +358,15 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 **Damage box**
 - Takes one number per attack: `12+7` is two attacks, and armor comes off each one (Medium −10, Heavy −20 "from incoming attacks", crits ignore it; Core 3.2 PDF 8, printed 15). It shows the result before you apply it: "18→8, 7→0 (medium armor −10 each): 8 damage → HP 62/90". Crit ticks off armor for all of them.
 
+**Overrides (the project rule: every automatic change can be undone and every tracked value overridden)**
+- ↶ Undo in the header of both screens, with what it undoes in its tooltip ("Undo: Damage Rime Tyrant").
+- Defeated monsters and minions go to Out; open one and press Bring back (back at 1 HP if it had none).
+- ⋯ → Start Last Stand now / End Last Stand, beside the automatic start at 0 HP.
+- Advantage control that stacks: − Dis 2 … Normal … Adv 2 + (Core p.13, cumulative), for every dice button on the screen.
+- ▾ Options on a roll: Times (or minions attacking), Attack roll, Can't miss, Can't crit, Vicious, and for a Bloodied monster Bloodied or printed dice (buttons with changed dice show ✦). The roll's summary line names any option changed from the default.
+- Damage box: `18!+7` marks one attack as a crit, so only it ignores armor; "All crit" for every attack. −1 / +1 on HP.
+- Legendary turns: tapping the banner when it's full starts over; acted circles toggle by hand.
+
 **To decide**
 1. `+` as separate attacks (above), or as one total?
 2. Five tabs → icons and a menu: OK, or keep the tabs?
