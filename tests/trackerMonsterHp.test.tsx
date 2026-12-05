@@ -66,9 +66,9 @@ describe("monster HP in the tracker", () => {
     expect((screen.getByRole("textbox", { name: "Damage to Ogre" }) as HTMLInputElement).value).toBe("");
   });
 
-  it("a crit ignores armor; healing stops at max", async () => {
+  it("Ignore armor (a crit, or the text says so) skips armor; healing stops at max", async () => {
     await tracker(monster("Ogre", { armor: "heavy" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Crit" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ignore armor" }));
     enter("Ogre", "6");
     await waitFor(() => expect(hp("Ogre")).toBe("Ogre: HP 14 of 40"));
     enter("Ogre", "-99");

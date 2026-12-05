@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { averageLevel, DIFFICULTIES, difficultyOf, encounterCost, encounterWarnings, legendaryCheck, MAX_ENCOUNTER_HEROES, minionCost, monsterBudget, readHeroLevels, suggestedMinionDice } from "../../rules/encounter";
 import type { Encounter, Monster } from "../../rules/persistence/campaign";
-import { heroesOnly, startEncounter } from "../../rules/tracker";
+import { entryArmor, heroesOnly, MAX_DAMAGE_REDUCTION, setEntryArmor, startEncounter } from "../../rules/tracker";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { useCampaign } from "./CampaignContext";
@@ -199,6 +199,23 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
                 <button type="button" className="mini" aria-label={`One more ${m.name}`} onClick={() => change(`+ ${m.name}`, (x) => void (x.monsters = x.monsters.map((y) => (y.monsterId === m.id ? { ...y, count: Math.min(99, y.count + 1) } : y))))}>
                   +
                 </button>
+                {/* Armor as a number for this encounter (Lab tracker v2): starts from the printed armor. */}
+                <label className="small" title="Damage taken off each incoming attack. Starts from the printed armor (Medium 10, Heavy 20).">
+                  Armor{" "}
+                  <input
+                    type="number"
+                    min={0}
+                    max={MAX_DAMAGE_REDUCTION}
+                    className="small-input"
+                    style={{ width: "3.5em" }}
+                    aria-label={`${m.name} armor`}
+                    value={entryArmor(entry, m)}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      if (e.target.value !== "" && Number.isFinite(v)) change(`Armor ${m.name}`, (x) => setEntryArmor(x, m.id, v, m));
+                    }}
+                  />
+                </label>
               </li>
             );
           })}

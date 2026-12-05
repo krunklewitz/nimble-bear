@@ -1,7 +1,9 @@
 // The GM's combat tracker (pure functions on a Campaign draft).
 // Turn order (Core Rules 3.2, PDF 7, printed 13): heroes go first, in whatever order the table
 // likes; monsters typically act last, and a monster (or group) acts at the same time each round.
-// Monster armor (Core p.15, PDF 8): Medium −10 damage, Heavy −20; crits ignore armor.
+// Monster armor (Core 3.2 PDF 8, printed 15): Medium −10 damage "from incoming attacks", Heavy −20; crits ignore armor.
+// Lab tracker v2 (DESIGN.md §12): armor is a number the GM can change (encounter builder, tracker), taken off each
+// attack; crits and abilities whose text says "ignoring armor" skip it.
 // Minions (Core p.15; GMG PDF 4, printed 6): no HP, any damage kills them.
 // Legendary monsters (GMG PDF 20, printed 38–39): HP per hero; Bloodied at half HP; at 0 HP
 // they are Dying and start their Last Stand, regaining the printed HP per hero. Monsters & More
@@ -13,11 +15,61 @@
 import type { Campaign, Combatant, Encounter, Monster } from "./persistence/campaign";
 
 export const ARMOR_REDUCTION = { none: 0, medium: 10, heavy: 20 } as const;
+export const MAX_DAMAGE_REDUCTION = 99;
 
-/** Damage a monster actually takes after armor. Crits ignore armor. */
-export function damageAfterArmor(amount: number, armor: Combatant["armor"], crit: boolean): number {
+/** A combatant's armor number: the GM's own, else the printed armor's. */
+export function armorOf(c: Pick<Combatant, "armor" | "damageReduction">): number {
+  return c.damageReduction ?? ARMOR_REDUCTION[c.armor];
+}
+
+/** An encounter entry's armor number: the GM's own, else the monster's printed armor. */
+export function entryArmor(entry: Encounter["monsters"][number], m: Pick<Monster, "armor">): number {
+  return entry.damageReduction ?? ARMOR_REDUCTION[m.armor];
+}
+
+const clampReduction = (n: number) => Math.max(0, Math.min(MAX_DAMAGE_REDUCTION, Math.round(Number.isFinite(n) ? n : 0)));
+
+/** Damage a monster actually takes from one attack after armor. Crits (and "ignoring armor") skip it. */
+export function damageAfterArmor(amount: number, reduction: number, ignoreArmor: boolean): number {
   const n = Math.max(0, Math.floor(amount));
-  return crit ? n : Math.max(0, n - ARMOR_REDUCTION[armor]);
+  return ignoreArmor ? n : Math.max(0, n - Math.max(0, reduction));
+}
+
+/** One attack typed in the damage box: its damage, and whether it ignores armor ("18!"). */
+export interface Hit {
+  amount: number;
+  ignoreArmor: boolean;
+}
+
+/**
+ * Reads the damage box: one number per attack, "12+7" (armor comes off each, Core p.15), and "!" after one that
+ * ignores armor (a crit, or its text says so): "18!+7". Null when it isn't that.
+ */
+export function parseHits(text: string): Hit[] | null {
+  const t = text.trim();
+  if (!/^\d+\s*!?(\s*\+\s*\d+\s*!?)*$/.test(t)) return null;
+  const hits = t.split("+").map((x) => ({ amount: Number(x.replace("!", "").trim()), ignoreArmor: x.includes("!") }));
+  return hits.length > 20 ? null : hits;
+}
+
+/** What each attack does after armor (ignoreAll: every attack ignores armor). */
+export function hitsAfterArmor(hits: Hit[], reduction: number, ignoreAll: boolean): number[] {
+  return hits.map((h) => damageAfterArmor(h.amount, reduction, ignoreAll || h.ignoreArmor));
+}
+
+/** Sets a combatant's armor number for this fight (0–99). */
+export function setArmor(draft: Campaign, id: string, reduction: number): void {
+  const c = find(draft, id);
+  if (c) c.damageReduction = clampReduction(reduction);
+}
+
+/** Sets an encounter entry's armor number (0–99); the printed armor's number clears it. */
+export function setEntryArmor(encounter: Encounter, monsterId: string, reduction: number, m: Pick<Monster, "armor">): void {
+  const e = encounter.monsters.find((x) => x.monsterId === monsterId);
+  if (!e) return;
+  const n = clampReduction(reduction);
+  if (n === ARMOR_REDUCTION[m.armor]) delete e.damageReduction;
+  else e.damageReduction = n;
 }
 
 /** A hero joining a fight: a name, and the character id when a player shared that hero. */
@@ -36,13 +88,13 @@ export function combatantsFor(encounter: Encounter, monsters: Monster[], heroes:
   for (const entry of encounter.monsters) {
     const m = monsters.find((x) => x.id === entry.monsterId);
     if (!m) continue;
-    out.push(...monsterCombatants(m, entry.count, 0, heroCount, newId));
+    out.push(...monsterCombatants(m, entry.count, 0, heroCount, newId, entry.damageReduction));
   }
   return out;
 }
 
 /** `count` combatants for a monster, numbered after the `already` of it in the fight ("Goblin 4"). */
-function monsterCombatants(m: Monster, count: number, already: number, heroCount: number, newId: () => string): Combatant[] {
+function monsterCombatants(m: Monster, count: number, already: number, heroCount: number, newId: () => string, damageReduction?: number): Combatant[] {
   const numbered = already + count > 1;
   return Array.from({ length: count }, (_, i) => ({
     id: newId(),
@@ -51,6 +103,7 @@ function monsterCombatants(m: Monster, count: number, already: number, heroCount
     monsterId: m.id,
     ...hpFor(m, heroCount),
     armor: m.armor,
+    ...(damageReduction === undefined ? {} : { damageReduction }),
     minion: m.minion,
     done: false,
     defeated: false,
@@ -75,7 +128,9 @@ export function addMonsters(draft: Campaign, monsterId: string, count: number, n
   }
   const encounter = draft.encounters.find((e) => e.id === t.encounterId);
   const heroCount = heroCountFor(t.combatants.filter((c) => c.kind === "hero").length, encounter);
-  t.combatants.push(...monsterCombatants(m, n, already, heroCount, newId));
+  // The running encounter's armor number for this monster, if the GM set one.
+  const reduction = encounter?.monsters.find((e) => e.monsterId === m.id)?.damageReduction;
+  t.combatants.push(...monsterCombatants(m, n, already, heroCount, newId, reduction));
 }
 
 /** Heroes in the fight, for a Legendary monster's turns each round (at least 1). */
@@ -215,12 +270,16 @@ export function endEncounter(draft: Campaign): void {
 
 const find = (draft: Campaign, id: string) => draft.tracker.combatants.find((c) => c.id === id);
 
-/** Applies damage; returns what was actually taken (after armor), or null if the combatant is gone. */
-export function damageCombatant(draft: Campaign, id: string, amount: number, crit: boolean): number | null {
+/**
+ * Applies damage: one number, or one per attack (armor comes off each). Returns what was actually taken (after
+ * armor), or null if the combatant is gone.
+ */
+export function damageCombatant(draft: Campaign, id: string, amount: number | Hit[], ignoreArmor: boolean): number | null {
   const c = find(draft, id);
   if (!c) return null;
   if (c.kind === "hero") return null; // Heroes track their own HP on their sheets.
-  const taken = damageAfterArmor(amount, c.armor, crit);
+  const hits = typeof amount === "number" ? [{ amount, ignoreArmor: false }] : amount;
+  const taken = hitsAfterArmor(hits, armorOf(c), ignoreArmor).reduce((a, b) => a + b, 0);
   if (c.minion) {
     if (taken > 0) c.defeated = true;
     return taken;

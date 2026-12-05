@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn,setTokenShows, damageAfterArmor, damageCombatant, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, ARMOR_REDUCTION, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -17,6 +17,7 @@ import { RollLogView } from "../RollDialog";
 import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
+import type { Armor } from "../../rules/persistence/campaign";
 import { MonsterPicker } from "./EncountersTab";
 
 /** The token link for one combatant: link the selected token, find it on the map, or unlink. */
@@ -96,6 +97,41 @@ function savedStatus(k: KnownHero): string {
   }
 }
 
+/** A monster's armor number in this fight (damage off each attack), with the printed armor beside it when it differs. */
+function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void }) {
+  const value = armorOf(c);
+  /** What's being typed; null shows the current number. */
+  const [typing, setTyping] = useState<string | null>(null);
+  const text = typing ?? String(value);
+  const printed = ARMOR_LABEL[c.armor as Armor] || "No armor";
+  const commit = () => {
+    const v = Math.trunc(Number(text));
+    setTyping(null);
+    if (text.trim() !== "" && Number.isFinite(v) && v !== value) onChange(v);
+  };
+  return (
+    <label className="option compact" title={`Damage taken off each incoming attack. Printed: ${printed}.`}>
+      <span>Armor</span>
+      <input
+        className="small-input"
+        inputMode="numeric"
+        style={{ width: "3.5em" }}
+        aria-label={`${c.name} armor`}
+        value={text}
+        onChange={(e) => setTyping(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          }
+        }}
+      />
+      {c.damageReduction !== undefined && c.damageReduction !== ARMOR_REDUCTION[c.armor] && <span className="small">(printed: {printed})</span>}
+    </label>
+  );
+}
+
 function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void; open: boolean; onOpen: (open: boolean) => void }) {
   const book = useCampaign();
   const room = useRoom();
@@ -104,22 +140,27 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   const tookWithoutHp = damageTakenWithoutHp(c);
   const monster = c.monsterId ? book.get().monsters.find((m) => m.id === c.monsterId) : undefined;
   const [amount, setAmount] = useState("");
-  const [crit, setCrit] = useState(false);
+  /** Every attack ignores armor: a crit, or an ability whose text says "ignoring armor" (Core p.15). */
+  const [ignoreArmor, setIgnoreArmor] = useState(false);
   const [condition, setCondition] = useState("");
   /** The X of "Empowered X" / "Weakened X" being added. */
   const [conditionX, setConditionX] = useState("1");
-  // One Damage box: a positive number is damage, a negative one healing.
-  const value = Math.trunc(Number(amount.replace(/[−–]/g, "-")) || 0);
-  const n = Math.max(0, value);
+  // One Damage box: one number per attack ("12+7", armor off each; "18!" ignores armor), or a negative number heals.
+  const typed = amount.replace(/[−–]/g, "-").trim();
+  const hits = parseHits(typed);
+  const heal = /^-\d+$/.test(typed) ? -Number(typed) : 0;
+  const armor = armorOf(c);
+  const each = hits ? hitsAfterArmor(hits, armor, ignoreArmor) : [];
+  const total = each.reduce((a, b) => a + b, 0);
   const hasHp = !c.minion && c.hpMax !== undefined;
   const canHeal = !c.minion && c.hp !== undefined && (c.hpMax !== undefined || c.hp < 0);
   const act = (label: string, fn: Parameters<typeof book.update>[1]) => void book.update(`${label}: ${c.name}`, fn);
   const apply = () => {
-    if (value > 0) act(`Damage ${value}${crit ? " (crit)" : ""}`, (d) => void damageCombatant(d, c.id, value, crit));
-    else if (value < 0 && canHeal) act(`Heal ${-value}`, (d) => healCombatant(d, c.id, -value));
+    if (hits && hits.some((h) => h.amount > 0)) act(`Damage ${typed}${ignoreArmor ? " (ignores armor)" : ""}`, (d) => void damageCombatant(d, c.id, hits, ignoreArmor));
+    else if (heal > 0 && canHeal) act(`Heal ${heal}`, (d) => healCombatant(d, c.id, heal));
     else return;
     setAmount("");
-    setCrit(false);
+    setIgnoreArmor(false);
   };
   const conditions = getContent().conditions;
   // A monster that falls folds its row away (v0.8.11); opening it again later keeps it open.
@@ -193,7 +234,7 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
           <span className="row-meta">
             {[
               c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
-lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.conditions.join(", ")].filter(Boolean).join(" · ")}
+lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && armorOf(c) > 0 ? `Armor ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -224,9 +265,8 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.c
                 <span>Damage</span>
                 <input
                   className="small-input"
-                  inputMode="numeric"
                   aria-label={`Damage to ${c.name}`}
-                  title={canHeal ? "Press Enter. A negative number heals (−5 heals 5)." : "Press Enter."}
+                  title={`One number per attack, armor off each: 12+7. Put ! after one that ignores armor: 18!+7. Press Enter.${canHeal ? " A negative number heals (−5 heals 5)." : ""}`}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   onKeyDown={(e) => {
@@ -237,15 +277,17 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", ARMOR_LABEL[c.armor], c.c
                   placeholder="⏎"
                 />
               </label>
-              <label className="option compact">
-                <input type="checkbox" checked={crit} onChange={(e) => setCrit(e.target.checked)} />
-                <span>Crit</span>
+              <label className="option compact" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
+                <input type="checkbox" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
+                <span>Ignore armor</span>
               </label>
+              <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
             </div>
-            {n > 0 && c.armor !== "none" && (
-              <p className="small">
-                {ARMOR_LABEL[c.armor]}: takes {damageAfterArmor(n, c.armor, crit)}
-                {crit ? " (crits ignore armor)" : ""}.
+            {typed !== "" && !hits && !heal && <p className="small">A number, or one per attack: 12+7 (18!+7: the 18 ignores armor).</p>}
+            {hits && total >= 0 && (armor > 0 || hits.length > 1) && (
+              <p className="small" aria-live="polite">
+                {armor > 0 ? `${hits.map((h, i) => `${h.amount}${ignoreArmor || h.ignoreArmor ? " (ignores armor)" : ""}→${each[i] ?? 0}`).join(", ")} (armor −${armor} each): ` : `${hits.map((h) => h.amount).join(" + ")} = `}
+                takes {total}.
               </p>
             )}
             {/* Its actions right under Damage (user request, v0.8.9). */}

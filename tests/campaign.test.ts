@@ -4,7 +4,7 @@ import { CampaignBook } from "../src/app/campaign";
 import { createMemoryStore } from "../src/platform/storage/memory";
 import { sha256Hex } from "../src/platform/files";
 import { MONSTER_FILE_FORMAT, type Monster } from "../src/rules/persistence/campaign";
-import { damageAfterArmor, damageCombatant, healCombatant, isBloodied, nextRound, startEncounter, toggleDone } from "../src/rules/tracker";
+import { ARMOR_REDUCTION, damageAfterArmor, damageCombatant, healCombatant, isBloodied, nextRound, startEncounter, toggleDone } from "../src/rules/tracker";
 
 let n = 0;
 const deps = (store = createMemoryStore()) => ({ store, hash: sha256Hex, now: () => new Date("2026-11-28T12:00:00Z"), newId: () => `id${++n}`, appVersion: "test", dateStamp: () => "2026-11-28" });
@@ -93,9 +93,9 @@ describe("combat tracker", () => {
   });
 
   it("armor reduces damage unless it's a crit (Core p.15)", () => {
-    expect(damageAfterArmor(15, "medium", false)).toBe(5);
-    expect(damageAfterArmor(15, "heavy", false)).toBe(0);
-    expect(damageAfterArmor(15, "heavy", true)).toBe(15);
+    expect(damageAfterArmor(15, ARMOR_REDUCTION.medium, false)).toBe(5);
+    expect(damageAfterArmor(15, ARMOR_REDUCTION.heavy, false)).toBe(0);
+    expect(damageAfterArmor(15, ARMOR_REDUCTION.heavy, true)).toBe(15);
   });
 
   it("damage, defeat at 0 HP, healing, minions die to any damage", async () => {

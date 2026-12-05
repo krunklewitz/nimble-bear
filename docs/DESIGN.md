@@ -334,7 +334,7 @@ Sources: Core p.9 (PDF 5), p.21 (PDF 11), p.33 (PDF 17), p.54–55 (PDF 28); GMG
 | **Blaze of Glory, Playing Dead** (p.54) | Dying-flow reminders | All four | Text reminders only |
 | Movement variants, Level 0 funnels, Retreat, High Ground, Sucker Punch, Dramatic Leveling, Custom Weapon Dice, Thrown Potions | Map, GM or narrative rules; nothing on the character sheet | — | Not built |
 
-## 12. Lab: tracker v2 (proposed 2026-12-05, waiting for approval)
+## 12. Lab: tracker v2 (approved 2026-12-05)
 
 Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable mockup: `docs/mockups/tracker-v2.html` (open it at http://localhost:5173/docs/mockups/tracker-v2.html with the dev server running). Patterns taken from Nimble Fray's tracker, not its look; same rules and data as now, no save-format change.
 
@@ -373,7 +373,12 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - One-tap rolling for monsters (they have no rush rules); options behind ▾ Options.
 - Advantage: only the stepper on the monster screen (Dis 2 … Normal … Adv 2), set before tapping a dice button. No Shift/Ctrl-click, no Adv/Dis buttons after the roll.
 - Damage box: `12+7` is two attacks and armor comes off each. One **Ignore armor** box (replaces Crit): tick it for a crit or an ability whose text says "ignoring armor" (Core 3.2 PDF 8, printed 15: only crits ignore armor in general; spells only when they say so). `18!+7` marks one attack. Vulnerable/Resistant (±10) stay by hand.
-- Armor as a number (damage taken off each incoming attack). Monster entries stay as printed in the manual (No armor / Medium / Heavy). An encounter's monster entry gets an armor number, filled in from the manual (Medium 10, Heavy 20) and changeable in the encounter builder; the fight starts from that number and it can be changed on the monster screen (↶ Undo covers it). Lab save-format change: schema bump with a migration (bands → 0/10/20).
+- Armor as a number (damage taken off each incoming attack). Monster entries stay as printed in the manual (No armor / Medium / Heavy). An encounter's monster entry gets an armor number, filled in from the manual (Medium 10, Heavy 20) and changeable in the encounter builder; the fight starts from that number and it can be changed on the monster screen (↶ Undo covers it). Save format: an optional `damageReduction` on encounter entries and combatants (absent = the printed armor), so campaign format 1 stays and files from main still load in Lab without a migration.
 - Kept from today's tracker: the roll result sheet lists the rule reminders from the ability text that the roll doesn't apply (e.g. "then Grappled"), and d44/d66/d88 table rolls work as now (tens and ones, advantage adds a die; GMG PDF 14, printed 26). The separate monster screen replaces rows that open in place.
 
-Nothing left to decide; waiting for approval to build.
+**Build phases (Lab)**
+- A. Armor as a number, Ignore armor, per-attack damage box (v0.9.1).
+- B. List screen: one line per combatant, sections, Legendary banner, footer, quick damage pad, drag handles.
+- C. Combatant screen: ‹ ›, ⋯ menu, condition chips, advantage stepper, actions.
+- D. One-tap rolling and the result sheet with ▾ Options (filled in from the text), rule reminders, table rolls.
+- E. Undo in the header, Out section with Bring back, Last Stand by hand, Bloodied/printed dice.

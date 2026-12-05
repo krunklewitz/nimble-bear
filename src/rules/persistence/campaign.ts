@@ -8,8 +8,9 @@
 // print HP per hero, plus Bloodied and Last Stand abilities.
 //
 // Fields added since the first campaign files (group, type, legendary, hpPerHero,
-// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand/tokenShows) are all optional, so every
-// earlier v1 file still reads the same: no schema version bump was needed.
+// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand/tokenShows; damageReduction on encounter
+// entries and combatants, Lab tracker v2) are all optional, so every earlier v1 file still reads the same: no schema
+// version bump was needed.
 import { z } from "zod";
 import { checksumOf, type Hasher } from "./canonical";
 
@@ -23,6 +24,12 @@ const nonNegInt = int.nonnegative();
 
 export const ArmorSchema = z.enum(["none", "medium", "heavy"]);
 export type Armor = z.infer<typeof ArmorSchema>;
+
+/**
+ * Armor as a number (Lab tracker v2, DESIGN.md §12): damage taken off each incoming attack. Monsters keep the
+ * printed armor (none / Medium / Heavy); an encounter entry and a combatant may carry their own number.
+ */
+const DamageReductionSchema = z.number().int().min(0).max(99);
 
 export const MonsterSchema = z
   .object({
@@ -66,7 +73,18 @@ export const EncounterSchema = z
     id: z.string().min(1),
     name: z.string().trim().min(1).max(80),
     heroLevels: z.array(int.min(1).max(20)).max(12),
-    monsters: z.array(z.object({ monsterId: z.string().min(1), count: int.min(1).max(99) }).strict()).max(40),
+    monsters: z
+      .array(
+        z
+          .object({
+            monsterId: z.string().min(1),
+            count: int.min(1).max(99),
+            /** The GM's armor number for these monsters; the printed armor when absent (Medium 10, Heavy 20). */
+            damageReduction: DamageReductionSchema.optional(),
+          })
+          .strict(),
+      )
+      .max(40),
     notes: z.string().max(4000).optional(),
   })
   .strict();
@@ -81,6 +99,8 @@ export const CombatantSchema = z
     hp: int.optional(),
     hpMax: nonNegInt.optional(),
     armor: ArmorSchema,
+    /** Damage taken off each incoming attack, set by the GM; from `armor` when absent (Medium 10, Heavy 20). */
+    damageReduction: DamageReductionSchema.optional(),
     minion: z.boolean(),
     /** Took its turn this round. */
     done: z.boolean(),

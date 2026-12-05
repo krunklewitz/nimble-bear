@@ -1,6 +1,7 @@
 # Progress
 
-## Lab branch (Nimble Bear Lab) v0.9.0: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Nothing redesigned yet.
+## Lab branch (Nimble Bear Lab) v0.9.1: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
+- Phase A (v0.9.1, waiting for the user's check): armor is a number (damage off each attack). Monsters keep the printed armor; the encounter builder has an Armor box per monster (starts at Medium 10 / Heavy 20) and the tracker row has one for the fight. Damage box takes one number per attack (12+7) with ! for one that ignores armor; Crit is now "Ignore armor". Optional damageReduction fields, campaign format 1 unchanged.
 
 ## Current (main): v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
