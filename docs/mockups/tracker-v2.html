@@ -143,6 +143,7 @@
   .opts { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 13px; }
   .opts label { display: flex; align-items: center; gap: 6px; }
   .opts input[type=number] { width: 56px; }
+  .opts label.auto { color: var(--text-2); }
   .sheet .btns { display: flex; gap: 6px; margin-top: 10px; }
   .sheet .btns .grow { flex: 1; }
   .privacy { font-size: 12px; padding: 2px 4px; }
@@ -322,7 +323,7 @@ function rollIt(p, ability, o) {
   const a = p.abilities.find((x) => x.name === ability);
   const printedDice = a.dice, bloodiedDice = diceFor(p, a, false), diceText = o.printed ? printedDice : bloodiedDice, spec = parseDice(diceText);
   const area = /AoE|area/i.test(a.text);
-  const attack = o.attack ?? !area;
+  const attack = o.attack;
   const adv = attack && !p.minion ? view.adv : 0;
   const results = [];
   for (let t = 0; t < o.times; t++) {
@@ -348,10 +349,10 @@ function sheet(p) {
   const r = view.roll; if (!r) return "";
   const total = r.results.reduce((t, x) => t + x.total, 0), one = r.results.length === 1 ? r.results[0] : null;
   const flat = parseDice(r.diceText).flat;
-  const why = r.minion ? "Minion: one die each, a 1 misses, can't crit (GMG p.6)" : r.area && !r.attack ? "Area: can't miss or crit (Core p.10)" : r.attack ? `Attack: the primary die misses on a 1, crits and explodes on its max (Core p.14)${r.o.vicious ? "; Vicious adds a die on a crit (v)" : ""}` : "Plain damage";
+  const why = r.minion ? "Minion: one die each, a 1 misses, can't crit (GMG p.6)" : !r.attack ? (r.area ? "Area: can't miss or crit (Core p.10)" : "Not an attack roll: no miss or crit") : r.attack ? `Attack: the primary die misses on a 1, crits and explodes on its max (Core p.14)${r.o.vicious ? "; Vicious adds a die on a crit (v)" : ""}` : "Plain damage";
   const lines = r.results.map((x, k) => `<div class="diceline">${r.results.length > 1 ? `<span class="note">#${k + 1}</span>` : ""}${x.dice.map((dd) => `<span class="die ${dd.cls} ${dd.dropped ? "dropped" : ""}">${dd.v}${dd.note || ""}</span>`).join("")}${flat ? `<span class="note">+${flat}</span>` : ""}<span class="note">= ${x.total}${x.miss ? " (miss)" : x.crit ? " (crit)" : ""}</span></div>`).join("");
   const o = r.o, bloodiedChoice = r.printedDice !== r.bloodiedDice;
-  const changed = [o.attack !== undefined && "attack roll changed", !o.canMiss && "can't miss", !o.canCrit && !r.minion && "can't crit", o.vicious && "Vicious", o.printed && "printed dice"].filter(Boolean);
+  const changed = [o.attack !== o.def.attack && "attack roll changed", !o.canMiss !== o.def.cantMiss && "miss changed", !o.canCrit !== o.def.cantCrit && "crit changed", o.vicious !== o.def.vicious && "Vicious", o.printed && "printed dice"].filter(Boolean);
   return `<div class="shade" data-done="1"></div><div class="sheet" role="dialog" aria-label="Roll result"><div class="grab"></div>
     <h3>${r.who} · ${r.ability}</h3><div class="sub">${r.diceText}${o.times > 1 ? ` ×${o.times}` : ""}${bloodiedChoice && !o.printed ? " (Bloodied)" : ""} · ${advLabel(r.adv)} · ${r.privacy}${changed.length ? ` · <b style="color:var(--pending)">${changed.join(", ")}</b>` : ""}</div>
     <div class="result"><span class="big">${total}</span>${one?.crit ? `<span class="tag crit">Crit!</span>` : ""}${one?.miss ? `<span class="tag miss">Miss</span>` : ""}</div>
@@ -359,10 +360,16 @@ function sheet(p) {
     ${view.opts ? `<div class="opts">
       <label>${r.minion ? "Minions attacking this target" : "Times"} <input type="number" min="1" max="10" value="${o.times}" data-opt="times"></label>
       ${bloodiedChoice ? `<label><input type="radio" name="dset" data-opt="bloodied" ${o.printed ? "" : "checked"}> Bloodied dice: ${r.bloodiedDice}</label><label><input type="radio" name="dset" data-opt="printed" ${o.printed ? "checked" : ""}> Printed dice: ${r.printedDice}</label>` : ""}
-      ${r.minion ? "" : `<label><input type="checkbox" data-opt="attack" ${(o.attack ?? !r.area) ? "checked" : ""}> Attack roll (off for areas, saves and plain damage)</label>
-      <label><input type="checkbox" data-opt="canMiss" ${o.canMiss ? "" : "checked"}> Can't miss</label>
-      <label><input type="checkbox" data-opt="canCrit" ${o.canCrit ? "" : "checked"}> Can't crit</label>
-      <label><input type="checkbox" data-opt="vicious" ${o.vicious ? "checked" : ""}> Vicious (1 extra die on a crit)</label>`}
+      ${(() => {
+        // The same controls as the roll dialog, filled in from the ability text; every one can be changed.
+        const box = (k, label, on) => `<label><input type="checkbox" data-opt="${k}" ${on ? "checked" : ""}> ${label}${on !== o.def[k] ? ` <b style="color:var(--pending)">(changed)</b>` : ""}</label>`;
+        const why = r.minion ? "it's a minion: one die, a 1 misses, no crit (GMG p.6)" : r.area ? "it's an area (AoE): no miss or crit (Core p.10)" : "it's an attack: a 1 misses, its max crits (Core p.14)";
+        return `${r.minion ? "" : box("attack", "Attack roll", o.attack)}
+      ${box("cantMiss", "Can't miss", !o.canMiss)}
+      ${box("cantCrit", "Can't crit", !o.canCrit)}
+      ${r.minion ? "" : box("vicious", "Vicious (1 extra die on a crit)", o.vicious)}
+      <div class="note">Filled in from the text: ${why}.</div>`;
+      })()}
       <label><input type="checkbox" checked> Roll 3D dice (Dice+)</label>
       <div class="note">Changes apply when you press Roll again.</div></div>` : ""}
     <div class="btns"><button data-opts="1">${view.opts ? "▴ Fewer options" : "▾ Options"}</button><span class="grow"></span><button data-reroll="1">Roll again</button><button class="primary" data-done="1">Done</button></div></div>`;
@@ -419,7 +426,12 @@ app.addEventListener("click", (e) => {
     save(`Heal ${p.name}`); p.hp = Math.min(p.max, p.hp + v); view.pad = null; return flash(`${p.name} heals ${v}.`);
   }
   if (d.use) { const [id, name, k] = d.use.split("|"); const a = byId(id).abilities.find((x) => x.name === name); save(`${name} uses`); a.spent = Number(k) < a.spent ? Number(k) : Number(k) + 1; return render(); }
-  if (d.roll) { const p = byId(view.id); view.opts = false; view.roll = rollIt(p, d.roll, { times: 1, canMiss: true, canCrit: !p.minion, vicious: false, printed: false }); return render(); }
+  if (d.roll) {
+    // Filled in from the ability text, like the app's roll dialog (findDice: attack, canMiss, canCrit, vicious).
+    const p = byId(view.id), a = p.abilities.find((x) => x.name === d.roll), area = /AoE|area/i.test(a.text);
+    const def = { attack: !area && !p.minion, cantMiss: area || /can't miss|doesn't miss/i.test(a.text), cantCrit: area || !!p.minion || /can't crit/i.test(a.text), vicious: /vicious/i.test(a.text) };
+    view.opts = false; view.roll = rollIt(p, d.roll, { times: 1, attack: def.attack, canMiss: !def.cantMiss, canCrit: !def.cantCrit, vicious: def.vicious, printed: false, def }); return render();
+  }
   if (d.reroll) { const r = view.roll; view.roll = rollIt(byId(view.id), r.ability, r.o); return render(); }
   if (d.opts) { view.opts = !view.opts; return render(); }
   if (d.done) { view.roll = null; view.opts = false; return render(); }
@@ -438,11 +450,12 @@ app.addEventListener("change", (e) => {
     const o = view.roll.o, k = t.dataset.opt;
     if (k === "times") o.times = Math.max(1, Math.min(10, Number(t.value) || 1));
     else if (k === "attack") o.attack = t.checked;
+    else if (k === "cantMiss") o.canMiss = !t.checked;
+    else if (k === "cantCrit") o.canCrit = !t.checked;
     else if (k === "vicious") o.vicious = t.checked;
     else if (k === "printed") o.printed = true;
     else if (k === "bloodied") o.printed = false;
-    else o[k] = !t.checked;
-    return;
+    return render();
   }
   const id = t.dataset.cond; if (id && t.value) { const p = byId(id); save(`Add ${t.value} to ${p.name}`); p.cond.push(t.value); render(); }
 });
