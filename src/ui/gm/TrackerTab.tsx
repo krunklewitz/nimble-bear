@@ -17,6 +17,7 @@ import { RollLogView } from "../RollDialog";
 import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
+import { FightAdvantageContext, RollSheetHost } from "./MonsterRoll";
 import type { Armor } from "../../rules/persistence/campaign";
 import { MonsterPicker } from "./EncountersTab";
 
@@ -152,6 +153,9 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
   );
 }
 
+const MAX_ADVANTAGE = 6;
+const advantageLabel = (a: number) => (a === 0 ? "Normal" : a > 0 ? `Adv ${a}` : `Dis ${-a}`);
+
 function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void; open: boolean; onOpen: (open: boolean) => void }) {
   const book = useCampaign();
   const room = useRoom();
@@ -165,6 +169,8 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   const [condition, setCondition] = useState("");
   /** The X of "Empowered X" / "Weakened X" being added. */
   const [conditionX, setConditionX] = useState("1");
+  /** Advantage for this monster's rolls, set before tapping a dice button (Core p.13: it stacks). */
+  const [advantage, setAdvantage] = useState(0);
   // One Damage box: one number per attack ("12+7", armor off each; "18!" ignores armor), or a negative number heals.
   const typed = amount.replace(/[−–]/g, "-").trim();
   const hits = parseHits(typed);
@@ -309,8 +315,22 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
             {/* Actions in readable text with their roll buttons; Bloodied dice show when Bloodied. No notes or tactics here (planning only). */}
             {monster && (
               <section className="fight-actions" aria-label={`${c.name} actions`}>
-                <span className="field-label">Actions</span>
-                <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} inFight />
+                <div className="actions-head">
+                  <span className="field-label">Actions</span>
+                  {/* Advantage for the next taps (Lab Phase D): Dis 2 … Normal … Adv 2. Only attack and d66-style rolls use it. */}
+                  <span className={`adv-stepper ${advantage > 0 ? "adv" : advantage < 0 ? "dis" : ""}`}>
+                    <button type="button" className="mini" aria-label={`Less advantage for ${c.name}`} disabled={advantage <= -MAX_ADVANTAGE} onClick={() => setAdvantage((a) => a - 1)}>
+                      −
+                    </button>
+                    <strong aria-live="polite" aria-label={`${c.name} rolls: ${advantageLabel(advantage)}`}>{advantageLabel(advantage)}</strong>
+                    <button type="button" className="mini" aria-label={`More advantage for ${c.name}`} disabled={advantage >= MAX_ADVANTAGE} onClick={() => setAdvantage((a) => a + 1)}>
+                      +
+                    </button>
+                  </span>
+                </div>
+                <FightAdvantageContext.Provider value={advantage}>
+                  <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} inFight />
+                </FightAdvantageContext.Provider>
               </section>
             )}
           </div>
@@ -431,6 +451,8 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
   const list = tracker.combatants;
   const standing = list.filter((c) => c.kind === "monster" && !c.defeated).length;
   return (
+    // Dice buttons inside roll with one tap; the result slides up from the bottom (Lab Phase D).
+    <RollSheetHost>
     <div className="tab-body">
       <div className="row space">
         <strong>
@@ -572,5 +594,6 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       </details>
       {sheetOf && <HeroViewer characterId={sheetOf} onClose={() => setSheetOf(null)} />}
     </div>
+    </RollSheetHost>
   );
 }

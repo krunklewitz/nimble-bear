@@ -383,3 +383,5 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - C. Combatant screen: ‹ ›, ⋯ menu, condition chips, advantage stepper, actions.
 - D. One-tap rolling and the result sheet with ▾ Options (filled in from the text), rule reminders, table rolls.
 - E. Undo in the header, Out section with Bring back, Last Stand by hand, Bloodied/printed dice.
+- Built so far (Lab, 2026-12-10): B and C as rows that open in place, not separate screens (the user's feedback rounds v0.9.2–0.9.8). D (v0.9.9): one tap rolls one attack with the stepper on the Actions heading (Dis n … Normal … Adv n); the result slides up from the bottom with Roll again, Options (the dialog, Times 1) and Show to (remembered). The Monsters tab keeps the dialog.
+- Bloodied, decided 2026-12-10: when a monster is Bloodied, its actions simply become the Bloodied actions (where its stat block has them), with no extra labels or explanation text.

@@ -364,3 +364,16 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 /* The armor number and its shield are one box ([shield 20]) so it reads apart from "Ignore [shield]" (Lab 2026-12-10). */
 .damage-row .armor-entry { gap: 0; margin-left: 4px; border: 1px solid var(--text-2); border-radius: 6px; padding-left: 5px; background: var(--paper); }
 .damage-row .armor-entry input { border: none; background: transparent; width: 2.4rem; }
+/* Lab Phase D (2026-12-10): one-tap rolls. The advantage stepper sits on the Actions heading; the result slides up from the bottom. */
+.actions-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.adv-stepper { display: inline-flex; align-items: center; gap: 4px; }
+.adv-stepper strong { min-width: 4.2rem; text-align: center; }
+.adv-stepper.adv strong { color: var(--pass); }
+.adv-stepper.dis strong { color: var(--fail); }
+.dice-roll .repeat { font-weight: 700; color: var(--primary); }
+.roll-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--bg); color: var(--text); border-top: 2px solid var(--primary); box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35); padding: 8px 12px 10px; max-height: 60vh; overflow-y: auto; animation: roll-sheet-up 0.15s ease-out; }
+.roll-sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.roll-sheet .roll-result .total { margin: 2px 0; }
+.roll-sheet .roll-result ul { margin: 2px 0 4px; padding-left: 1.1rem; }
+.roll-sheet-privacy { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+@keyframes roll-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
