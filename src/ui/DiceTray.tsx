@@ -7,6 +7,8 @@ import type { RollMessage } from "../platform/types";
 import { usePlatform } from "./PlatformContext";
 
 const KEY = "nimble-bear-lab:3d-dice";
+/** Monster rolls have their own switch, off unless turned on (Lab, user request 2026-12-10). */
+export const MONSTER_DICE_KEY = "nimble-bear-lab:3d-dice-monsters";
 /** The tray answered at least once since the app opened. */
 let trayAnswered = false;
 const load = (key: string, fallback: boolean): boolean => {
@@ -34,11 +36,12 @@ export interface DiceTrayChoice {
   roll: <T>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"], label?: string) => Promise<T>;
 }
 
-export function useDiceTray(): DiceTrayChoice {
+/** `key`/`fallback`: which saved switch to use and its default (3D dice on for heroes, off for monsters). */
+export function useDiceTray(key = KEY, fallback = true): DiceTrayChoice {
   const { platform } = usePlatform();
   const tray = platform.diceTray;
   const [available, setAvailable] = useState(false);
-  const [on, setOnState] = useState(() => load(KEY, true));
+  const [on, setOnState] = useState(() => load(key, fallback));
 
   useEffect(() => {
     let live = true;
@@ -56,7 +59,7 @@ export function useDiceTray(): DiceTrayChoice {
 
   const setOn = (v: boolean) => {
     setOnState(v);
-    save(KEY, v);
+    save(key, v);
   };
 
   const roll = async <T,>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"], label?: string): Promise<T> => {

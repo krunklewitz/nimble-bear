@@ -2,11 +2,11 @@
 // dialog), one attack per tap even for a repeated attack (decided 2026-12-09), using the advantage stepper on the
 // Actions heading; the result slides up from the bottom with Roll again and Options. The Monsters tab keeps the dialog.
 // Made-up monsters only.
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMockPlatform } from "../src/platform/mock";
 import { createMemoryStore } from "../src/platform/storage/memory";
-import type { RollMessage } from "../src/platform/types";
+import type { DiceTray, RollMessage } from "../src/platform/types";
 import { newCampaign, type Combatant, type Monster } from "../src/rules/persistence/campaign";
 import { App } from "../src/ui/App";
 import { LibraryProvider } from "../src/ui/LibraryContext";
@@ -26,14 +26,14 @@ const brute: Monster = {
 };
 const combatant: Combatant = { id: "c1", kind: "monster", name: "Test Brute", monsterId: "m-brute", armor: "none", minion: false, done: false, defeated: false, conditions: [], hp: 40, hpMax: 40 };
 
-async function open(tab: "Tracker" | "Monsters") {
+async function open(tab: "Tracker" | "Monsters", diceTray: DiceTray | null = null) {
   const camp = newCampaign("camp", "2026-12-10T00:00:00Z");
   camp.monsters = [brute];
   camp.tracker = { active: true, round: 1, combatants: [combatant] };
   const store = createMemoryStore();
   await store.putSetting("campaign", JSON.stringify(camp));
   const sent: RollMessage[] = [];
-  const platform = createMockPlatform({ role: "GM" });
+  const platform = createMockPlatform({ role: "GM", diceTray });
   platform.sendRoll = async (m: RollMessage) => void sent.push(m);
   render(
     <PlatformProvider platform={platform}>
@@ -117,7 +117,7 @@ describe("one-tap monster rolls in the tracker", () => {
     expect(screen.queryByRole("region", { name: "Roll result" })).toBeNull();
   });
 
-  it("Show to on the sheet is remembered for the next roll", async () => {
+  it("Show to on the sheet holds for Roll again; closing it goes back to GM only", async () => {
     const sent = await open("Tracker");
     fireEvent.click(await screen.findByRole("button", { name: /Roll 2d6 for Stomp/ }));
     const sheet = await screen.findByRole("region", { name: "Roll result" });
@@ -126,6 +126,28 @@ describe("one-tap monster rolls in the tracker", () => {
     fireEvent.click(await within(sheet).findByRole("button", { name: "Roll again" }));
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1]?.privacy).toBe("public");
+    fireEvent.click(screen.getByRole("button", { name: "Close the roll" }));
+    fireEvent.click(screen.getByRole("button", { name: /Roll 2d6 for Stomp/ }));
+    await expect.poll(() => sent.length).toBe(3);
+    expect(sent[2]?.privacy).toBe("gm");
+  });
+
+  it("monster rolls use no 3D dice unless turned on, even with the heroes' 3D dice on", async () => {
+    localStorage.setItem("nimble-bear-lab:3d-dice", "on");
+    const throwDice = vi.fn<DiceTray["throwDice"]>(async (groups) => groups.map((g) => Array.from({ length: g.count }, () => 3)));
+    const sent = await open("Tracker", { name: "Dice+", available: async () => true, throwDice });
+    fireEvent.click(await screen.findByRole("button", { name: /Roll 2d6 for Stomp/ }));
+    await expect.poll(() => sent.length).toBe(1);
+    expect(throwDice).not.toHaveBeenCalled();
+    // Turned on in the Options dialog, monster rolls use the tray.
+    fireEvent.click(await within(screen.getByRole("region", { name: "Roll result" })).findByRole("button", { name: "Options" }));
+    const dialog = await screen.findByRole("dialog");
+    const box = (await within(dialog).findByRole("checkbox", { name: "3D dice" })) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    await expect.poll(() => throwDice.mock.calls.length).toBe(1);
+    expect(localStorage.getItem("nimble-bear-lab:3d-dice")).toBe("on");
   });
 });
 

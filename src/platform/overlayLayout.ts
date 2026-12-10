@@ -8,6 +8,9 @@ export function hpColor(fraction: number): string {
   return fraction > 0.5 ? "#3fb950" : fraction > 0.25 ? "#d29922" : "#f85149";
 }
 
+/** Ring colours: mustard when Bloodied (half HP or less), red in a Last Stand. */
+export const RING_COLOR = { bloodied: "#d4a72c", "last-stand": "#e5534b" } as const;
+
 /** Rough width of one character, as a share of the font size (a bold UI font). */
 const CHAR_WIDTH = 0.58;
 
@@ -46,7 +49,13 @@ export function layout(bounds: { min: { x: number; y: number }; max: { x: number
   };
   const nameSize = Math.max(4, Math.round(width * 0.14));
   const conditionSize = Math.max(3, Math.round(width * 0.11));
+  const height = Math.max(1, bounds.max.y - bounds.min.y);
+  // Centred on the token, a little bigger than it (Owlbear places a circle by its centre).
+  const ring = overlay.ring
+    ? { x: centre, y: (bounds.min.y + bounds.max.y) / 2, width: width * 1.06, height: height * 1.06, strokeWidth: Math.max(2, Math.round(width * 0.045)), color: RING_COLOR[overlay.ring] }
+    : null;
   return {
+    ring,
     bar: overlay.hp ? { x: bounds.min.x, y: top, width, height: barHeight, fillWidth: Math.max(0.01, width * fraction), color: hpColor(fraction) } : null,
     name: overlay.name ? box(overlay.name, nameSize) : null,
     conditions: overlay.conditions.length ? box(overlay.conditions.join(" · "), conditionSize) : null,

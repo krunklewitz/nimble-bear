@@ -17,7 +17,7 @@ export const OVERLAY_KEY = "com.krunklewitz.nimble-bear-lab/overlay";
 // parts set theirs: the coloured fill must sit above the dark back (v0.8.4 got this wrong).
 const BACK_Z = 0;
 const FILL_Z = 1;
-type Part = "hp-back" | "hp-fill" | "name" | "conditions";
+type Part = "hp-back" | "hp-fill" | "name" | "conditions" | "ring";
 interface Mark {
   tokenId: string;
   part: Part;
@@ -27,7 +27,7 @@ const markOf = (item: Item): Mark | undefined => {
   const m = item.metadata[OVERLAY_KEY];
   if (typeof m !== "object" || m === null) return undefined;
   const { tokenId, part } = m as Record<string, unknown>;
-  return typeof tokenId === "string" && (part === "hp-back" || part === "hp-fill" || part === "name" || part === "conditions") ? { tokenId, part } : undefined;
+  return typeof tokenId === "string" && (part === "hp-back" || part === "hp-fill" || part === "name" || part === "conditions" || part === "ring") ? { tokenId, part } : undefined;
 };
 
 export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>): Promise<void> {
@@ -54,6 +54,23 @@ export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>):
         updates.set(old.id, change);
       } else adds.push(make());
     };
+    // Lab 2026-12-10: a ring round the token, mustard when Bloodied, red in a Last Stand. CIRCLE shapes are placed by
+    // their centre (the docs, …/items/shape, don't say; checked on the map by the GM).
+    if (l.ring) {
+      const r = l.ring;
+      want(
+        "ring",
+        () => buildShape().shapeType("CIRCLE").width(r.width).height(r.height).position({ x: r.x, y: r.y }).fillOpacity(0).strokeColor(r.color).strokeOpacity(0.95).strokeWidth(r.strokeWidth).layer("ATTACHMENT").attachedTo(tokenId).disableHit(true).locked(true).zIndex(BACK_Z).name("Bloodied ring").metadata(base(tokenId, "ring").metadata).build(),
+        (i) => {
+          if (!isShape(i)) return;
+          i.width = r.width;
+          i.height = r.height;
+          i.position = { x: r.x, y: r.y };
+          i.style.strokeColor = r.color;
+          i.style.strokeWidth = r.strokeWidth;
+        },
+      );
+    }
     if (l.bar) {
       const bar = l.bar;
       want(

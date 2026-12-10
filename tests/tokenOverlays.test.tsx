@@ -24,7 +24,29 @@ function fight(...combatants: Combatant[]): Campaign {
 describe("what tokens show", () => {
   it("a linked monster's HP, name and conditions; unlinked monsters and heroes show nothing", () => {
     const c = fight(monster("ogre", { tokenId: "t1", conditions: ["Prone"] }), monster("bat"), { ...monster("Ann"), kind: "hero", tokenId: "t9" });
-    expect(overlaysFor(c)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "ogre", conditions: ["Prone"] } });
+    // 20 of 40 is half: Bloodied, so a mustard ring.
+    expect(overlaysFor(c)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "ogre", ring: "bloodied", conditions: ["Prone"] } });
+  });
+  it("ring: none above half HP, mustard at half or less, red in a Last Stand, none when out or with the HP bar off", () => {
+    const ogre = monster("ogre", { tokenId: "t1", hp: 21 });
+    const c = fight(ogre);
+    expect(overlaysFor(c).t1?.ring).toBeUndefined();
+    ogre.hp = 20;
+    expect(overlaysFor(c).t1?.ring).toBe("bloodied");
+    ogre.lastStand = true;
+    expect(overlaysFor(c).t1?.ring).toBe("last-stand");
+    ogre.defeated = true;
+    expect(overlaysFor(c).t1?.ring).toBeUndefined();
+    ogre.defeated = false;
+    setTokenShows(c, "ogre", { hp: false });
+    expect(overlaysFor(c).t1?.ring).toBeUndefined();
+  });
+  it("the ring is centred on the token, a little bigger, mustard or red", () => {
+    const b = { min: { x: 100, y: 100 }, max: { x: 250, y: 250 } };
+    expect(layout(b, { ring: "bloodied", conditions: [] }).ring).toMatchObject({ x: 175, y: 175, color: "#d4a72c" });
+    expect(layout(b, { ring: "last-stand", conditions: [] }).ring?.color).toBe("#e5534b");
+    expect(layout(b, { ring: "bloodied", conditions: [] }).ring?.width).toBeGreaterThan(150);
+    expect(layout(b, { conditions: [] }).ring).toBeNull();
   });
   it("the GM can hide the HP bar, the name or the conditions; with none, nothing is drawn", () => {
     const c = fight(monster("ogre", { tokenId: "t1", conditions: ["Prone"] }));
@@ -106,7 +128,7 @@ describe("GM tools keep tokens in step", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: /^GM tools/ }));
     // Up to 5 s: under a full test run the token update can take over the default 1 s (it failed now and then).
-    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "Ogre", conditions: ["Prone"] } }), { timeout: 5000 });
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "Ogre", ring: "bloodied", conditions: ["Prone"] } }), { timeout: 5000 });
     fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "HP bar" }));
     await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { name: "Ogre", conditions: ["Prone"] } }), { timeout: 5000 });

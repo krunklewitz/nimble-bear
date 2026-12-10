@@ -108,6 +108,16 @@ describe("drawing on the Owlbear map", () => {
     expect(part("ogre", "conditions").position.y).toBeGreaterThan(name.position.y);
   });
 
+  it("a ring: a circle outline centred on the token, mustard, then red for a Last Stand on the same item", async () => {
+    await syncTokenOverlays({ ogre: { ring: "bloodied", conditions: [] } });
+    const ring = part("ogre", "ring") as unknown as { id: string; shapeType: string; position: { x: number; y: number }; style: { strokeColor: string; fillOpacity: number } };
+    expect(ring).toMatchObject({ type: "SHAPE", shapeType: "CIRCLE", attachedTo: "ogre", disableHit: true, position: { x: 200, y: 200 }, style: { strokeColor: "#d4a72c", fillOpacity: 0 } });
+    await syncTokenOverlays({ ogre: { ring: "last-stand", conditions: [] } });
+    expect(part("ogre", "ring")).toMatchObject({ id: ring.id, style: { strokeColor: "#e5534b" } });
+    await syncTokenOverlays({ ogre: { conditions: ["Prone"] } });
+    expect(ours().map(partOf)).toEqual(["conditions"]);
+  });
+
   it("an old conditions Label from before is replaced by Text", async () => {
     scene.items.push({ id: "old", type: "LABEL", attachedTo: "ogre", position: { x: 0, y: 0 }, text: { plainText: "Prone" }, metadata: { [OVERLAY_KEY]: { tokenId: "ogre", part: "conditions" } } });
     await syncTokenOverlays({ ogre: { conditions: ["Prone"] } });

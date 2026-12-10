@@ -8,18 +8,11 @@ import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, spli
 import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
-import { DiceTraySwitch, useDiceTray } from "../DiceTray";
+import { DiceTraySwitch, MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
 import { useRollLog } from "../RollContext";
 
-const PRIVACY_KEY = "nimble-bear-lab:gm-roll-privacy";
-const loadPrivacy = (): RollMessage["privacy"] => {
-  try {
-    const v = localStorage.getItem(PRIVACY_KEY);
-    return v === "public" || v === "self" ? v : "gm";
-  } catch {
-    return "gm";
-  }
-};
+/** Monster rolls start as GM only every time (Lab, user request 2026-12-10); no longer remembered. */
+const DEFAULT_PRIVACY: RollMessage["privacy"] = "gm";
 
 interface Target {
   who: string;
@@ -56,7 +49,8 @@ function useMonsterRoller() {
   const { library } = useLibrary();
   const { platform } = usePlatform();
   const log = useRollLog();
-  const tray = useDiceTray();
+  // No 3D dice for monsters unless turned on in the Options dialog (its own switch, Lab 2026-12-10).
+  const tray = useDiceTray(MONSTER_DICE_KEY, false);
   const roll = async (target: Target, s: RollSettings, privacy: RollMessage["privacy"]): Promise<Shown> => {
     const d = target.dice;
     const tens = isTens(d);
@@ -71,11 +65,6 @@ function useMonsterRoller() {
       const input: MonsterRollInput = { spec: d.spec, times: s.times, attack: s.attack && !tens, canMiss: s.canMiss, canCrit: s.canCrit, vicious: s.vicious, advantage: s.attack || tens ? s.advantage : 0 };
       const rolls: MonsterRollOne[] = await tray.roll((rng) => rollMonster(input, rng), privacy, label);
       result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
-    }
-    try {
-      localStorage.setItem(PRIVACY_KEY, privacy);
-    } catch {
-      /* per-device convenience only */
     }
     const m: RollMessage = {
       v: 1,
@@ -115,7 +104,7 @@ interface Sheet {
 export function RollSheetHost({ children }: { children: ReactNode }) {
   const { roll } = useMonsterRoller();
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(loadPrivacy);
+  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(DEFAULT_PRIVACY);
   const [options, setOptions] = useState<{ target: Target; advantage: number } | null>(null);
   const run = useCallback(
     (target: Target, advantage: number) => {
@@ -140,7 +129,15 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
               <strong>
                 {sheet.target.who}: {labelOf(sheet.target)}
               </strong>
-              <button type="button" className="mini" aria-label="Close the roll" onClick={() => setSheet(null)}>
+              <button
+                type="button"
+                className="mini"
+                aria-label="Close the roll"
+                onClick={() => {
+                  setSheet(null);
+                  setPrivacy(DEFAULT_PRIVACY);
+                }}
+              >
                 ✕
               </button>
             </div>
@@ -240,7 +237,7 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
   const [canMiss, setCanMiss] = useState(start.canMiss);
   const [vicious, setVicious] = useState(start.vicious);
   const [advantage, setAdvantage] = useState(start.advantage);
-  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(loadPrivacy);
+  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(DEFAULT_PRIVACY);
   const [shown, setShown] = useState<Shown | null>(null);
   const [rolling, setRolling] = useState(false);
   const tens = isTens(d);
