@@ -55,7 +55,7 @@ export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>):
       } else adds.push(make());
     };
     // Lab 2026-12-10: a ring round the token, mustard when Bloodied, red in a Last Stand. CIRCLE shapes are placed by
-    // their centre (the docs, …/items/shape, don't say; checked on the map by the GM).
+    // their centre (the docs, …/items/shape, don't say; confirmed on an Owlbear map by the GM, 2026-12-10).
     if (l.ring) {
       const r = l.ring;
       want(

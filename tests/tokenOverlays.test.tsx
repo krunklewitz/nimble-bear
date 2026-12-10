@@ -27,7 +27,7 @@ describe("what tokens show", () => {
     // 20 of 40 is half: Bloodied, so a mustard ring.
     expect(overlaysFor(c)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "ogre", ring: "bloodied", conditions: ["Prone"] } });
   });
-  it("ring: none above half HP, mustard at half or less, red in a Last Stand, none when out or with the HP bar off", () => {
+  it("ring: none above half HP, mustard at half or less, red in a Last Stand, none when out; shown even with the HP bar off", () => {
     const ogre = monster("ogre", { tokenId: "t1", hp: 21 });
     const c = fight(ogre);
     expect(overlaysFor(c).t1?.ring).toBeUndefined();
@@ -39,7 +39,7 @@ describe("what tokens show", () => {
     expect(overlaysFor(c).t1?.ring).toBeUndefined();
     ogre.defeated = false;
     setTokenShows(c, "ogre", { hp: false });
-    expect(overlaysFor(c).t1?.ring).toBeUndefined();
+    expect(overlaysFor(c).t1?.ring).toBe("last-stand");
   });
   it("the ring is centred on the token, a little bigger, mustard or red", () => {
     const b = { min: { x: 100, y: 100 }, max: { x: 250, y: 250 } };
@@ -49,7 +49,7 @@ describe("what tokens show", () => {
     expect(layout(b, { conditions: [] }).ring).toBeNull();
   });
   it("the GM can hide the HP bar, the name or the conditions; with none, nothing is drawn", () => {
-    const c = fight(monster("ogre", { tokenId: "t1", conditions: ["Prone"] }));
+    const c = fight(monster("ogre", { tokenId: "t1", hp: 30, conditions: ["Prone"] })); // above half: no ring
     setTokenShows(c, "ogre", { hp: false });
     expect(overlaysFor(c)).toEqual({ t1: { name: "ogre", conditions: ["Prone"] } });
     setTokenShows(c, "ogre", { name: false });
@@ -58,7 +58,7 @@ describe("what tokens show", () => {
     expect(overlaysFor(c)).toEqual({});
   });
   it("files from before (no name switch) show the name", () => {
-    const c = fight(monster("ogre", { tokenId: "t1", tokenShows: { hp: false, conditions: true } }));
+    const c = fight(monster("ogre", { tokenId: "t1", hp: 30, tokenShows: { hp: false, conditions: true } }));
     expect(overlaysFor(c)).toEqual({ t1: { name: "ogre", conditions: [] } });
   });
   it("minions have no bar; a defeated monster's bar is empty; no fight, nothing", () => {
@@ -114,7 +114,7 @@ describe("GM tools keep tokens in step", () => {
   });
   afterEach(cleanup);
 
-  it("sends what tokens show, and the HP bar switch hides it", async () => {
+  it("sends what tokens show; the HP bar switch hides the bar but not the ring", async () => {
     const store = createMemoryStore();
     await store.putSetting("campaign", JSON.stringify(fight(monster("Ogre", { tokenId: "t1", conditions: ["Prone"] }))));
     const sent: Record<string, TokenOverlay>[] = [];
@@ -131,8 +131,9 @@ describe("GM tools keep tokens in step", () => {
     await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "Ogre", ring: "bloodied", conditions: ["Prone"] } }), { timeout: 5000 });
     fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "HP bar" }));
-    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { name: "Ogre", conditions: ["Prone"] } }), { timeout: 5000 });
+    // The ring stays with the HP bar off: the players' baseline view of how a foe is doing.
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { name: "Ogre", ring: "bloodied", conditions: ["Prone"] } }), { timeout: 5000 });
     fireEvent.click(screen.getByRole("checkbox", { name: "Name" }));
-    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { conditions: ["Prone"] } }), { timeout: 5000 });
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { ring: "bloodied", conditions: ["Prone"] } }), { timeout: 5000 });
   });
 });

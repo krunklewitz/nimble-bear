@@ -15,9 +15,9 @@ export function overlaysFor(campaign: Campaign): Record<string, TokenOverlay> {
     const hp = shows.hp && hasHp ? { current: c.defeated ? 0 : Math.max(0, c.hp ?? 0), max: c.hpMax ?? 0 } : undefined;
     const conditions = shows.conditions ? c.conditions.slice(0, 8) : [];
     const name = shows.name !== false ? c.name : undefined;
-    // A ring goes with the HP bar switch (it tells the players about HP too): red in a Last Stand, mustard at half HP
-    // or less, the same point the tracker's HP turns orange (Lab 2026-12-10).
-    const ring = !shows.hp || c.defeated ? undefined : c.lastStand ? ("last-stand" as const) : hasHp && (c.hp ?? 0) > 0 && (c.hp ?? 0) <= (c.hpMax ?? 0) / 2 ? ("bloodied" as const) : undefined;
+    // A ring always shows, even with the HP bar off: the players' baseline view of how a foe is doing (user request,
+    // Lab 2026-12-10). Red in a Last Stand, mustard at half HP or less, the same point the tracker's HP turns orange.
+    const ring = c.defeated ? undefined : c.lastStand ? ("last-stand" as const) : hasHp && (c.hp ?? 0) > 0 && (c.hp ?? 0) <= (c.hpMax ?? 0) / 2 ? ("bloodied" as const) : undefined;
     if (!hp && !name && !ring && conditions.length === 0) continue;
     out[c.tokenId] = { ...(hp ? { hp } : {}), ...(name ? { name } : {}), ...(ring ? { ring } : {}), conditions };
   }
