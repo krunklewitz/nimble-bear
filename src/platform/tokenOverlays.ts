@@ -4,8 +4,12 @@
 // the default attachment behaviors POSITION, VISIBLE, DELETE), layer "ATTACHMENT", disableHit,
 // scene.items.getItems/addItems/updateItems/deleteItems/getItemBounds. Items are scene items, so
 // everyone in the room sees them; ours are found by a metadata key.
-import OBR, { buildLabel, buildShape, isLabel, isShape, type Item } from "@owlbear-rodeo/sdk";
-import { layout } from "./overlayLayout";
+// Lab 2026-12-10: the name and conditions are Text items (docs …/items/text and …/text-content, checked 2026-12-10:
+// fontSize in map pixels, strokeColor/strokeWidth outline, textAlign, width/height), so they scale with the map like
+// the token. Labels "are scaled in screen-space" (…/items/label), which made them huge next to a zoomed-out token.
+// Older Label items from before are replaced.
+import OBR, { buildShape, buildText, isShape, isText, type Item } from "@owlbear-rodeo/sdk";
+import { layout, type TextBox } from "./overlayLayout";
 import type { TokenOverlay } from "./types";
 
 export const OVERLAY_KEY = "com.krunklewitz.nimble-bear-lab/overlay";
@@ -13,7 +17,7 @@ export const OVERLAY_KEY = "com.krunklewitz.nimble-bear-lab/overlay";
 // parts set theirs: the coloured fill must sit above the dark back (v0.8.4 got this wrong).
 const BACK_Z = 0;
 const FILL_Z = 1;
-type Part ="hp-back" | "hp-fill" | "conditions";
+type Part = "hp-back" | "hp-fill" | "name" | "conditions";
 interface Mark {
   tokenId: string;
   part: Part;
@@ -23,7 +27,7 @@ const markOf = (item: Item): Mark | undefined => {
   const m = item.metadata[OVERLAY_KEY];
   if (typeof m !== "object" || m === null) return undefined;
   const { tokenId, part } = m as Record<string, unknown>;
-  return typeof tokenId === "string" && (part === "hp-back" || part === "hp-fill" || part === "conditions") ? { tokenId, part } : undefined;
+  return typeof tokenId === "string" && (part === "hp-back" || part === "hp-fill" || part === "name" || part === "conditions") ? { tokenId, part } : undefined;
 };
 
 export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>): Promise<void> {
@@ -42,9 +46,10 @@ export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>):
     const bounds = await OBR.scene.items.getItemBounds([tokenId]);
     const l = layout(bounds, overlay);
     const find = (part: Part) => ours.find((i) => markOf(i)?.tokenId === tokenId && markOf(i)?.part === part);
-    const want = (part: Part, make: () => Item, change: (item: Item) => void) => {
+    // An old item of another kind (a Label from before) isn't kept: it's deleted and drawn again.
+    const want = (part: Part, make: () => Item, change: (item: Item) => void, fits: (item: Item) => boolean = () => true) => {
       const old = find(part);
-      if (old) {
+      if (old && fits(old)) {
         keep.add(old.id);
         updates.set(old.id, change);
       } else adds.push(make());
@@ -75,19 +80,46 @@ export async function syncTokenOverlays(overlays: Record<string, TokenOverlay>):
         },
       );
     }
-    if (l.conditions) {
-      const c = l.conditions;
+    // Name, then conditions: white text with a dark outline (Text has no background), readable on any map.
+    const text = (part: "name" | "conditions", b: TextBox, weight: number) =>
       want(
-        "conditions",
-        () => buildLabel().plainText(c.text).position({ x: c.x, y: c.y }).fontSize(c.fontSize).fillColor("#ffffff").backgroundColor("#000000").backgroundOpacity(0.6).pointerDirection("UP").pointerHeight(0).pointerWidth(0).layer("ATTACHMENT").attachedTo(tokenId).disableHit(true).locked(true).name("Conditions").metadata(base(tokenId, "conditions").metadata).build(),
+        part,
+        () =>
+          buildText()
+            .plainText(b.text)
+            .textType("PLAIN")
+            .width(b.width)
+            .height(b.height)
+            .position({ x: b.left, y: b.y })
+            .fontSize(b.fontSize)
+            .fontWeight(weight)
+            .textAlign("CENTER")
+            .textAlignVertical("TOP")
+            .padding(0)
+            .fillColor("#ffffff")
+            .strokeColor("#000000")
+            .strokeOpacity(0.85)
+            .strokeWidth(Math.max(1, b.fontSize * 0.12))
+            .layer("ATTACHMENT")
+            .attachedTo(tokenId)
+            .disableHit(true)
+            .locked(true)
+            .name(part === "name" ? "Name" : "Conditions")
+            .metadata(base(tokenId, part).metadata)
+            .build(),
         (i) => {
-          if (!isLabel(i)) return;
-          i.text.plainText = c.text;
-          i.position = { x: c.x, y: c.y };
-          i.text.style.fontSize = c.fontSize;
+          if (!isText(i)) return;
+          i.text.plainText = b.text;
+          i.text.width = b.width;
+          i.text.height = b.height;
+          i.position = { x: b.left, y: b.y };
+          i.text.style.fontSize = b.fontSize;
+          i.text.style.strokeWidth = Math.max(1, b.fontSize * 0.12);
         },
+        isText,
       );
-    }
+    if (l.name) text("name", l.name, 700);
+    if (l.conditions) text("conditions", l.conditions, 500);
   }
 
   const gone = ours.filter((i) => !keep.has(i.id)).map((i) => i.id);

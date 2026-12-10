@@ -83,8 +83,10 @@ function TokenTools({ c }: { c: Combatant }) {
 function TokenShows({ c }: { c: Combatant }) {
   const book = useCampaign();
   const shows = c.tokenShows ?? { hp: true, conditions: true };
+  // Its name under the token (Lab 2026-12-10): shown unless switched off.
+  const showsName = shows.name !== false;
   const hasHp = !c.minion && c.hpMax !== undefined && c.hpMax > 0;
-  const set = (label: string, change: Partial<typeof shows>) => void book.update(`${label}: ${c.name}`, (d) => setTokenShows(d, c.id, change));
+  const set = (label: string, change: Partial<{ hp: boolean; conditions: boolean; name: boolean }>) => void book.update(`${label}: ${c.name}`, (d) => setTokenShows(d, c.id, change));
   return (
     <span className="row">
       <span className="small">shows</span>
@@ -94,6 +96,10 @@ function TokenShows({ c }: { c: Combatant }) {
           <span>HP bar</span>
         </label>
       )}
+      <label className="option compact">
+        <input type="checkbox" checked={showsName} onChange={() => set(showsName ? "Hide name on token" : "Show name on token", { name: !showsName })} />
+        <span>Name</span>
+      </label>
       <label className="option compact">
         <input type="checkbox" checked={shows.conditions} onChange={() => set(shows.conditions ? "Hide conditions on token" : "Show conditions on token", { conditions: !shows.conditions })} />
         <span>Conditions</span>

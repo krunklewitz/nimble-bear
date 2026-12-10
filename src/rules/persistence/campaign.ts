@@ -109,7 +109,8 @@ export const CombatantSchema = z
     /** Owlbear token this combatant is linked to (Phase 5 token links). */
     tokenId: z.string().optional(),
     /** What a linked monster's token shows everyone (v0.8.4): an HP bar and its conditions. Both on when absent. */
-    tokenShows: z.object({ hp: z.boolean(), conditions: z.boolean() }).strict().optional(),
+    /** Lab 2026-12-10: `name` (its name under the token) is optional, shown when absent, so older files read the same. */
+    tokenShows: z.object({ hp: z.boolean(), conditions: z.boolean(), name: z.boolean().optional() }).strict().optional(),
     /** A hero: the character a player shared (party summary), to show their HP and conditions. */
     characterId: z.string().optional(),
     /** What players are shown about this monster (Phase 6 reveals). Nothing is shown without it. */

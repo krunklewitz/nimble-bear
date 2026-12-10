@@ -1,10 +1,10 @@
 // Linked monster tokens show an HP bar and conditions to everyone (user request, v0.8.4); the GM
-// can hide either per monster. Made-up monsters only.
+// can hide either per monster. Lab 2026-12-10: its name too, and the text scales with the token. Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { overlaysFor } from "../src/app/tokenOverlays";
 import { createMockPlatform } from "../src/platform/mock";
-import { hpColor, layout } from "../src/platform/overlayLayout";
+import { fitText, hpColor, layout } from "../src/platform/overlayLayout";
 import { createMemoryStore } from "../src/platform/storage/memory";
 import type { TokenOverlay } from "../src/platform/types";
 import { newCampaign, type Campaign, type Combatant } from "../src/rules/persistence/campaign";
@@ -22,20 +22,26 @@ function fight(...combatants: Combatant[]): Campaign {
 }
 
 describe("what tokens show", () => {
-  it("a linked monster's HP and conditions; unlinked monsters and heroes show nothing", () => {
+  it("a linked monster's HP, name and conditions; unlinked monsters and heroes show nothing", () => {
     const c = fight(monster("ogre", { tokenId: "t1", conditions: ["Prone"] }), monster("bat"), { ...monster("Ann"), kind: "hero", tokenId: "t9" });
-    expect(overlaysFor(c)).toEqual({ t1: { hp: { current: 20, max: 40 }, conditions: ["Prone"] } });
+    expect(overlaysFor(c)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "ogre", conditions: ["Prone"] } });
   });
-  it("the GM can hide the HP bar or the conditions; with neither, nothing is drawn", () => {
+  it("the GM can hide the HP bar, the name or the conditions; with none, nothing is drawn", () => {
     const c = fight(monster("ogre", { tokenId: "t1", conditions: ["Prone"] }));
     setTokenShows(c, "ogre", { hp: false });
+    expect(overlaysFor(c)).toEqual({ t1: { name: "ogre", conditions: ["Prone"] } });
+    setTokenShows(c, "ogre", { name: false });
     expect(overlaysFor(c)).toEqual({ t1: { conditions: ["Prone"] } });
     setTokenShows(c, "ogre", { conditions: false });
     expect(overlaysFor(c)).toEqual({});
   });
+  it("files from before (no name switch) show the name", () => {
+    const c = fight(monster("ogre", { tokenId: "t1", tokenShows: { hp: false, conditions: true } }));
+    expect(overlaysFor(c)).toEqual({ t1: { name: "ogre", conditions: [] } });
+  });
   it("minions have no bar; a defeated monster's bar is empty; no fight, nothing", () => {
     const c = fight(monster("m", { tokenId: "t1", minion: true, hp: undefined, hpMax: undefined, conditions: ["Dazed"] }), monster("dead", { tokenId: "t2", defeated: true }));
-    expect(overlaysFor(c)).toEqual({ t1: { conditions: ["Dazed"] }, t2: { hp: { current: 0, max: 40 }, conditions: [] } });
+    expect(overlaysFor(c)).toEqual({ t1: { name: "m", conditions: ["Dazed"] }, t2: { hp: { current: 0, max: 40 }, name: "dead", conditions: [] } });
     c.tracker.active = false;
     expect(overlaysFor(c)).toEqual({});
   });
@@ -47,9 +53,30 @@ describe("drawing under the token", () => {
     const l = layout(bounds, { hp: { current: 10, max: 40 }, conditions: ["Prone", "Dazed"] });
     expect(l.bar).toMatchObject({ x: 100, width: 150, fillWidth: 37.5, color: hpColor(0.25) });
     expect(l.bar?.y).toBeGreaterThan(250);
-    expect(l.conditions).toMatchObject({ x: 175, text: "Prone, Dazed" });
+    expect(l.conditions).toMatchObject({ x: 175, text: "Prone · Dazed" });
     expect(l.conditions?.y).toBeGreaterThan(l.bar?.y ?? 0);
     expect([hpColor(0.8), hpColor(0.4), hpColor(0.1)]).toEqual(["#3fb950", "#d29922", "#f85149"]);
+  });
+  it("name under the bar, conditions under the name, both centred on the token", () => {
+    const l = layout(bounds, { hp: { current: 40, max: 40 }, name: "Bandit Captain", conditions: ["Prone"] });
+    expect(l.name).toMatchObject({ x: 175, text: "Bandit Captain" });
+    expect(l.name?.y).toBeGreaterThan(l.bar?.y ?? 0);
+    expect(l.conditions?.y).toBeGreaterThan(l.name?.y ?? 0);
+    // Text items are placed by their top-left corner: the box is centred on the token.
+    expect((l.name?.left ?? 0) + (l.name?.width ?? 0) / 2).toBe(175);
+  });
+  it("the text is sized from the token, so it scales with the map like the token (not one size on screen)", () => {
+    const small = layout(bounds, { name: "Ogre", conditions: ["Prone"] });
+    const big = layout({ min: { x: 0, y: 0 }, max: { x: 300, y: 300 } }, { name: "Ogre", conditions: ["Prone"] });
+    expect(big.name?.fontSize).toBe((small.name?.fontSize ?? 0) * 2);
+    expect(big.conditions?.fontSize).toBeCloseTo((small.conditions?.fontSize ?? 0) * 2, -1);
+    expect(small.conditions?.fontSize).toBeLessThan(small.name?.fontSize ?? 0);
+  });
+  it("a long name is shortened with … to fit", () => {
+    expect(fitText("Ogre", 225, 21)).toBe("Ogre");
+    const long = fitText("Test Ice Knight Commander of the Frozen Gate", 225, 21);
+    expect(long.endsWith("…")).toBe(true);
+    expect(long.length).toBeLessThan(25);
   });
   it("conditions only: no bar, label just under the token", () => {
     const l = layout(bounds, { conditions: ["Prone"] });
@@ -79,9 +106,11 @@ describe("GM tools keep tokens in step", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: /^GM tools/ }));
     // Up to 5 s: under a full test run the token update can take over the default 1 s (it failed now and then).
-    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, conditions: ["Prone"] } }), { timeout: 5000 });
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, name: "Ogre", conditions: ["Prone"] } }), { timeout: 5000 });
     fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "HP bar" }));
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { name: "Ogre", conditions: ["Prone"] } }), { timeout: 5000 });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Name" }));
     await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { conditions: ["Prone"] } }), { timeout: 5000 });
   });
 });

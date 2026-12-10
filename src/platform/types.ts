@@ -97,6 +97,8 @@ export interface Platform {
 /** What a monster's token shows on the map: an HP bar (when given) and its conditions. */
 export interface TokenOverlay {
   hp?: { current: number; max: number } | undefined;
+  /** The monster's name under its token (Lab 2026-12-10), when the GM shows it. */
+  name?: string | undefined;
   conditions: string[];
 }
 

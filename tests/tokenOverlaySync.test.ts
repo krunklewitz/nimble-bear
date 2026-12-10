@@ -69,7 +69,7 @@ beforeEach(() => {
 });
 
 describe("drawing on the Owlbear map", () => {
-  it("adds a bar (back and fill) and a conditions label, attached under the token, unclickable", async () => {
+  it("adds a bar (back and fill) and conditions text, attached under the token, unclickable", async () => {
     await syncTokenOverlays({ ogre: { hp: { current: 10, max: 40 }, conditions: ["Prone", "Dazed"] } });
     expect(ours()).toHaveLength(3);
     for (const i of ours()) {
@@ -82,7 +82,8 @@ describe("drawing on the Owlbear map", () => {
     expect(back.position.y).toBeGreaterThan(275); // below the token's bottom edge
     expect(fill).toMatchObject({ width: 37.5, position: back.position, style: { fillColor: "#f85149" } });
     expect(fill.zIndex).toBeGreaterThan(back.zIndex);
-    expect(label).toMatchObject({ type: "LABEL", text: { plainText: "Prone, Dazed" } });
+    // Text (map units, scales with the token), not a Label (one size on screen).
+    expect(label).toMatchObject({ type: "TEXT", text: { plainText: "Prone · Dazed", style: { textAlign: "CENTER" } } });
     expect(label.position.y).toBeGreaterThan(back.position.y);
   });
 
@@ -96,7 +97,23 @@ describe("drawing on the Owlbear map", () => {
     expect(ours().map((i) => i.id).sort()).toEqual(ids);
     expect(scene.calls).toEqual(["update 3"]);
     expect(part("ogre", "hp-fill")).toMatchObject({ width: 135, style: { fillColor: "#3fb950" } });
-    expect(part("ogre", "conditions").text.plainText).toBe("Prone, Grappled");
+    expect(part("ogre", "conditions").text.plainText).toBe("Prone · Grappled");
+  });
+
+  it("the name goes under the bar, above the conditions", async () => {
+    await syncTokenOverlays({ ogre: { hp: { current: 40, max: 40 }, name: "Ogre Chief", conditions: ["Prone"] } });
+    const name = part("ogre", "name");
+    expect(name).toMatchObject({ type: "TEXT", attachedTo: "ogre", layer: "ATTACHMENT", disableHit: true, text: { plainText: "Ogre Chief" } });
+    expect(name.position.y).toBeGreaterThan(part("ogre", "hp-back").position.y);
+    expect(part("ogre", "conditions").position.y).toBeGreaterThan(name.position.y);
+  });
+
+  it("an old conditions Label from before is replaced by Text", async () => {
+    scene.items.push({ id: "old", type: "LABEL", attachedTo: "ogre", position: { x: 0, y: 0 }, text: { plainText: "Prone" }, metadata: { [OVERLAY_KEY]: { tokenId: "ogre", part: "conditions" } } });
+    await syncTokenOverlays({ ogre: { conditions: ["Prone"] } });
+    expect(ours()).toHaveLength(1);
+    expect(part("ogre", "conditions")).toMatchObject({ type: "TEXT" });
+    expect(scene.items.some((i) => i.id === "old")).toBe(false);
   });
 
   it("follows the token when it has moved", async () => {

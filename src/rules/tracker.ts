@@ -404,7 +404,7 @@ export function statusWord(c: Combatant): string {
 }
 
 /** What a linked monster's token shows everyone: its HP bar and its conditions (both on by default). */
-export function setTokenShows(draft: Campaign, id: string, change: Partial<{ hp: boolean; conditions: boolean }>): void {
+export function setTokenShows(draft: Campaign, id: string, change: Partial<{ hp: boolean; conditions: boolean; name: boolean }>): void {
   const c = find(draft, id);
   if (!c) return;
   c.tokenShows = { ...(c.tokenShows ?? { hp: true, conditions: true }), ...change };
