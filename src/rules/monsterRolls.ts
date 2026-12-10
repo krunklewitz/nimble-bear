@@ -315,9 +315,9 @@ export function abilityLines(m: { abilities: { name: string; text: string }[]; l
     const option = OPTION_MARK.test(a.name) || (!a.name && OPTION_MARK.test(a.text));
     const name = a.name.replace(OPTION_MARK, "");
     const text = a.name ? a.text : a.text.replace(OPTION_MARK, "");
-    const kind = option ? "option" : /^actions?$/i.test(name.trim()) ? "lead" : "ability";
+    const kind = option ? "option" : /^(?:actions?|choose (?:1|one)\b.*)$/i.test(name.trim()) ? "lead" : "ability";
     const phase = /\blast stand\b/i.test(name) ? "last-stand" : /\bbloodied\b/i.test(name) ? "bloodied" : undefined;
-    return { name: kind === "lead" ? "" : name, text, kind, ...(phase ? { phase } : {}) };
+    return { name: kind === "lead" && /^actions?$/i.test(name.trim()) ? "" : name, text, kind, ...(phase ? { phase } : {}) };
   });
   if (!lines.some((l) => l.phase === "last-stand")) {
     if (m.lastStandHpPerHero !== undefined) lines.push({ name: "Last Stand", text: `Regains ${m.lastStandHpPerHero} HP per hero.`, kind: "ability", phase: "last-stand" });

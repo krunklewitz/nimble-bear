@@ -227,9 +227,12 @@ function hpFor(m: Monster, heroCount: number): Partial<Combatant> {
   };
 }
 
-/** A Legendary monster at half HP or less, before its Last Stand. */
+/**
+ * Any monster (not a minion) at half HP or less and above 0, before a Last Stand: Bloodied. Not only Legendary ones
+ * (GM's ruling, Lab 2026-12-10): its Bloodied abilities are in effect, as the map ring and HP colour already show.
+ */
 export function isBloodied(c: Combatant): boolean {
-  return Boolean(c.legendary) && !c.lastStand && c.hp !== undefined && c.hpMax !== undefined && c.hp > 0 && c.hp <= c.hpMax / 2;
+  return c.kind === "monster" && !c.minion && !c.lastStand && c.hp !== undefined && c.hpMax !== undefined && c.hpMax > 0 && c.hp > 0 && c.hp <= c.hpMax / 2;
 }
 
 /** Starts a Legendary monster's Last Stand: it regains its Last Stand HP and is Dying until that is gone. */
