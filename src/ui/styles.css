@@ -377,3 +377,14 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .roll-sheet .roll-result ul { margin: 2px 0 4px; padding-left: 1.1rem; }
 .roll-sheet-privacy { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 @keyframes roll-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+/* Lab (user request 2026-12-10): Actions, Token and Conditions fold like the sheet's sections, marked with a ◆ diamond
+   (the actions inside keep their • dots); ▸/▾ at the end shows open or closed. */
+.fight-section { border-top: 1px solid rgba(127, 127, 127, 0.35); margin-top: 6px; }
+.row-item .fight-section > summary, .row-item .fight-section[open] > summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; padding: 6px 0 4px; margin: 0; border-bottom: none; font-weight: 400; }
+.row-item .fight-section > summary::-webkit-details-marker { display: none; }
+.row-item .fight-section > summary::before, .row-item .fight-section[open] > summary::before { content: "◆"; color: var(--primary); font-size: 0.7rem; }
+.fight-section > summary::after { content: "▸"; color: var(--text-2); font-size: 1rem; margin-left: auto; order: 99; }
+.fight-section[open] > summary::after { content: "▾"; }
+.fight-section > summary .adv-stepper { margin-left: auto; }
+.fight-section > summary:has(.adv-stepper)::after { margin-left: 4px; }
+.fight-section .token-tools { margin: 2px 0 4px; }

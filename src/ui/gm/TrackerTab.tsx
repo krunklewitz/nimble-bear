@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 
@@ -62,6 +62,45 @@ function LinkButton({ c }: { c: Combatant }) {
   );
 }
 
+/**
+ * A subsection of an opened row (Actions, Token, Conditions) that folds like the sheet's sections, marked with ◆
+ * (Lab, user request 2026-12-10). Open or closed is remembered per section on this device, for every row.
+ * `extra`: controls on the heading line (the advantage stepper); clicking them doesn't fold the section.
+ */
+function FightSection({ id, title, label, extra, children }: { id: string; title: string; label: string; extra?: ReactNode; children: ReactNode }) {
+  const key = `nimble-bear-lab:fight-open:${id}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== "closed";
+    } catch {
+      return true;
+    }
+  });
+  return (
+    <details
+      className="fight-section"
+      aria-label={label}
+      open={open}
+      onToggle={(e) => {
+        const now = e.currentTarget.open;
+        if (now === open) return;
+        setOpen(now);
+        try {
+          localStorage.setItem(key, now ? "open" : "closed");
+        } catch {
+          /* per-device convenience */
+        }
+      }}
+    >
+      <summary>
+        <span className="field-label">{title}</span>
+        {extra}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 /** In the opened row: Unlink, and what a linked monster's token shows. */
 function TokenTools({ c }: { c: Combatant }) {
   const book = useCampaign();
@@ -69,14 +108,15 @@ function TokenTools({ c }: { c: Combatant }) {
   if (!c.tokenId || !room.sceneReady) return null;
   const onMap = room.tokens.some((t) => t.id === c.tokenId);
   return (
-    <div className="row token-tools">
-      <span className="field-label">Token</span>
-      {!onMap && <span className="small">not on this map</span>}
-      {c.kind === "monster" && onMap && <TokenShows c={c} />}
-      <button type="button" className="mini" onClick={() => void book.update(`Unlink ${c.name}`, (d) => linkToken(d, c.id, undefined))}>
-        Unlink
-      </button>
-    </div>
+    <FightSection id="token" title="Token" label={`${c.name} token`}>
+      <div className="row token-tools">
+        {!onMap && <span className="small">not on this map</span>}
+        {c.kind === "monster" && onMap && <TokenShows c={c} />}
+        <button type="button" className="mini" onClick={() => void book.update(`Unlink ${c.name}`, (d) => linkToken(d, c.id, undefined))}>
+          Unlink
+        </button>
+      </div>
+    </FightSection>
   );
 }
 
@@ -171,6 +211,12 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   const [conditionX, setConditionX] = useState("1");
   /** Advantage for this monster's rolls, set before tapping a dice button (Core p.13: it stacks). */
   const [advantage, setAdvantage] = useState(0);
+  // The stepper sits on the Actions heading: a tap there changes advantage without folding the section.
+  const stepAdvantage = (e: MouseEvent, by: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setAdvantage((a) => Math.max(-MAX_ADVANTAGE, Math.min(MAX_ADVANTAGE, a + by)));
+  };
   // One Damage box: one number per attack ("12+7", armor off each; "18!" ignores armor), or a negative number heals.
   const typed = amount.replace(/[−–]/g, "-").trim();
   const hits = parseHits(typed);
@@ -314,24 +360,29 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
             )}
             {/* Actions in readable text with their roll buttons; Bloodied dice show when Bloodied. No notes or tactics here (planning only). */}
             {monster && (
-              <section className="fight-actions" aria-label={`${c.name} actions`}>
-                <div className="actions-head">
-                  <span className="field-label">Actions</span>
-                  {/* Advantage for the next taps (Lab Phase D): Dis 2 … Normal … Adv 2. Only attack and d66-style rolls use it. */}
+              <FightSection
+                id="actions"
+                title="Actions"
+                label={`${c.name} actions`}
+                extra={
+                  // Advantage for the next taps (Lab Phase D): Dis 2 … Normal … Adv 2. Only attack and d66-style rolls use it.
                   <span className={`adv-stepper ${advantage > 0 ? "adv" : advantage < 0 ? "dis" : ""}`}>
-                    <button type="button" className="mini" aria-label={`Less advantage for ${c.name}`} disabled={advantage <= -MAX_ADVANTAGE} onClick={() => setAdvantage((a) => a - 1)}>
+                    <button type="button" className="mini" aria-label={`Less advantage for ${c.name}`} disabled={advantage <= -MAX_ADVANTAGE} onClick={(e) => stepAdvantage(e, -1)}>
                       −
                     </button>
                     <strong aria-live="polite" aria-label={`${c.name} rolls: ${advantageLabel(advantage)}`}>{advantageLabel(advantage)}</strong>
-                    <button type="button" className="mini" aria-label={`More advantage for ${c.name}`} disabled={advantage >= MAX_ADVANTAGE} onClick={() => setAdvantage((a) => a + 1)}>
+                    <button type="button" className="mini" aria-label={`More advantage for ${c.name}`} disabled={advantage >= MAX_ADVANTAGE} onClick={(e) => stepAdvantage(e, 1)}>
                       +
                     </button>
                   </span>
+                }
+              >
+                <div className="fight-actions">
+                  <FightAdvantageContext.Provider value={advantage}>
+                    <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} inFight />
+                  </FightAdvantageContext.Provider>
                 </div>
-                <FightAdvantageContext.Provider value={advantage}>
-                  <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} inFight />
-                </FightAdvantageContext.Provider>
-              </section>
+              </FightSection>
             )}
           </div>
         )}
@@ -348,38 +399,39 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
         {/* Conditions on one line (chips, then the picker), the row's own buttons on the next:
             the same on every row at Owlbear's panel width (v0.8.11). */}
         <TokenTools c={c} />
-        <span className="field-label section-label">Conditions</span>
-        <div className="row row-conditions">
-          {c.conditions.map((x) => (
-            <span key={x} className="chip">
-              {x}
-              <button type="button" aria-label={`Remove ${x} from ${c.name}`} onClick={() => act(`Remove ${x}`, (d) => removeCondition(d, c.id, x))}>
-                ×
-              </button>
-            </span>
-          ))}
-          <select aria-label={`Condition for ${c.name}`} value={condition} onChange={(e) => setCondition(e.target.value)}>
-            <option value="">Condition…</option>
-            {[...conditions.values()].map((x) => (
-              <option key={x.id} value={x.name}>
-                {x.name}
-              </option>
+        <FightSection id="conditions" title="Conditions" label={`${c.name} conditions`}>
+          <div className="row row-conditions">
+            {c.conditions.map((x) => (
+              <span key={x} className="chip">
+                {x}
+                <button type="button" aria-label={`Remove ${x} from ${c.name}`} onClick={() => act(`Remove ${x}`, (d) => removeCondition(d, c.id, x))}>
+                  ×
+                </button>
+              </span>
             ))}
-          </select>
-          {conditionTakesX(condition) && <input className="small-input" type="number" min={1} max={99} aria-label={`X for ${condition}`} value={conditionX} onChange={(e) => setConditionX(e.target.value)} />}
-          <button
-            type="button" className="mini"
-            disabled={!condition}
-            onClick={() => {
-              const label = conditionTakesX(condition) ? conditionLabel(condition, String(Math.max(1, Math.min(99, Math.floor(Number(conditionX)) || 1)))) : condition;
-              act(`Add ${label}`, (d) => addCondition(d, c.id, label));
-              setCondition("");
-              setConditionX("1");
-            }}
-          >
-            Add
-          </button>
-        </div>
+            <select aria-label={`Condition for ${c.name}`} value={condition} onChange={(e) => setCondition(e.target.value)}>
+              <option value="">Condition…</option>
+              {[...conditions.values()].map((x) => (
+                <option key={x.id} value={x.name}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+            {conditionTakesX(condition) && <input className="small-input" type="number" min={1} max={99} aria-label={`X for ${condition}`} value={conditionX} onChange={(e) => setConditionX(e.target.value)} />}
+            <button
+              type="button" className="mini"
+              disabled={!condition}
+              onClick={() => {
+                const label = conditionTakesX(condition) ? conditionLabel(condition, String(Math.max(1, Math.min(99, Math.floor(Number(conditionX)) || 1)))) : condition;
+                act(`Add ${label}`, (d) => addCondition(d, c.id, label));
+                setCondition("");
+                setConditionX("1");
+              }}
+            >
+              Add
+            </button>
+          </div>
+        </FightSection>
         <div className="row row-tools">
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
             ↑
