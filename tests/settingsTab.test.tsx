@@ -74,9 +74,16 @@ describe("Settings tab", () => {
     expect(localStorage.getItem("nimble-bear-lab:3d-dice-monsters")).toBe("on");
   });
 
-  it("the colour scheme recolours the app at once and is remembered", async () => {
-    await gm();
-    await tab("Settings");
+  it("the main menu has Characters, GM Tools and Settings; the colour scheme recolours the app at once", async () => {
+    render(
+      <PlatformProvider platform={createMockPlatform({ role: "GM" })}>
+        <LibraryProvider version="0.9.22" store={createMemoryStore()}>
+          <App version="0.9.22" />
+        </LibraryProvider>
+      </PlatformProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Main menu" })).toBeTruthy();
+    for (const h of ["Characters", "GM Tools", "Settings"]) expect(screen.getByRole("heading", { name: h })).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: /Parchment/ }));
     expect(document.documentElement.dataset["scheme"]).toBe("parchment");
     expect(document.documentElement.style.getPropertyValue("--bg")).toBe("#efe2c2");

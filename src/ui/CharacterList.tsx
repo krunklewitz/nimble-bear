@@ -4,6 +4,7 @@ import { characterLevel } from "../rules/persistence/character";
 import { downloadTextFile, readClipboardText, readFileText } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
+import { SchemePicker } from "./SchemePicker";
 
 interface Props {
   onOpen: (id: string) => void;
@@ -29,13 +30,11 @@ export function CharacterList({ onOpen, onCreate, onImportText, onRecover, onGm 
   const entries = library.list();
 
   return (
-    <section className="screen" aria-labelledby="list-title">
-      <h1 id="list-title">Characters</h1>
-      {onGm && (
-        <button type="button" className="wide gm-entry" onClick={onGm}>
-          GM tools: encounters and combat tracker
-        </button>
-      )}
+    // The main menu (Lab, user request 2026-12-10): Characters, GM Tools, Settings.
+    <section className="screen main-menu" aria-labelledby="list-title">
+      <h1 id="list-title">Main menu</h1>
+      <section className="menu-group" aria-labelledby="menu-characters">
+      <h2 id="menu-characters" className="section-title">Characters</h2>
 
       {entries.length === 0 ? (
         <p className="small">No characters on this computer yet. Make a new hero, or load a character file.</p>
@@ -118,6 +117,21 @@ export function CharacterList({ onOpen, onCreate, onImportText, onRecover, onGm 
           Snapshots and deleted characters
         </button>
       </p>
+      </section>
+
+      {onGm && (
+        <section className="menu-group" aria-labelledby="menu-gm">
+          <h2 id="menu-gm" className="section-title">GM Tools</h2>
+          <button type="button" className="wide gm-entry" onClick={onGm}>
+            GM tools: encounters, combat tracker, monsters and campaign
+          </button>
+        </section>
+      )}
+
+      <section className="menu-group" aria-labelledby="menu-settings">
+        <h2 id="menu-settings" className="section-title">Settings</h2>
+        <SchemePicker />
+      </section>
     </section>
   );
 }

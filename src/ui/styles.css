@@ -484,3 +484,9 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .scheme-swatch { display: inline-flex; border-radius: 4px; overflow: hidden; border: 1px solid rgba(127, 127, 127, 0.5); flex: none; }
 .scheme-swatch span { width: 14px; height: 22px; display: block; }
 .scheme-swatch .owlbear-swatch { width: 56px; background: linear-gradient(90deg, #1e2231 50%, #f5f5f5 50%); }
+/* Main menu groups (Lab, user request 2026-12-10). */
+.main-menu .menu-group { display: grid; gap: 10px; padding: 10px 0 14px; border-bottom: 1px solid rgba(127, 127, 127, 0.35); }
+.main-menu .menu-group:last-child { border-bottom: none; }
+.main-menu .menu-group > h2.section-title { margin: 0; }
+.main-menu .menu-group > h2.section-title::before { content: "◆ "; color: var(--primary); font-size: 0.8em; }
+.main-menu .menu-group > p { margin: 0; }

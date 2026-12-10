@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
 import { monsterPrivacy, setMonsterPrivacy, type Privacy } from "../prefs";
-import { SchemePicker } from "../SchemePicker";
 import { SheetSection } from "../sheet/SheetSection";
 
 /**
- * GM settings, kept on this computer (Lab, user request 2026-12-10): how monster rolls start out, and the colour scheme.
+ * GM settings, kept on this computer (Lab, user request 2026-12-10): how monster rolls start out.
+ * (The colour scheme is on the main menu.)
  * Each roll can still be changed with its Show to and Options.
  */
 export function SettingsTab() {
@@ -34,10 +34,6 @@ export function SettingsTab() {
           <input type="checkbox" checked={tray.on} onChange={(e) => tray.setOn(e.target.checked)} />
           <span>3D dice (Dice+){tray.name ? "" : ": used when a 3D dice extension is in the room"}</span>
         </label>
-      </SheetSection>
-      <SheetSection id="settings-look" title="Look">
-        <SchemePicker />
-        <p className="small">Players can pick their own on their sheet's Hero tab.</p>
       </SheetSection>
     </div>
   );

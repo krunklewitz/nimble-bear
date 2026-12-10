@@ -10,7 +10,6 @@ import { useLibrary } from "../LibraryContext";
 import { RollLogView } from "../RollDialog";
 import type { TabProps } from "./shared";
 import { SheetSection } from "./SheetSection";
-import { SchemePicker } from "../SchemePicker";
 
 const OVERRIDABLE: { path: string; label: string }[] = [
   { path: "defense", label: "Defense" },
@@ -101,10 +100,6 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
             })}
           </tbody>
         </table>
-      </SheetSection>
-
-      <SheetSection id="look" title="Look">
-        <SchemePicker />
       </SheetSection>
 
       <SheetSection id="backups" title="Backups">
