@@ -21,6 +21,8 @@ interface Target {
   minion: boolean;
   /** The monster's own miss/crit rules ("Your attacks miss on 8"), shown as a reminder. */
   rules: string[];
+  /** The dice as printed, when Bloodied changed them: Options can roll these instead (Lab Phase E, DESIGN.md §12). */
+  printed?: DiceMention;
 }
 
 type Shown = { summary: string; detail: string[]; total: number; crit: boolean; miss: boolean; count: number };
@@ -211,7 +213,11 @@ export function AbilityText({ text, who, ability, minion = false, rules = [], bl
             const d = bloodied ? withBloodied(p, bloodied) : p;
             const changed = d.text !== p.text;
             return (
-              <button key={i} type="button" className={`dice-roll ${changed ? "bloodied" : ""}`} title={`Roll ${d.repeat > 1 ? `${d.repeat}× ` : ""}${d.text}${changed ? ` (Bloodied; printed ${p.text})` : ""}`} aria-label={`Roll ${d.text} for ${ability || who}`} onClick={() => (rollNow ? rollNow({ who, ability, dice: d, minion, rules }, advantage) : setTarget({ who, ability, dice: d, minion, rules }))}>
+              <button key={i} type="button" className={`dice-roll ${changed ? "bloodied" : ""}`} title={`Roll ${d.repeat > 1 ? `${d.repeat}× ` : ""}${d.text}${changed ? ` (Bloodied; printed ${p.text})` : ""}`} aria-label={`Roll ${d.text} for ${ability || who}`} onClick={() => {
+                const t: Target = { who, ability, dice: d, minion, rules, ...(changed ? { printed: p } : {}) };
+                if (rollNow) rollNow(t, advantage);
+                else setTarget(t);
+              }}>
                 🎲 {d.text}
                 {/* One tap is one attack; the button reminds how many the text gives (decided 2026-12-09). */}
                 {rollNow && d.repeat > 1 && <span className="repeat"> ×{d.repeat}</span>}
@@ -239,6 +245,7 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(DEFAULT_PRIVACY);
   const [shown, setShown] = useState<Shown | null>(null);
   const [rolling, setRolling] = useState(false);
+  const [printed, setPrinted] = useState(false);
   const tens = isTens(d);
   const minion = isMinionRoll(target);
   const label = labelOf(target);
@@ -246,7 +253,7 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
   const roll = async () => {
     setRolling(true);
     try {
-      setShown(await rollDice(target, { times, attack, canMiss, canCrit, vicious, advantage }, privacy));
+      setShown(await rollDice(printed && target.printed ? { ...target, dice: target.printed } : target, { times, attack, canMiss, canCrit, vicious, advantage }, privacy));
     } finally {
       setRolling(false);
     }
@@ -268,6 +275,14 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
               </label>
               {d.repeat > 1 && <span className="small">The text says {d.repeat}×.</span>}
             </div>
+            {target.printed && (
+              <label className="option compact">
+                <input type="checkbox" checked={printed} onChange={(e) => setPrinted(e.target.checked)} />
+                <span>
+                  Printed dice: {target.printed.text} instead of the Bloodied {d.text}
+                </span>
+              </label>
+            )}
             {!tens && !minion && (
               <label className="option compact">
                 <input type="checkbox" checked={attack} onChange={(e) => setAttack(e.target.checked)} />

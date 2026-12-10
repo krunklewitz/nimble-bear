@@ -50,7 +50,8 @@ describe("tracker fixes from the test fights", () => {
     await tracker([monster("a", "Queen", { defeated: true, hp: 0, hpMax: 48, legendary: true, lastStand: true, lastStandHp: 48 })]);
     await screen.findByText("0 monsters standing");
     expect(screen.queryByRole("button", { name: /has acted this round/ })).toBeNull();
-    expect(summary("Queen").textContent).toContain("Out");
+    // Shown as out: it sits in the Out section (Lab Phase E), which replaced the Out tag.
+    expect(summary("Queen").closest("section")?.getAttribute("aria-label")).toBe("Out");
     expect(summary("Queen").textContent).not.toContain("LAST STAND");
     expect(screen.queryByText(/Last Stand: it is Dying/)).toBeNull();
   });

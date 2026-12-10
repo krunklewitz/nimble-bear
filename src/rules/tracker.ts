@@ -239,10 +239,44 @@ export function isBloodied(c: Combatant): boolean {
 export function startLastStand(draft: Campaign, id: string): void {
   const c = find(draft, id);
   if (!c || c.lastStand || c.lastStandHp === undefined) return;
+  if (c.hp !== undefined && c.hpMax !== undefined) c.beforeLastStand = { hp: Math.max(0, c.hp), hpMax: c.hpMax };
   c.lastStand = true;
   c.hp = c.lastStandHp;
   c.hpMax = c.lastStandHp;
   c.defeated = false;
+}
+
+/**
+ * Ends a Last Stand started by mistake (Lab Phase E, 2026-12-10): its HP go back to what they were when it started, at
+ * least 1 (an automatic start was at 0 HP). A Last Stand from before this version has no saved HP: its HP maximum comes
+ * from the monster's stat block for the heroes in the fight.
+ */
+export function endLastStand(draft: Campaign, id: string): void {
+  const c = find(draft, id);
+  if (!c?.lastStand) return;
+  const before = c.beforeLastStand;
+  const m = c.monsterId ? draft.monsters.find((x) => x.id === c.monsterId) : undefined;
+  const heroes = heroCountFor(draft.tracker.combatants.filter((x) => x.kind === "hero").length, draft.encounters.find((e) => e.id === draft.tracker.encounterId));
+  const max = before?.hpMax ?? (m?.hpPerHero !== undefined ? m.hpPerHero * heroes : m?.hp);
+  delete c.lastStand;
+  delete c.beforeLastStand;
+  c.defeated = false;
+  if (max !== undefined) {
+    c.hpMax = max;
+    c.hp = Math.min(max, Math.max(1, before?.hp ?? 1));
+  }
+}
+
+/**
+ * Brings a defeated combatant back into the fight (Lab Phase E, 2026-12-10): back at 1 HP if it had none. A minion,
+ * or a monster with no HP set, just stands again.
+ */
+export function bringBack(draft: Campaign, id: string): void {
+  const c = find(draft, id);
+  if (!c) return;
+  c.defeated = false;
+  c.done = false;
+  if (!c.minion && c.hpMax !== undefined && (c.hp === undefined || c.hp <= 0)) c.hp = 1;
 }
 
 export function startEncounter(draft: Campaign, encounterId: string, heroes: HeroEntry[], newId: () => string): void {

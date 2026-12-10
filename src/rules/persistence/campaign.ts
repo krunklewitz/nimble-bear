@@ -8,7 +8,7 @@
 // print HP per hero, plus Bloodied and Last Stand abilities.
 //
 // Fields added since the first campaign files (group, type, legendary, hpPerHero,
-// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand/tokenShows; damageReduction on encounter
+// lastStandHpPerHero, lastStandHp; combatant legendary/lastStandHp/lastStand/beforeLastStand/tokenShows; damageReduction on encounter
 // entries and combatants, Lab tracker v2) are all optional, so every earlier v1 file still reads the same: no schema
 // version bump was needed.
 import { z } from "zod";
@@ -130,6 +130,8 @@ export const CombatantSchema = z
     lastStandHp: nonNegInt.optional(),
     /** Its Last Stand has started. */
     lastStand: z.boolean().optional(),
+    /** Its HP when the Last Stand started, so End Last Stand can put them back (Lab Phase E, 2026-12-10). */
+    beforeLastStand: z.object({ hp: nonNegInt, hpMax: nonNegInt }).strict().optional(),
     /** A Legendary monster: turns taken this round (it acts after each hero's turn, GMG PDF 20, printed 39). */
     turns: nonNegInt.optional(),
   })

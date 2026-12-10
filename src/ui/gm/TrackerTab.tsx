@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 
@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, bringBack, endLastStand, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -199,12 +199,6 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
     setIgnoreArmor(false);
   };
   const conditions = getContent().conditions;
-  // A monster that falls folds its row away (v0.8.11); opening it again later keeps it open.
-  const wasDefeated = useRef(c.defeated);
-  useEffect(() => {
-    if (c.defeated && !wasDefeated.current && open) onOpen(false);
-    wasDefeated.current = c.defeated;
-  }, [c.defeated, open, onOpen]);
   // Defeated monsters are out of the fight: no Last Stand or Bloodied word, no Acted button.
   const lastStand = Boolean(c.lastStand) && !c.defeated;
   const bloodied = isBloodied(c) && !c.defeated;
@@ -252,7 +246,6 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
             {c.name}
             {c.defeated ? " ✝" : ""}
           </span>
-          {c.defeated && <span className="out-tag">Out</span>}
           {/* Name, HP, Link from left to right (Lab, user request 2026-12-10). Orange at half HP or less, like the map bar. */}
           {hasHp && c.hp !== undefined && (
             <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand || (c.hpMax !== undefined && c.hp <= c.hpMax / 2) ? "low" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
@@ -309,6 +302,14 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
             {c.legendary && !c.defeated && (
               <p className="small legendary-note">
                 {c.lastStand ? "Last Stand: it is Dying, and dies when these HP are gone." : "Legendary: acts after each hero's turn."}
+                {c.lastStand && (
+                  <>
+                    {" "}
+                    <button type="button" className="mini" title={c.beforeLastStand ? `Back to ${Math.max(1, c.beforeLastStand.hp)}/${c.beforeLastStand.hpMax} HP` : "Back to its HP before the Last Stand (at least 1)"} onClick={() => act(`End Last Stand ${c.name}`, (d) => endLastStand(d, c.id))}>
+                      End Last Stand
+                    </button>
+                  </>
+                )}
                 {!c.lastStand && c.lastStandHp !== undefined && (
                   <>
                     {" "}
@@ -395,17 +396,28 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
           </div>
         </FightSection>
         <div className="row row-tools">
+          {/* Out rows have no order to change (Lab Phase E). */}
+          {!c.defeated && (
+            <>
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
             ↑
           </button>
           <button type="button" className="mini" disabled={last} aria-label={`Move ${c.name} down`} onClick={() => act("Move down", (d) => moveCombatant(d, c.id, 1))}>
             ↓
           </button>
-          {c.kind === "monster" && (
-            <button type="button" className="mini" onClick={() => act(c.defeated ? "Revive" : "Defeat", (d) => setDefeated(d, c.id, !c.defeated))}>
-              {c.defeated ? "Not defeated" : "Defeated"}
-            </button>
+            </>
           )}
+          {c.kind === "monster" &&
+            (c.defeated ? (
+              // Back in the fight, at 1 HP if it had none (Lab Phase E, DESIGN.md §12).
+              <button type="button" className="mini primary" onClick={() => act(`Bring back ${c.name}`, (d) => bringBack(d, c.id))}>
+                Bring back
+              </button>
+            ) : (
+              <button type="button" className="mini" onClick={() => act("Defeat", (d) => setDefeated(d, c.id, true))}>
+                Defeated
+              </button>
+            ))}
           <button type="button" className="mini" onClick={() => void ask(`Remove ${c.name} from the fight?`, { yes: "Remove" }).then((ok) => ok && act("Remove", (d) => removeCombatant(d, c.id)))}>
             Remove
           </button>
@@ -436,6 +448,14 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
     setSeenSel(selKey);
     const hit = tracker.combatants.find((c) => c.tokenId !== undefined && room.selection.includes(c.tokenId));
     if (hit) setOpenId(hit.id);
+  }
+  // A monster that falls folds its row away (v0.8.11) as it moves to Out (Phase E); opening it there keeps it open.
+  const defeatedKey = tracker.combatants.filter((c) => c.defeated).map((c) => c.id).join(" ");
+  const [seenDefeated, setSeenDefeated] = useState(defeatedKey);
+  if (defeatedKey !== seenDefeated) {
+    const before = new Set(seenDefeated.split(" "));
+    setSeenDefeated(defeatedKey);
+    if (openId !== null && defeatedKey.split(" ").includes(openId) && !before.has(openId)) setOpenId(null);
   }
   // Rows show any shared hero (the GM's own too); suggestions leave out the GM's own.
   const heroes = partyHeroes(party);
@@ -506,13 +526,15 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         </button>
       </div>
       {/* Heroes and monsters in their own groups (Lab 2026-12-09), heroes first (Core p.13). */}
-      {(["hero", "monster"] as const).map((kind) => {
-        const group = list.map((c, i) => ({ c, i })).filter(({ c }) => c.kind === kind);
+      {/* Defeated monsters go to Out at the bottom (Lab Phase E, DESIGN.md §12); open one to Bring back. */}
+      {(["hero", "monster", "out"] as const).map((kind) => {
+        const group = list.map((c, i) => ({ c, i })).filter(({ c }) => (kind === "out" ? c.kind === "monster" && c.defeated : c.kind === kind && !(kind === "monster" && c.defeated)));
         if (!group.length) return null;
+        const title = kind === "hero" ? "Heroes" : kind === "monster" ? "Monsters" : "Out";
         return (
-          <section key={kind} aria-label={kind === "hero" ? "Heroes" : "Monsters"}>
+          <section key={kind} aria-label={title} className={`fight-group ${kind}`}>
             <h3 className="group-label">
-              {kind === "hero" ? "Heroes" : "Monsters"} <span className="small">{group.length}</span>
+              {title} <span className="small">{group.length}</span>
             </h3>
             <ul className="rows">
               {group.map(({ c, i }) => (
