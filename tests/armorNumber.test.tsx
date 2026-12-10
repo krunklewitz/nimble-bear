@@ -111,7 +111,7 @@ describe("armor as a number (screens)", () => {
     const armor = screen.getByRole("textbox", { name: "Test Knight armor" });
     fireEvent.change(armor, { target: { value: "3" } });
     fireEvent.keyDown(armor, { key: "Enter" });
-    expect(await screen.findByText("(printed: Medium Armor)")).toBeTruthy();
+    expect(await screen.findByText(/Armor changed for this fight \(printed: Medium Armor\)/)).toBeTruthy();
     fireEvent.change(box, { target: { value: "5" } });
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => expect(screen.getByLabelText(/^Test Knight: HP/).getAttribute("aria-label")).toBe("Test Knight: HP 10 of 40"));

@@ -126,12 +126,11 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
     if (text.trim() !== "" && Number.isFinite(v) && v !== value) onChange(v);
   };
   return (
-    <label className="option compact" title={`Damage taken off each incoming attack. Printed: ${printed}.`}>
+    <label className="armor-entry" title={`Damage taken off each incoming attack. Printed: ${printed}.`}>
       <span className="field-label">Armor</span>
       <input
         className="small-input"
         inputMode="numeric"
-        style={{ width: "3.5em" }}
         aria-label={`${c.name} armor`}
         value={text}
         onChange={(e) => setTyping(e.target.value)}
@@ -143,7 +142,6 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
           }
         }}
       />
-      {c.damageReduction !== undefined && c.damageReduction !== ARMOR_REDUCTION[c.armor] && <span className="small">(printed: {printed})</span>}
     </label>
   );
 }
@@ -290,15 +288,16 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                     e.preventDefault();
                     apply();
                   }}
-                  placeholder="12+7 ⏎"
+                  placeholder="12+7"
                 />
               </label>
-              <label className="option compact" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
+              <label className="ignore-armor" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
                 <input type="checkbox" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
                 <span>Ignore armor</span>
               </label>
               <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
             </div>
+            {c.damageReduction !== undefined && c.damageReduction !== ARMOR_REDUCTION[c.armor] && <p className="small">Armor changed for this fight (printed: {ARMOR_LABEL[c.armor] || "No armor"}).</p>}
             {typed !== "" && !hits && !heal && <p className="small">A number, or one per attack: 12+7 (18!+7: the 18 ignores armor).</p>}
             {hits && total >= 0 && (armor > 0 || hits.length > 1) && (
               <p className="small" aria-live="polite">
@@ -347,6 +346,7 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
         {/* Conditions on one line (chips, then the picker), the row's own buttons on the next:
             the same on every row at Owlbear's panel width (v0.8.11). */}
         <TokenTools c={c} />
+        <span className="field-label section-label">Conditions</span>
         <div className="row row-conditions">
           {c.conditions.map((x) => (
             <span key={x} className="chip">
