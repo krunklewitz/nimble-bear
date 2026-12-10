@@ -292,7 +292,10 @@ function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
   return (
     <SheetSection
       id="turn"
-      title={combat.active ? (offTurn ? "Others' turns" : "Your turn") : "Combat"}
+      // A fixed heading, not following the turn tracker (user request 2026-12-10): these are for your own turn;
+      // reactions are for others' turns.
+      title="Heroic Actions"
+      note="on your turn only"
       label="Combat"
       rules={rules}
       extra={combat.active ? <span className="row-meta section-count">Round {combat.round}</span> : undefined}
@@ -303,7 +306,6 @@ function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
         </button>
       ) : (
         <>
-          {offTurn && <p className="small">Reactions spend the actions you'll start your next turn with. 1/turn abilities work again on other creatures' turns (Core Rules p.13).</p>}
           <div className="quick-actions">
             <button type="button" className="quick-btn" title="Move up to your Speed: 1 action" onClick={() => update("Move", (d) => spendActions(d, 1))}>
               Move {sheet.speed}
@@ -588,11 +590,13 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
 
       <SheetSection
         id="reactions"
-        title="Reactions"
+        title="Heroic Reactions"
+        note="only on others' turns"
+        label="Reactions"
         rules={
           <>
             <p>
-              Each costs 1 action and is 1/round, and you start your next turn with fewer actions (Core Rules p.15). Defense {sheet.defense.value}
+              Each costs 1 action and is 1/round, and you start your next turn with fewer actions; 1/turn abilities work again on other creatures' turns (Core Rules p.13, p.15). Defense {sheet.defense.value}
               {!sheet.defense.armorProficient ? "; Defend costs 2 actions in this armor (Core Rules p.32)" : ""}.
             </p>
             <ul>

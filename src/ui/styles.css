@@ -447,3 +447,20 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .mini.used { opacity: 0.6; }
 .row.end { justify-content: flex-end; }
 .hp-quick { justify-content: space-between; align-items: center; }
+/* Sheet entries (user request 2026-12-10): every entry that opens (attacks, abilities, spells, features, gear, feature
+   groups) is its own box with a ▸/▾, a thicker outline and alternating fills, instead of a mix of lines and boxes. */
+.sheet { --entry-line: rgba(160, 120, 245, 0.85); --entry-a: rgba(127, 127, 127, 0.1); --entry-b: rgba(160, 120, 245, 0.2); }
+.sheet .rows { display: grid; gap: 6px; }
+.sheet .rows > .row-item { border: 2px solid var(--entry-line); border-radius: 8px; padding: 3px 8px; background: var(--entry-a); }
+.sheet .rows > .row-item:nth-child(even) { background: var(--entry-b); }
+.sheet .rows > .row-item > details[open] { padding-bottom: 4px; }
+.sheet .row-item summary::before { color: var(--primary); }
+.sheet .spell-group { border: 2px solid var(--entry-line); background: var(--entry-a); }
+.sheet .spell-group:nth-of-type(even) { background: var(--entry-b); }
+.sheet .spell-group > summary { justify-content: flex-start; gap: 8px; list-style: none; }
+.sheet .spell-group > summary::-webkit-details-marker { display: none; }
+.sheet .spell-group > summary::before { content: "▸"; color: var(--primary); font-weight: 400; }
+.sheet .spell-group[open] > summary::before { content: "▾"; }
+.sheet .spell-group > summary > .row-meta { margin-left: auto; }
+.sheet .spell-group[open] > summary { border-bottom: 1px solid var(--entry-line); }
+.section-note { font-size: 0.8rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-2); }

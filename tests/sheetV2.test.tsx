@@ -108,6 +108,16 @@ describe("the sheet v2 layout", () => {
     expect(screen.getByRole("dialog", { name: /Assess: Create an Opening \(Might, DC 10\)/ })).toBeTruthy();
   });
 
+  it("the headings say Heroic Actions (your turn) and Heroic Reactions (others' turns), whatever the turn", async () => {
+    await open(true);
+    const title = (label: string) => document.querySelector(`details.sheet-section[aria-label="${label}"] .section-title`)?.textContent;
+    expect(title("Combat")).toBe("Heroic Actions (on your turn only)");
+    expect(title("Reactions")).toBe("Heroic Reactions (only on others' turns)");
+    fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    expect(title("Combat")).toBe("Heroic Actions (on your turn only)");
+    expect(screen.getByRole("button", { name: "Start my turn" })).toBeTruthy();
+  });
+
   it("a reaction tapped again is taken back", async () => {
     await open(true);
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
@@ -123,6 +133,6 @@ describe("the sheet v2 layout", () => {
     if (!(section instanceof HTMLDetailsElement)) throw new Error("no Reactions section");
     fireEvent.click(within(section).getByRole("button", { name: "Reactions rules" }));
     expect(section.open).toBe(true);
-    expect(within(section).getByText(/Core Rules p.15/)).toBeTruthy();
+    expect(within(section).getByText(/Core Rules p.13, p.15/)).toBeTruthy();
   });
 });

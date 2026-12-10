@@ -4,10 +4,10 @@ const openKey = (id: string) => `nimble-bear-lab:sheet-open:${id}`;
 
 /**
  * A section of the character sheet that folds, marked with a ◆ and a bold heading like the tracker's (Lab sheet v2,
- * approved 2026-12-10). Open or closed is remembered on this device per section. `rules`: a rule reminder that a
+ * approved 2026-12-10). `note`: a few words after the title in small plain letters. Open or closed is remembered on this device per section. `rules`: a rule reminder that a
  * Rules link on the heading shows and hides. `extra`: other controls on the heading line.
  */
-export function SheetSection({ id, title, rules, extra, children, label }: { id: string; title: string; rules?: ReactNode; extra?: ReactNode; children: ReactNode; label?: string }) {
+export function SheetSection({ id, title, note, rules, extra, children, label }: { id: string; title: string; note?: string; rules?: ReactNode; extra?: ReactNode; children: ReactNode; label?: string }) {
   const [open, setOpen] = useState(() => {
     try {
       return localStorage.getItem(openKey(id)) !== "closed";
@@ -33,14 +33,17 @@ export function SheetSection({ id, title, rules, extra, children, label }: { id:
       }}
     >
       <summary>
-        <span className="section-title">{title}</span>
+        <span className="section-title">
+          {title}
+          {note && <span className="section-note"> ({note})</span>}
+        </span>
         {extra}
         {rules && (
           <button
             type="button"
             className="link rules-link"
             aria-expanded={showRules}
-            aria-label={`${title} rules`}
+            aria-label={`${label ?? title} rules`}
             onClick={(e) => {
               // A link on the heading: shows the rules without folding the section.
               e.preventDefault();
