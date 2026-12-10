@@ -215,7 +215,6 @@ export function AbilityText({ text, who, ability, minion = false, rules = [], bl
                 🎲 {d.text}
                 {/* One tap is one attack; the button reminds how many the text gives (decided 2026-12-09). */}
                 {rollNow && d.repeat > 1 && <span className="repeat"> ×{d.repeat}</span>}
-                {changed && <span className="small"> (Bloodied)</span>}
               </button>
             );
           })()

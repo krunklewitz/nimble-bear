@@ -1,7 +1,7 @@
 // Stat blocks in the tracker and on the Monsters tab (Lab, user request 2026-12-10): no doubled bullets or repeated
 // Last Stand text, and the Bloodied and Last Stand abilities light up while in effect. Made-up monsters only.
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { abilityLines } from "../src/rules/monsterRolls";
 import type { Monster } from "../src/rules/persistence/campaign";
 import { MonsterDetails } from "../src/ui/gm/MonstersTab";
@@ -53,5 +53,12 @@ describe("stat block lines", () => {
     expect(active()).toEqual(["BLOODIED."]);
     rerender(<MonsterDetails m={boss} phase="last-stand" />);
     expect(active()).toEqual(["BLOODIED.", "LAST STAND."]);
+  });
+
+  it("changed dice show the new dice with no (Bloodied) tag: the highlight says it", () => {
+    render(<MonsterDetails m={boss} phase="bloodied" />);
+    const bash = screen.getByRole("button", { name: /Roll 2d8\+2 for Bash/ });
+    expect(bash.textContent).not.toMatch(/Bloodied/);
+    expect(document.body.textContent).not.toMatch(/\(Bloodied\)/);
   });
 });
