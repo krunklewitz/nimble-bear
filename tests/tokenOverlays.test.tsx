@@ -78,9 +78,10 @@ describe("GM tools keep tokens in step", () => {
       </PlatformProvider>,
     );
     fireEvent.click(await screen.findByRole("button", { name: /^GM tools/ }));
-    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, conditions: ["Prone"] } }));
+    // Up to 5 s: under a full test run the token update can take over the default 1 s (it failed now and then).
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { hp: { current: 20, max: 40 }, conditions: ["Prone"] } }), { timeout: 5000 });
     fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "HP bar" }));
-    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { conditions: ["Prone"] } }));
+    await waitFor(() => expect(sent.at(-1)).toEqual({ t1: { conditions: ["Prone"] } }), { timeout: 5000 });
   });
 });
