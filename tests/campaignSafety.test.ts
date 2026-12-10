@@ -7,7 +7,7 @@ import type { CharacterStore } from "../src/platform/storage/types";
 import type { Monster } from "../src/rules/persistence/campaign";
 
 let n = 0;
-const deps = (store: CharacterStore, appVersion = "0.6.1") => ({ store, hash: sha256Hex, now: () => new Date("2026-11-29T12:00:00Z"), newId: () => `id${++n}`, appVersion, dateStamp: () => "2026-11-29", retryMs: 10 });
+const deps = (store: CharacterStore, appVersion = "0.6.1", retryMs = 10) => ({ store, hash: sha256Hex, now: () => new Date("2026-11-29T12:00:00Z"), newId: () => `id${++n}`, appVersion, dateStamp: () => "2026-11-29", retryMs });
 const beast: Monster = { id: "m.beast", name: "Test Beast", level: "2", minion: false, hp: 20, armor: "none", abilities: [] };
 
 /** A store whose campaign writes fail `failures` times, then work. */
@@ -31,7 +31,9 @@ afterEach(() => vi.useRealTimers());
 describe("campaign saving after a failed write", () => {
   it("keeps saving later changes, and reports the error until a save works", async () => {
     const store = flakyStore(1);
-    const book = await CampaignBook.open(deps(store));
+    // A long retry wait: with 10 ms the automatic retry could save (and clear the error) before the check below on a
+    // slow machine (it failed now and then on GitHub). The retry itself is tested next.
+    const book = await CampaignBook.open(deps(store, "0.6.1", 60_000));
     await book.update("Add beast", (d) => void d.monsters.push(beast));
     expect(book.saveError).toBe("Quota exceeded");
     // The next change is saved, and includes the earlier one.
