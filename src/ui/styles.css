@@ -276,7 +276,7 @@ p.warn { color: var(--pending); }
 .damage-row { flex-wrap: nowrap; gap: 6px; margin: 4px 0; align-items: center; }
 .damage-row .damage-entry { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; }
 .damage-row .damage-entry .small-input { flex: 1 1 3rem; width: auto; min-width: 2.8rem; max-width: 7rem; padding-left: 4px; padding-right: 4px; }
-.damage-row .ignore-armor { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; font-size: 0.82rem; white-space: nowrap; cursor: pointer; }
+.damage-row .ignore-armor { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; white-space: nowrap; cursor: pointer; }
 .damage-row .ignore-armor input { margin: 0; }
 .damage-row .armor-entry { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .damage-row .armor-entry input { width: 2.6rem; padding-left: 4px; padding-right: 4px; text-align: center; }
@@ -322,7 +322,7 @@ button.dice-roll { display: inline-block; padding: 3px 10px; margin: 2px 2px; fo
 .row-conditions { gap: 4px; flex-wrap: wrap; }
 .row-conditions select { flex: 0 0 8.5rem; min-width: 0; width: 8.5rem; padding-left: 4px; padding-right: 4px; }
 .row-tools { gap: 4px; justify-content: flex-end; }
-.hp-pill { font-size: 1.25rem; font-weight: 800; white-space: nowrap; margin: 0 2px 0 6px; color: var(--pass); margin-left: auto; }
+.hp-pill { font-size: 1.25rem; font-weight: 800; white-space: nowrap; margin: 0 4px; color: var(--pass); }
 .hp-pill.low { color: var(--pending); }
 .hp-pill.out { color: var(--fail); }
 
@@ -358,3 +358,9 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .gm .tabs button { flex: 1 1 auto; padding: 6px 2px; font-size: 0.86rem; }
 /* The small line (Armor, conditions, turns) always sits under the name, so the name and HP keep the top line. */
 .combatant .row-meta { flex-basis: 100%; order: 10; }
+
+/* Shield icon for armor (Lab 2026-12-10): same size as the small labels, not letter-spaced. */
+.field-label.shield, .field-label .shield { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+/* The armor number and its shield are one box ([shield 20]) so it reads apart from "Ignore [shield]" (Lab 2026-12-10). */
+.damage-row .armor-entry { gap: 0; margin-left: 4px; border: 1px solid var(--text-2); border-radius: 6px; padding-left: 5px; background: var(--paper); }
+.damage-row .armor-entry input { border: none; background: transparent; width: 2.4rem; }

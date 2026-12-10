@@ -64,12 +64,13 @@ describe("tracker monster layout", () => {
   });
 
 
-  it("Link is on the folded row too, before the HP bar", async () => {
+  it("Link is on the folded row, after the name and HP (Name, HP, Link)", async () => {
     await tracker(combatant({ tokenId: undefined }));
     const link = await screen.findByRole("button", { name: "Link Test Ogre to the selected token" });
     expect(link.textContent).toBe("Link");
     expect(link.closest("summary")).toBeTruthy();
-    expect(before(link, screen.getByLabelText(/^Test Ogre: HP/))).toBe(true);
+    expect(before(screen.getByText("Test Ogre"), screen.getByLabelText(/^Test Ogre: HP/))).toBe(true);
+    expect(before(screen.getByLabelText(/^Test Ogre: HP/), link)).toBe(true);
   });
 
   it("an Acted button marks who has acted, and Next round clears it", async () => {

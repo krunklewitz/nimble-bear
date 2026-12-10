@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, ARMOR_REDUCTION, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -127,7 +127,7 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
   };
   return (
     <label className="armor-entry" title={`Damage taken off each incoming attack. Printed: ${printed}.`}>
-      <span className="field-label">Armor</span>
+      <span className="field-label shield" aria-hidden="true">🛡️</span>
       <input
         className="small-input"
         inputMode="numeric"
@@ -231,16 +231,17 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
             {c.defeated ? " ✝" : ""}
           </span>
           {c.defeated && <span className="out-tag">Out</span>}
-          <LinkButton c={c} />
+          {/* Name, HP, Link from left to right (Lab, user request 2026-12-10). */}
           {hasHp && c.hp !== undefined && (
             <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand ? "low" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
               {c.hp}/{c.hpMax}
             </strong>
           )}
+          <LinkButton c={c} />
           <span className="row-meta">
             {[
               c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
-lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `Armor ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
+lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `🛡️ ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -265,12 +266,13 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
                 />
               </label>
               <label className="ignore-armor" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
-                <input type="checkbox" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
-                <span>Ignore armor</span>
+                <input type="checkbox" aria-label="Ignore armor" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
+                <span className="field-label" aria-hidden="true">
+                  Ignore <span className="shield">🛡️</span>
+                </span>
               </label>
               <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
             </div>
-            {c.damageReduction !== undefined && c.damageReduction !== ARMOR_REDUCTION[c.armor] && <p className="small">Armor changed for this fight (printed: {ARMOR_LABEL[c.armor] || "No armor"}).</p>}
             {typed !== "" && !hits && !heal && <p className="small">A number, or one per attack: 12+7 (18!+7: the 18 ignores armor).</p>}
             {hits && total >= 0 && (armor > 0 || hits.length > 1) && (
               <p className="small" aria-live="polite">
