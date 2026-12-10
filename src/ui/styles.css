@@ -140,7 +140,7 @@ button.box:hover { border-color: var(--primary); }
 .action { border-bottom: 1px solid var(--paper); padding: 6px 0; }
 .action p { margin: 2px 0; white-space: pre-line; }
 .dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-start; justify-content: center; padding: 16px 8px; z-index: 10; overflow-y: auto; }
-.dialog { background: var(--bg); color: var(--text); border-radius: 8px; padding: 12px; width: 100%; max-width: 380px; border: 1px solid var(--primary); }
+.dialog { background: var(--bg); color: var(--text); border-radius: 8px; padding: 12px; width: 100%; max-width: 490px; border: 1px solid var(--primary); }
 .roll-result .total { font-size: 2.2rem; font-weight: 800; margin: 4px 0; }
 .roll-result .total.crit { color: var(--pass); }
 .roll-result .total.miss { color: var(--fail); }
@@ -263,7 +263,7 @@ p.warn { color: var(--pending); }
 .out-tag { font-size: 0.75rem; font-weight: 700; color: var(--text-2); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 4px; padding: 0 4px; }
 .combatant details[open] > summary { border-bottom: 1px solid rgba(127, 127, 127, 0.35); margin-bottom: 4px; }
 /* Lab (2026-12-09): the opened monster in three parts: HP, Damage line, Actions. Everything wraps inside the card so
-   the popover (400 px less Owlbear's scrollbar) never scrolls sideways. */
+   the popover (520 px in Lab since 2026-12-10, less Owlbear's scrollbar) never scrolls sideways. */
 .combatant, .combatant details, .fight-block { min-width: 0; max-width: 100%; }
 .field-label { font-size: 0.75rem; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .fight-block .monster-hp { flex-wrap: nowrap; margin: 4px 0; }

@@ -32,8 +32,10 @@ export function buildManifest(siteUrl: string, version: string): OwlbearManifest
       icon: `${base}icon.svg`,
       // Versioned so a manifest refresh bypasses the browser cache (GitHub Pages: max-age=600).
       popover: `${base}index.html?v=${version}`,
-      width: 400,
-      height: 600,
+      // Lab 2026-12-10 (user request): 30% bigger than Nimble Bear's 400 x 600. Owlbear reads it when the
+      // extension is added, so a bigger window needs the extension removed and added again.
+      width: 520,
+      height: 780,
     },
     permissions: [
       { name: "clipboard-write", reason: "Copy your character file to the clipboard as a backup." },

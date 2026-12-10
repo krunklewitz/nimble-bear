@@ -9,10 +9,10 @@ describe("Owlbear manifest", () => {
     expect(m.description.length).toBeLessThanOrEqual(128);
   });
 
-  it("uses manifest_version 1 and the 400x600 popover", () => {
+  it("uses manifest_version 1 and the 520x780 popover (Lab: 30% bigger than 400x600)", () => {
     expect(m.manifest_version).toBe(1);
-    expect(m.action.width).toBe(400);
-    expect(m.action.height).toBe(600);
+    expect(m.action.width).toBe(520);
+    expect(m.action.height).toBe(780);
   });
 
   it("points every URL inside the GitHub Pages site", () => {

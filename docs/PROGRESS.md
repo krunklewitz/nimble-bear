@@ -1,6 +1,6 @@
 # Progress
 
-## Lab branch (Nimble Bear Lab) v0.9.9: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
+## Lab branch (Nimble Bear Lab) v0.9.10: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
 - Phase A (v0.9.1, waiting for the user's check): armor is a number (damage off each attack). Monsters keep the printed armor; the encounter builder has an Armor box per monster (starts at Medium 10 / Heavy 20) and the tracker row has one for the fight. Damage box takes one number per attack (12+7) with ! for one that ignores armor; Crit is now "Ignore armor". Optional damageReduction fields, campaign format 1 unchanged.
 - v0.9.2–0.9.3 (user feedback 2026-12-09): no side scrolling at Owlbear's width less its scrollbar (tracker and encounter builder); each combatant a card (blue hero edge, red monster edge); opened monster in order HP (large) → Damage / Ignore armor / Armor → Actions (normal text size, lines between); Link / 🔗 Find on the folded row, Unlink and token options at the bottom; no notes, tactics or source in the tracker; the five GM tabs fit.
 - v0.9.4 (user feedback 2026-12-09): smaller HP box; Damage, Ignore armor and Armor on one line; actions as bullets in one block; Conditions in their own section; GM tabs fit with the scrollbar.
@@ -9,6 +9,7 @@
 - v0.9.7 (user request 2026-12-10): linked tokens show the monster name under the HP bar, conditions on a smaller line below ("Prone · Dazed"); both are Owlbear Text items sized from the token, so they scale with map zoom (Labels stayed one size on screen and looked huge when zoomed out). Long names shortened with …. New "Name" checkbox in Token shows (on by default; tokenShows.name optional, no schema bump).
 - v0.9.8 (user request 2026-12-10): the HP on a tracker row turns orange at half HP or less for any monster, like the map bar (it was only for Legendary Bloodied, in mustard).
 - v0.9.9 (Tracker v2 Phase D, 2026-12-10): one-tap monster rolls in the tracker (one attack per tap, ×3 on repeated attacks), advantage stepper on the Actions heading, result sheet from the bottom with Roll again / Options / Show to. Next: Phase E (Undo, Out section and Bring back, Last Stand by hand, Bloodied actions swap in without extra text).
+- v0.9.10 (user request 2026-12-10): Lab window 30% bigger, 520 x 780 (manifest action size; Owlbear applies it only when the extension is re-added). Dialogs up to 490px wide.
 
 ## Current (main): v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
