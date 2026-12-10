@@ -80,10 +80,12 @@ describe("App", () => {
   it("creates the book's quick-build Shepherd through the wizard", async () => {
     const store = await createGrace();
     expect(await screen.findByRole("heading", { name: /^Grace/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Grace Shepherd 1/ })).toBeTruthy();
+    // The name is the heading; class and level are on the line under it (Lab sheet v2).
+    expect(screen.getByRole("heading", { name: "Grace" })).toBeTruthy();
+    expect(screen.getByText(/Shepherd 1 · Speed/)).toBeTruthy();
     expect(hpButton(17, 17)).toBeTruthy();
-    const defense = screen.getByText("Defense").parentElement;
-    expect(defense?.textContent).toContain("8");
+    // Defense is a 🛡 chip in the header (Lab sheet v2).
+    expect(screen.getByLabelText("Defense 8").textContent).toContain("8");
     await vi.waitFor(async () => expect((await store.listCharacters()).length).toBe(1));
   });
 
@@ -96,7 +98,10 @@ describe("App", () => {
     expect(screen.getByText("Lost 5 HP.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(hpButton(12, 17)).toBeTruthy();
+    // −1 sits in the HP panel (Lab sheet v2).
+    fireEvent.click(hpButton(12, 17));
     fireEvent.click(screen.getByRole("button", { name: "Lose 1 HP" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(hpButton(11, 17)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Undo: Take 1 damage" }));
     await vi.waitFor(async () => {
@@ -124,7 +129,7 @@ describe("App", () => {
   it("labels feature groups by where they come from", async () => {
     await createGrace();
     await screen.findByRole("heading", { name: /^Grace/ });
-    fireEvent.click(screen.getByRole("tab", { name: "Character" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Abilities" }));
     expect(screen.getByText("Class Features (Shepherd)")).toBeTruthy();
     expect(screen.getByText("Ancestry (Human)")).toBeTruthy();
     expect(screen.getByText("Background (Wild One)")).toBeTruthy();

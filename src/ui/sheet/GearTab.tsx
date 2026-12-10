@@ -2,7 +2,7 @@ import { useState } from "react";
 import { getContent } from "../../data/content";
 import { itemInfo } from "../../rules/items";
 import { SourceTag } from "../common";
-import { rollTargetFor } from "./CombatTab";
+import { rollTargetFor } from "./PlayTab";
 import type { TabProps } from "./shared";
 
 export function GearTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {

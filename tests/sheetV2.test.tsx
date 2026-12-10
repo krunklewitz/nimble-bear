@@ -1,0 +1,128 @@
+// Lab character sheet v2 (approved 2026-12-10): five tabs, Rest in the header, action circles and End turn beside the
+// HP bar, quick actions (Move, Assess, Grapple; Core Rules 3.2 PDF 8, printed 14, and PDF 6, printed 10), reactions
+// you tap again to take back, and folding sections with a Rules link.
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { createMockPlatform } from "../src/platform/mock";
+import { createMemoryStore } from "../src/platform/storage/memory";
+import { getContent } from "../src/data/content";
+import { derive } from "../src/rules/derive";
+import type { Character } from "../src/rules/persistence/character";
+import { CURRENT_SCHEMA_VERSION } from "../src/rules/persistence/migrations";
+import { emptyMeta } from "../src/rules/persistence/loadDecision";
+import { assessedSkills, endCombat, spendActions, spendReaction, takeAssess, unspendReaction } from "../src/rules/play";
+import { App } from "../src/ui/App";
+import { LibraryProvider } from "../src/ui/LibraryContext";
+import { PlatformProvider } from "../src/ui/PlatformContext";
+import { heroes } from "./helpers/heroes";
+
+const zephyr = (inCombat: boolean): Character => {
+  const hero = heroes("class.zephyr", 1, 20)[0];
+  if (!hero) throw new Error("no hero");
+  const c = structuredClone({ ...hero, id: "h1", name: "Vex" });
+  if (inCombat) c.play.combat = { active: true, round: 1, actions: 3, attacks: {}, reactionsUsed: [] };
+  return c;
+};
+
+describe("quick action and reaction rules", () => {
+  it("Assess spends an action and uses the skill up until the encounter ends", () => {
+    const c = zephyr(true);
+    takeAssess(c, "might");
+    expect(c.play.combat.actions).toBe(2);
+    expect(assessedSkills(c)).toEqual(["might"]);
+    endCombat(c, derive(getContent(), c));
+    expect(assessedSkills(c)).toEqual([]);
+  });
+
+  it("spending actions counts only in combat, never below 0", () => {
+    const c = zephyr(true);
+    spendActions(c, 5);
+    expect(c.play.combat.actions).toBe(0);
+    const out = zephyr(false);
+    spendActions(out, 1);
+    expect(out.play.combat.actions).toBe(3);
+  });
+
+  it("a reaction taken back is unused again and its action comes back", () => {
+    const c = zephyr(true);
+    const sheet = derive(getContent(), c);
+    spendReaction(c, sheet, "Help");
+    expect(c.play.combat).toMatchObject({ actions: 2, reactionsUsed: ["Help"] });
+    unspendReaction(c, sheet, "Help");
+    expect(c.play.combat).toMatchObject({ actions: 3, reactionsUsed: [] });
+  });
+});
+
+async function open(inCombat: boolean) {
+  const store = createMemoryStore();
+  await store.putCharacter({ id: "h1", schemaVersion: CURRENT_SCHEMA_VERSION, character: zephyr(inCombat), meta: emptyMeta() });
+  render(
+    <PlatformProvider platform={createMockPlatform()}>
+      <LibraryProvider version="0.9.18" store={store}>
+        <App version="0.9.18" />
+      </LibraryProvider>
+    </PlatformProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: /Vex/ }));
+  await screen.findByRole("heading", { name: "Vex" });
+}
+const actionsLeft = () => screen.getByRole("group", { name: /actions left/ }).getAttribute("aria-label");
+
+describe("the sheet v2 layout", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+  });
+  afterEach(cleanup);
+
+  it("has five tabs, a line about the hero, and Rest in the header", async () => {
+    await open(false);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Play", "Abilities", "Skills", "Gear", "Hero"]);
+    expect(screen.getByText(/Zephyr \d+ · Speed \d+ · Hit Dice/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "⛺ Rest" }));
+    const rest = screen.getByRole("dialog", { name: "Rest" });
+    expect(within(rest).getByRole("button", { name: "Safe Rest" })).toBeTruthy();
+  });
+
+  it("action circles beside the HP bar spend and give back actions, with End turn", async () => {
+    await open(true);
+    expect(actionsLeft()).toBe("3 actions left");
+    expect(screen.getByText("3 actions left")).toBeTruthy();
+    const circles = within(screen.getByRole("group", { name: /actions left/ })).getAllByRole("button");
+    fireEvent.click(circles[2] as HTMLElement);
+    expect(actionsLeft()).toBe("2 actions left");
+    fireEvent.click(within(screen.getByRole("group", { name: /actions left/ })).getAllByRole("button")[2] as HTMLElement);
+    expect(actionsLeft()).toBe("3 actions left");
+    expect(screen.getByRole("button", { name: "End turn" })).toBeTruthy();
+  });
+
+  it("Move spends an action; Assess asks what and which skill, then rolls a DC 10 check", async () => {
+    await open(true);
+    fireEvent.click(screen.getByRole("button", { name: /^Move \d+$/ }));
+    expect(actionsLeft()).toBe("2 actions left");
+    fireEvent.click(screen.getByRole("button", { name: "Assess ▾" }));
+    const menu = screen.getByRole("menu", { name: "Assess" });
+    fireEvent.click(within(menu).getByRole("menuitemradio", { name: /Create an Opening/ }));
+    fireEvent.click(within(menu).getByRole("button", { name: /^Might/ }));
+    expect(actionsLeft()).toBe("1 actions left");
+    expect(screen.getByRole("dialog", { name: /Assess: Create an Opening \(Might, DC 10\)/ })).toBeTruthy();
+  });
+
+  it("a reaction tapped again is taken back", async () => {
+    await open(true);
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
+    expect(actionsLeft()).toBe("2 actions left");
+    fireEvent.click(screen.getByRole("button", { name: "Help (used this round)" }));
+    expect(actionsLeft()).toBe("3 actions left");
+    expect(screen.getByRole("button", { name: "Help" })).toBeTruthy();
+  });
+
+  it("the Rules link shows the rules without folding the section", async () => {
+    await open(true);
+    const section = document.querySelector('details.sheet-section[aria-label="Reactions"]');
+    if (!(section instanceof HTMLDetailsElement)) throw new Error("no Reactions section");
+    fireEvent.click(within(section).getByRole("button", { name: "Reactions rules" }));
+    expect(section.open).toBe(true);
+    expect(within(section).getByText(/Core Rules p.15/)).toBeTruthy();
+  });
+});

@@ -37,11 +37,13 @@ afterEach(cleanup);
 
 describe("no design notes on players' sheets", () => {
   for (const cls of CLASSES) {
-    it(`${cls}: Combat and Character tabs never say "by hand"`, async () => {
+    it(`${cls}: Play, Abilities and Skills tabs never say "by hand"`, async () => {
       await openHero(cls);
       expect(document.body.textContent).not.toMatch(/by hand|✋/i);
-      fireEvent.click(screen.getByRole("tab", { name: "Character" }));
-      expect(document.body.textContent).not.toMatch(/by hand|✋/i);
+      for (const tab of ["Abilities", "Skills"]) {
+        fireEvent.click(screen.getByRole("tab", { name: tab }));
+        expect(document.body.textContent).not.toMatch(/by hand|✋/i);
+      }
     });
   }
 });

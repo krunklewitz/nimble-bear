@@ -52,9 +52,18 @@ export function HpPanel({ sheet, character, update, onClose }: Omit<TabProps, "o
             Close
           </button>
         </div>
-        <p>
-          {sheet.hp.current} / {sheet.hp.max} HP{sheet.hp.temp ? ` · ${sheet.hp.temp} temp` : ""}
-        </p>
+        {/* −1 / +1 right away (moved here from the header in Lab sheet v2). */}
+        <div className="row hp-quick">
+          <button type="button" className="mini" aria-label="Lose 1 HP" onClick={() => update("Take 1 damage", (d) => void applyDamage(d, sheet, 1))}>
+            −1
+          </button>
+          <strong>
+            {sheet.hp.current} / {sheet.hp.max} HP{sheet.hp.temp ? ` · ${sheet.hp.temp} temp` : ""}
+          </strong>
+          <button type="button" className="mini" aria-label="Heal 1 HP" onClick={() => update("Heal 1", (d) => void heal(d, sheet, 1))}>
+            +1
+          </button>
+        </div>
         <label className="field">
           Amount
           <input type="number" min={0} inputMode="numeric" value={amount} onChange={(e) => setAmount(Math.max(0, Number.parseInt(e.target.value, 10) || 0))} autoFocus />

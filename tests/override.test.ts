@@ -9,7 +9,7 @@ import { STAT_IDS } from "../src/data/schema";
 import { derive, type Sheet } from "../src/rules/derive";
 import type { Character } from "../src/rules/persistence/character";
 import { payUse, REACTIONS, spendReaction } from "../src/rules/play";
-import { rollTargetFor } from "../src/ui/sheet/CombatTab";
+import { rollTargetFor } from "../src/ui/sheet/PlayTab";
 import { CLASSES, heroes } from "./helpers/heroes";
 
 const content = getContent();

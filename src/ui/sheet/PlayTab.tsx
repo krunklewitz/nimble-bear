@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
-import { conditionLabel, conditionTakesX, endCombat, endTurn, isAttack, isOffTurn, REACTIONS, reactionCost, startTurn, spendReaction, type Reaction } from "../../rules/play";
+import { ASSESS_CHOICES, assessedSkills, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type Reaction } from "../../rules/play";
+import { SheetSection } from "./SheetSection";
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
 import { RevealedCreatures } from "../RevealedCreatures";
@@ -54,7 +55,7 @@ const metaLine = (parts: string[]) => parts.filter(Boolean).join(" · ");
 const schoolName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 
 /** Features that change an ability, gathered for several ids (an ability and its actions), without repeats. */
-function upgradesOf(sheet: Sheet, ids: string[]): ActiveFeature[] {
+export function upgradesOf(sheet: Sheet, ids: string[]): ActiveFeature[] {
   const out = new Map<string, ActiveFeature>();
   for (const id of ids) for (const f of upgradesFor(sheet, id)) if (!ids.includes(f.def.id)) out.set(f.def.id, f);
   return [...out.values()];
@@ -65,7 +66,7 @@ const countersOf = (sheet: Sheet, f: ActiveFeature) =>
   f.def.effects.every((e) => e.type === "grant") ? sheet.actions.filter((a) => a.sourceId === f.def.id && isCounterOnly(a)) : [];
 
 /** Marker after an ability's name when your features change it, with their use counters. */
-function UpgradedMark({ ups, sheet }: { ups: ActiveFeature[]; sheet: Sheet }) {
+export function UpgradedMark({ ups, sheet }: { ups: ActiveFeature[]; sheet: Sheet }) {
   if (ups.length === 0) return null;
   return (
     <>
@@ -78,7 +79,7 @@ function UpgradedMark({ ups, sheet }: { ups: ActiveFeature[]; sheet: Sheet }) {
 }
 
 /** The rules text of every feature that changes this ability, shown with it (and a Use button for a counter). */
-function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: Sheet; onRoll: (t: RollTarget) => void }) {
+export function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: Sheet; onRoll: (t: RollTarget) => void }) {
   if (ups.length === 0) return null;
   return (
     <div className="upgrades">
@@ -107,7 +108,7 @@ function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: Sheet; 
 }
 
 /** Combat-relevant features: what each does, how the sheet handles it, and Use buttons for its actions. */
-function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; items: CombatFeature[]; onRoll: (t: RollTarget) => void; uses: Record<string, number>; offTurn: boolean }) {
+export function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; items: CombatFeature[]; onRoll: (t: RollTarget) => void; uses: Record<string, number>; offTurn: boolean }) {
   return (
     <ul className="rows">
       {items.map((x) => {
@@ -204,10 +205,215 @@ function AbilityRows({ sheet, items, onRoll, uses, offTurn }: { sheet: Sheet; it
   );
 }
 
-export function CombatTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
-  const content = getContent();
+
+/** Class, subclass, ancestry and background abilities with their Use buttons (on the Abilities tab). */
+export function ClassAbilitiesSection({ sheet, character, onRoll }: Pick<TabProps, "sheet" | "character" | "onRoll">) {
+  const classAbilities = combatFeatures(sheet);
+  const fromBirth = (x: CombatFeature) => x.feature.source === "ancestry" || x.feature.source === "background";
+  const offTurn = isOffTurn(character);
+  return (
+    <SheetSection id="class-abilities" title="Class abilities" extra={<span className="row-meta section-count">{classAbilities.length}</span>}>
+      {classAbilities.length === 0 && <p className="small">No combat abilities yet.</p>}
+      <AbilityRows sheet={sheet} items={classAbilities.filter((x) => !fromBirth(x))} onRoll={onRoll} uses={character.play.uses} offTurn={offTurn} />
+      {classAbilities.some(fromBirth) && (
+        <>
+          <p className="small subhead">From ancestry &amp; background</p>
+          <AbilityRows sheet={sheet} items={classAbilities.filter(fromBirth)} onRoll={onRoll} uses={character.play.uses} offTurn={offTurn} />
+        </>
+      )}
+    </SheetSection>
+  );
+}
+
+/** Scrolls to a section of the Play tab (Attack ↓, Cast ↓). */
+const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/** A small menu on a quick action button (Assess ▾, Grapple ▾) that closes once something is picked. */
+function QuickMenu({ label, title, children }: { label: string; title: string; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="quick-menu">
+      <button type="button" className="quick-btn" aria-expanded={open} title={title} onClick={() => setOpen(!open)}>
+        {label} ▾
+      </button>
+      {open && (
+        <div className="quick-menu-panel" role="menu" aria-label={label}>
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </span>
+  );
+}
+
+/** Your turn: the round, End combat, and the Heroic Actions as quick buttons (Lab sheet v2). */
+function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
   const combat = character.play.combat;
   const offTurn = isOffTurn(character);
+  const ask = useConfirm();
+  const [assessChoice, setAssessChoice] = useState<string>("");
+  const used = assessedSkills(character);
+  const attacked = Object.values(combat.attacks).reduce((a, b) => a + b, 0) > 0;
+  if (readOnly) {
+    return combat.active ? (
+      <p className="small">
+        Round {combat.round} · {offTurn ? "others' turns" : "their turn"} · {combat.actions} action{combat.actions === 1 ? "" : "s"} left
+      </p>
+    ) : null;
+  }
+  const rules = (
+    <>
+      <p>
+        You have 3 actions on your turn, and they all come back at the end of it. Each attack after your first in a turn
+        has disadvantage (Rushed Attacks). Core Rules p.14.
+      </p>
+      <ul>
+        <li>
+          <strong>Move.</strong> Up to your Speed ({sheet.speed}); Difficult Terrain costs double.
+        </li>
+        <li>
+          <strong>Assess.</strong> Pick one, then a DC {QUICK_DC} skill check. You can't Assess with the same skill twice in an encounter.
+          {ASSESS_CHOICES.map((c) => (
+            <span key={c.id}>
+              {" "}
+              <em>{c.name}:</em> {c.text}
+            </span>
+          ))}
+        </li>
+        <li>
+          <strong>Grapple.</strong> A DC {QUICK_DC} Might or Finesse check on a creature your size or smaller; attacks against either of you have advantage. Breaking free takes an action and a STR or DEX save. Core Rules p.10.
+        </li>
+      </ul>
+    </>
+  );
+  const check = (label: string, skillId: string) => {
+    const sk = sheet.skills.find((x) => x.id === skillId);
+    if (sk) onRoll({ kind: "check", label, modifier: sk.total, skill: sk.id, stat: sk.stat });
+  };
+  return (
+    <SheetSection
+      id="turn"
+      title={combat.active ? (offTurn ? "Others' turns" : "Your turn") : "Combat"}
+      label="Combat"
+      rules={rules}
+      extra={combat.active ? <span className="row-meta section-count">Round {combat.round}</span> : undefined}
+    >
+      {!combat.active ? (
+        <button type="button" className="primary wide" onClick={() => onRoll({ kind: "initiative", label: "Initiative", modifier: sheet.initiative.mod })}>
+          Roll Initiative {signed(sheet.initiative.mod)} · starts combat
+        </button>
+      ) : (
+        <>
+          {offTurn && <p className="small">Reactions spend the actions you'll start your next turn with. 1/turn abilities work again on other creatures' turns (Core Rules p.13).</p>}
+          <div className="quick-actions">
+            <button type="button" className="quick-btn" title="Move up to your Speed: 1 action" onClick={() => update("Move", (d) => spendActions(d, 1))}>
+              Move {sheet.speed}
+            </button>
+            <button type="button" className={`quick-btn ${attacked ? "used" : ""}`} title="Your attacks are below; Roll spends the action" onClick={() => scrollTo("sheet-attacks")}>
+              {attacked ? "Attack ✓" : "Attack ↓"}
+            </button>
+            {sheet.spells.known.length > 0 && (
+              <button type="button" className="quick-btn" title="Your spells are below" onClick={() => scrollTo("sheet-spells")}>
+                Cast ↓
+              </button>
+            )}
+            <QuickMenu label="Assess" title={`1 action and a DC ${QUICK_DC} skill check`}>
+              {(close) => (
+                <>
+                  {ASSESS_CHOICES.map((c) => (
+                    <button key={c.id} type="button" role="menuitemradio" aria-checked={assessChoice === c.id} className={`menu-item ${assessChoice === c.id ? "on" : ""}`} onClick={() => setAssessChoice(c.id)}>
+                      <strong>{c.name}</strong>
+                      <span className="small">{c.text}</span>
+                    </button>
+                  ))}
+                  {assessChoice && (
+                    <>
+                      <p className="small subhead">With which skill? (DC {QUICK_DC})</p>
+                      <div className="menu-skills">
+                        {sheet.skills.map((sk) => {
+                          const done = used.includes(sk.id);
+                          const choice = ASSESS_CHOICES.find((c) => c.id === assessChoice);
+                          return (
+                            <button
+                              key={sk.id}
+                              type="button"
+                              className={`mini ${done ? "used" : ""}`}
+                              title={done ? "Already used to Assess this encounter (the GM may still allow it)" : undefined}
+                              onClick={() => {
+                                const label = `Assess: ${choice?.name ?? ""} (${sk.name}, DC ${QUICK_DC})`;
+                                update(label, (d) => takeAssess(d, sk.id));
+                                check(label, sk.id);
+                                setAssessChoice("");
+                                close();
+                              }}
+                            >
+                              {sk.name} {signed(sk.total)}
+                              {done ? " ✓" : ""}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </QuickMenu>
+            <QuickMenu label="Grapple" title={`1 action and a DC ${QUICK_DC} Might or Finesse check`}>
+              {(close) => (
+                <>
+                  {["might", "finesse"].map((id) => {
+                    const sk = sheet.skills.find((x) => x.id === id);
+                    return sk ? (
+                      <button
+                        key={id}
+                        type="button"
+                        className="menu-item"
+                        onClick={() => {
+                          const label = `Grapple (${sk.name}, DC ${QUICK_DC})`;
+                          update(label, (d) => spendActions(d, 1));
+                          check(label, id);
+                          close();
+                        }}
+                      >
+                        <strong>Grapple with {sk.name}</strong>
+                        <span className="small">{signed(sk.total)} vs DC {QUICK_DC}, a creature your size or smaller</span>
+                      </button>
+                    ) : null;
+                  })}
+                  {(["STR", "DEX"] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      className="menu-item"
+                      onClick={() => {
+                        const label = `Break free (${st} save)`;
+                        update(label, (d) => spendActions(d, 1));
+                        onRoll({ kind: "save", label, modifier: sheet.saves[st].mod, baseAdvantage: sheet.saves[st].advantage, stat: st });
+                        close();
+                      }}
+                    >
+                      <strong>Break free: {st} save</strong>
+                      <span className="small">{signed(sheet.saves[st].mod)}, when you're grappled</span>
+                    </button>
+                  ))}
+                </>
+              )}
+            </QuickMenu>
+          </div>
+          {sheet.dying && <p className="small">Dying: max 1 action.</p>}
+          <div className="row end">
+            <button type="button" className="mini" onClick={() => void ask("End combat?", { yes: "End combat" }).then((ok) => ok && update("End combat", (d) => endCombat(d, sheet)))}>
+              End combat
+            </button>
+          </div>
+        </>
+      )}
+    </SheetSection>
+  );
+}
+
+export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
+  const content = getContent();
+  const combat = character.play.combat;
   const [addCondition, setAddCondition] = useState("");
   /** The X of "Empowered X" / "Weakened X" being added. */
   const [conditionX, setConditionX] = useState("1");
@@ -215,13 +421,9 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
   // Hexbinder Diminution (Hexbinder 3.0 PDF 3, printed 4): -1 mana per condition picked.
   const [dim, setDim] = useState<Record<string, Diminution[]>>({});
   const hasDiminution = sheet.features.some((f) => f.def.id === "feature.hexbinder.diminution" && !f.replacedBy);
-  const classAbilities = combatFeatures(sheet);
   const attacks = sheet.actions.filter((a) => a.kind !== "passive" && isAttack(a));
-
-  const ask = useConfirm();
-  // Never blocked: the tracker can be wrong, so a used reaction can still be taken.
-  const react = (name: Reaction) => update(name, (d) => spendReaction(d, sheet, name));
-
+  // Never blocked: the tracker can be wrong, so a used reaction can still be taken; tapping it again takes it back.
+  const react = (name: Reaction) => (combat.reactionsUsed.includes(name) ? update(`Take back ${name}`, (d) => unspendReaction(d, sheet, name)) : update(name, (d) => spendReaction(d, sheet, name)));
   const spellAction = (id: string): SheetAction | null => {
     const s = sheet.spells.known.find((k) => k.def.id === id);
     if (!s) return null;
@@ -260,84 +462,10 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
   return (
     <div>
       {!readOnly && <RevealedCreatures />}
-      {/* Turn tracker (viewed by the GM: just where the hero is in the fight) */}
-      {readOnly ? (
-        combat.active && (
-          <p className="small">
-            Round {combat.round} · {offTurn ? "others' turns" : "their turn"} · {combat.actions} action{combat.actions === 1 ? "" : "s"} left
-          </p>
-        )
-      ) : (
-      <section className="card" aria-label="Combat">
-        {combat.active ? (
-          <>
-            <div className="row space">
-              <strong>
-                Round {combat.round} · {offTurn ? "Others' turns" : "Your turn"}
-              </strong>
-              <span className="row">
-                <span className="pips" aria-label={`${combat.actions} actions left`}>
-                  {Array.from({ length: Math.max(3, combat.actions) }, (_, i) => (
-                    <span key={i} className={`pip big ${i < combat.actions ? "on" : ""}`} />
-                  ))}
-                </span>
-                <button type="button" className="mini" aria-label="Spend an action" onClick={() => update("Spend action", (d) => void (d.play.combat.actions = Math.max(0, d.play.combat.actions - 1)))}>
-                  −
-                </button>
-                <button type="button" className="mini" aria-label="Gain an action" onClick={() => update("Gain action", (d) => void (d.play.combat.actions += 1))}>
-                  +
-                </button>
-              </span>
-            </div>
-            <p className="small">
-              {offTurn ? "Reactions spend the actions you'll start your next turn with. 1/turn abilities work again on other creatures' turns (Core Rules p.13)." : "Actions come back at the end of your turn."}
-              {sheet.dying ? " Dying: max 1 action." : ""}
-            </p>
-            <div className="row">
-              {offTurn ? (
-                <button type="button" className="primary" onClick={() => update("Start my turn", (d) => startTurn(d, sheet))}>
-                  Start my turn
-                </button>
-              ) : (
-                <button type="button" className="primary" onClick={() => update("End turn", (d) => endTurn(d, sheet))}>
-                  End turn
-                </button>
-              )}
-              <button type="button" onClick={() => void ask("End combat?", { yes: "End combat" }).then((ok) => ok && update("End combat", (d) => endCombat(d, sheet)))}>
-                End combat
-              </button>
-            </div>
-          </>
-        ) : (
-          <button type="button" className="primary wide" onClick={() => onRoll({ kind: "initiative", label: "Initiative", modifier: sheet.initiative.mod })}>
-            Roll Initiative {signed(sheet.initiative.mod)} · starts combat
-          </button>
-        )}
-      </section>
-      )}
+      <TurnSection sheet={sheet} character={character} update={update} onRoll={onRoll} readOnly={readOnly} />
 
-      {/* Class Abilities */}
-      <details className="combat-section" open>
-        <summary>
-          <span>Class Abilities</span>
-          <span className="row-meta">{classAbilities.length}</span>
-        </summary>
-        {classAbilities.length === 0 && <p className="small">No combat abilities yet.</p>}
-        <AbilityRows sheet={sheet} items={classAbilities.filter((x) => x.feature.source !== "ancestry" && x.feature.source !== "background")} onRoll={onRoll} uses={character.play.uses} offTurn={isOffTurn(character)} />
-        {classAbilities.some((x) => x.feature.source === "ancestry" || x.feature.source === "background") && (
-          <>
-            <p className="small subhead">From ancestry &amp; background</p>
-            <AbilityRows sheet={sheet} items={classAbilities.filter((x) => x.feature.source === "ancestry" || x.feature.source === "background")} onRoll={onRoll} uses={character.play.uses} offTurn={isOffTurn(character)} />
-          </>
-        )}
-      </details>
-
-      {/* Attacks */}
-      <details className="combat-section" open>
-        <summary>
-          <span>Attacks</span>
-          <span className="row-meta">{attacks.length}</span>
-        </summary>
+      <div id="sheet-attacks" />
+      <SheetSection id="attacks" title="Attacks" extra={<span className="row-meta section-count">{attacks.length}</span>}>
       <ul className="rows">
         {attacks.map((a) => {
           const ups = upgradesOf(sheet, [a.id]);
@@ -369,56 +497,12 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
           );
         })}
       </ul>
-      </details>
+      </SheetSection>
 
-      {/* Reactions */}
-      <details className="combat-section" open>
-        <summary>
-          <span>Reactions</span>
-          <span className="row-meta">{combat.reactionsUsed.length ? `${combat.reactionsUsed.length} used` : ""}</span>
-        </summary>
-      <p className="small">
-        Each costs 1 action and is 1/round (Core Rules p.15). Defense {sheet.defense.value}
-        {!sheet.defense.armorProficient ? " · Defend costs 2 actions in this armor" : ""}.
-      </p>
-      {sheet.defense.shield > 0 && character.settings.deflect && (
-        <p className="small note">
-          <strong>Deflect!</strong> Instead of adding your shield's +{sheet.defense.shield}, you may reduce one attack's damage by {sheet.defense.shield} for free, 1/round (Core Rules p.33).
-        </p>
-      )}
-      <div className="reaction-grid">
-        {REACTIONS.map((r) => {
-          const used = combat.reactionsUsed.includes(r);
-          const ups = upgradesOf(sheet, [reactionId(r)]);
-          return (
-            <button key={r} type="button" className={`reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} aria-label={`${r}${used ? " (used this round)" : ""}`} onClick={() => react(r)}>
-              <strong>
-                {r}
-                <UpgradedMark ups={ups} sheet={sheet} />
-              </strong>
-              <span className="small">{used ? "used this round" : `${reactionCost(sheet, r)}◆`}</span>
-            </button>
-          );
-        })}
-      </div>
-      {REACTIONS.map((r) => {
-        const ups = upgradesOf(sheet, [reactionId(r)]);
-        return ups.length > 0 ? (
-          <details key={r} className="reaction-upgrades">
-            <summary className="small">✦ {r}: changed by {ups.map((f) => f.def.name).join(", ")}</summary>
-            <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
-          </details>
-        ) : null;
-      })}
-      </details>
-
-      {/* Spells */}
       {sheet.spells.known.length > 0 && (
-        <details className="combat-section" open>
-          <summary>
-            <span>Spells</span>
-            <span className="row-meta">{sheet.spells.known.length}</span>
-          </summary>
+        <>
+          <div id="sheet-spells" />
+          <SheetSection id="spells" title="Spells" extra={<span className="row-meta section-count">{sheet.spells.known.length}</span>}>
           <p className="small">
             {metaLine([sheet.mana ? `Mana ${sheet.mana.current}/${sheet.mana.max}` : "", sheet.spells.maxTier > 0 ? `Highest tier ${sheet.spells.maxTier}` : "", sheet.spells.schools.map(schoolName).join(", ")])}
           </p>
@@ -498,15 +582,63 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
           </ul>
             </details>
           ))}
-        </details>
+          </SheetSection>
+        </>
       )}
 
-      {/* Conditions and situations */}
-      <details className="combat-section" open>
-        <summary>
-          <span>Conditions</span>
-          <span className="row-meta">{character.play.conditions.length || ""}</span>
-        </summary>
+      <SheetSection
+        id="reactions"
+        title="Reactions"
+        rules={
+          <>
+            <p>
+              Each costs 1 action and is 1/round, and you start your next turn with fewer actions (Core Rules p.15). Defense {sheet.defense.value}
+              {!sheet.defense.armorProficient ? "; Defend costs 2 actions in this armor (Core Rules p.32)" : ""}.
+            </p>
+            <ul>
+              {REACTIONS.map((r) => (
+                <li key={r}>
+                  <strong>{r}.</strong> {REACTION_TEXT[r]}
+                </li>
+              ))}
+            </ul>
+          </>
+        }
+        extra={<span className="row-meta section-count">{combat.reactionsUsed.length ? `${combat.reactionsUsed.length} used` : ""}</span>}
+      >
+        <p className="small">1 action each, once a round each.{readOnly ? "" : " Tap one when you take it; tap again to take it back."}</p>
+      {sheet.defense.shield > 0 && character.settings.deflect && (
+        <p className="small note">
+          <strong>Deflect!</strong> Instead of adding your shield's +{sheet.defense.shield}, you may reduce one attack's damage by {sheet.defense.shield} for free, 1/round (Core Rules p.33).
+        </p>
+      )}
+        <div className="reaction-row">
+          {REACTIONS.map((r) => {
+            const used = combat.reactionsUsed.includes(r);
+            const ups = upgradesOf(sheet, [reactionId(r)]);
+            const cost = reactionCost(sheet, r);
+            return (
+              <button key={r} type="button" className={`quick-btn reaction ${used ? "used" : ""}`} title={REACTION_TEXT[r]} aria-pressed={used} aria-label={`${r}${used ? " (used this round)" : ""}`} onClick={() => react(r)}>
+                {used ? "✓ " : ""}
+                {r}
+                {cost > 1 ? ` ${cost}◆` : ""}
+                <UpgradedMark ups={ups} sheet={sheet} />
+              </button>
+            );
+          })}
+        </div>
+      {REACTIONS.map((r) => {
+        const ups = upgradesOf(sheet, [reactionId(r)]);
+        return ups.length > 0 ? (
+          <details key={r} className="reaction-upgrades">
+            <summary className="small">✦ {r}: changed by {ups.map((f) => f.def.name).join(", ")}</summary>
+            <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
+          </details>
+        ) : null;
+      })}
+      </SheetSection>
+
+      <SheetSection id="conditions" title="Conditions" extra={<span className="row-meta section-count">{character.play.conditions.length || ""}</span>}>
       <div className="chips">
         {character.play.conditions.length === 0 && <span className="small">None</span>}
         {character.play.conditions.map((c, i) => {
@@ -582,7 +714,7 @@ export function CombatTab({ sheet, character, update, onRoll, readOnly = false }
           {sheet.hooks.map((h) => `${h.on === "woundGained" ? "When you gain a Wound: " : ""}${h.text}`).join(" ")}
         </p>
       )}
-      </details>
+      </SheetSection>
     </div>
   );
 }

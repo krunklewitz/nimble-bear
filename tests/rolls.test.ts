@@ -145,7 +145,7 @@ describe("Initiative advantage (audit)", () => {
 
 describe("spell groups", () => {
   it("orders Cantrips, then each Tier, then Utility, skipping empty groups", async () => {
-    const { spellGroups } = await import("../src/ui/sheet/CombatTab");
+    const { spellGroups } = await import("../src/ui/sheet/PlayTab");
     const s = (tier: number | "utility") => ({ def: { tier } });
     const groups = spellGroups([s(2), s(0), s("utility"), s(1), s(0)]);
     expect(groups.map((g) => [g.label, g.spells.length])).toEqual([

@@ -52,12 +52,14 @@ describe("GM hero viewer", () => {
     const v = viewer();
     expect(within(v).getByText("Vex")).toBeTruthy();
     expect(within(v).queryByText(/on this computer/i)).toBeNull();
-    // Combat: abilities and attacks shown, nothing to press.
+    // Play: attacks shown, nothing to press.
     expect(within(v).getByText("Dagger")).toBeTruthy();
     expect(within(v).queryByRole("button", { name: /Roll Initiative/ })).toBeNull();
     const body = v.querySelector("fieldset.readonly-sheet");
     expect(body?.hasAttribute("disabled")).toBe(true);
-    fireEvent.click(within(v).getByRole("tab", { name: "Character" }));
+    fireEvent.click(within(v).getByRole("tab", { name: "Abilities" }));
+    expect(within(v).getByText("Class abilities")).toBeTruthy();
+    fireEvent.click(within(v).getByRole("tab", { name: "Skills" }));
     expect(within(v).getByText("Stats & saves")).toBeTruthy();
     fireEvent.click(within(v).getByRole("tab", { name: "Gear" }));
     expect(within(v).queryByText("Add an item")).toBeNull();

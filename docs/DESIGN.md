@@ -386,3 +386,9 @@ Lab branch only (Nimble Bear Lab). Main keeps the current tracker. Clickable moc
 - Built so far (Lab, 2026-12-10): B and C as rows that open in place, not separate screens (the user's feedback rounds v0.9.2–0.9.8). D (v0.9.9): one tap rolls one attack with the stepper on the Actions heading (Dis n … Normal … Adv n); the result slides up from the bottom with Roll again, Options (the dialog, Times 1) and Show to (remembered). The Monsters tab keeps the dialog.
 - E (v0.9.14–0.9.17): stat blocks highlight Bloodied/Last Stand abilities with no tags on dice; Bloodied applies to every monster at half HP (GM ruling 2026-12-10); Out group with Bring back; End Last Stand; printed dice in Options. Undo was already in the GM header.
 - Bloodied, decided 2026-12-10: when a monster is Bloodied, its actions simply become the Bloodied actions (where its stat block has them), with no extra labels or explanation text.
+
+## 13. Lab: character sheet v2 (approved 2026-12-10)
+- Mockup: docs/mockups/sheet-v2.html, inspired by another extension's sheet (the GM's screenshot). Built in v0.9.18.
+- Header: big name; one line (ancestry · class level · Speed · Hit Dice); ↶, save state, ⛺ Rest (Field Rest and Safe Rest in a panel). Wide HP bar (green, orange when Bloodied, red when Dying; tap for the HP panel with −1/+1); in a fight, action circles to tap and End turn / Start my turn. Chips: Defense, Wounds, resources (±), conditions, and a hint.
+- Tabs: Play, Abilities, Skills, Gear, Hero. Sections fold with ◆ and bold headings; a Rules link shows the rule reminder.
+- Quick actions (Core Rules 3.2 PDF 8, printed 14; PDF 6, printed 10): Move (1 action), Attack ↓ / Cast ↓ (jump to the list), Assess ▾ (choice, skill, DC 10 check; a skill once an encounter), Grapple ▾ (DC 10 Might or Finesse; Break free with a STR or DEX save). Never blocked: the tracker can be wrong.

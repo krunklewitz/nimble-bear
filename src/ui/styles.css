@@ -402,3 +402,48 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .fight-section > summary .adv-stepper { margin-left: auto; }
 .fight-section > summary:has(.adv-stepper)::after { margin-left: 4px; }
 .fight-section .token-tools { margin: 2px 0 4px; }
+/* Lab sheet v2 (approved 2026-12-10, inspired by another extension's sheet): a big name and one line about the hero, a
+   wide HP bar with the action circles and End turn, chips with a hint, five underlined tabs, and folding ◆ sections. */
+.sheet-head .hero-name { font-size: 1.45rem; font-weight: 800; }
+.sheet-head .hero-line { margin: 0 0 6px; }
+.sheet-head .rest-btn { white-space: nowrap; }
+.hp-meter { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 4px 26px; border: 1px solid var(--pass); border-radius: 8px; font-weight: 800; font-size: 1.05rem; --hp-color: 63, 178, 127; background: linear-gradient(to right, rgba(var(--hp-color), 0.5) var(--hp), rgba(var(--hp-color), 0.12) var(--hp)); }
+.hp-meter small { font-size: 0.8rem; font-weight: 600; opacity: 0.85; }
+.hp-meter .hp-pm { position: absolute; right: 9px; font-weight: 700; }
+.hp-meter.bloodied { border-color: #e8833a; --hp-color: 232, 131, 58; }
+.hp-meter.dying { border-color: var(--fail); --hp-color: 229, 83, 75; }
+.action-pips { gap: 5px; flex-wrap: nowrap; }
+.action-pips .pip.big { width: 22px; height: 22px; border: 2px solid var(--primary); cursor: pointer; }
+.turn-btn { white-space: nowrap; padding: 6px 12px; }
+.sheet-head .chips { margin: 6px 0; align-items: center; }
+.sheet-head .stat-chip { font-weight: 700; border: none; padding: 2px 10px; font-size: 0.88rem; cursor: pointer; }
+.sheet-head .resource-chip { font-weight: 700; border: none; }
+.chip-label { color: var(--text-2); font-weight: 600; }
+.turn-hint { color: var(--pending); }
+.sheet-head .tabs { border-bottom: 1px solid var(--paper); }
+.sheet-head .tabs button { border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; }
+.sheet-head .tabs button.current { background: var(--paper); color: var(--text); border-bottom-color: var(--primary); }
+.sheet-section { border-top: 1px solid rgba(127, 127, 127, 0.35); padding: 2px 0 6px; }
+.sheet-section:first-child { border-top: none; }
+.sheet-section > summary { display: flex; align-items: center; gap: 7px; list-style: none; cursor: pointer; padding: 8px 0 6px; }
+.sheet-section > summary::-webkit-details-marker { display: none; }
+.sheet-section > summary::before { content: "◆"; color: var(--primary); font-size: 0.8rem; }
+.sheet-section > summary::after { content: "▸"; color: var(--text-2); order: 99; }
+.sheet-section[open] > summary::after { content: "▾"; }
+.sheet-section > summary > .section-title { margin-right: auto; }
+.section-title { font-size: 1rem; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em; }
+.rules-link { font-size: 0.85rem; color: var(--primary); text-decoration: underline; padding: 0 2px; }
+.rules-box { border-left: 3px solid var(--primary); padding: 2px 0 2px 8px; margin: 0 0 8px; }
+.rules-box p, .rules-box ul { margin: 2px 0; }
+.quick-actions, .reaction-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.quick-btn { padding: 5px 12px; font-weight: 600; border-radius: 7px; }
+.quick-btn.used { border-style: dashed; color: var(--text-2); }
+.quick-menu { position: relative; }
+.quick-menu-panel { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: min(330px, 86vw); background: var(--bg); border: 1px solid var(--primary); border-radius: 8px; padding: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); display: grid; gap: 4px; }
+.quick-menu:last-child .quick-menu-panel { left: auto; right: 0; }
+.menu-item { display: grid; text-align: left; gap: 1px; padding: 5px 8px; }
+.menu-item.on { border-color: var(--primary); }
+.menu-skills { display: flex; flex-wrap: wrap; gap: 4px; }
+.mini.used { opacity: 0.6; }
+.row.end { justify-content: flex-end; }
+.hp-quick { justify-content: space-between; align-items: center; }

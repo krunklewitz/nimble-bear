@@ -9,14 +9,16 @@ import { derive } from "../../rules/derive";
 import { conditionLabel } from "../../rules/play";
 import { timeAgo } from "../format";
 import { useKnownHeroes } from "../HeroCopiesContext";
-import { CharacterTab } from "../sheet/CharacterTab";
-import { CombatTab } from "../sheet/CombatTab";
+import { AbilitiesTab, SkillsTab } from "../sheet/AbilitiesTab";
+import { PlayTab } from "../sheet/PlayTab";
 import { GearTab } from "../sheet/GearTab";
 
-type Tab = "combat" | "character" | "gear";
+// The same tabs as the hero's own sheet (Lab sheet v2), without Hero (notes and backups are the player's).
+type Tab = "play" | "abilities" | "skills" | "gear";
 const TABS: { id: Tab; label: string }[] = [
-  { id: "combat", label: "Combat" },
-  { id: "character", label: "Character" },
+  { id: "play", label: "Play" },
+  { id: "abilities", label: "Abilities" },
+  { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },
 ];
 const nothing = () => undefined;
@@ -52,7 +54,7 @@ function Missing({ onClose }: { onClose: () => void }) {
 }
 
 function HeroSheet({ hero, onClose }: { hero: KnownHero; onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>("combat");
+  const [tab, setTab] = useState<Tab>("play");
   const content = getContent();
   let sheet: ReturnType<typeof derive> | null = null;
   let problem = "";
@@ -120,8 +122,9 @@ function HeroSheet({ hero, onClose }: { hero: KnownHero; onClose: () => void }) 
       ) : (
         // Every control inside is switched off; roll and change buttons are hidden (styles.css).
         <fieldset className="tab-body readonly-sheet" disabled>
-          {tab === "combat" && <CombatTab sheet={sheet} character={c} update={nothing} onRoll={nothing} readOnly />}
-          {tab === "character" && <CharacterTab sheet={sheet} character={c} update={nothing} onRoll={nothing} readOnly />}
+          {tab === "play" && <PlayTab sheet={sheet} character={c} update={nothing} onRoll={nothing} readOnly />}
+          {tab === "abilities" && <AbilitiesTab sheet={sheet} character={c} update={nothing} onRoll={nothing} readOnly />}
+          {tab === "skills" && <SkillsTab sheet={sheet} character={c} update={nothing} onRoll={nothing} readOnly />}
           {tab === "gear" && <GearTab sheet={sheet} character={c} update={nothing} onRoll={nothing} readOnly />}
         </fieldset>
       )}

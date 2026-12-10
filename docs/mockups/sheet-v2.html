@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- Lab character sheet v2: PROPOSAL mockup for approval (2026-12-10). Static, not wired to the app. Made-up hero. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Nimble Bear Lab: sheet v2 mockup</title>
+<style>
+  :root { --bg:#1e2231; --paper:#2b3044; --text:#fff; --text-2:#b8bdd1; --primary:#bb99ff; --pass:#3fb27f; --fail:#e5534b; --pending:#d4a72c; font-family: system-ui, "Segoe UI", Roboto, sans-serif; font-size:15px; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#111; display:flex; gap:24px; padding:16px; align-items:flex-start; color:var(--text); }
+  .frame { width:505px; background:var(--bg); border-radius:10px; overflow:hidden; }
+  .cap { color:#999; font-size:13px; margin:0 0 6px; }
+  header { padding:10px 12px 0; background:var(--bg); border-bottom:1px solid var(--paper); }
+  .r { display:flex; align-items:center; gap:8px; }
+  .between { justify-content:space-between; }
+  h1 { font-size:1.5rem; margin:0; font-weight:800; }
+  .sub { color:var(--text-2); font-size:.85rem; margin:2px 0 8px; }
+  .btn { background:var(--paper); color:var(--text); border:1px solid #4a5170; border-radius:7px; padding:5px 11px; font:inherit; font-weight:600; }
+  .btn.sm { padding:2px 8px; font-size:.85rem; }
+  .btn.primary { background:var(--primary); color:#1e2231; border-color:var(--primary); }
+  .btn.used { border-style:dashed; color:var(--text-2); }
+  .icon { background:none; border:1px solid #4a5170; border-radius:7px; color:var(--text-2); padding:3px 8px; }
+  .saved { color:var(--pass); border:1px solid var(--pass); border-radius:10px; padding:0 8px; font-size:.8rem; }
+  .hp { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; background:#2f6b4f; border:1px solid var(--pass); border-radius:8px; padding:6px; font-weight:800; font-size:1.05rem; position:relative; }
+  .hp small { font-weight:600; opacity:.85; }
+  .pm { position:absolute; right:8px; font-weight:700; color:#d8ffe9; }
+  .pips { display:flex; gap:5px; }
+  .pip { width:20px; height:20px; border-radius:50%; border:2px solid var(--primary); }
+  .pip.on { background:var(--primary); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:center; }
+  .chip { background:var(--paper); border-radius:14px; padding:2px 10px; font-size:.85rem; font-weight:700; display:inline-flex; gap:6px; align-items:center; }
+  .chip .lbl { color:var(--text-2); font-weight:600; }
+  .chip button { background:none; border:none; color:var(--primary); font-weight:800; padding:0 2px; }
+  .hint { color:var(--pending); font-size:.82rem; }
+  nav { display:flex; gap:2px; margin-top:4px; }
+  nav span { padding:7px 12px; color:var(--text-2); font-weight:600; border-bottom:2px solid transparent; }
+  nav span.on { color:var(--text); border-color:var(--primary); background:var(--paper); border-radius:6px 6px 0 0; }
+  main { padding:4px 12px 14px; }
+  .sec { border-top:1px solid rgba(127,127,127,.35); padding:8px 0 6px; }
+  .sec:first-child { border-top:none; }
+  .sh { display:flex; align-items:center; gap:7px; margin-bottom:6px; }
+  .sh .t { font-weight:800; text-transform:uppercase; letter-spacing:.05em; font-size:1rem; }
+  .sh .d { color:var(--primary); font-size:.8rem; }
+  .sh .rules { margin-left:auto; color:var(--primary); font-size:.85rem; text-decoration:underline; }
+  .sh .fold { color:var(--text-2); margin-left:6px; }
+  .grid { display:flex; flex-wrap:wrap; gap:6px; }
+  .item { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(127,127,127,.2); }
+  .item:last-child { border-bottom:none; }
+  .item .n { font-weight:700; }
+  .item .k { color:var(--text-2); font-size:.8rem; margin-left:6px; }
+  .item .m { color:var(--text-2); font-size:.85rem; }
+  .muted { color:var(--text-2); font-size:.85rem; margin:0 0 6px; }
+  select { width:100%; background:var(--paper); color:var(--text); border:1px solid #4a5170; border-radius:7px; padding:6px; font:inherit; }
+  .notes { width:440px; color:#ddd; font-size:14px; line-height:1.5; }
+  .notes h2 { font-size:16px; margin:14px 0 4px; color:#fff; }
+  .notes li { margin-bottom:3px; }
+  .q { color:var(--pending); }
+</style>
+</head>
+<body>
+<div>
+<p class="cap">Play tab, in a fight (Lab, 520 × 780 window)</p>
+<div class="frame">
+  <header>
+    <div class="r between">
+      <div class="r"><span style="color:var(--primary)">←</span><h1>Test Zephyr</h1></div>
+      <div class="r"><button class="icon">↶</button><span class="saved">✓ Saved</span><button class="btn sm">⛺ Rest</button></div>
+    </div>
+    <p class="sub">Human · Zephyr 1 · Speed 6 · Hit Dice 1/1 d8</p>
+    <div class="r">
+      <div class="hp">♡ 13/13 <small>HP</small><span class="pm">±</span></div>
+      <div class="pips" title="Actions: tap one to spend it"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></div>
+      <button class="btn primary">End turn</button>
+    </div>
+    <div class="chips">
+      <span class="chip">🛡 4</span>
+      <span class="chip"><span class="lbl">Wounds</span> 0/5</span>
+      <span class="chip"><button>−</button><span class="lbl">Momentum</span> 5<button>+</button></span>
+      <span class="hint">1 action left</span>
+    </div>
+    <nav><span class="on">Play</span><span>Abilities</span><span>Skills</span><span>Gear</span><span>Hero</span></nav>
+  </header>
+  <main>
+    <div class="sec">
+      <div class="sh"><span class="d">◆</span><span class="t">Your turn</span><span class="rules">Rules</span></div>
+      <div class="grid" style="justify-content:flex-end;margin-bottom:6px"><button class="btn sm">Round 2</button><button class="btn sm">End combat</button></div>
+      <div class="grid"><button class="btn">Move 6</button><button class="btn used">Attack ✓</button><button class="btn">Assess ▾</button><button class="btn">Grapple ▾</button></div>
+    </div>
+    <div class="sec">
+      <div class="sh"><span class="d">◆</span><span class="t">Attacks</span><span class="fold" style="margin-left:auto">▾</span></div>
+      <div class="item"><div><span class="n">Unarmed Strike</span><span class="k">Weapon</span><div class="m">1d4+2 (STR) · Reach 1</div></div><button class="btn">Roll</button></div>
+      <div class="item"><div><span class="n">Spear</span><span class="k">Weapon</span><div class="m">1d8+2 (STR) · Reach 2</div></div><button class="btn">Roll</button></div>
+    </div>
+    <div class="sec">
+      <div class="sh"><span class="d">◆</span><span class="t">Reactions</span><span class="rules">Rules</span><span class="fold">▾</span></div>
+      <p class="muted">1 action each, once a round each. Tap one when you take it; tap again to take it back.</p>
+      <div class="grid"><button class="btn">Defend</button><button class="btn">Interpose</button><button class="btn">Opportunity Attack</button><button class="btn">Help</button></div>
+    </div>
+    <div class="sec">
+      <div class="sh"><span class="d">◆</span><span class="t">Conditions</span><span class="fold" style="margin-left:auto">▾</span></div>
+      <p class="muted">None</p>
+      <select><option>Add a condition…</option></select>
+    </div>
+  </main>
+</div>
+</div>
+<div class="notes">
+  <h2>What changes</h2>
+  <ul>
+    <li><b>Header:</b> a big name with one line under it: ancestry, class and level, Speed, Hit Dice. Rest moves up here from the More tab.</li>
+    <li><b>Vitals row:</b> a wide HP bar (green, then orange when Bloodied, red when Dying). Tap it to change HP; −1/+1 sit in that panel. In a fight, your actions show as circles you tap to spend, with End turn beside them.</li>
+    <li><b>Chips:</b> Defense, Wounds and class resources (Momentum ±), plus a short hint ("1 action left", "No actions left: End turn").</li>
+    <li><b>Five tabs instead of four:</b> Play (fight things), Abilities (class, ancestry and background features, spells, choices to make), Skills (stats, saves, skills), Gear, Hero (level up, notes, roll log, backups, table rules, delete).</li>
+    <li><b>Sections</b> fold like the tracker's: ◆, bold white headings, and a Rules link where there's a rule reminder.</li>
+    <li><b>Reactions</b> become a row of buttons you tap when you take one (tap again to undo), instead of big cards.</li>
+    <li>Out of a fight, Your turn shows the Roll Initiative button.</li>
+  </ul>
+  <h2>To check before building</h2>
+  <ul>
+    <li class="q">Move / Attack / Assess / Grapple buttons: I'd add them only with the rules from the Core PDF (what each does and costs), checked page by page. Skip them for now if you'd rather.</li>
+    <li class="q">Nothing changes for the GM's read-only view of a hero, other than the same look.</li>
+  </ul>
+</div>
+</body>
+</html>

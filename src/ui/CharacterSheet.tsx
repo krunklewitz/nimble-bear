@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { isUnsaved } from "../app/library";
 import { heroSummary, summaryKey } from "../app/party";
 import { heroPayload } from "../app/heroCopies";
@@ -7,34 +7,36 @@ import { levelUpPlan } from "../rules/build";
 import { derive } from "../rules/derive";
 import type { Character } from "../rules/persistence/character";
 import { fingerprint } from "../rules/persistence/canonical";
-import { applyDamage, conditionLabel, heal, setResource } from "../rules/play";
+import { conditionLabel, endTurn, isOffTurn, setResource, startTurn } from "../rules/play";
 import { copyText, downloadTextFile } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
 import { RollDialog, type RollTarget } from "./RollDialog";
-import { CharacterTab } from "./sheet/CharacterTab";
-import { CombatTab } from "./sheet/CombatTab";
+import { AbilitiesTab, SkillsTab } from "./sheet/AbilitiesTab";
+import { PlayTab } from "./sheet/PlayTab";
 import { GearTab } from "./sheet/GearTab";
 import { HpPanel } from "./sheet/HpPanel";
-import { MoreTab } from "./sheet/MoreTab";
+import { HeroTab, RestPanel } from "./sheet/HeroTab";
 import { WoundsPanel } from "./sheet/WoundsPanel";
 
-type Tab = "combat" | "character" | "gear" | "more";
+// Lab sheet v2 (approved 2026-12-10): Play, Abilities, Skills, Gear, Hero.
+type Tab = "play" | "abilities" | "skills" | "gear" | "hero";
 const TABS: { id: Tab; label: string }[] = [
-  { id: "combat", label: "Combat" },
-  { id: "character", label: "Character" },
+  { id: "play", label: "Play" },
+  { id: "abilities", label: "Abilities" },
+  { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },
-  { id: "more", label: "More" },
+  { id: "hero", label: "Hero" },
 ];
 const TAB_KEY = "nimble-bear-lab:sheet-tab";
-// Remembered per hero, so a new hero opens on Combat.
+// Remembered per hero, so a new hero opens on Play.
 const loadTab = (id: string): Tab => {
   try {
     const t = localStorage.getItem(`${TAB_KEY}:${id}`);
-    return TABS.some((x) => x.id === t) ? (t as Tab) : "combat";
+    return TABS.some((x) => x.id === t) ? (t as Tab) : "play";
   } catch {
-    return "combat";
+    return "play";
   }
 };
 
@@ -51,7 +53,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
   const content = getContent();
   const [tab, setTabState] = useState<Tab>(() => loadTab(id));
   const [roll, setRoll] = useState<RollTarget | null>(null);
-  const [panel, setPanel] = useState<"none" | "hp" | "wounds" | "save" | "ended" | "delete">("none");
+  const [panel, setPanel] = useState<"none" | "hp" | "wounds" | "rest" | "save" | "ended" | "delete">("none");
   const [message, setMessage] = useState("");
   const entry = library.get(id);
   const character = entry?.status === "ok" ? entry.character : null;
@@ -180,17 +182,21 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
   }
 
   const hpPct = Math.max(0, Math.min(100, (sheet.hp.current / Math.max(1, sheet.hp.max)) * 100));
+  const offTurn = isOffTurn(character);
+  // A short reminder beside the chips: what's left this turn.
+  const hint = !combat.active ? "" : offTurn ? "Others' turns" : combat.actions === 0 ? "No actions left: End turn" : `${combat.actions} action${combat.actions === 1 ? "" : "s"} left`;
 
   return (
     <section className="sheet" aria-labelledby="sheet-title">
-      {/* Sticky bar: who, HP, Wounds, Defense, actions, resources, save state */}
-      <header className="sticky-bar">
+      {/* Sticky header (Lab sheet v2, approved 2026-12-10): name and one line about the hero; HP bar, actions and End
+          turn; chips for Defense, Wounds, resources and conditions with a hint; then the tabs. */}
+      <header className="sticky-bar sheet-head">
         <div className="bar-row">
           <button type="button" className="link back" onClick={onBack} aria-label="Back to characters">
             ←
           </button>
-          <h1 id="sheet-title" className="bar-title">
-            {character.name} <span className="small">{sheet.cls.name} {sheet.level}</span>
+          <h1 id="sheet-title" className="bar-title hero-name">
+            {character.name}
           </h1>
           <button type="button" className="icon-btn" disabled={!undo} onClick={() => library.undo(id)} title={undo ? `Undo: ${undo}` : "Nothing to undo"} aria-label={undo ? `Undo: ${undo}` : "Nothing to undo"}>
             ↶
@@ -198,62 +204,84 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
           <button type="button" className={`save-pill ${unsaved ? "pending" : "pass"}`} onClick={() => setPanel(panel === "save" ? "none" : "save")} aria-expanded={panel === "save"}>
             {unsaved ? "● Unsaved" : "✓ Saved"}
           </button>
+          <button type="button" className="mini rest-btn" onClick={() => setPanel("rest")}>
+            ⛺ Rest
+          </button>
         </div>
+        <p className="hero-line small">
+          {[sheet.ancestry?.name, `${sheet.cls.name} ${sheet.level}`, `Speed ${sheet.speed}`, `Hit Dice ${sheet.hitDice.remaining}/${sheet.hitDice.max} ${sheet.hitDice.die}`].filter(Boolean).join(" · ")}
+        </p>
 
         <div className="bar-row vitals-row">
-          <button type="button" className="mini" aria-label="Lose 1 HP" onClick={() => update("Take 1 damage", (d) => void applyDamage(d, sheet, 1))}>
-            −1
-          </button>
-          <button type="button" className={`hp-btn ${sheet.bloodied ? "bloodied" : ""} ${sheet.dying ? "dying" : ""}`} onClick={() => setPanel("hp")} aria-label={`HP ${sheet.hp.current} of ${sheet.hp.max}. Change HP`}>
+          <button
+            type="button"
+            className={`hp-meter ${sheet.dead || sheet.dying ? "dying" : sheet.bloodied ? "bloodied" : ""}`}
+            style={{ "--hp": `${hpPct}%` } as CSSProperties}
+            onClick={() => setPanel("hp")}
+            aria-label={`HP ${sheet.hp.current} of ${sheet.hp.max}. Change HP`}
+          >
             <span className="hp-num">
-              {sheet.hp.current}/{sheet.hp.max}
+              ♡ {sheet.hp.current}/{sheet.hp.max} <small>{sheet.dead ? "Dead" : sheet.dying ? "Dying" : sheet.hp.temp ? `HP +${sheet.hp.temp} temp` : "HP"}</small>
             </span>
-            <span className="hp-label">{sheet.dead ? "Dead" : sheet.dying ? "Dying" : sheet.hp.temp ? `HP +${sheet.hp.temp}` : "HP"}</span>
-            <span className="hp-track" aria-hidden="true">
-              <span style={{ width: `${hpPct}%` }} />
-            </span>
-          </button>
-          <button type="button" className="mini" aria-label="Heal 1 HP" onClick={() => update("Heal 1", (d) => void heal(d, sheet, 1))}>
-            +1
-          </button>
-          <button type="button" className="vital vital-btn" onClick={() => setPanel("wounds")} aria-label={`Wounds ${sheet.wounds.current} of ${sheet.wounds.max}. Change Wounds`}>
-            <span className="vital-label">Wounds</span>
-            <span className={sheet.wounds.current > 0 ? "warn" : ""}>
-              {sheet.wounds.current}/{sheet.wounds.max}
+            <span className="hp-pm" aria-hidden="true">
+              ±
             </span>
           </button>
-          <span className="vital" title={sheet.defense.parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
-            <span className="vital-label">Defense</span>
-            <span>{sheet.defense.value}</span>
-          </span>
           {combat.active && (
-            <span className="vital">
-              <span className="vital-label">Actions</span>
-              <span>{combat.actions}</span>
-            </span>
+            <>
+              <span className="pips action-pips" role="group" aria-label={`${combat.actions} actions left`}>
+                {Array.from({ length: Math.max(3, combat.actions) }, (_, i) => {
+                  const on = i < combat.actions;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`pip big ${on ? "on" : ""}`}
+                      aria-label={on ? "Spend an action" : "Gain an action"}
+                      title={on ? "Spend an action" : "Get an action back"}
+                      onClick={() => update(on ? "Spend action" : "Gain action", (d) => void (d.play.combat.actions = on ? i : i + 1))}
+                    />
+                  );
+                })}
+              </span>
+              {offTurn ? (
+                <button type="button" className="primary turn-btn" onClick={() => update("Start my turn", (d) => startTurn(d, sheet))}>
+                  Start my turn
+                </button>
+              ) : (
+                <button type="button" className="primary turn-btn" onClick={() => update("End turn", (d) => endTurn(d, sheet))}>
+                  End turn
+                </button>
+              )}
+            </>
           )}
         </div>
 
-        {(sheet.resources.length > 0 || character.play.conditions.length > 0) && (
-          <div className="bar-row chips">
-            {sheet.resources.map((r) => (
-              <span key={r.def.id} className="chip resource-chip">
-                <button type="button" aria-label={`Spend 1 ${r.def.name}`} onClick={() => update(`${r.def.name} −1`, (d) => setResource(d, sheet, r.def.id, r.current - 1))}>
-                  −
-                </button>
-                {r.def.name} {r.max >= 99 ? r.current : `${r.current}/${r.max}`}
-                <button type="button" aria-label={`Add 1 ${r.def.name}`} onClick={() => update(`${r.def.name} +1`, (d) => setResource(d, sheet, r.def.id, r.current + 1))}>
-                  +
-                </button>
-              </span>
-            ))}
-            {character.play.conditions.length > 0 && (
-              <span className="chip warn-chip" title="Conditions">
-                {character.play.conditions.map((c) => conditionLabel(content.conditions.get(c.id)?.name ?? c.id, c.note)).join(", ")}
-              </span>
-            )}
-          </div>
-        )}
+        <div className="bar-row chips">
+          <span className="chip stat-chip" title={`Defense: ${sheet.defense.parts.map((p) => `${p.label} ${p.value}`).join(", ")}`} aria-label={`Defense ${sheet.defense.value}`}>
+            🛡 {sheet.defense.value}
+          </span>
+          <button type="button" className="chip stat-chip" onClick={() => setPanel("wounds")} aria-label={`Wounds ${sheet.wounds.current} of ${sheet.wounds.max}. Change Wounds`}>
+            <span className="chip-label">Wounds</span> <span className={sheet.wounds.current > 0 ? "warn" : ""}>{sheet.wounds.current}/{sheet.wounds.max}</span>
+          </button>
+          {sheet.resources.map((r) => (
+            <span key={r.def.id} className="chip resource-chip">
+              <button type="button" aria-label={`Spend 1 ${r.def.name}`} onClick={() => update(`${r.def.name} −1`, (d) => setResource(d, sheet, r.def.id, r.current - 1))}>
+                −
+              </button>
+              <span className="chip-label">{r.def.name}</span> {r.max >= 99 ? r.current : `${r.current}/${r.max}`}
+              <button type="button" aria-label={`Add 1 ${r.def.name}`} onClick={() => update(`${r.def.name} +1`, (d) => setResource(d, sheet, r.def.id, r.current + 1))}>
+                +
+              </button>
+            </span>
+          ))}
+          {character.play.conditions.length > 0 && (
+            <span className="chip warn-chip" title="Conditions">
+              {character.play.conditions.map((c) => conditionLabel(content.conditions.get(c.id)?.name ?? c.id, c.note)).join(", ")}
+            </span>
+          )}
+          {hint && <span className="turn-hint small">{hint}</span>}
+        </div>
 
         {panel === "save" && (
           <div className="save-panel" role="region" aria-label="Saving">
@@ -291,11 +319,12 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
       ))}
 
       <div className="tab-body">
-        {tab === "combat" && <CombatTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
-        {tab === "character" && <CharacterTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
+        {tab === "play" && <PlayTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
+        {tab === "abilities" && <AbilitiesTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
+        {tab === "skills" && <SkillsTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
         {tab === "gear" && <GearTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
-        {tab === "more" && (
-          <MoreTab
+        {tab === "hero" && (
+          <HeroTab
             sheet={sheet}
             character={character}
             update={update}
@@ -318,6 +347,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
       </div>
 
       {panel === "wounds" && <WoundsPanel sheet={sheet} update={update} onClose={() => setPanel("none")} />}
+      {panel === "rest" && <RestPanel sheet={sheet} character={character} update={update} onClose={() => setPanel("none")} />}
       {panel === "hp" && <HpPanel sheet={sheet} character={character} update={update} onClose={() => setPanel("none")} />}
       {deleteDialog}
       {roll && <RollDialog target={roll} character={character} sheet={sheet} onClose={() => setRoll(null)} />}

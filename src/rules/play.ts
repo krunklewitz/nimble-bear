@@ -145,6 +145,7 @@ export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean
   recover(draft, sheet, "safeRest");
   recover(draft, sheet, "fieldRest");
   resetUses(draft, sheet, ["safeRest", "fieldRest", "encounter", "turn", "round", "day", "minute"]);
+  clearAssessed(draft);
   draft.play.combat = { active: false, round: 0, actions: sheet.actionsPerTurn, attacks: {}, reactionsUsed: [] };
   return { woundHealed, dead: false };
 }
@@ -153,6 +154,7 @@ export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean
 export function startCombat(draft: Character, sheet: Sheet, core: CoreRulesDefT, total: number, natural: number): { actions: number } {
   const actions = initiativeActions(total, natural, core.initiativeActions);
   const withExtra = actions + (sheet.actionsPerTurn - 3);
+  clearAssessed(draft);
   draft.play.combat = { active: true, round: 1, actions: sheet.dying ? Math.min(sheet.actionsWhileDying, withExtra) : withExtra, attacks: {}, reactionsUsed: [] };
   draft.play.flags[OFF_TURN] = false;
   resetUses(draft, sheet, ["encounter", "turn", "round"]);
@@ -203,7 +205,54 @@ export function spendReaction(draft: Character, sheet: Sheet, name: Reaction) {
   if (!c.reactionsUsed.includes(name)) c.reactionsUsed.push(name);
 }
 
+/** Takes back a reaction tapped by mistake: it is unused again and its actions come back (in combat). */
+export function unspendReaction(draft: Character, sheet: Sheet, name: Reaction) {
+  const c = draft.play.combat;
+  if (!c.reactionsUsed.includes(name)) return;
+  c.reactionsUsed = c.reactionsUsed.filter((r) => r !== name);
+  if (c.active) c.actions += reactionCost(sheet, name);
+}
+
+/**
+ * The sheet's quick actions (Lab sheet v2, approved 2026-12-10). Heroic Actions, Core Rules 3.2 PDF 8, printed 14:
+ * Move (spaces up to your Speed; Difficult Terrain costs double) and Assess (choose one, then a DC 10 skill check; a
+ * skill can't be used to Assess more than once an encounter). Grappling, PDF 6, printed 10: an action and a DC 10 Might
+ * or Finesse check on a creature your size or smaller; escaping takes an action and a STR or DEX save.
+ */
+export const ASSESS_CHOICES = [
+  { id: "question", name: "Ask a Question", text: "About a weakness, ability or immediate plans of enemies, the environment or the story. The GM answers honestly." },
+  { id: "opening", name: "Create an Opening", text: "The next Primary Die rolled against a target this round is 1 face higher: it can't miss, and crits more easily." },
+  { id: "danger", name: "Anticipate Danger", text: "All Primary Dice rolled against you this round are 1 face lower: you can't be crit, and attacks miss you on 1 or 2." },
+] as const;
+export const QUICK_DC = 10;
+
+const ASSESSED = "assess:";
+
+/** Skills already used to Assess this encounter. */
+export function assessedSkills(c: Character): string[] {
+  return Object.keys(c.play.uses)
+    .filter((k) => k.startsWith(ASSESSED) && (c.play.uses[k] ?? 0) > 0)
+    .map((k) => k.slice(ASSESSED.length));
+}
+
+function clearAssessed(draft: Character) {
+  draft.play.uses = Object.fromEntries(Object.entries(draft.play.uses).filter(([k]) => !k.startsWith(ASSESSED)));
+}
+
+/** Spends actions in combat (never below 0); out of combat nothing is counted. */
+export function spendActions(draft: Character, n = 1) {
+  const c = draft.play.combat;
+  if (c.active) c.actions = Math.max(0, c.actions - n);
+}
+
+/** Assess with a skill: 1 action, and the skill is used up for this encounter. */
+export function takeAssess(draft: Character, skill: string) {
+  spendActions(draft, 1);
+  draft.play.uses[ASSESSED + skill] = 1;
+}
+
 export function endCombat(draft: Character, sheet: Sheet) {
+  clearAssessed(draft);
   draft.play.combat = { active: false, round: 0, actions: sheet.actionsPerTurn, attacks: {}, reactionsUsed: [] };
   draft.play.flags[OFF_TURN] = false;
   lose(draft, sheet, "combatEnd");
