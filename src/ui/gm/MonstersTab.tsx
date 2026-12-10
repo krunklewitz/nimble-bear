@@ -26,11 +26,12 @@ export function monsterLine(m: Monster): string {
  * Abilities and notes, as shown on the Monsters tab and in the tracker. `bloodied`: the tracker's
  * monster is Bloodied, so a Bloodied change to its damage dice shows on its roll buttons.
  */
-export function MonsterDetails({ m, who, bloodied = false }: { m: Monster; who?: string; bloodied?: boolean }) {
+/** inFight (the tracker): no notes, tactics or source, which are for planning (Lab, user request 2026-12-09). */
+export function MonsterDetails({ m, who, bloodied = false, inFight = false }: { m: Monster; who?: string; bloodied?: boolean; inFight?: boolean }) {
   const change = bloodied ? bloodiedDice(m.abilities) : undefined;
   return (
     <>
-      {(m.type || m.saves) && <p className="small">{[m.type, m.saves ? `Saves: ${m.saves}` : ""].filter(Boolean).join(" · ")}</p>}
+      {(m.type || m.saves) && <p className="small monster-meta">{[m.type, m.saves ? `Saves: ${m.saves}` : ""].filter(Boolean).join(" · ")}</p>}
       {m.abilities.map((a, i) => (
         <p key={i} className="small">
           {a.name && <strong>{a.name}{/[.!?:]$/.test(a.name) ? " " : ". "}</strong>}
@@ -39,13 +40,13 @@ export function MonsterDetails({ m, who, bloodied = false }: { m: Monster; who?:
       ))}
       {m.lastStandHpPerHero !== undefined && <p className="small">Last Stand: regains {m.lastStandHpPerHero} HP per hero.</p>}
       {m.lastStandHpPerHero === undefined && m.lastStandHp !== undefined && <p className="small">Last Stand: at 0 HP it is dying, and dies after {m.lastStandHp} more damage.</p>}
-      {m.notes && (
+      {m.notes && !inFight && (
         <details>
           <summary className="small">Notes and tactics</summary>
           <p className="small feature-text">{m.notes}</p>
         </details>
       )}
-      {m.source && <p className="small source">{m.source}</p>}
+      {m.source && !inFight && <p className="small source">{m.source}</p>}
     </>
   );
 }

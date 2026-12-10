@@ -1,5 +1,5 @@
-// Tracker layout and "Find on map" (user requests, v0.8.9): token buttons above the HP bar, the
-// monster's actions right under Damage, a clear Acted button per row, and Find on map centring on
+// Tracker layout and "Find on map" (user requests, v0.8.9; Lab 2026-12-09: Link / Find on the folded row, then HP,
+// Damage and the actions, with no notes or tactics in the fight), a clear Acted button per row, and Find on map centring on
 // the token without filling the screen with it. Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -11,7 +11,7 @@ import { App } from "../src/ui/App";
 import { LibraryProvider } from "../src/ui/LibraryContext";
 import { PlatformProvider } from "../src/ui/PlatformContext";
 
-const ogre: Monster = { id: "m-ogre", name: "Test Ogre", level: "2", minion: false, hp: 40, armor: "none", abilities: [{ name: "Club", text: "(1 action) 2d8+3 damage." }] };
+const ogre: Monster = { id: "m-ogre", name: "Test Ogre", level: "2", minion: false, hp: 40, armor: "none", abilities: [{ name: "Club", text: "(1 action) 2d8+3 damage." }], notes: "Hides behind the made-up rocks.", source: "made up p.1" };
 const combatant = (extra: Partial<Combatant> = {}): Combatant => ({ id: "c1", kind: "monster", name: "Test Ogre", monsterId: "m-ogre", armor: "none", minion: false, done: false, defeated: false, conditions: [], hp: 40, hpMax: 40, tokenId: "t1", ...extra });
 
 async function tracker(c: Combatant) {
@@ -41,27 +41,34 @@ describe("tracker monster layout", () => {
   });
   afterEach(cleanup);
 
-  it("token buttons above the HP bar; actions right under Damage, before conditions", async () => {
+  it("Find on the folded row; HP, then Damage, then actions, then conditions; no notes or source", async () => {
     await tracker(combatant());
-    const find = await screen.findByRole("button", { name: "Find on map" });
+    const find = await screen.findByRole("button", { name: "Find Test Ogre on the map" });
+    expect(find.closest("summary")).toBeTruthy();
+    if (!find.closest("details")?.open) fireEvent.click(screen.getByText("Test Ogre"));
+    await screen.findByRole("button", { name: /Roll 2d8\+3/ });
     const hp = screen.getByLabelText(/^Test Ogre: HP/);
     const damage = screen.getByRole("textbox", { name: "Damage to Test Ogre" });
     const roll = screen.getByRole("button", { name: /Roll 2d8\+3/ });
     const condition = screen.getByRole("combobox", { name: "Condition for Test Ogre" });
-    expect(before(find, hp)).toBe(true);
     expect(before(hp, damage)).toBe(true);
     expect(before(damage, roll)).toBe(true);
     expect(before(roll, condition)).toBe(true);
-    // v0.8.10: no token name, no "Show to players"; the Acted button is in the row's header, so
-    // the opened row uses the full width.
+    expect(screen.queryByText(/Notes and tactics/)).toBeNull();
+    expect(screen.queryByText("made up p.1")).toBeNull();
+    expect(screen.getByRole("button", { name: "Unlink" })).toBeTruthy();
     expect(screen.queryByText(/Ogre token/)).toBeNull();
     expect(screen.queryByText(/Show to players|Shown to players/)).toBeNull();
     expect(screen.getByRole("button", { name: "Test Ogre has acted this round" }).closest("summary")).toBeTruthy();
   });
 
-  it("Link selected token sits above the HP bar too", async () => {
+
+  it("Link is on the folded row too, before the HP bar", async () => {
     await tracker(combatant({ tokenId: undefined }));
-    expect(before(await screen.findByRole("button", { name: "Link selected token" }), screen.getByLabelText(/^Test Ogre: HP/))).toBe(true);
+    const link = await screen.findByRole("button", { name: "Link Test Ogre to the selected token" });
+    expect(link.textContent).toBe("Link");
+    expect(link.closest("summary")).toBeTruthy();
+    expect(before(link, screen.getByLabelText(/^Test Ogre: HP/))).toBe(true);
   });
 
   it("an Acted button marks who has acted, and Next round clears it", async () => {

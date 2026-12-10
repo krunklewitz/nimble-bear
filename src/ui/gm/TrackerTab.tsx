@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 
@@ -20,18 +20,25 @@ import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
 import type { Armor } from "../../rules/persistence/campaign";
 import { MonsterPicker } from "./EncountersTab";
 
-/** The token link for one combatant: link the selected token, find it on the map, or unlink. */
-function TokenLink({ c }: { c: Combatant }) {
+/**
+ * Link on the folded row (Lab, user request 2026-12-09): "Link" links the selected token; once linked it becomes
+ * "🔗 Find" (find it on the map). Unlink and what the token shows are in the opened row (TokenTools).
+ */
+function LinkButton({ c }: { c: Combatant }) {
   const book = useCampaign();
   const { platform } = usePlatform();
   const room = useRoom();
   const [note, setNote] = useState("");
-  if (!room.sceneReady) return c.tokenId ? <p className="small">Linked to a token (open its map to find it).</p> : null;
+  if (!room.sceneReady) return c.tokenId ? <span className="small" title="Linked to a token (open its map to find it)">🔗</span> : null;
   const token = c.tokenId ? room.tokens.find((t) => t.id === c.tokenId) : undefined;
+  const stop = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
   const link = async () => {
     const picked = await platform.getSelectedTokens();
     if (picked.length !== 1 || !picked[0]) {
-      setNote(picked.length ? "Select just one token on the map." : "Select the token on the map first, then press Link.");
+      setNote(picked.length ? "Select just one token" : "Select its token first");
       return;
     }
     const t = picked[0];
@@ -39,26 +46,35 @@ function TokenLink({ c }: { c: Combatant }) {
     void book.update(`Link ${c.name} to ${t.name}`, (d) => linkToken(d, c.id, t.id));
   };
   return (
-    <div className="row">
+    <>
       {token ? (
-        <>
-          <button type="button" className="mini" onClick={() => void platform.focusToken(token.id)}>
-            Find on map
-          </button>
-          <button type="button" className="mini" onClick={() => void book.update(`Unlink ${c.name}`, (d) => linkToken(d, c.id, undefined))}>
-            Unlink
-          </button>
-        </>
+        <button type="button" className="mini link-btn" aria-label={`Find ${c.name} on the map`} title="Find its token on the map" onClick={(e) => (stop(e), void platform.focusToken(token.id))}>
+          🔗 Find
+        </button>
       ) : (
-        <>
-          {c.tokenId && <span className="small">Its token isn't on this map.</span>}
-          <button type="button" className="mini" onClick={() => void link()}>
-            Link selected token
-          </button>
-        </>
+        <button type="button" className="mini link-btn" aria-label={`Link ${c.name} to the selected token`} title={c.tokenId ? "Its token isn't on this map. Select a token, then press Link." : "Select its token on the map, then press Link"} onClick={(e) => (stop(e), void link())}>
+          Link
+        </button>
       )}
-      {note && <span className="small">{note}</span>}
-      {c.kind === "monster" && c.tokenId && <TokenShows c={c} />}
+      {note && <span className="small link-note">{note}</span>}
+    </>
+  );
+}
+
+/** In the opened row: Unlink, and what a linked monster's token shows. */
+function TokenTools({ c }: { c: Combatant }) {
+  const book = useCampaign();
+  const room = useRoom();
+  if (!c.tokenId || !room.sceneReady) return null;
+  const onMap = room.tokens.some((t) => t.id === c.tokenId);
+  return (
+    <div className="row token-tools">
+      <span className="field-label">Token</span>
+      {!onMap && <span className="small">not on this map</span>}
+      {c.kind === "monster" && onMap && <TokenShows c={c} />}
+      <button type="button" className="mini" onClick={() => void book.update(`Unlink ${c.name}`, (d) => linkToken(d, c.id, undefined))}>
+        Unlink
+      </button>
     </div>
   );
 }
@@ -71,7 +87,7 @@ function TokenShows({ c }: { c: Combatant }) {
   const set = (label: string, change: Partial<typeof shows>) => void book.update(`${label}: ${c.name}`, (d) => setTokenShows(d, c.id, change));
   return (
     <span className="row">
-      <span className="small">Token shows:</span>
+      <span className="small">shows</span>
       {hasHp && (
         <label className="option compact">
           <input type="checkbox" checked={shows.hp} onChange={() => set(shows.hp ? "Hide HP bar" : "Show HP bar", { hp: !shows.hp })} />
@@ -111,7 +127,7 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
   };
   return (
     <label className="option compact" title={`Damage taken off each incoming attack. Printed: ${printed}.`}>
-      <span>Armor</span>
+      <span className="field-label">Armor</span>
       <input
         className="small-input"
         inputMode="numeric"
@@ -222,10 +238,10 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
           </button>
           )}
           <span className="row-name">
-            {c.tokenId ? "🔗 " : ""}
             {c.name}
             {c.defeated ? " ✝" : ""}
           </span>
+          <LinkButton c={c} />
           {hasHp && c.hp !== undefined && (
             <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand ? "low" : ""}`} aria-hidden="true">
               {c.hp}/{c.hpMax} HP
@@ -238,12 +254,10 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
           </span>
         </summary>
         {c.kind === "monster" && (
-          <>
-            <TokenLink c={c} />
-            {/* HP and Damage on one line (v0.8.10: the whole row should fit without scrolling). */}
-            <div className="row monster-hp">
-              {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
-                <>
+          <div className="fight-block">
+            {/* HP first and biggest: −1, the HP bar, +1 (Lab, user request 2026-12-09). */}
+            {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
+              <div className="row monster-hp">
                 <button type="button" className="mini" aria-label={`${c.name} loses 1 HP`} onClick={() => act("Lose 1 HP", (d) => void damageCombatant(d, c.id, 1, true))}>
                   −1
                 </button>
@@ -259,10 +273,12 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                 <button type="button" className="mini" aria-label={`${c.name} heals 1 HP`} onClick={() => act("Heal 1", (d) => healCombatant(d, c.id, 1))}>
                   +1
                 </button>
-                </>
-              )}
-              <label className="row damage-entry">
-                <span>Damage</span>
+              </div>
+            )}
+            {/* Damage, Ignore armor and Armor on one line that wraps, so it never scrolls sideways. */}
+            <div className="row damage-row">
+              <label className="damage-entry">
+                <span className="field-label">Damage</span>
                 <input
                   className="small-input"
                   aria-label={`Damage to ${c.name}`}
@@ -274,17 +290,14 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                     e.preventDefault();
                     apply();
                   }}
-                  placeholder="⏎"
+                  placeholder="12+7 ⏎"
                 />
               </label>
-            </div>
-            {/* Armor on its own line, so the HP and Damage line fits the popover without side scrolling. */}
-            <div className="row armor-row">
-              <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
               <label className="option compact" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
                 <input type="checkbox" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
                 <span>Ignore armor</span>
               </label>
+              <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
             </div>
             {typed !== "" && !hits && !heal && <p className="small">A number, or one per attack: 12+7 (18!+7: the 18 ignores armor).</p>}
             {hits && total >= 0 && (armor > 0 || hits.length > 1) && (
@@ -293,9 +306,6 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                 takes {total}.
               </p>
             )}
-            {/* Its actions right under Damage (user request, v0.8.9). */}
-            {/* Bloodied (and still so at its Last Stand): a Bloodied change to its damage dice shows on the roll buttons. */}
-            {monster && <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} />}
             {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
             {c.minion && <p className="small">Minion: any damage kills it; its attacks can't crit and miss on a 1 (GMG p.6).</p>}
             {c.legendary && !c.defeated && (
@@ -306,14 +316,24 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                     ? "Bloodied: its Bloodied ability is now active (GMG p.39)."
                     : "Legendary: acts after each hero's turn; Bloodied at half HP (GMG p.39)."}
                 {!c.lastStand && c.lastStandHp !== undefined && ` At 0 HP its Last Stand starts by itself: it is Dying with ${c.lastStandHp} HP, and dies when they are gone.`}
+                {!c.lastStand && c.lastStandHp !== undefined && (
+                  <>
+                    {" "}
+                    <button type="button" className="mini" onClick={() => act("Last Stand", (d) => startLastStand(d, c.id))}>
+                      Start Last Stand now
+                    </button>
+                  </>
+                )}
               </p>
             )}
-            {c.legendary && !c.defeated && !c.lastStand && c.lastStandHp !== undefined && (
-              <button type="button" className="mini" onClick={() => act("Last Stand", (d) => startLastStand(d, c.id))}>
-                Start Last Stand now
-              </button>
+            {/* Actions in readable text with their roll buttons; Bloodied dice show when Bloodied. No notes or tactics here (planning only). */}
+            {monster && (
+              <section className="fight-actions" aria-label={`${c.name} actions`}>
+                <span className="field-label">Actions</span>
+                <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} inFight />
+              </section>
             )}
-          </>
+          </div>
         )}
         {c.kind === "hero" && (
           <p className="small">
@@ -324,9 +344,9 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
                 : "Heroes track their own HP on their sheets. When the player has this hero open in Nimble Bear, its HP shows here."}
           </p>
         )}
-        {c.kind !== "monster" && <TokenLink c={c} />}
         {/* Conditions on one line (chips, then the picker), the row's own buttons on the next:
             the same on every row at Owlbear's panel width (v0.8.11). */}
+        <TokenTools c={c} />
         <div className="row row-conditions">
           {c.conditions.map((x) => (
             <span key={x} className="chip">

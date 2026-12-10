@@ -188,8 +188,8 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
             const m = campaign.monsters.find((x) => x.id === entry.monsterId);
             if (!m) return null;
             return (
-              <li key={entry.monsterId} className="row-item">
-                <span style={{ flex: 1 }}>
+              <li key={entry.monsterId} className="row-item encounter-entry">
+                <span style={{ flex: "1 1 100%", minWidth: 0 }}>
                   <strong>{m.name}</strong> <span className="small">{monsterLine(m)}</span>
                 </span>
                 <button type="button" className="mini" aria-label={`One fewer ${m.name}`} onClick={() => change(`− ${m.name}`, (x) => void (x.monsters = x.monsters.flatMap((y) => (y.monsterId !== m.id ? [y] : y.count > 1 ? [{ ...y, count: y.count - 1 }] : []))))}>

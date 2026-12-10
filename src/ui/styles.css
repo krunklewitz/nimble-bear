@@ -260,7 +260,32 @@ p.warn { color: var(--pending); }
 .rows > .combatant.open { border-color: var(--primary); border-left-width: 4px; box-shadow: 0 0 0 1px var(--primary); }
 .rows > .combatant.defeated { border-left-color: rgba(127, 127, 127, 0.5); }
 .combatant details[open] > summary { border-bottom: 1px solid rgba(127, 127, 127, 0.35); margin-bottom: 4px; }
-.armor-row { flex-wrap: wrap; gap: 4px 10px; }
+/* Lab (2026-12-09): the opened monster in three parts: HP, Damage line, Actions. Everything wraps inside the card so
+   the popover (400 px less Owlbear's scrollbar) never scrolls sideways. */
+.combatant, .combatant details, .fight-block { min-width: 0; max-width: 100%; }
+.field-label { font-size: 0.75rem; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.fight-block .monster-hp { flex-wrap: nowrap; margin: 6px 0; }
+.fight-block .monster-hp .hp-btn { min-width: 0; padding: 4px 10px; }
+.fight-block .monster-hp .hp-num { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.fight-block .monster-hp .hp-label { font-size: 0.85rem; }
+.fight-block .monster-hp .hp-track { height: 8px; }
+.fight-block .monster-hp button.mini { align-self: stretch; min-width: 2.6rem; font-size: 1rem; }
+.damage-row { flex-wrap: wrap; gap: 4px 10px; margin: 4px 0; }
+.damage-row .damage-entry { display: flex; align-items: center; gap: 6px; flex: 1 1 9rem; min-width: 0; }
+.damage-row .damage-entry .small-input { flex: 1 1 4rem; width: auto; min-width: 4rem; max-width: 9rem; }
+.damage-row .option.compact { white-space: nowrap; }
+.fight-actions { border-top: 1px solid rgba(127, 127, 127, 0.35); margin-top: 6px; padding-top: 4px; }
+.fight-actions p.small { font-size: 1rem; line-height: 1.45; color: var(--text); margin: 0; padding: 6px 0; border-bottom: 1px solid rgba(127, 127, 127, 0.18); overflow-wrap: anywhere; }
+.fight-actions p.small:last-child { border-bottom: none; }
+.fight-actions p.small.monster-meta { font-size: 0.85rem; color: var(--text-2); padding: 2px 0 4px; }
+/* GM tabs fit the popover: five tabs share the width (Lab 2026-12-09: "Campaign" was cut off). */
+.gm > .tabs button, .gm .tabs button { flex: 1 1 auto; padding: 6px 4px; font-size: 0.92rem; }
+.fight-actions p.small strong { font-size: 1.02rem; }
+.combatant .link-btn { flex: 0 0 auto; padding: 2px 8px; }
+.combatant .link-note { flex-basis: 100%; text-align: right; color: var(--pending); }
+/* Encounter builder: the name on its own line, then −/count/+ and Armor, so nothing runs off the side. */
+.encounter-entry { flex-wrap: wrap; align-items: center; overflow-wrap: anywhere; }
+.token-tools { flex-wrap: wrap; gap: 4px 8px; }
 .combatant.selected { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 .source { opacity: 0.7; font-style: italic; }
 
