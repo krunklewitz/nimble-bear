@@ -36,8 +36,11 @@ export interface DiceTrayChoice {
   roll: <T>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"], label?: string) => Promise<T>;
 }
 
-/** `key`/`fallback`: which saved switch to use and its default (3D dice on for heroes, off for monsters). */
-export function useDiceTray(key = KEY, fallback = true): DiceTrayChoice {
+/**
+ * `key`/`fallback`: which saved switch to use and its default (3D dice on for heroes, off for monsters). `remember`:
+ * whether flipping the switch saves it (monster roll dialogs don't: their default is set in Settings).
+ */
+export function useDiceTray(key = KEY, fallback = true, remember = true): DiceTrayChoice {
   const { platform } = usePlatform();
   const tray = platform.diceTray;
   const [available, setAvailable] = useState(false);
@@ -59,7 +62,7 @@ export function useDiceTray(key = KEY, fallback = true): DiceTrayChoice {
 
   const setOn = (v: boolean) => {
     setOnState(v);
-    save(key, v);
+    if (remember) save(key, v);
   };
 
   const roll = async <T,>(fn: (rng: Rng) => T, privacy: RollMessage["privacy"], label?: string): Promise<T> => {

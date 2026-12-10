@@ -449,7 +449,7 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .hp-quick { justify-content: space-between; align-items: center; }
 /* Sheet entries (user request 2026-12-10): every entry that opens (attacks, abilities, spells, features, gear, feature
    groups) is its own box with a ▸/▾, a thicker outline and alternating fills, instead of a mix of lines and boxes. */
-.sheet { --entry-line: rgba(160, 120, 245, 0.85); --entry-a: rgba(127, 127, 127, 0.1); --entry-b: rgba(160, 120, 245, 0.2); }
+.sheet { --entry-line: color-mix(in srgb, var(--primary) 85%, transparent); --entry-a: rgba(127, 127, 127, 0.1); --entry-b: color-mix(in srgb, var(--primary) 18%, transparent); }
 .sheet .rows { display: grid; gap: 6px; }
 .sheet .rows > .row-item { border: 2px solid var(--entry-line); border-radius: 8px; padding: 3px 8px; background: var(--entry-a); }
 .sheet .rows > .row-item:nth-child(even) { background: var(--entry-b); }
@@ -469,3 +469,18 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .sheet .spell-group .rows { gap: 0; margin: 2px 0 4px; padding-left: 12px; }
 .sheet .spell-group .rows > .row-item, .sheet .spell-group .rows > .row-item:nth-child(even) { border: none; border-radius: 0; background: none; border-bottom: 1px solid rgba(127, 127, 127, 0.35); padding: 3px 0; }
 .sheet .spell-group .rows > .row-item:last-child { border-bottom: none; }
+/* Colour schemes (Lab Settings, user request 2026-12-10). Owlbear: its own colours over its popover. Frost and
+   Parchment paint their own background, since Owlbear's popover would show through. */
+:root[data-scheme="frost"] body { background: linear-gradient(180deg, #f4faff 0%, #e2f0f9 45%, #d3e7f4 100%) fixed; }
+:root[data-scheme="frost"] .sticky-bar, :root[data-scheme="frost"] .tabs { background: #eef7fd; }
+:root[data-scheme="frost"] { --pending: #b07a12; --fail: #c23a33; --pass: #2f8f66; }
+:root[data-scheme="parchment"] body { background: radial-gradient(ellipse at center, #f6ead0 0%, #ecdcb6 70%, #dfc99a 100%) fixed; }
+:root[data-scheme="parchment"] .sticky-bar, :root[data-scheme="parchment"] .tabs { background: #f3e6c6; }
+:root[data-scheme="parchment"] { --pending: #9a6a12; --fail: #a8321f; --pass: #4f7a32; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+:root[data-scheme="parchment"] .section-title { font-variant: small-caps; text-transform: none; letter-spacing: 0.04em; font-size: 1.1rem; }
+.scheme-picker { display: grid; gap: 6px; border: none; padding: 0; margin: 0; }
+.scheme-option { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid transparent; border-radius: 8px; }
+.scheme-option.selected { border-color: var(--primary); }
+.scheme-swatch { display: inline-flex; border-radius: 4px; overflow: hidden; border: 1px solid rgba(127, 127, 127, 0.5); flex: none; }
+.scheme-swatch span { width: 14px; height: 22px; display: block; }
+.scheme-swatch .owlbear-swatch { width: 56px; background: linear-gradient(90deg, #1e2231 50%, #f5f5f5 50%); }

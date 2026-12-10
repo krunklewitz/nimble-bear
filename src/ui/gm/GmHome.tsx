@@ -6,18 +6,20 @@ import { usePlatform } from "../PlatformContext";
 import { RoomProvider, useRoom } from "../RoomContext";
 import { CampaignProvider, useCampaign } from "./CampaignContext";
 import { CampaignTab } from "./CampaignTab";
+import { SettingsTab } from "./SettingsTab";
 import { EncountersTab } from "./EncountersTab";
 import { MonstersTab } from "./MonstersTab";
 import { PartyTab } from "./PartyTab";
 import { TrackerTab } from "./TrackerTab";
 
-type Tab = "tracker" | "party" | "encounters" | "monsters" | "campaign";
+type Tab = "tracker" | "party" | "encounters" | "monsters" | "campaign" | "settings";
 const TABS: { id: Tab; label: string }[] = [
   { id: "tracker", label: "Tracker" },
   { id: "party", label: "Party" },
   { id: "encounters", label: "Encounters" },
   { id: "monsters", label: "Monsters" },
   { id: "campaign", label: "Campaign" },
+  { id: "settings", label: "Settings" },
 ];
 
 export function GmHome({ version, onBack }: { version: string; onBack: () => void }) {
@@ -164,6 +166,7 @@ function GmTabBody({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
       {tab === "encounters" && <EncountersTab onStarted={() => setTab("tracker")} onMonsters={() => setTab("monsters")} />}
       {tab === "monsters" && <MonstersTab />}
       {tab === "campaign" && <CampaignTab />}
+      {tab === "settings" && <SettingsTab />}
     </>
   );
 }

@@ -9,10 +9,10 @@ import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
 import { DiceTraySwitch, MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
+import { monsterPrivacy } from "../prefs";
 import { useRollLog } from "../RollContext";
 
 /** Monster rolls start as GM only every time (Lab, user request 2026-12-10); no longer remembered. */
-const DEFAULT_PRIVACY: RollMessage["privacy"] = "gm";
 
 interface Target {
   who: string;
@@ -52,7 +52,8 @@ function useMonsterRoller() {
   const { platform } = usePlatform();
   const log = useRollLog();
   // No 3D dice for monsters unless turned on in the Options dialog (its own switch, Lab 2026-12-10).
-  const tray = useDiceTray(MONSTER_DICE_KEY, false);
+  // The default comes from Settings; Options changes it for this roll only.
+  const tray = useDiceTray(MONSTER_DICE_KEY, false, false);
   const roll = async (target: Target, s: RollSettings, privacy: RollMessage["privacy"]): Promise<Shown> => {
     const d = target.dice;
     const tens = isTens(d);
@@ -106,7 +107,7 @@ interface Sheet {
 export function RollSheetHost({ children }: { children: ReactNode }) {
   const { roll } = useMonsterRoller();
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(DEFAULT_PRIVACY);
+  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(monsterPrivacy);
   const [options, setOptions] = useState<{ target: Target; advantage: number } | null>(null);
   const run = useCallback(
     (target: Target, advantage: number) => {
@@ -137,7 +138,7 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
                 aria-label="Close the roll"
                 onClick={() => {
                   setSheet(null);
-                  setPrivacy(DEFAULT_PRIVACY);
+                  setPrivacy(monsterPrivacy());
                 }}
               >
                 ✕
@@ -242,7 +243,7 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
   const [canMiss, setCanMiss] = useState(start.canMiss);
   const [vicious, setVicious] = useState(start.vicious);
   const [advantage, setAdvantage] = useState(start.advantage);
-  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(DEFAULT_PRIVACY);
+  const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(monsterPrivacy);
   const [shown, setShown] = useState<Shown | null>(null);
   const [rolling, setRolling] = useState(false);
   const [printed, setPrinted] = useState(false);
