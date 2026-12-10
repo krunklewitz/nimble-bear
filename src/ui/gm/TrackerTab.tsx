@@ -237,9 +237,9 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
             {c.defeated ? " ✝" : ""}
           </span>
           {c.defeated && <span className="out-tag">Out</span>}
-          {/* Name, HP, Link from left to right (Lab, user request 2026-12-10). */}
+          {/* Name, HP, Link from left to right (Lab, user request 2026-12-10). Orange at half HP or less, like the map bar. */}
           {hasHp && c.hp !== undefined && (
-            <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand ? "low" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
+            <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand || (c.hpMax !== undefined && c.hp <= c.hpMax / 2) ? "low" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
               {c.hp}/{c.hpMax}
             </strong>
           )}

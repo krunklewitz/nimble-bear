@@ -323,7 +323,7 @@ button.dice-roll { display: inline-block; padding: 3px 10px; margin: 2px 2px; fo
 .row-conditions select { flex: 0 0 8.5rem; min-width: 0; width: 8.5rem; padding-left: 4px; padding-right: 4px; }
 .row-tools { gap: 4px; justify-content: flex-end; }
 .hp-pill { font-size: 1.25rem; font-weight: 800; white-space: nowrap; margin: 0 4px; color: var(--pass); }
-.hp-pill.low { color: var(--pending); }
+.hp-pill.low { color: #e8833a; } /* orange: half HP or less (Lab 2026-12-10) */
 .hp-pill.out { color: var(--fail); }
 
 /* Advantage and Primary Die counters keep their width so the + button stays put. */

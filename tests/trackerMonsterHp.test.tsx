@@ -55,6 +55,14 @@ describe("monster HP in the tracker", () => {
     await waitFor(() => expect(hp("Ogre")).toBe("Ogre: HP 21 of 40"));
   });
 
+  it("the HP turns orange at half HP or less, for any monster (like the map bar)", async () => {
+    await tracker(monster("Ogre", { hp: 21 }));
+    const pill = () => screen.getByLabelText(/^Ogre: HP/);
+    expect(pill().classList.contains("low")).toBe(false);
+    enter("Ogre", "1");
+    await waitFor(() => expect(pill().classList.contains("low")).toBe(true));
+  });
+
   it("one Damage box: positive damages (after armor), negative heals; no Damage or Heal buttons", async () => {
     await tracker(monster("Ogre", { armor: "medium" }));
     expect(screen.queryByRole("button", { name: "Damage" })).toBeNull();
