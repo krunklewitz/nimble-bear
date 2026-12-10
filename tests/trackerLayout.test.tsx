@@ -59,7 +59,8 @@ describe("tracker monster layout", () => {
     expect(screen.getByRole("button", { name: "Unlink" })).toBeTruthy();
     expect(screen.queryByText(/Ogre token/)).toBeNull();
     expect(screen.queryByText(/Show to players|Shown to players/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Test Ogre has acted this round" }).closest("summary")).toBeTruthy();
+    // Lab 2026-12-09: the Acted button is in the opened row, not on the folded one.
+    expect(screen.getByRole("button", { name: "Test Ogre has acted this round" }).closest("summary")).toBeNull();
   });
 
 
@@ -74,13 +75,13 @@ describe("tracker monster layout", () => {
   it("an Acted button marks who has acted, and Next round clears it", async () => {
     await tracker(combatant());
     const acted = () => screen.getByRole("button", { name: "Test Ogre has acted this round" });
-    expect(acted().textContent).toBe("To act");
+    expect(acted().textContent).toBe("Mark as acted");
     fireEvent.click(acted());
     await waitFor(() => expect(acted().getAttribute("aria-pressed")).toBe("true"));
     expect(acted().textContent).toBe("✓ Acted");
     expect(acted().closest("li")?.className).toContain("done");
     fireEvent.click(screen.getByRole("button", { name: "Next round" }));
-    await waitFor(() => expect(acted().textContent).toBe("To act"));
+    await waitFor(() => expect(acted().textContent).toBe("Mark as acted"));
     expect(within(acted().closest("li") as HTMLElement).getByText(/Test Ogre/)).toBeTruthy();
   });
 });

@@ -254,11 +254,13 @@ p.warn { color: var(--pending); }
 .combatant.done .row-name { opacity: 0.6; }
 .combatant.defeated .row-name { text-decoration: line-through; opacity: 0.55; }
 /* Lab: each combatant is its own card, heroes and monsters marked by a coloured edge, the open one outlined. */
-.rows > .combatant { background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.35); border-left: 4px solid var(--text-2); border-radius: 6px; padding: 2px 8px; margin: 0 0 6px; }
-.rows > .combatant.hero { border-left-color: #4a9eff; }
-.rows > .combatant.monster { border-left-color: var(--fail); }
-.rows > .combatant.open { border-color: var(--primary); border-left-width: 4px; box-shadow: 0 0 0 1px var(--primary); }
-.rows > .combatant.defeated { border-left-color: rgba(127, 127, 127, 0.5); }
+.rows > .combatant { background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 6px; padding: 2px 8px; margin: 0 0 6px; }
+.rows > .combatant.open { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+/* Acted this round: the whole card greys out (Lab 2026-12-09, no To act button on the folded row). */
+.rows > .combatant.done:not(.open) { opacity: 0.5; }
+.group-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); margin: 10px 0 4px; }
+.acted-btn.wide { width: 100%; margin: 4px 0; padding: 6px; font-size: 0.9rem; }
+.out-tag { font-size: 0.75rem; font-weight: 700; color: var(--text-2); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 4px; padding: 0 4px; }
 .combatant details[open] > summary { border-bottom: 1px solid rgba(127, 127, 127, 0.35); margin-bottom: 4px; }
 /* Lab (2026-12-09): the opened monster in three parts: HP, Damage line, Actions. Everything wraps inside the card so
    the popover (400 px less Owlbear's scrollbar) never scrolls sideways. */
@@ -320,7 +322,7 @@ button.dice-roll { display: inline-block; padding: 3px 10px; margin: 2px 2px; fo
 .row-conditions { gap: 4px; flex-wrap: wrap; }
 .row-conditions select { flex: 0 0 8.5rem; min-width: 0; width: 8.5rem; padding-left: 4px; padding-right: 4px; }
 .row-tools { gap: 4px; justify-content: flex-end; }
-.hp-pill { font-size: 0.95rem; font-weight: 800; white-space: nowrap; margin: 0 6px; color: var(--pass); }
+.hp-pill { font-size: 1.25rem; font-weight: 800; white-space: nowrap; margin: 0 2px 0 6px; color: var(--pass); margin-left: auto; }
 .hp-pill.low { color: var(--pending); }
 .hp-pill.out { color: var(--fail); }
 
@@ -354,3 +356,5 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 /* GM tabs fit the popover with its scrollbar: five tabs share the width (Lab 2026-12-09: "Campaign" was cut off). */
 .gm .tabs { gap: 0; }
 .gm .tabs button { flex: 1 1 auto; padding: 6px 2px; font-size: 0.86rem; }
+/* The small line (Armor, conditions, turns) always sits under the name, so the name and HP keep the top line. */
+.combatant .row-meta { flex-basis: 100%; order: 10; }

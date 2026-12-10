@@ -188,6 +188,32 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   const bloodied = isBloodied(c) && !c.defeated;
   const heroes = heroTurns(book.get());
 
+  // Acted this round, in the opened row (Lab 2026-12-09). A Legendary monster acts after EACH hero's turn (GMG PDF 20,
+  // printed 39), so it counts its turns: one press per turn, done after the last hero's (v0.8.12).
+  const actedButton = c.defeated ? null : c.legendary ? (
+    <button
+      type="button"
+      className={`acted-btn wide ${c.done ? "acted" : ""}`}
+      aria-pressed={c.done}
+      aria-label={`${c.name}: turns taken this round, ${c.turns ?? 0} of ${heroes}`}
+      title={c.done ? "All its turns this round (press to start over)" : "Press after each of its turns (it acts after each hero's turn)"}
+      onClick={() => act(c.done ? "Turns start over" : "Legendary turn", (d) => legendaryTurn(d, c.id))}
+    >
+      {c.done ? "✓" : "Turn"} {c.turns ?? 0}/{heroes}
+    </button>
+  ) : (
+    <button
+      type="button"
+      className={`acted-btn wide ${c.done ? "acted" : ""}`}
+      aria-pressed={c.done}
+      aria-label={`${c.name} has acted this round`}
+      title={c.done ? "Acted this round (press to undo)" : "Press when it has acted"}
+      onClick={() => act(c.done ? "Not acted" : "Acted", (d) => toggleDone(d, c.id))}
+    >
+      {c.done ? "✓ Acted" : "Mark as acted"}
+    </button>
+  );
+
   return (
     <li className={`row-item combatant ${c.kind} ${open ? "open" : ""} ${c.defeated ? "defeated" : ""} ${c.done ? "done" : ""} ${selected ? "selected" : ""}`}>
       {/* One row open at a time (v0.8.11), so the list stays short. */}
@@ -198,81 +224,28 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
             onOpen(!open);
           }}
         >
-          {/* Who has acted this round (v0.8.9). In the header, so the opened row uses the full
-              width (v0.8.10); pressing it doesn't open or close the row. */}
-          {c.defeated ? (
-            <span className="acted-btn out">Out</span>
-          ) : c.legendary ? (
-            // A Legendary monster acts after EACH hero's turn (GMG PDF 20, printed 39), so it
-            // counts its turns: one press per turn, all done after the last hero's (v0.8.12).
-            <button
-              type="button"
-              className={`acted-btn ${c.done ? "acted" : ""}`}
-              aria-pressed={c.done}
-              aria-label={`${c.name}: turns taken this round, ${c.turns ?? 0} of ${heroes}`}
-              title={c.done ? "All its turns this round (press to start over)" : "Press after each of its turns (it acts after each hero's turn)"}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                act(c.done ? "Turns start over" : "Legendary turn", (d) => legendaryTurn(d, c.id));
-              }}
-            >
-              {c.done ? "✓" : "Turn"} {c.turns ?? 0}/{heroes}
-            </button>
-          ) : (
-          <button
-            type="button"
-            className={`acted-btn ${c.done ? "acted" : ""}`}
-            aria-pressed={c.done}
-            aria-label={`${c.name} has acted this round`}
-            title={c.done ? "Acted this round (press to undo)" : "Press when it has acted"}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              act(c.done ? "Not acted" : "Acted", (d) => toggleDone(d, c.id));
-            }}
-          >
-            {c.done ? "✓ Acted" : "To act"}
-          </button>
-          )}
+          {/* No To act button on the folded row (Lab, user request 2026-12-09): one that has acted is greyed out, and the
+              Acted button is in the opened row. */}
           <span className="row-name">
             {c.name}
             {c.defeated ? " ✝" : ""}
           </span>
+          {c.defeated && <span className="out-tag">Out</span>}
           <LinkButton c={c} />
           {hasHp && c.hp !== undefined && (
-            <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand ? "low" : ""}`} aria-hidden="true">
-              {c.hp}/{c.hpMax} HP
+            <strong className={`hp-pill ${c.defeated ? "out" : bloodied || lastStand ? "low" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
+              {c.hp}/{c.hpMax}
             </strong>
           )}
           <span className="row-meta">
             {[
               c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
-lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && armorOf(c) > 0 ? `Armor ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
+lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `Armor ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
           <div className="fight-block">
-            {/* HP first and biggest: −1, the HP bar, +1 (Lab, user request 2026-12-09). */}
-            {hasHp && c.hp !== undefined && c.hpMax !== undefined && (
-              <div className="row monster-hp">
-                <button type="button" className="mini" aria-label={`${c.name} loses 1 HP`} onClick={() => act("Lose 1 HP", (d) => void damageCombatant(d, c.id, 1, true))}>
-                  −1
-                </button>
-                <span className={`hp-btn ${bloodied ? "bloodied" : ""} ${lastStand ? "dying" : ""}`} aria-label={`${c.name}: HP ${c.hp} of ${c.hpMax}`}>
-                  <span className="hp-num">
-                    {c.hp}/{c.hpMax}
-                  </span>
-                  <span className="hp-label">{c.defeated ? "Defeated" : c.lastStand ? "Last Stand" : isBloodied(c) ? "Bloodied" : "HP"}</span>
-                  <span className="hp-track" aria-hidden="true">
-                    <span style={{ width: `${c.hpMax > 0 ? Math.max(0, Math.min(100, (c.hp / c.hpMax) * 100)) : 0}%` }} />
-                  </span>
-                </span>
-                <button type="button" className="mini" aria-label={`${c.name} heals 1 HP`} onClick={() => act("Heal 1", (d) => healCombatant(d, c.id, 1))}>
-                  +1
-                </button>
-              </div>
-            )}
+            {actedButton}
             {/* Damage, Ignore armor and Armor on one line that wraps, so it never scrolls sideways. */}
             <div className="row damage-row">
               <label className="damage-entry">
@@ -334,6 +307,7 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.kind === "monster" && a
             )}
           </div>
         )}
+        {c.kind === "hero" && actedButton}
         {c.kind === "hero" && (
           <p className="small">
             {hero
@@ -477,7 +451,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           or add more below.
         </p>
       ) : (
-        <p className="small">Heroes first, then monsters (Core p.13). Press “To act” as each one acts.</p>
+        <p className="small">Heroes first, then monsters (Core p.13). Open one and press “Mark as acted”; it greys out until the next round.</p>
       )}
       <div className="row">
         <button type="button" className="primary" onClick={() => void book.update("Next round", (d) => nextRound(d))}>
@@ -487,11 +461,23 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           End fight
         </button>
       </div>
-      <ul className="rows">
-        {list.map((c, i) => (
-          <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} open={openId === c.id} onOpen={(o) => setOpenId((cur) => (o ? c.id : cur === c.id ? null : cur))} />
-        ))}
-      </ul>
+      {/* Heroes and monsters in their own groups (Lab 2026-12-09), heroes first (Core p.13). */}
+      {(["hero", "monster"] as const).map((kind) => {
+        const group = list.map((c, i) => ({ c, i })).filter(({ c }) => c.kind === kind);
+        if (!group.length) return null;
+        return (
+          <section key={kind} aria-label={kind === "hero" ? "Heroes" : "Monsters"}>
+            <h3 className="group-label">
+              {kind === "hero" ? "Heroes" : "Monsters"} <span className="small">{group.length}</span>
+            </h3>
+            <ul className="rows">
+              {group.map(({ c, i }) => (
+                <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} open={openId === c.id} onOpen={(o) => setOpenId((cur) => (o ? c.id : cur === c.id ? null : cur))} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {(() => {
         const missing = suggested.filter((h) => !list.some((c) => heroFor(c, [h])));
         return (

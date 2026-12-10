@@ -1,4 +1,4 @@
-// Monster HP in the tracker (user request, v0.8.8): HP shown like the sheet's, −1/+1 buttons, and
+// Monster HP in the tracker (user request, v0.8.8; Lab 2026-12-09: HP only on the folded row, no HP bar or −1/+1), and
 // one Damage box where a positive number is damage and a negative one healing (Enter applies).
 // Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -42,14 +42,16 @@ describe("monster HP in the tracker", () => {
   });
   afterEach(cleanup);
 
-  it("shows HP up front, and −1 / +1 change it", async () => {
+  it("shows HP on the folded row only (no HP bar or −1 / +1 in the opened row); the Damage box changes it", async () => {
     await tracker(monster("Ogre"));
-    expect(screen.getByText("20/40 HP")).toBeTruthy(); // on the folded row
+    const pill = screen.getByText("20/40");
+    expect(pill.closest("summary")).toBeTruthy();
     expect(hp("Ogre")).toBe("Ogre: HP 20 of 40");
-    fireEvent.click(screen.getByRole("button", { name: "Ogre loses 1 HP" }));
+    expect(screen.queryByRole("button", { name: "Ogre loses 1 HP" })).toBeNull();
+    expect(document.querySelector(".hp-track")).toBeNull();
+    enter("Ogre", "1");
     await waitFor(() => expect(hp("Ogre")).toBe("Ogre: HP 19 of 40"));
-    fireEvent.click(screen.getByRole("button", { name: "Ogre heals 1 HP" }));
-    fireEvent.click(screen.getByRole("button", { name: "Ogre heals 1 HP" }));
+    enter("Ogre", "-2");
     await waitFor(() => expect(hp("Ogre")).toBe("Ogre: HP 21 of 40"));
   });
 

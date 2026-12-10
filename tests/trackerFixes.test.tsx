@@ -67,11 +67,16 @@ describe("tracker fixes from the test fights", () => {
     await waitFor(() => expect(details("Beta").open).toBe(false));
   });
 
-  it("pressing To act doesn't open or close the row", async () => {
+  it("Mark as acted is in the opened row; the row stays open and greys out once folded", async () => {
     await tracker([monster("a", "Alpha")]);
-    fireEvent.click(await screen.findByRole("button", { name: "Alpha has acted this round" }));
+    fireEvent.click(summary("Alpha"));
+    await waitFor(() => expect(details("Alpha").open).toBe(true));
+    const acted = await screen.findByRole("button", { name: "Alpha has acted this round" });
+    expect(acted.closest("summary")).toBeNull();
+    fireEvent.click(acted);
     await waitFor(() => expect(screen.getByRole("button", { name: "Alpha has acted this round" }).getAttribute("aria-pressed")).toBe("true"));
-    expect(details("Alpha").open).toBe(false);
+    expect(details("Alpha").open).toBe(true);
+    expect(details("Alpha").closest("li")?.className).toContain("done");
   });
 
   it("a monster that falls folds its row; it can be opened again", async () => {
