@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { knownHeroFor, type KnownHero } from "../../app/heroCopies";
 import { heroActions, heroFor, heroStatus, partyHeroes, playerHeroes } from "../../app/party";
 
@@ -18,6 +18,7 @@ import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
 import { FightAdvantageContext, RollSheetHost } from "./MonsterRoll";
+import { FightSection } from "./FightSection";
 import type { Armor } from "../../rules/persistence/campaign";
 import { MonsterPicker } from "./EncountersTab";
 
@@ -59,45 +60,6 @@ function LinkButton({ c }: { c: Combatant }) {
       )}
       {note && <span className="small link-note">{note}</span>}
     </>
-  );
-}
-
-/**
- * A subsection of an opened row (Actions, Token, Conditions) that folds like the sheet's sections, marked with ◆
- * (Lab, user request 2026-12-10). Open or closed is remembered per section on this device, for every row.
- * `extra`: controls on the heading line (the advantage stepper); clicking them doesn't fold the section.
- */
-function FightSection({ id, title, label, extra, children }: { id: string; title: string; label: string; extra?: ReactNode; children: ReactNode }) {
-  const key = `nimble-bear-lab:fight-open:${id}`;
-  const [open, setOpen] = useState(() => {
-    try {
-      return localStorage.getItem(key) !== "closed";
-    } catch {
-      return true;
-    }
-  });
-  return (
-    <details
-      className="fight-section"
-      aria-label={label}
-      open={open}
-      onToggle={(e) => {
-        const now = e.currentTarget.open;
-        if (now === open) return;
-        setOpen(now);
-        try {
-          localStorage.setItem(key, now ? "open" : "closed");
-        } catch {
-          /* per-device convenience */
-        }
-      }}
-    >
-      <summary>
-        <span className="field-label">{title}</span>
-        {extra}
-      </summary>
-      {children}
-    </details>
   );
 }
 
@@ -195,6 +157,8 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
 
 const MAX_ADVANTAGE = 6;
 const advantageLabel = (a: number) => (a === 0 ? "Normal" : a > 0 ? `Adv ${a}` : `Dis ${-a}`);
+/** The stepper's number (Lab, user request 2026-12-10): 0, +2 for Advantage 2, −1 for Disadvantage 1. */
+const advantageNumber = (a: number) => (a === 0 ? "0" : a > 0 ? `+${a}` : `−${-a}`);
 
 function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void; open: boolean; onOpen: (open: boolean) => void }) {
   const book = useCampaign();
@@ -299,7 +263,7 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
           <span className="row-meta">
             {[
               c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
-lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `🛡️ ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
+lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated && !open ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `🛡️ ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -340,18 +304,15 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
             )}
             {tookWithoutHp !== undefined && <p className="small">No HP was set for it, so the tracker counts the damage it has taken (after armor). Mark it Defeated when it falls.</p>}
             {c.minion && <p className="small">Minion: any damage kills it; its attacks can't crit and miss on a 1 (GMG p.6).</p>}
+            {/* One short line (Lab, user request 2026-12-10): the Bloodied and Last Stand abilities light up in the stat block,
+                so the note doesn't repeat them. Legendary turns: GMG PDF 20, printed 39. */}
             {c.legendary && !c.defeated && (
-              <p className="small">
-                {c.lastStand
-                  ? "Last Stand: it is Dying, and dies when these HP are gone (GMG p.39)."
-                  : isBloodied(c)
-                    ? "Bloodied: its Bloodied ability is now active (GMG p.39)."
-                    : "Legendary: acts after each hero's turn; Bloodied at half HP (GMG p.39)."}
-                {!c.lastStand && c.lastStandHp !== undefined && ` At 0 HP its Last Stand starts by itself: it is Dying with ${c.lastStandHp} HP, and dies when they are gone.`}
+              <p className="small legendary-note">
+                {c.lastStand ? "Last Stand: it is Dying, and dies when these HP are gone." : "Legendary: acts after each hero's turn."}
                 {!c.lastStand && c.lastStandHp !== undefined && (
                   <>
                     {" "}
-                    <button type="button" className="mini" onClick={() => act("Last Stand", (d) => startLastStand(d, c.id))}>
+                    <button type="button" className="mini" title={`At 0 HP its Last Stand starts by itself: it is Dying with ${c.lastStandHp} HP.`} onClick={() => act("Last Stand", (d) => startLastStand(d, c.id))}>
                       Start Last Stand now
                     </button>
                   </>
@@ -365,23 +326,24 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
                 title="Actions"
                 label={`${c.name} actions`}
                 extra={
-                  // Advantage for the next taps (Lab Phase D): Dis 2 … Normal … Adv 2. Only attack and d66-style rolls use it.
+                  // Advantage for the next taps (Lab Phase D), labelled Adv/Dis: −2 … 0 … +2. Only attack and d66-style rolls use it.
                   <span className={`adv-stepper ${advantage > 0 ? "adv" : advantage < 0 ? "dis" : ""}`}>
+                    <span className="adv-label" aria-hidden="true">
+                      Adv/Dis
+                    </span>
                     <button type="button" className="mini" aria-label={`Less advantage for ${c.name}`} disabled={advantage <= -MAX_ADVANTAGE} onClick={(e) => stepAdvantage(e, -1)}>
                       −
                     </button>
-                    <strong aria-live="polite" aria-label={`${c.name} rolls: ${advantageLabel(advantage)}`}>{advantageLabel(advantage)}</strong>
+                    <strong aria-live="polite" aria-label={`${c.name} rolls: ${advantageLabel(advantage)}`}>{advantageNumber(advantage)}</strong>
                     <button type="button" className="mini" aria-label={`More advantage for ${c.name}`} disabled={advantage >= MAX_ADVANTAGE} onClick={(e) => stepAdvantage(e, 1)}>
                       +
                     </button>
                   </span>
                 }
               >
-                <div className="fight-actions">
-                  <FightAdvantageContext.Provider value={advantage}>
-                    <MonsterDetails m={monster} who={c.name} bloodied={(bloodied || lastStand) && !c.defeated} inFight />
-                  </FightAdvantageContext.Provider>
-                </div>
+                <FightAdvantageContext.Provider value={advantage}>
+                  <MonsterDetails m={monster} who={c.name} phase={lastStand ? "last-stand" : bloodied ? "bloodied" : undefined} />
+                </FightAdvantageContext.Provider>
               </FightSection>
             )}
           </div>

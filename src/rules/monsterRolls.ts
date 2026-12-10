@@ -292,3 +292,36 @@ export function withBloodied(d: DiceMention, change: BloodiedDice): DiceMention 
 export function withoutMinionMark(text: string, minion: boolean): string {
   return minion ? text.replace(/(?<=[\w.)])\*+\s*$/, "") : text;
 }
+
+/** How a stat block line is shown (Lab, user request 2026-12-10). */
+export interface AbilityLine {
+  name: string;
+  text: string;
+  /** lead: "Actions. After each hero's turn, choose one:" (the section is already called Actions, so no name);
+   * option: one of the choices under it, written "• Manglemaul" in the book text; ability: anything else. */
+  kind: "lead" | "option" | "ability";
+  /** A Bloodied or Last Stand ability, highlighted while it is in effect. */
+  phase?: "bloodied" | "last-stand";
+}
+
+const OPTION_MARK = /^\s*[•·◦*–-]\s*/;
+
+/**
+ * A monster's abilities ready to show: book bullets become indented options, an "Actions" lead loses its name, and the
+ * Last Stand note from the monster's numbers is added only when no ability already describes its Last Stand.
+ */
+export function abilityLines(m: { abilities: { name: string; text: string }[]; lastStandHp?: number | undefined; lastStandHpPerHero?: number | undefined }): AbilityLine[] {
+  const lines: AbilityLine[] = m.abilities.map((a) => {
+    const option = OPTION_MARK.test(a.name) || (!a.name && OPTION_MARK.test(a.text));
+    const name = a.name.replace(OPTION_MARK, "");
+    const text = a.name ? a.text : a.text.replace(OPTION_MARK, "");
+    const kind = option ? "option" : /^actions?$/i.test(name.trim()) ? "lead" : "ability";
+    const phase = /\blast stand\b/i.test(name) ? "last-stand" : /\bbloodied\b/i.test(name) ? "bloodied" : undefined;
+    return { name: kind === "lead" ? "" : name, text, kind, ...(phase ? { phase } : {}) };
+  });
+  if (!lines.some((l) => l.phase === "last-stand")) {
+    if (m.lastStandHpPerHero !== undefined) lines.push({ name: "Last Stand", text: `Regains ${m.lastStandHpPerHero} HP per hero.`, kind: "ability", phase: "last-stand" });
+    else if (m.lastStandHp !== undefined) lines.push({ name: "Last Stand", text: `At 0 HP it is dying, and dies after ${m.lastStandHp} more damage.`, kind: "ability", phase: "last-stand" });
+  }
+  return lines;
+}

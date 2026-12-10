@@ -93,7 +93,7 @@ describe("one-tap monster rolls in the tracker", () => {
   it("the advantage stepper on the Actions heading applies to the next tap", async () => {
     const sent = await open("Tracker");
     const label = await screen.findByLabelText("Test Brute rolls: Normal");
-    expect(label.textContent).toBe("Normal");
+    expect(label.textContent).toBe("0");
     fireEvent.click(screen.getByRole("button", { name: "More advantage for Test Brute" }));
     fireEvent.click(screen.getByRole("button", { name: "More advantage for Test Brute" }));
     expect(screen.getByLabelText("Test Brute rolls: Adv 2")).toBeTruthy();

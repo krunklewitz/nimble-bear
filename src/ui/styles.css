@@ -281,12 +281,24 @@ p.warn { color: var(--pending); }
 .damage-row .armor-entry { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .damage-row .armor-entry input { width: 2.6rem; padding-left: 4px; padding-right: 4px; text-align: center; }
 /* Actions: one block, each action a bullet (user request 2026-12-09). */
-.fight-actions { border-top: 1px solid rgba(127, 127, 127, 0.35); margin-top: 6px; padding-top: 4px; }
-.fight-actions p.small { font-size: 1rem; line-height: 1.4; color: var(--text); margin: 0; padding: 3px 0 3px 1.1em; position: relative; overflow-wrap: anywhere; }
-.fight-actions p.small::before { content: "•"; position: absolute; left: 0.2em; color: var(--primary); font-weight: 800; }
-.fight-actions p.small.monster-meta { font-size: 0.85rem; color: var(--text-2); padding: 2px 0 4px; }
-.fight-actions p.small.monster-meta::before { content: none; }
-.fight-actions p.small strong { font-size: 1.02rem; }
+/* Stat blocks, in the tracker and on the Monsters tab (Lab, user request 2026-12-10): one • per ability, the book's
+   choices indented with ◦, the lead line ("After each hero's turn, choose one:") without a dot, and the Bloodied (mustard)
+   and Last Stand (red) abilities lit up while they are in effect. */
+.stat-block { padding: 2px 0 4px; }
+.stat-block p.small { font-size: 1rem; line-height: 1.4; color: var(--text); margin: 0; padding: 3px 4px 3px 1.2em; position: relative; overflow-wrap: anywhere; }
+.stat-block p.small::before { content: "•"; position: absolute; left: 0.3em; color: var(--primary); font-weight: 800; }
+.stat-block p.small strong { font-size: 1.02rem; }
+.stat-block p.small.monster-meta { font-size: 0.85rem; color: var(--text-2); font-style: italic; padding: 0 0 4px; }
+.stat-block p.small.ability-lead { color: var(--text-2); padding-left: 0; padding-bottom: 0; }
+.stat-block p.small.monster-meta::before, .stat-block p.small.ability-lead::before { content: none; }
+.stat-block p.small.ability-option { padding-left: 2.2em; }
+.stat-block p.small.ability-option::before { content: "◦"; left: 1.05em; font-size: 1.25em; line-height: 1.1; }
+.stat-block p.small.active { border-left: 3px solid var(--ring); background: color-mix(in srgb, var(--ring) 14%, transparent); border-radius: 0 6px 6px 0; margin: 3px 0; }
+.stat-block p.small.active::before { color: var(--ring); }
+.stat-block p.small.active > strong { color: var(--ring); }
+.stat-block p.phase-bloodied { --ring: #d4a72c; }
+.stat-block p.phase-last-stand { --ring: #e5534b; }
+.legendary-note { margin: 4px 0; }
 /* Conditions: their own section under the actions. */
 .combatant .section-label { display: block; border-top: 1px solid rgba(127, 127, 127, 0.35); margin-top: 6px; padding-top: 6px; }
 .combatant .link-btn { flex: 0 0 auto; padding: 2px 8px; }
@@ -367,7 +379,8 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 /* Lab Phase D (2026-12-10): one-tap rolls. The advantage stepper sits on the Actions heading; the result slides up from the bottom. */
 .actions-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .adv-stepper { display: inline-flex; align-items: center; gap: 4px; }
-.adv-stepper strong { min-width: 4.2rem; text-align: center; }
+.adv-stepper strong { min-width: 1.8rem; text-align: center; font-size: 1.05rem; }
+.adv-stepper .adv-label { font-size: 0.75rem; font-weight: 700; color: var(--text-2); letter-spacing: 0.04em; margin-right: 2px; }
 .adv-stepper.adv strong { color: var(--pass); }
 .adv-stepper.dis strong { color: var(--fail); }
 .dice-roll .repeat { font-weight: 700; color: var(--primary); }
@@ -382,7 +395,8 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .fight-section { border-top: 1px solid rgba(127, 127, 127, 0.35); margin-top: 6px; }
 .row-item .fight-section > summary, .row-item .fight-section[open] > summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; padding: 6px 0 4px; margin: 0; border-bottom: none; font-weight: 400; }
 .row-item .fight-section > summary::-webkit-details-marker { display: none; }
-.row-item .fight-section > summary::before, .row-item .fight-section[open] > summary::before { content: "◆"; color: var(--primary); font-size: 0.7rem; }
+.fight-section > summary > .section-title { font-size: 1rem; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em; }
+.row-item .fight-section > summary::before, .row-item .fight-section[open] > summary::before { content: "◆"; color: var(--primary); font-size: 0.8rem; }
 .fight-section > summary::after { content: "▸"; color: var(--text-2); font-size: 1rem; margin-left: auto; order: 99; }
 .fight-section[open] > summary::after { content: "▾"; }
 .fight-section > summary .adv-stepper { margin-left: auto; }
