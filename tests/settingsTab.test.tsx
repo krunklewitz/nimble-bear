@@ -42,7 +42,7 @@ const openBrute = async () => {
 describe("Settings tab", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 
@@ -61,7 +61,7 @@ describe("Settings tab", () => {
   });
 
   it("turning 3D dice off in a roll's Options doesn't change the default", async () => {
-    localStorage.setItem("nimble-bear-lab:3d-dice-monsters", "on");
+    localStorage.setItem("nimble-bear:3d-dice-monsters", "on");
     const throwDice = vi.fn<DiceTray["throwDice"]>(async (groups) => groups.map((g) => Array.from({ length: g.count }, () => 3)));
     await gm({ name: "Dice+", available: async () => true, throwDice });
     await tab("Tracker");
@@ -71,7 +71,7 @@ describe("Settings tab", () => {
     const box = (await within(await screen.findByRole("dialog")).findByRole("checkbox", { name: "3D dice" })) as HTMLInputElement;
     expect(box.checked).toBe(true);
     fireEvent.click(box);
-    expect(localStorage.getItem("nimble-bear-lab:3d-dice-monsters")).toBe("on");
+    expect(localStorage.getItem("nimble-bear:3d-dice-monsters")).toBe("on");
   });
 
   it("the main menu has Characters, GM Tools and Settings; the colour scheme recolours the app at once", async () => {
@@ -87,7 +87,7 @@ describe("Settings tab", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Parchment/ }));
     expect(document.documentElement.dataset["scheme"]).toBe("parchment");
     expect(document.documentElement.style.getPropertyValue("--bg")).toBe("#efe2c2");
-    expect(localStorage.getItem("nimble-bear-lab:color-scheme")).toBe("parchment");
+    expect(localStorage.getItem("nimble-bear:color-scheme")).toBe("parchment");
     fireEvent.click(screen.getByRole("radio", { name: /Owlbear/ }));
     expect(document.documentElement.dataset["scheme"]).toBe("owlbear");
     expect(document.documentElement.style.getPropertyValue("--bg")).not.toBe("#efe2c2");

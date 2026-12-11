@@ -38,7 +38,7 @@ const viewer = () => screen.getByRole("dialog");
 describe("GM hero viewer", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

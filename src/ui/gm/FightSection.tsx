@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
  * 2026-12-10). Open or closed is remembered on this device per section id, for every monster.
  */
 export function FightSection({ id, title, label, extra, children }: { id: string; title: string; label: string; extra?: ReactNode; children: ReactNode }) {
-  const key = `nimble-bear-lab:fight-open:${id}`;
+  const key = `nimble-bear:fight-open:${id}`;
   const [open, setOpen] = useState(() => {
     try {
       return localStorage.getItem(key) !== "closed";

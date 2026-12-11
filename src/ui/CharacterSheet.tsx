@@ -29,7 +29,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "gear", label: "Gear" },
   { id: "hero", label: "Hero" },
 ];
-const TAB_KEY = "nimble-bear-lab:sheet-tab";
+const TAB_KEY = "nimble-bear:sheet-tab";
 // Remembered per hero, so a new hero opens on Play.
 const loadTab = (id: string): Tab => {
   try {

@@ -5,8 +5,8 @@ import type { AppTheme, RollMessage } from "../platform/types";
 export type Privacy = RollMessage["privacy"];
 export type Scheme = "owlbear" | "frost" | "parchment";
 
-const PRIVACY_KEY = "nimble-bear-lab:monster-roll-privacy";
-const SCHEME_KEY = "nimble-bear-lab:color-scheme";
+const PRIVACY_KEY = "nimble-bear:monster-roll-privacy";
+const SCHEME_KEY = "nimble-bear:color-scheme";
 
 const read = (key: string): string | null => {
   try {

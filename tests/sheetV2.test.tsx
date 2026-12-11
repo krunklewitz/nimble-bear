@@ -71,7 +71,7 @@ const actionsLeft = () => screen.getByRole("group", { name: /actions left/ }).ge
 describe("the sheet v2 layout", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

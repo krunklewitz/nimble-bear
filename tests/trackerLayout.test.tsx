@@ -37,7 +37,7 @@ const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) 
 describe("tracker monster layout", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

@@ -45,7 +45,7 @@ describe("App", () => {
   });
 
   it("About shows the notice and attribution", async () => {
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
     renderApp();
     fireEvent.click(await screen.findByRole("button", { name: /About & license/ }));
     expect(screen.getByText(FREE_APP_NOTICE)).toBeTruthy();
@@ -53,7 +53,7 @@ describe("App", () => {
   });
 
   async function createGrace(store = createMemoryStore()) {
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
     renderApp(store);
     fireEvent.click(await screen.findByRole("button", { name: "+ New hero" }));
     const next = () => fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -145,7 +145,7 @@ describe("App", () => {
   });
 
   it("explains an invalid pasted file and changes nothing", async () => {
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
     renderApp();
     fireEvent.click(await screen.findByRole("button", { name: "Paste character file" }));
     fireEvent.change(screen.getByLabelText(/Paste the character file text here/), { target: { value: "not a file" } });

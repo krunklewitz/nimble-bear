@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-const openKey = (id: string) => `nimble-bear-lab:sheet-open:${id}`;
+const openKey = (id: string) => `nimble-bear:sheet-open:${id}`;
 
 /**
  * A section of the character sheet that folds, marked with a ◆ and a bold heading like the tracker's (Lab sheet v2,

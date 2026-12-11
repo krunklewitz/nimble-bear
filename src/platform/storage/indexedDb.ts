@@ -1,7 +1,7 @@
 // IndexedDB store. Inside Owlbear this works and persists (Phase 1 spike, DESIGN.md §5.4).
 import type { CharacterRecord, CharacterStore, SnapshotRecord } from "./types";
 
-export const DB_NAME = "nimble-bear-lab";
+export const DB_NAME = "nimble-bear";
 const DB_VERSION = 1;
 const CHARACTERS = "characters";
 const SNAPSHOTS = "snapshots";

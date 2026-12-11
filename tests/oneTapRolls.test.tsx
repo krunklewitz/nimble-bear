@@ -58,7 +58,7 @@ async function open(tab: "Tracker" | "Monsters", diceTray: DiceTray | null = nul
 describe("one-tap monster rolls in the tracker", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 
@@ -133,7 +133,7 @@ describe("one-tap monster rolls in the tracker", () => {
   });
 
   it("monster rolls use no 3D dice unless turned on, even with the heroes' 3D dice on", async () => {
-    localStorage.setItem("nimble-bear-lab:3d-dice", "on");
+    localStorage.setItem("nimble-bear:3d-dice", "on");
     const throwDice = vi.fn<DiceTray["throwDice"]>(async (groups) => groups.map((g) => Array.from({ length: g.count }, () => 3)));
     const sent = await open("Tracker", { name: "Dice+", available: async () => true, throwDice });
     fireEvent.click(await screen.findByRole("button", { name: /Roll 2d6 for Stomp/ }));
@@ -147,14 +147,14 @@ describe("one-tap monster rolls in the tracker", () => {
     fireEvent.click(box);
     fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
     await expect.poll(() => throwDice.mock.calls.length).toBe(1);
-    expect(localStorage.getItem("nimble-bear-lab:3d-dice")).toBe("on");
+    expect(localStorage.getItem("nimble-bear:3d-dice")).toBe("on");
   });
 });
 
 describe("the Monsters tab (planning) keeps the dialog", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

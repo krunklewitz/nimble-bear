@@ -31,7 +31,7 @@ async function openHero(cls: string, platform: Platform = createMockPlatform()) 
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+  localStorage.setItem("nimble-bear:welcome-seen", "1");
 });
 afterEach(cleanup);
 
@@ -50,7 +50,7 @@ describe("no design notes on players' sheets", () => {
 
 describe("who sees a roll", () => {
   it("starts on Everyone even after a hidden roll, and says plainly when the GM won't see it", async () => {
-    localStorage.setItem("nimble-bear-lab:roll-privacy", "self"); // left by v0.8.5
+    localStorage.setItem("nimble-bear:roll-privacy", "self"); // left by v0.8.5
     await openHero("class.hexbinder");
     fireEvent.click(screen.getByRole("button", { name: /Roll Initiative/ }));
     const dialog = screen.getByRole("dialog");
