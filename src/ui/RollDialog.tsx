@@ -24,6 +24,8 @@ export interface RollTarget {
   creature?: string | undefined;
   /** Extra mana for upcasting. */
   manaCost?: number | undefined;
+  /** What the roll costs (an action for Assess or Grapple), paid only when it is rolled, in the same undoable change. */
+  pay?: ((d: Character) => void) | undefined;
 }
 
 /** Who a roll is not shown to, said plainly when it isn't everyone. */
@@ -97,6 +99,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       character.id,
       (d) => {
         if (target.action && costed) payUse(d, sheet, target.action, { mana: target.manaCost, creature: target.creature });
+        target.pay?.(d);
         for (const v of options) {
           // Only what actually applied is used up (a crit for Sneak Attack, a hit for Vicious Opportunist…).
           const used = out.appliedIds.includes(v.option.id);

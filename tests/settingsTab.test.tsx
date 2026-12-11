@@ -74,6 +74,21 @@ describe("Settings tab", () => {
     expect(localStorage.getItem("nimble-bear:3d-dice-monsters")).toBe("on");
   });
 
+  it("Options puts Show to back to the default, so the next one-tap roll isn't public (audit 2026-12-11)", async () => {
+    const sent = await gm();
+    await tab("Tracker");
+    await openBrute();
+    fireEvent.click(await screen.findByRole("button", { name: /Roll 2d6 for Stomp/ }));
+    await expect.poll(() => sent.length).toBe(1);
+    const result = screen.getByRole("region", { name: "Roll result" });
+    fireEvent.change(within(result).getByRole("combobox", { name: "Show to" }), { target: { value: "public" } });
+    fireEvent.click(within(result).getByRole("button", { name: "Options" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Roll 2d6 for Stomp/ }));
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]?.privacy).toBe("gm");
+  });
+
   it("the main menu has Characters, GM Tools and Settings; the colour scheme recolours the app at once", async () => {
     render(
       <PlatformProvider platform={createMockPlatform({ role: "GM" })}>

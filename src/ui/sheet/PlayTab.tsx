@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
+import type { Character } from "../../rules/persistence/character";
 import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type Reaction } from "../../rules/play";
@@ -285,9 +286,10 @@ function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
       </ul>
     </>
   );
-  const check = (label: string, skillId: string) => {
+  // The action (and an Assess skill's use) is paid when the roll is made, not if it's cancelled (audit 2026-12-11).
+  const check = (label: string, skillId: string, pay: (d: Character) => void) => {
     const sk = sheet.skills.find((x) => x.id === skillId);
-    if (sk) onRoll({ kind: "check", label, modifier: sk.total, skill: sk.id, stat: sk.stat });
+    if (sk) onRoll({ kind: "check", label, modifier: sk.total, skill: sk.id, stat: sk.stat, pay });
   };
   return (
     <SheetSection
@@ -342,8 +344,7 @@ function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
                               title={done ? "Already used to Assess this encounter (the GM may still allow it)" : undefined}
                               onClick={() => {
                                 const label = `Assess: ${choice?.name ?? ""} (${sk.name}, DC ${QUICK_DC})`;
-                                update(label, (d) => takeAssess(d, sk.id));
-                                check(label, sk.id);
+                                check(label, sk.id, (d) => takeAssess(d, sk.id));
                                 setAssessChoice("");
                                 close();
                               }}
@@ -371,8 +372,7 @@ function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
                         className="menu-item"
                         onClick={() => {
                           const label = `Grapple (${sk.name}, DC ${QUICK_DC})`;
-                          update(label, (d) => spendActions(d, 1));
-                          check(label, id);
+                          check(label, id, (d) => spendActions(d, 1));
                           close();
                         }}
                       >
@@ -388,8 +388,7 @@ function TurnSection({ sheet, character, update, onRoll, readOnly }: TabProps) {
                       className="menu-item"
                       onClick={() => {
                         const label = `Break free (${st} save)`;
-                        update(label, (d) => spendActions(d, 1));
-                        onRoll({ kind: "save", label, modifier: sheet.saves[st].mod, baseAdvantage: sheet.saves[st].advantage, stat: st });
+                        onRoll({ kind: "save", label, modifier: sheet.saves[st].mod, baseAdvantage: sheet.saves[st].advantage, stat: st, pay: (d) => spendActions(d, 1) });
                         close();
                       }}
                     >

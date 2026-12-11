@@ -2,7 +2,7 @@
 // HP bar, quick actions (Move, Assess, Grapple; Core Rules 3.2 PDF 8, printed 14, and PDF 6, printed 10), reactions
 // you tap again to take back, and folding sections with a Rules link.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMockPlatform } from "../src/platform/mock";
 import { createMemoryStore } from "../src/platform/storage/memory";
 import { getContent } from "../src/data/content";
@@ -104,8 +104,19 @@ describe("the sheet v2 layout", () => {
     const menu = screen.getByRole("menu", { name: "Assess" });
     fireEvent.click(within(menu).getByRole("menuitemradio", { name: /Create an Opening/ }));
     fireEvent.click(within(menu).getByRole("button", { name: /^Might/ }));
-    expect(actionsLeft()).toBe("1 actions left");
-    expect(screen.getByRole("dialog", { name: /Assess: Create an Opening \(Might, DC 10\)/ })).toBeTruthy();
+    // Nothing is paid until the roll is made (audit 2026-12-11): cancelling costs nothing.
+    let dialog = screen.getByRole("dialog", { name: /Assess: Create an Opening \(Might, DC 10\)/ });
+    expect(actionsLeft()).toBe("2 actions left");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(actionsLeft()).toBe("2 actions left");
+    fireEvent.click(screen.getByRole("button", { name: "Assess ▾" }));
+    const again = screen.getByRole("menu", { name: "Assess" });
+    fireEvent.click(within(again).getByRole("menuitemradio", { name: /Create an Opening/ }));
+    expect(within(again).getByRole("button", { name: /^Might/ }).textContent).not.toContain("✓");
+    fireEvent.click(within(again).getByRole("button", { name: /^Might/ }));
+    dialog = screen.getByRole("dialog", { name: /Assess: Create an Opening/ });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    await waitFor(() => expect(actionsLeft()).toBe("1 actions left"));
   });
 
   it("the headings say Heroic Actions (your turn) and Heroic Reactions (others' turns), whatever the turn", async () => {

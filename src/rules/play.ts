@@ -199,9 +199,16 @@ export function checkReaction(draft: Character, sheet: Sheet, name: Reaction): s
   return problems;
 }
 
+/** play.uses key for the actions a reaction actually took (fewer than its cost when the hero had fewer left). */
+const reactionSpentKey = (name: Reaction) => `reaction-spent:${name}`;
+
 export function spendReaction(draft: Character, sheet: Sheet, name: Reaction) {
   const c = draft.play.combat;
-  if (c.active) c.actions = Math.max(0, c.actions - reactionCost(sheet, name));
+  if (c.active) {
+    const spent = Math.min(c.actions, reactionCost(sheet, name));
+    c.actions -= spent;
+    draft.play.uses[reactionSpentKey(name)] = spent;
+  }
   if (!c.reactionsUsed.includes(name)) c.reactionsUsed.push(name);
 }
 
@@ -210,7 +217,10 @@ export function unspendReaction(draft: Character, sheet: Sheet, name: Reaction) 
   const c = draft.play.combat;
   if (!c.reactionsUsed.includes(name)) return;
   c.reactionsUsed = c.reactionsUsed.filter((r) => r !== name);
-  if (c.active) c.actions += reactionCost(sheet, name);
+  // Only what it took comes back (audit 2026-12-11: a reaction tapped at 0 actions gave free actions when taken back).
+  const spent = draft.play.uses[reactionSpentKey(name)] ?? reactionCost(sheet, name);
+  draft.play.uses = Object.fromEntries(Object.entries(draft.play.uses).filter(([k]) => k !== reactionSpentKey(name)));
+  if (c.active) c.actions += spent;
 }
 
 /**

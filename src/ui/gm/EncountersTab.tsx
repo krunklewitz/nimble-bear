@@ -202,19 +202,7 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
                 {/* Armor as a number for this encounter (Lab tracker v2): starts from the printed armor. */}
                 <label className="small" title="Damage taken off each incoming attack. Starts from the printed armor (Medium 10, Heavy 20).">
                   Armor{" "}
-                  <input
-                    type="number"
-                    min={0}
-                    max={MAX_DAMAGE_REDUCTION}
-                    className="small-input"
-                    style={{ width: "3.5em" }}
-                    aria-label={`${m.name} armor`}
-                    value={entryArmor(entry, m)}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      if (e.target.value !== "" && Number.isFinite(v)) change(`Armor ${m.name}`, (x) => setEntryArmor(x, m.id, v, m));
-                    }}
-                  />
+                  <ArmorInput name={m.name} value={entryArmor(entry, m)} onChange={(v) => change(`Armor ${m.name}`, (x) => setEntryArmor(x, m.id, v, m))} />
                 </label>
               </li>
             );
@@ -376,5 +364,33 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
         })}
       </ul>
     </div>
+  );
+}
+
+/** The encounter's armor number: typed freely, saved on Enter or leaving the box (audit 2026-12-11: it saved, with an undo step, on every keystroke and couldn't be emptied). */
+function ArmorInput({ name, value, onChange }: { name: string; value: number; onChange: (v: number) => void }) {
+  const [typing, setTyping] = useState<string | null>(null);
+  const text = typing ?? String(value);
+  const commit = () => {
+    const v = Math.trunc(Number(text));
+    setTyping(null);
+    if (text.trim() !== "" && Number.isFinite(v) && v !== value) onChange(Math.max(0, Math.min(MAX_DAMAGE_REDUCTION, v)));
+  };
+  return (
+    <input
+      className="small-input"
+      inputMode="numeric"
+      style={{ width: "3.5em" }}
+      aria-label={`${name} armor`}
+      value={text}
+      onChange={(e) => setTyping(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        }
+      }}
+    />
   );
 }

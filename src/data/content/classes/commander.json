@@ -1490,7 +1490,7 @@
             "type": "rollOption",
             "option": {
               "id": "roll.commander.lunging-strike",
-              "label": "Lunging Strike (1 Combat Die)",
+              "label": "Lunging Strike (spend 1 Combat Die: +2 Combat Dice damage, +1 Reach)",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie+var.combatDie",
@@ -1521,7 +1521,7 @@
             "type": "rollOption",
             "option": {
               "id": "roll.commander.sweeping-strike",
-              "label": "Sweeping Strike (1 Combat Die)",
+              "label": "Sweeping Strike (spend 1 Combat Die and 1 action; area: a 1 doesn't miss, max doesn't crit)",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",

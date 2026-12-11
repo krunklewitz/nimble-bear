@@ -6,7 +6,7 @@ import { getContent } from "../../data/content";
 import { derive } from "../../rules/derive";
 import type { HeroSummary } from "../../platform/types";
 import type { Combatant } from "../../rules/persistence/campaign";
-import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, bringBack, endLastStand, isBloodied, linkToken, moveCombatant, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
+import { addCombatant, addCondition, addHeroes, addMonsters, heroesOnly, heroTurns, legendaryTurn, setTokenShows, showsTokenName, armorOf, damageCombatant, hitsAfterArmor, parseHits, setArmor, damageTakenWithoutHp, endEncounter, healCombatant, bringBack, endLastStand, isBloodied, linkToken, moveCombatant, trackerGroup, nextRound, removeCombatant, removeCondition, setDefeated, startLastStand, toggleDone } from "../../rules/tracker";
 import { conditionLabel, conditionTakesX } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
@@ -86,8 +86,8 @@ function TokenTools({ c }: { c: Combatant }) {
 function TokenShows({ c }: { c: Combatant }) {
   const book = useCampaign();
   const shows = c.tokenShows ?? { hp: true, conditions: true };
-  // Its name under the token (Lab 2026-12-10): shown unless switched off.
-  const showsName = shows.name !== false;
+  // Its name under the token: follows "reveal name" until ticked on or off here.
+  const showsName = showsTokenName(c);
   const hasHp = !c.minion && c.hpMax !== undefined && c.hpMax > 0;
   const set = (label: string, change: Partial<{ hp: boolean; conditions: boolean; name: boolean }>) => void book.update(`${label}: ${c.name}`, (d) => setTokenShows(d, c.id, change));
   return (
@@ -528,7 +528,7 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
       {/* Heroes and monsters in their own groups (Lab 2026-12-09), heroes first (Core p.13). */}
       {/* Defeated monsters go to Out at the bottom (Lab Phase E, DESIGN.md §12); open one to Bring back. */}
       {(["hero", "monster", "out"] as const).map((kind) => {
-        const group = list.map((c, i) => ({ c, i })).filter(({ c }) => (kind === "out" ? c.kind === "monster" && c.defeated : c.kind === kind && !(kind === "monster" && c.defeated)));
+        const group = list.filter((c) => trackerGroup(c) === kind).map((c, i, all) => ({ c, first: i === 0, last: i === all.length - 1 }));
         if (!group.length) return null;
         const title = kind === "hero" ? "Heroes" : kind === "monster" ? "Monsters" : "Out";
         return (
@@ -537,8 +537,8 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
               {title} <span className="small">{group.length}</span>
             </h3>
             <ul className="rows">
-              {group.map(({ c, i }) => (
-                <CombatantRow key={c.id} c={c} first={i === 0} last={i === list.length - 1} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} open={openId === c.id} onOpen={(o) => setOpenId((cur) => (o ? c.id : cur === c.id ? null : cur))} />
+              {group.map(({ c, first, last }) => (
+                <CombatantRow key={c.id} c={c} first={first} last={last} hero={heroFor(c, heroes)} known={c.kind === "hero" ? knownHeroFor(c, known) : undefined} onSheet={setSheetOf} open={openId === c.id} onOpen={(o) => setOpenId((cur) => (o ? c.id : cur === c.id ? null : cur))} />
               ))}
             </ul>
           </section>
