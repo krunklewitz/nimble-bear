@@ -119,6 +119,15 @@ Monsters & More v0.1 prints Solo monsters (e.g. "lvl 2 Solo …", PDF 4, printed
 - Monsters & More: two Stormshifters are both printed lvl 6 (HP 45 and 60, PDF 21); Kobold Dragon Relic is "Lvl 3x (triple the lvl of all nearby Kobolds)" (stored as 3); Swarm of Bats, Umbral Minion and some minions print no level (stored as 1); Stone Golem's level comes from a banner in the next column (PDF 34); Firelord Blackflame's Last Stand (100hp) repeats its Bloodied value; Kelebek & Poppy (GMG PDF 21) print two HP values (20/hero and 24/hero), stored as 20/hero with Poppy's in the text.
 Status: unverified (needs the GM's call).
 
+### RQ-046 · Commander Vanguard Survey the Battlefield: which use comes back?
+Commander 3.0 PDF 6 (printed 11): "When you roll Initiative, regain 1 use of Coordinated Strike. +1 max Combat Dice." Coordinated Strike has a 1/encounter use and (from level 5) a Safe Rest pool. Readings: (a) +1 to the Safe Rest pool (as built); (b) a second use this encounter. Status: unverified. Found in the audit of 2026-12-11.
+
+### RQ-047 · Commander Siege-Breaker Shatter Formation: does it spend a Combat Die?
+Commander 3.0 PDF 8 (printed 14): "(New Combat Tactic) Action: Roll a Combat Die and deal that much damage…". Combat Tactics say "you may roll and expend a Combat Die" (PDF 4, printed 7), but this one only says "Roll". Readings: (a) it spends 1 Combat Die like other Tactics (as built); (b) it rolls one without spending it. Status: unverified. Found in the audit of 2026-12-11.
+
+### RQ-048 · Commander Phalanx Polearm Mastery: is the "OR" chosen once?
+Commander 3.0 PDF 6 (printed 10): "Weapons with Reach 2 gain +1 Reach; OR can be wielded one-handed with a shield." Readings: (a) choose one when you take it; (b) choose each time you wield one (as built, by hand). Status: unverified. Found in the audit of 2026-12-11.
+
 ## Resolved
 
 ### RQ-037 · Commander: does Coordinated Strike cost an action?

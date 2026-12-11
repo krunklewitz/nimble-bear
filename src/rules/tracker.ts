@@ -180,6 +180,13 @@ export function rescaleLegendary(draft: Campaign): void {
         c.hpMax = lastStandHp;
         if (c.hp > 0) c.hp = Math.max(1, lastStandHp - taken);
       }
+      // The HP End Last Stand puts back follows the hero count too (audit 2026-12-11).
+      if (c.lastStand && c.beforeLastStand && m.hpPerHero !== undefined) {
+        const b = c.beforeLastStand;
+        const max = m.hpPerHero * heroes;
+        const taken = b.hpMax - b.hp;
+        c.beforeLastStand = { hpMax: max, hp: b.hp > 0 ? Math.max(1, max - taken) : b.hp };
+      }
       c.lastStandHp = lastStandHp;
     }
     if (m.hpPerHero !== undefined && !c.lastStand && c.hp !== undefined && c.hpMax !== undefined) {
@@ -276,6 +283,8 @@ export function bringBack(draft: Campaign, id: string): void {
   if (!c) return;
   c.defeated = false;
   c.done = false;
+  // A Legendary monster starts counting hero turns again (audit 2026-12-11).
+  delete c.turns;
   if (!c.minion && c.hpMax !== undefined && (c.hp === undefined || c.hp <= 0)) c.hp = 1;
 }
 
@@ -369,11 +378,20 @@ export function nextRound(draft: Campaign): void {
   }
 }
 
+/** The tracker's groups: heroes, monsters still fighting, and defeated monsters (Out). */
+export function trackerGroup(c: Combatant): "hero" | "monster" | "out" {
+  return c.kind === "hero" ? "hero" : c.defeated ? "out" : "monster";
+}
+
+/** Moves a combatant up or down within its own group (audit 2026-12-11: it used to swap across groups unseen). */
 export function moveCombatant(draft: Campaign, id: string, by: -1 | 1): void {
   const list = draft.tracker.combatants;
   const i = list.findIndex((c) => c.id === id);
-  const j = i + by;
-  if (i < 0 || j < 0 || j >= list.length) return;
+  const me = list[i];
+  if (!me) return;
+  let j = i + by;
+  while (j >= 0 && j < list.length && trackerGroup(list[j] as Combatant) !== trackerGroup(me)) j += by;
+  if (j < 0 || j >= list.length) return;
   const a = list[i];
   const b = list[j];
   if (!a || !b) return;
@@ -445,4 +463,12 @@ export function setTokenShows(draft: Campaign, id: string, change: Partial<{ hp:
   const c = find(draft, id);
   if (!c) return;
   c.tokenShows = { ...(c.tokenShows ?? { hp: true, conditions: true }), ...change };
+}
+
+/**
+ * Whether a linked token shows the monster's name on the map. Unless the GM ticked it on or off, it follows "reveal
+ * name", so a hidden monster's name isn't given away (audit 2026-12-11).
+ */
+export function showsTokenName(c: Combatant): boolean {
+  return c.tokenShows?.name ?? c.reveal?.name === true;
 }

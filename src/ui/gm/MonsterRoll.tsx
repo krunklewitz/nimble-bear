@@ -174,6 +174,9 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
                 onClick={() => {
                   setOptions({ target: sheet.target, advantage: sheet.advantage });
                   setSheet(null);
+                  // Closing the sheet puts Show to back to the default, as ✕ does (audit 2026-12-11): otherwise the
+                  // next one-tap roll would go out with the old choice while the dialog showed the default.
+                  setPrivacy(monsterPrivacy());
                 }}
               >
                 Options

@@ -13,7 +13,9 @@ import { App } from "../src/ui/App";
 import { LibraryProvider } from "../src/ui/LibraryContext";
 import { PlatformProvider } from "../src/ui/PlatformContext";
 
-const monster = (id: string, extra: Partial<Combatant> = {}): Combatant => ({ id, kind: "monster", name: id, armor: "none", minion: false, done: false, defeated: false, conditions: [], hp: 20, hpMax: 40, ...extra });
+// Name revealed, so its token label shows by default (audit 2026-12-11: an unrevealed name stays off the map).
+const revealed = { name: true, status: false, conditions: false, abilities: [] };
+const monster = (id: string, extra: Partial<Combatant> = {}): Combatant => ({ id, kind: "monster", name: id, armor: "none", minion: false, done: false, defeated: false, conditions: [], hp: 20, hpMax: 40, reveal: revealed, ...extra });
 
 function fight(...combatants: Combatant[]): Campaign {
   const c = newCampaign("camp", "2026-11-30T00:00:00Z");
@@ -57,9 +59,13 @@ describe("what tokens show", () => {
     setTokenShows(c, "ogre", { conditions: false });
     expect(overlaysFor(c)).toEqual({});
   });
-  it("files from before (no name switch) show the name", () => {
+  it("with no name switch, the name follows reveal name: shown once revealed, hidden before (audit 2026-12-11)", () => {
     const c = fight(monster("ogre", { tokenId: "t1", hp: 30, tokenShows: { hp: false, conditions: true } }));
     expect(overlaysFor(c)).toEqual({ t1: { name: "ogre", conditions: [] } });
+    const hidden = fight(monster("mimic", { tokenId: "t1", hp: 30, reveal: { ...revealed, name: false }, tokenShows: { hp: false, conditions: true } }));
+    expect(overlaysFor(hidden)).toEqual({});
+    const never = fight(monster("mimic", { tokenId: "t1", hp: 30, reveal: undefined, tokenShows: { hp: false, conditions: true } }));
+    expect(overlaysFor(never)).toEqual({});
   });
   it("minions have no bar; a defeated monster's bar is empty; no fight, nothing", () => {
     const c = fight(monster("m", { tokenId: "t1", minion: true, hp: undefined, hpMax: undefined, conditions: ["Dazed"] }), monster("dead", { tokenId: "t2", defeated: true }));

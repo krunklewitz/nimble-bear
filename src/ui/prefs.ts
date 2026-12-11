@@ -6,6 +6,8 @@ export type Privacy = RollMessage["privacy"];
 export type Scheme = "owlbear" | "frost" | "parchment";
 
 const PRIVACY_KEY = "nimble-bear-lab:monster-roll-privacy";
+/** Lab before v0.9.11 remembered the GM's last Show to here (v0.8.x's key, in Lab's storage). */
+const OLD_PRIVACY_KEY = "nimble-bear-lab:gm-roll-privacy";
 const SCHEME_KEY = "nimble-bear-lab:color-scheme";
 
 const read = (key: string): string | null => {
@@ -25,7 +27,8 @@ const write = (key: string, v: string) => {
 
 /** Who sees a monster roll unless changed on the roll: GM only until the GM picks otherwise (v0.9.11). */
 export function monsterPrivacy(): Privacy {
-  const v = read(PRIVACY_KEY);
+  // Falls back to the last choice v0.8.x remembered, so a GM who rolled to Everyone keeps that (audit 2026-12-11).
+  const v = read(PRIVACY_KEY) ?? read(OLD_PRIVACY_KEY);
   return v === "public" || v === "self" || v === "gm" ? v : "gm";
 }
 export const setMonsterPrivacy = (p: Privacy) => write(PRIVACY_KEY, p);

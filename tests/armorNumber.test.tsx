@@ -121,10 +121,14 @@ describe("armor as a number (screens)", () => {
   it("encounter builder: each monster has an armor number from its printed armor, and it can be changed", async () => {
     await open(campaign(), "Encounters");
     fireEvent.click(await screen.findByText("Gate"));
-    const input = (await screen.findByRole("spinbutton", { name: "Test Knight armor" })) as HTMLInputElement;
+    const input = (await screen.findByRole("textbox", { name: "Test Knight armor" })) as HTMLInputElement;
     expect(input.value).toBe("10");
-    expect((screen.getByRole("spinbutton", { name: "Test Brute armor" }) as HTMLInputElement).value).toBe("0");
+    expect((screen.getByRole("textbox", { name: "Test Brute armor" }) as HTMLInputElement).value).toBe("0");
+    // It can be emptied while typing, and saves on Enter (audit 2026-12-11), not on every keystroke.
+    fireEvent.change(input, { target: { value: "" } });
+    expect(input.value).toBe("");
     fireEvent.change(input, { target: { value: "14" } });
-    await waitFor(() => expect((screen.getByRole("spinbutton", { name: "Test Knight armor" }) as HTMLInputElement).value).toBe("14"));
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect((screen.getByRole("textbox", { name: "Test Knight armor" }) as HTMLInputElement).value).toBe("14"));
   });
 });

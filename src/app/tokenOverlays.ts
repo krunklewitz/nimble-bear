@@ -2,6 +2,7 @@
 // and the monster's conditions, each of which the GM can switch off per monster; Lab 2026-12-10: its name too. No React.
 import type { Campaign } from "../rules/persistence/campaign";
 import type { TokenOverlay } from "../platform/types";
+import { showsTokenName } from "../rules/tracker";
 
 /** Overlays for every monster in the running fight that's linked to a token. */
 export function overlaysFor(campaign: Campaign): Record<string, TokenOverlay> {
@@ -14,7 +15,7 @@ export function overlaysFor(campaign: Campaign): Record<string, TokenOverlay> {
     const hasHp = !c.minion && c.hp !== undefined && c.hpMax !== undefined && c.hpMax > 0;
     const hp = shows.hp && hasHp ? { current: c.defeated ? 0 : Math.max(0, c.hp ?? 0), max: c.hpMax ?? 0 } : undefined;
     const conditions = shows.conditions ? c.conditions.slice(0, 8) : [];
-    const name = shows.name !== false ? c.name : undefined;
+    const name = showsTokenName(c) ? c.name : undefined;
     // A ring always shows, even with the HP bar off: the players' baseline view of how a foe is doing (user request,
     // Lab 2026-12-10). Red in a Last Stand, mustard at half HP or less, the same point the tracker's HP turns orange.
     const ring = c.defeated ? undefined : c.lastStand ? ("last-stand" as const) : hasHp && (c.hp ?? 0) > 0 && (c.hp ?? 0) <= (c.hpMax ?? 0) / 2 ? ("bloodied" as const) : undefined;
