@@ -528,3 +528,11 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   .dice-roll .die, .roll-result .total.pop { animation: none !important; }
 }
+
+/* Monster builder wizard (Lab, 2026-12-11). */
+.builder-steps { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; padding: 0; margin: 0 0 8px; }
+.builder-steps li { color: var(--text-2); }
+.builder-steps li.done { color: var(--text); }
+.builder-steps li.current { color: var(--primary); font-weight: 800; }
+.builder-steps li + li::before { content: "›"; margin-right: 12px; color: var(--text-2); }
+.monster-builder .row > .option { flex: 1 1 200px; }

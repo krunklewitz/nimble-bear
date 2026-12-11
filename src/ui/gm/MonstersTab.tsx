@@ -8,6 +8,7 @@ import { useOlderCopies } from "./useOlderCopies";
 import { AbilityText } from "./MonsterRoll";
 import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
+import { MonsterBuilder } from "./MonsterBuilder";
 
 export const ARMOR_LABEL: Record<Armor, string> = { none: "", medium: "Medium Armor", heavy: "Heavy Armor" };
 
@@ -170,6 +171,8 @@ export function MonstersTab() {
   const offerOlderCopies = useOlderCopies();
   const monsters = book.get().monsters;
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
+  /** The GMG monster builder wizard is open (Lab, experimental). */
+  const [building, setBuilding] = useState(false);
   const [message, setMessage] = useState("");
   const [filter, setFilter] = useState("");
   const [bookFilter, setBookFilter] = useState("");
@@ -228,6 +231,19 @@ export function MonstersTab() {
     const removed = await offerOlderCopies(plan.monsters);
     if (removed) setMessage(loaded + removed);
   };
+
+  if (building)
+    return (
+      <MonsterBuilder
+        onDone={(saved) => {
+          setBuilding(false);
+          if (saved) {
+            setMessage(`Built ${saved.name}: it's in your monsters below.`);
+            setFilter(saved.name);
+          }
+        }}
+      />
+    );
 
   if (editing) {
     const d = editing.draft;
@@ -349,6 +365,9 @@ export function MonstersTab() {
       <div className="row">
         <button type="button" className="primary" onClick={() => setEditing({ id: null, draft: EMPTY })}>
           + Add monster
+        </button>
+        <button type="button" onClick={() => setBuilding(true)}>
+          Build a monster
         </button>
         <button type="button" onClick={() => fileInput.current?.click()}>
           Load monster file
