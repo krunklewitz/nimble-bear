@@ -130,6 +130,14 @@ export interface Sheet {
   overridden: string[];
 }
 
+/**
+ * How many picks a choice still needs. A pick limited to schools you know can run out of options (an Invoker of Flame
+ * knows only fire after level 3, so Elemental Mastery 2/3 give nothing: GM ruling 2026-12-11, RQ-055).
+ */
+export function picksNeeded(pc: Pick<PendingChoice, "choice" | "options">): number {
+  return pc.choice.knownSchoolsOnly ? Math.min(pc.choice.count, pc.options.length) : pc.choice.count;
+}
+
 /** A spell choice's tier ("cantrip" is tier 0 in the spell data). */
 export function spellHasTier(s: { tier: number | "utility" }, tier: number | "utility" | "cantrip"): boolean {
   return s.tier === (tier === "cantrip" ? 0 : tier);
@@ -506,9 +514,11 @@ export function derive(content: Content, c: Character): Sheet {
   const extraSpells = new Set<string>();
   const replaceSchools: { from: string; to: string }[] = [];
   let allUtility = false;
+  const knowsSchools = new Set<string>();
   for (const f of features) {
     for (const e of effectsOf(f)) {
       if (e.type !== "spells") continue;
+      if (e.knowsSchool) knowsSchools.add(e.knowsSchool);
       for (const s of e.schools ?? []) schools.add(s);
       if (e.list) schools.add(e.list);
       if (e.maxTier !== undefined) maxTier = Math.max(maxTier, e.maxTier);
@@ -571,6 +581,25 @@ export function derive(content: Content, c: Character): Sheet {
       const mine = new Set(pc.selected);
       const have = new Set(features.map((f) => f.def.id));
       pc.options = (content.pools.get(pool) ?? []).filter((p) => !taken.has(p.id) && (mine.has(p.id) || !have.has(p.id))).map((p) => ({ id: p.id, label: p.name, detail: p.text }));
+    }
+    // Spell picks: only what you can cast now, only from schools you know, and not a spell another pick already took.
+    if (from.kind === "options" || from.kind === "pool") {
+      const spellsOf = (id: string): string[] => {
+        const effects = from.kind === "options" ? from.options.find((o) => o.id === id)?.effects : content.pools.get(resolvePool(from.pool, pc.choice.id))?.find((p) => p.id === id)?.effects;
+        return (effects ?? []).flatMap((e) => (e.type === "spells" ? (e.extra ?? []) : []));
+      };
+      const knownSchools = new Set([...schools, ...knowsSchools]);
+      const mine = new Set(pc.selected);
+      const pickedElsewhere = new Set(choices.filter((o) => o !== pc).flatMap((o) => o.selected.flatMap(spellsOf)));
+      pc.options = pc.options.filter((o) => {
+        if (mine.has(o.id)) return true;
+        const ids = spellsOf(o.id);
+        if (!ids.length) return true;
+        const defs = ids.map((id) => content.spells.get(id)).filter((s) => s !== undefined);
+        if (pc.choice.castableTiersOnly && defs.some((s) => typeof s.tier === "number" && s.tier > maxTier)) return false;
+        if (pc.choice.knownSchoolsOnly && defs.some((s) => !knownSchools.has(s.school))) return false;
+        return !ids.some((id) => pickedElsewhere.has(id));
+      });
     }
     if (from.kind === "school") {
       const coreSchools = [...new Set([...content.spells.values()].map((sp) => sp.school))].filter((sc) => !content.classes.has(`class.${sc}`));

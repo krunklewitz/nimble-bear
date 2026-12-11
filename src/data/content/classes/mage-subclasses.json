@@ -211,20 +211,25 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
+          },
+          {
+            "type": "spells",
+            "knowsSchool": "necrotic"
           }
         ],
         "automation": "partial",
-        "manualNote": "Every tier is offered; cast the tiered spell only once you've unlocked its tier.",
+        "manualNote": "Only tiers you can already cast are offered (GM ruling 2026-12-11, RQ-053).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 4,
           "printedPage": 7,
-          "status": "unverified",
-          "note": "RQ-053: any tier is offered for the tiered spell (it can be cast once its tier is unlocked)."
+          "status": "verified",
+          "note": "RQ-053: any tier is offered for the tiered spell (it can be cast once its tier is unlocked). Settled by GM ruling 2026-12-11 (RQ-053)."
         }
       },
       {
@@ -500,20 +505,25 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
+          },
+          {
+            "type": "spells",
+            "knowsSchool": "wind"
           }
         ],
         "automation": "partial",
-        "manualNote": "Every tier is offered; cast the tiered spell only once you've unlocked its tier.",
+        "manualNote": "Only tiers you can already cast are offered (GM ruling 2026-12-11, RQ-053).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 5,
           "printedPage": 8,
-          "status": "unverified",
-          "note": "RQ-053: any tier is offered for the tiered spell (it can be cast once its tier is unlocked)."
+          "status": "verified",
+          "note": "RQ-053: any tier is offered for the tiered spell (it can be cast once its tier is unlocked). Settled by GM ruling 2026-12-11 (RQ-053)."
         }
       },
       {
@@ -696,7 +706,7 @@
           }
         ],
         "automation": "manual",
-        "manualNote": "Add WIL to each Ward's numbers (damage, Temp HP, spaces moved; Lightning Ward: attacks miss on 2+WIL or less) and INT to its Reach 6.",
+        "manualNote": "Work out each Ward's number as written, then add WIL (GM ruling 2026-12-11, RQ-054); add INT to its Reach 6.",
         "modifies": [
           "action.mage.wards.elemental-ward"
         ],
@@ -705,8 +715,8 @@
           "version": "3.0",
           "pdfPage": 5,
           "printedPage": 9,
-          "status": "unverified",
-          "note": "RQ-054: how “+WIL effectiveness” applies to each Ward (Lightning Ward's “miss on 2 or less” in particular) is read as adding WIL to every number."
+          "status": "verified",
+          "note": "RQ-054: how “+WIL effectiveness” applies to each Ward (Lightning Ward's “miss on 2 or less” in particular) is read as adding WIL to every number. Settled by GM ruling 2026-12-11 (RQ-054)."
         }
       },
       {
@@ -844,8 +854,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: tier 2 from level 3."
+          "status": "verified",
+          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: tier 2 from level 3. Settled by GM ruling 2026-12-11 (RQ-052, RQ-051)."
         }
       },
       {
@@ -1123,20 +1133,21 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The spell is added to your spell list as a fire spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The spell is added to your spell list as a fire spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell. Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1395,20 +1406,21 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The spell is added to your spell list as a fire spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The spell is added to your spell list as a fire spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell. Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1675,20 +1687,21 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The spell is added to your spell list as a fire spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The spell is added to your spell list as a fire spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell. Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1708,8 +1721,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1729,8 +1742,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1750,8 +1763,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1771,8 +1784,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1792,8 +1805,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1813,8 +1826,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -1834,8 +1847,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       }
     ],
@@ -1917,8 +1930,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: tier 2 from level 3. Crown of Ice has no level label of its own; it sits in the level 3 block with Aura of Cold (page image)."
+          "status": "verified",
+          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: tier 2 from level 3. Crown of Ice has no level label of its own; it sits in the level 3 block with Aura of Cold (page image). Settled by GM ruling 2026-12-11 (RQ-052, RQ-051)."
         }
       },
       {
@@ -2198,20 +2211,21 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The spell is added to your spell list as an Ice spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The spell is added to your spell list as an Ice spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell. Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2464,20 +2478,21 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The spell is added to your spell list as an Ice spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The spell is added to your spell list as an Ice spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell. Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2730,20 +2745,21 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The spell is added to your spell list as an Ice spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The spell is added to your spell list as an Ice spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "combat": false,
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell. Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2763,8 +2779,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2784,8 +2800,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2805,8 +2821,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2826,8 +2842,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2847,8 +2863,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2868,8 +2884,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {
@@ -2889,8 +2905,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 12,
-          "status": "unverified",
-          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+          "status": "verified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       }
     ],
@@ -3065,19 +3081,20 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "The Fire spell is added to your spell list as a Lightning spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "manualNote": "The Fire spell is added to your spell list as a Lightning spell. Cantrips and tiers you can already cast are offered (GM ruling 2026-12-11, RQ-051).",
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 13,
-          "status": "unverified",
-          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: cantrips and every tier are offered for the Fire spell (not Utility Spells). Unlike Flame and Frost, tiers don't unlock earlier."
+          "status": "verified",
+          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: cantrips and every tier are offered for the Fire spell (not Utility Spells). Unlike Flame and Frost, tiers don't unlock earlier. Settled by GM ruling 2026-12-11 (RQ-052, RQ-051)."
         }
       },
       {
@@ -3282,12 +3299,13 @@
                     ]
                   }
                 ]
-              }
+              },
+              "castableTiersOnly": true
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "To maximize the Power Surge die, expend a Charged and count the die as 10 by hand. The Wind spell is added to your spell list as a Lightning spell; every tier is offered, cast it only once you've unlocked its tier.",
+        "manualNote": "To maximize the Power Surge die, expend a Charged and count the die as 10 by hand. The Wind spell is added to your spell list as a Lightning spell (cantrips and tiers you can already cast; GM ruling 2026-12-11, RQ-051).",
         "modifies": [
           "roll.mage.surges.power-surge"
         ],
@@ -3296,8 +3314,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 13,
-          "status": "unverified",
-          "note": "RQ-051: cantrips and every tier are offered for the Wind spell (not Utility Spells)."
+          "status": "verified",
+          "note": "RQ-051: cantrips and every tier are offered for the Wind spell (not Utility Spells). Settled by GM ruling 2026-12-11 (RQ-051)."
         }
       },
       {

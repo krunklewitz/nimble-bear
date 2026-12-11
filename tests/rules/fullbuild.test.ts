@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getContent, type Content } from "../../src/data/content";
 import { STAT_IDS, type ClassDefT, type FeatureDefT } from "../../src/data/schema";
 import { applyLevelUp, availableClasses, createCharacter, levelChoices, levelUpPlan, validateLevelUp, MAX_STAT, type LevelUpInput } from "../../src/rules/build";
-import { derive } from "../../src/rules/derive";
+import { derive, picksNeeded } from "../../src/rules/derive";
 import type { Character } from "../../src/rules/persistence/character";
 
 const content = getContent();
@@ -95,7 +95,7 @@ describe("every class builds to level 20 with every subclass (Phase 4 gate)", ()
         const sheet = derive(content, c);
         expect(sheet.level).toBe(20);
         expect(sheet.warnings).toEqual([]);
-        const unanswered = sheet.choices.filter((x) => typeof x.where === "number" && x.choice.from.kind !== "save" && x.selected.length < x.choice.count);
+        const unanswered = sheet.choices.filter((x) => typeof x.where === "number" && x.choice.from.kind !== "save" && x.selected.length < picksNeeded(x));
         expect(unanswered.map((x) => x.choice.id)).toEqual([]);
         for (const s of STAT_IDS) expect(sheet.stats[s]).toBeLessThanOrEqual(MAX_STAT);
         // Every subclass feature for levels 1–20 is active.
