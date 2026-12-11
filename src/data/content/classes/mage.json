@@ -1,0 +1,1443 @@
+{
+  "id": "class.mage",
+  "name": "Mage",
+  "keyStats": [
+    "INT",
+    "WIL"
+  ],
+  "secondaryStats": [
+    "STR",
+    "DEX"
+  ],
+  "hitDie": "d6",
+  "startingHp": 10,
+  "saves": {
+    "advantaged": "INT",
+    "disadvantaged": "STR"
+  },
+  "armorText": "Cloth Armor",
+  "weaponsText": "Blades, Staves, Wands",
+  "startingGearText": "Adventurer's Garb, Staff, Soap",
+  "startingGear": [
+    {
+      "id": "armor.adventurers-garb",
+      "qty": 1
+    },
+    {
+      "id": "weapon.staff",
+      "qty": 1
+    },
+    {
+      "id": "gear.soap",
+      "qty": 1
+    }
+  ],
+  "proficiency": {
+    "armor": [
+      "cloth"
+    ],
+    "shields": false,
+    "weapons": [
+      "blade",
+      "staff",
+      "wand"
+    ]
+  },
+  "vars": {},
+  "levels": {
+    "1": [
+      "feature.mage.elemental-spellcasting"
+    ],
+    "2": [
+      "feature.mage.mana-and-unlock-tier-1-spells",
+      "feature.mage.talented-researcher"
+    ],
+    "3": [
+      "feature.mage.subclass",
+      "feature.mage.elemental-mastery"
+    ],
+    "4": [
+      "feature.mage.spellshaper",
+      "feature.mage.tier-2-spells",
+      "feature.mage.key-stat-increase-4"
+    ],
+    "5": [
+      "feature.mage.elemental-surge",
+      "feature.mage.secondary-stat-increase-5",
+      "feature.mage.upgraded-cantrips-5"
+    ],
+    "6": [
+      "feature.mage.tier-3-spells",
+      "feature.mage.elemental-mastery-2"
+    ],
+    "7": [
+      "feature.mage.subclass-7"
+    ],
+    "8": [
+      "feature.mage.tier-4-spells",
+      "feature.mage.key-stat-increase-8"
+    ],
+    "9": [
+      "feature.mage.spellshaper-2",
+      "feature.mage.secondary-stat-increase-9"
+    ],
+    "10": [
+      "feature.mage.elemental-surge-2",
+      "feature.mage.tier-5-spells",
+      "feature.mage.upgraded-cantrips-10"
+    ],
+    "11": [
+      "feature.mage.subclass-11"
+    ],
+    "12": [
+      "feature.mage.tier-6-spells",
+      "feature.mage.key-stat-increase-12"
+    ],
+    "13": [
+      "feature.mage.spellshaper-3",
+      "feature.mage.secondary-stat-increase-13"
+    ],
+    "14": [
+      "feature.mage.tier-7-spells",
+      "feature.mage.elemental-mastery-3"
+    ],
+    "15": [
+      "feature.mage.subclass-15",
+      "feature.mage.upgraded-cantrips-15"
+    ],
+    "16": [
+      "feature.mage.tier-8-spells",
+      "feature.mage.key-stat-increase-16"
+    ],
+    "17": [
+      "feature.mage.elemental-surge-3",
+      "feature.mage.secondary-stat-increase-17"
+    ],
+    "18": [
+      "feature.mage.tier-9-spells"
+    ],
+    "19": [
+      "feature.mage.epic-boon"
+    ],
+    "20": [
+      "feature.mage.archmage",
+      "feature.mage.upgraded-cantrips-20"
+    ]
+  },
+  "subclassLevels": [
+    3,
+    7,
+    11,
+    15
+  ],
+  "features": [
+    {
+      "id": "feature.mage.elemental-spellcasting",
+      "name": "Elemental Spellcasting",
+      "text": "You know the Fire, Ice, and Lightning spell schools and can cast cantrips from them.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "cantrips": true,
+          "maxTier": 0
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.mana-and-unlock-tier-1-spells",
+      "name": "Mana and Unlock Tier 1 Spells",
+      "text": "You may now cast tier 1 spells and gain a mana pool to cast them. This mana pool's max is always equal to (INT×3)+LVL and recharges on a Safe Rest.",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.mana",
+            "name": "Mana",
+            "max": "(INT*3)+LVL",
+            "recover": [
+              {
+                "on": "safeRest",
+                "amount": "all"
+              }
+            ]
+          }
+        },
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 1
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "Quick build (PDF 11, printed 20): level 2 with INT +2 has 8 mana ((2×3)+2)."
+      }
+    },
+    {
+      "id": "feature.mage.talented-researcher",
+      "name": "Talented Researcher",
+      "text": "Gain advantage on Arcana or Lore checks when you have access to a large amount of books and time to study them.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.mage.talented-researcher.arcana",
+            "label": "Talented Researcher (Arcana)",
+            "on": "check",
+            "change": "advantage",
+            "scope": "arcana",
+            "mode": "toggle",
+            "when": {
+              "situation": "Access to a large amount of books and time to study them"
+            }
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.mage.talented-researcher.lore",
+            "label": "Talented Researcher (Lore)",
+            "on": "check",
+            "change": "advantage",
+            "scope": "lore",
+            "mode": "toggle",
+            "when": {
+              "situation": "Access to a large amount of books and time to study them"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.subclass",
+      "name": "Subclass",
+      "text": "Choose a Mage subclass.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.subclass",
+            "prompt": "Choose a Mage subclass.",
+            "count": 1,
+            "from": {
+              "kind": "subclass"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.elemental-mastery",
+      "name": "Elemental Mastery",
+      "text": "Learn the Utility Spells from 1 spell school you know.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.elemental-mastery",
+            "prompt": "Learn the Utility Spells from 1 spell school you know.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "mage.elemental-mastery"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "unverified",
+        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element."
+      }
+    },
+    {
+      "id": "feature.mage.spellshaper",
+      "name": "Spellshaper",
+      "text": "You gain the ability to enhance your spells with powerful effects by spending additional mana. Choose 2 Spellshaper abilities.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.spellshaper",
+            "prompt": "Choose 2 Spellshaper abilities.",
+            "count": 2,
+            "from": {
+              "kind": "pool",
+              "pool": "mage.spellshapers"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.tier-2-spells",
+      "name": "Tier 2 Spells",
+      "text": "You may now cast spells up to tier 2.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 2
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.key-stat-increase-4",
+      "name": "Key Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.key-stat-4",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.elemental-surge",
+      "name": "Elemental Surge",
+      "text": "A surge of adrenaline and your attunement with the elements grants you additional power as combat begins. When you roll Initiative, regain WIL mana (this expires at the end of combat if unused).",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.mage.elemental-surge",
+            "name": "Elemental Surge mana",
+            "max": "WIL",
+            "recover": [
+              {
+                "on": "initiative",
+                "amount": "all"
+              }
+            ],
+            "lose": [
+              "combatEnd"
+            ],
+            "startsEmpty": true,
+            "uncapped": true,
+            "spendsAsMana": true
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Surge mana is its own counter: it fills to WIL when you roll Initiative and empties when combat ends (or on a Safe Rest). Casting spends it before your Mana.",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "RQ-049: built as extra mana on top of the Safe Rest pool (a separate counter that may go above WIL for the Elemental Surge (2)/(3) dice), not as mana regained into the pool up to its max."
+      }
+    },
+    {
+      "id": "feature.mage.secondary-stat-increase-5",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.secondary-stat-5",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.upgraded-cantrips-5",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip's High Levels line (Flame Dart, Ice Lance, Snowblind, Zap, Overload) are added to its roll automatically. Other improvements (Heart's Fire Range) apply by hand.",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "Each cantrip's High Levels line (Core Rules 3.2 PDF 24, printed 46–47; also Mage 3.0 PDF 8–9) gives its bonus every 5 levels."
+      }
+    },
+    {
+      "id": "feature.mage.tier-3-spells",
+      "name": "Tier 3 Spells",
+      "text": "You may now cast spells up to tier 3.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 3
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.elemental-mastery-2",
+      "name": "Elemental Mastery (2)",
+      "text": "Learn the Utility Spells from a 2nd spell school you know.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.elemental-mastery-2",
+            "prompt": "Learn the Utility Spells from a 2nd spell school you know.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "mage.elemental-mastery"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element."
+      }
+    },
+    {
+      "id": "feature.mage.subclass-7",
+      "name": "Subclass",
+      "text": "Gain your Mage subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.tier-4-spells",
+      "name": "Tier 4 Spells",
+      "text": "You may now cast spells up to tier 4.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 4
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.key-stat-increase-8",
+      "name": "Key Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.key-stat-8",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.spellshaper-2",
+      "name": "Spellshaper (2)",
+      "text": "Choose 1 additional Spellshaper ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.spellshaper-2",
+            "prompt": "Choose 1 additional Spellshaper ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "mage.spellshapers"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.secondary-stat-increase-9",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.secondary-stat-9",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.elemental-surge-2",
+      "name": "Elemental Surge (2)",
+      "text": "Your Elemental Surge ability now regains WIL+1d4 mana.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "When you roll Initiative the Surge counter fills to WIL; roll 1d4 and add it to the counter (it can go above WIL).",
+      "modifies": [
+        "feature.mage.elemental-surge"
+      ],
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "RQ-049. The counter can't roll dice when it fills, so the 1d4 is added by hand."
+      }
+    },
+    {
+      "id": "feature.mage.tier-5-spells",
+      "name": "Tier 5 Spells",
+      "text": "You may now cast spells up to tier 5.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 5
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.upgraded-cantrips-10",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip's High Levels line (Flame Dart, Ice Lance, Snowblind, Zap, Overload) are added to its roll automatically. Other improvements (Heart's Fire Range) apply by hand.",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "Each cantrip's High Levels line (Core Rules 3.2 PDF 24, printed 46–47; also Mage 3.0 PDF 8–9) gives its bonus every 5 levels."
+      }
+    },
+    {
+      "id": "feature.mage.subclass-11",
+      "name": "Subclass",
+      "text": "Gain your Mage subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.tier-6-spells",
+      "name": "Tier 6 Spells",
+      "text": "You may now cast spells up to tier 6.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 6
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.key-stat-increase-12",
+      "name": "Key Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.key-stat-12",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.spellshaper-3",
+      "name": "Spellshaper (3)",
+      "text": "Choose 1 additional Spellshaper ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.spellshaper-3",
+            "prompt": "Choose 1 additional Spellshaper ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "mage.spellshapers"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.secondary-stat-increase-13",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.secondary-stat-13",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.tier-7-spells",
+      "name": "Tier 7 Spells",
+      "text": "You may now cast spells up to tier 7.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 7
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.elemental-mastery-3",
+      "name": "Elemental Mastery (3)",
+      "text": "Learn the Utility Spells from a 3rd spell school you know.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.elemental-mastery-3",
+            "prompt": "Learn the Utility Spells from a 3rd spell school you know.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "mage.elemental-mastery"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element."
+      }
+    },
+    {
+      "id": "feature.mage.subclass-15",
+      "name": "Subclass",
+      "text": "Gain your Mage subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "combat": false,
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.upgraded-cantrips-15",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip's High Levels line (Flame Dart, Ice Lance, Snowblind, Zap, Overload) are added to its roll automatically. Other improvements (Heart's Fire Range) apply by hand.",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "Each cantrip's High Levels line (Core Rules 3.2 PDF 24, printed 46–47; also Mage 3.0 PDF 8–9) gives its bonus every 5 levels."
+      }
+    },
+    {
+      "id": "feature.mage.tier-8-spells",
+      "name": "Tier 8 Spells",
+      "text": "You may now cast spells up to tier 8.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 8
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.key-stat-increase-16",
+      "name": "Key Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.key-stat-16",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.elemental-surge-3",
+      "name": "Elemental Surge (3)",
+      "text": "Your Elemental Surge ability now regains WIL+2d4 mana.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "When you roll Initiative the Surge counter fills to WIL; roll 2d4 and add them to the counter (it can go above WIL).",
+      "modifies": [
+        "feature.mage.elemental-surge"
+      ],
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "RQ-049. The counter can't roll dice when it fills, so the 2d4 is added by hand."
+      }
+    },
+    {
+      "id": "feature.mage.secondary-stat-increase-17",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.secondary-stat-17",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.tier-9-spells",
+      "name": "Tier 9 Spells",
+      "text": "You may now cast spells up to tier 9.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "fire",
+            "ice",
+            "lightning"
+          ],
+          "maxTier": 9
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.epic-boon",
+      "name": "Epic Boon",
+      "text": "Choose an Epic Boon (see pg. 75 of the GM's Guide).",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.epic-boon",
+            "prompt": "Choose an Epic Boon (see pg. 75 of the GM's Guide).",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "boons.epic"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.archmage",
+      "name": "Archmage",
+      "text": "+1 to any 2 of your stats. The first tiered spell you cast each encounter costs 1 action less and 5 fewer mana.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.mage.capstone-stats",
+            "prompt": "+1 to any 2 of your stats.",
+            "count": 2,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX",
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Your first tiered spell each encounter costs 1 action less and 5 less mana: cast it, then give back 1 action and 5 mana by hand.",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.mage.upgraded-cantrips-20",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip's High Levels line (Flame Dart, Ice Lance, Snowblind, Zap, Overload) are added to its roll automatically. Other improvements (Heart's Fire Range) apply by hand.",
+      "source": {
+        "file": "Mage3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "Each cantrip's High Levels line (Core Rules 3.2 PDF 24, printed 46–47; also Mage 3.0 PDF 8–9) gives its bonus every 5 levels."
+      }
+    }
+  ],
+  "optionPools": {
+    "mage.spellshapers": [
+      {
+        "id": "feature.mage.spellshapers.dimensional-compression",
+        "name": "Dimensional Compression",
+        "text": "(1+ Mana) +4 Range to a spell for each additional mana spent.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Pay the extra mana by hand and add 4 Range per mana. Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.echo-casting",
+        "name": "Echo Casting",
+        "text": "(2×Mana (min. 1)) When you cast a tiered, single-target spell, cast a copy of it on a 2nd target.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Cast the copy on a 2nd target and pay the extra mana by hand (the copy's target must meet the spell's conditions, FAQ). Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "unverified",
+          "note": "RQ-050: the cost “2×Mana (min. 1)” is unclear (the spell's cost again, or twice it on top). FAQ (PDF 10, printed 18): the copy's target must meet the spell's conditions (Ignite, Shatter)."
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.elemental-destruction",
+        "name": "Elemental Destruction",
+        "text": "(1+ Mana) After you hit with a spell, reroll 1 die per mana spent (up to WIL mana).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "After a spell hits, pay up to WIL mana by hand and reroll that many dice. Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.elemental-transmutation",
+        "name": "Elemental Transmutation",
+        "text": "(1 Mana) Change the damage type of a spell to: fire, cold, lightning, necrotic, or radiant.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.spellshapers.elemental-transmutation",
+              "name": "Elemental Transmutation",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "mana": "1"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "Change the damage type of a spell to: fire, cold, lightning, necrotic, or radiant."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it when you cast the spell (1 mana) and tell the GM the new damage type. Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.extra-dimensional-vision",
+        "name": "Extra-Dimensional Vision",
+        "text": "(2 Mana) Ignore the line of sight requirement of a spell. Your spell will phase through barriers and obstacles to reach a target you know of within Range.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.spellshapers.extra-dimensional-vision",
+              "name": "Extra-Dimensional Vision",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "mana": "2"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "Ignore the line of sight requirement of a spell. Your spell will phase through barriers and obstacles to reach a target you know of within Range."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it when you cast the spell (2 mana). Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.methodical-spellweaver",
+        "name": "Methodical Spellweaver",
+        "text": "(−2 Mana) Spend 1 additional action to reduce the mana cost of a spell by 2 (min. 1).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Spend 1 more action and give back 2 of the spell's mana by hand (it still costs at least 1). Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.precise-casting",
+        "name": "Precise Casting",
+        "text": "(1+ Mana) Choose 1 creature per mana spent to be unaffected by a spell you cast.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Pay 1 mana per creature by hand; those creatures are unaffected. Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.spellshapers.stretch-time",
+        "name": "Stretch Time",
+        "text": "(2 Mana) Reduce the action cost of a spell by 1 (min 1).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.spellshapers.stretch-time",
+              "name": "Stretch Time",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "mana": "2"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "Reduce the action cost of a spell by 1 (min 1)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it when you cast the spell (2 mana), then give back 1 action by hand (the spell still costs at least 1). Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      }
+    ],
+    "mage.elemental-mastery": [
+      {
+        "id": "feature.mage.elemental-mastery.fire",
+        "name": "Fire Utility Spells",
+        "text": "Learn the Fire Utility Spells.",
+        "effects": [
+          {
+            "type": "spells",
+            "extra": [
+              "spell.fire.firebrand",
+              "spell.fire.fire-step",
+              "spell.fire.kindle"
+            ]
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 3,
+          "printedPage": 4,
+          "status": "verified",
+          "note": "Pick for Elemental Mastery (PDF 3, printed 4–5); the Utility Spells are in the Core Rules 3.2 (PDF 27, printed 52) and reprinted in Mage 3.0 (PDF 9, printed 17)."
+        }
+      },
+      {
+        "id": "feature.mage.elemental-mastery.ice",
+        "name": "Ice Utility Spells",
+        "text": "Learn the Ice Utility Spells.",
+        "effects": [
+          {
+            "type": "spells",
+            "extra": [
+              "spell.ice.chillcraft",
+              "spell.ice.ice-disk",
+              "spell.ice.wintry-scrying"
+            ]
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 3,
+          "printedPage": 4,
+          "status": "verified",
+          "note": "Pick for Elemental Mastery (PDF 3, printed 4–5); the Utility Spells are in the Core Rules 3.2 (PDF 27, printed 52) and reprinted in Mage 3.0 (PDF 9, printed 17)."
+        }
+      },
+      {
+        "id": "feature.mage.elemental-mastery.lightning",
+        "name": "Lightning Utility Spells",
+        "text": "Learn the Lightning Utility Spells.",
+        "effects": [
+          {
+            "type": "spells",
+            "extra": [
+              "spell.lightning.spark-buddy",
+              "spell.lightning.spark-step",
+              "spell.lightning.tempests-command"
+            ]
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 3,
+          "printedPage": 4,
+          "status": "verified",
+          "note": "Pick for Elemental Mastery (PDF 3, printed 4–5); the Utility Spells are in the Core Rules 3.2 (PDF 27, printed 52) and reprinted in Mage 3.0 (PDF 9, printed 17)."
+        }
+      }
+    ]
+  },
+  "retrainText": "Study! Whenever you study arcane books or are tutored by a higher-level Mage during a Safe Rest, you may choose different Mage options available to you.",
+  "source": {
+    "file": "Mage3.0.pdf",
+    "version": "3.0",
+    "pdfPage": 3,
+    "printedPage": 4,
+    "status": "verified",
+    "note": "Secondary stats STR and DEX are from the level 5/9/13/17 increases (+1 STR or DEX). Quick build (PDF 11, printed 20): level 1 HP 10, level 2 HP 14 (d6 average 4), 8 mana, Staff 1d8, Adventurer's Garb 2 Defense (DEX +0)."
+  }
+}

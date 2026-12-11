@@ -208,7 +208,8 @@
     },
     "tags": [
       "melee",
-      "str"
+      "str",
+      "staff"
     ],
     "cost": "8 gp",
     "source": {
@@ -216,7 +217,8 @@
       "version": "3.2",
       "pdfPage": 18,
       "printedPage": 35,
-      "status": "verified"
+      "status": "verified",
+      "note": "Tag \"staff\" added for classes proficient with \"Staves\" (Mage 3.0 PDF 3, printed 4); the Staff is the only staff in the Core Rules weapon table."
     }
   },
   {

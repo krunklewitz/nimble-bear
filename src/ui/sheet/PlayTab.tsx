@@ -559,6 +559,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                         {s.def.limit && <UsesNote used={character.play.uses[s.def.id] ?? 0} max={Number(s.def.limit.uses) || 1} />}
                       </span>
                     </summary>
+                    {s.aboveTier && <p className="small warn">Not yet: you can cast it once you can cast tier {tierNum} spells.</p>}
                     {s.def.restriction && <p className="small"><em>{s.def.restriction}</em></p>}
                     <p className="small">{s.def.text}</p>
                     {s.def.upcast && <p className="small"><strong>Upcast:</strong> {s.def.upcast}</p>}
@@ -596,7 +597,12 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                     )}
                     <SourceTag source={s.def.source} />
                   </details>
-                  <button type="button" className="roll-btn" onClick={() => onRoll({ ...rollTargetFor(action), manaCost: action.manaCost, ...((dim[s.def.id] ?? []).includes("weak") && hasDiminution ? { baseAdvantage: -1 } : {}) })}>
+                  <button
+                    type="button"
+                    className="roll-btn"
+                    disabled={s.aboveTier === true}
+                    title={s.aboveTier ? `You can cast it once you can cast tier ${tierNum} spells` : undefined}
+                    onClick={() => onRoll({ ...rollTargetFor(action), manaCost: action.manaCost, ...((dim[s.def.id] ?? []).includes("weak") && hasDiminution ? { baseAdvantage: -1 } : {}) })}>
                     Cast
                   </button>
                 </li>

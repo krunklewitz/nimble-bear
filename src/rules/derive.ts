@@ -70,6 +70,8 @@ export interface SheetSpell {
   def: SpellDefT;
   cost: number;
   castable: boolean;
+  /** Known (from a pick) but above the highest tier this hero can cast yet. */
+  aboveTier?: boolean;
 }
 
 export interface SheetResource {
@@ -126,6 +128,11 @@ export interface Sheet {
   scope: Scope;
   warnings: string[];
   overridden: string[];
+}
+
+/** A spell choice's tier ("cantrip" is tier 0 in the spell data). */
+export function spellHasTier(s: { tier: number | "utility" }, tier: number | "utility" | "cantrip"): boolean {
+  return s.tier === (tier === "cantrip" ? 0 : tier);
 }
 
 const stepDie = (die: string, steps: number, ladder: string[]): string => {
@@ -529,9 +536,10 @@ export function derive(content: Content, c: Character): Sheet {
     for (const r of replaceSchools) if (school === r.from) school = r.to; // RQ-011
     const tier = pc.choice.from.tier;
     pc.options = [...content.spells.values()]
-      .filter((s) => (school === undefined || s.school === school) && s.tier === tier)
+      .filter((s) => (school === undefined || s.school === school) && spellHasTier(s, tier))
       .map((s) => ({ id: s.id, label: s.name }));
-    for (const id of pc.selected) chosenUtility.add(id);
+    // Picked utility spells, cantrips and tiered spells are all known (audit 2026-12-11: only utility ones were).
+    for (const id of pc.selected) (tier === "utility" ? chosenUtility : extraSpells).add(id);
   }
   const known: SheetSpell[] = [];
   for (const s of content.spells.values()) {
@@ -540,7 +548,10 @@ export function derive(content: Content, c: Character): Sheet {
     const utility = s.tier === "utility" && (chosenUtility.has(s.id) || (allUtility && inSchool));
     if (tiered || utility || extraSpells.has(s.id)) {
       const cost = typeof s.tier === "number" ? s.tier : 0;
-      known.push({ def: s, cost, castable: cost === 0 || (mana?.current ?? 0) >= cost });
+      // A spell from a pick (Fireshaper, Electrical Dedication…) above the tiers this hero can cast yet. Classes with no
+      // tiers of their own (Commander Spellblade) are not held back (audit 2026-12-11).
+      const aboveTier = maxTier >= 1 && typeof s.tier === "number" && s.tier > maxTier;
+      known.push({ def: s, cost, castable: !aboveTier && (cost === 0 || (mana?.current ?? 0) >= cost), ...(aboveTier ? { aboveTier } : {}) });
     }
   }
   known.sort((a, b) => (a.cost - b.cost) || a.def.name.localeCompare(b.def.name));

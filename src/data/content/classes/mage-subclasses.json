@@ -1,0 +1,3417 @@
+[
+  {
+    "id": "subclass.mage.control",
+    "classId": "class.mage",
+    "name": "Invoker of Control",
+    "tagline": "The heart of magical achievement is rigorous training and discipline. A powerful mage should accept nothing less than total domination.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.mage.control.force-of-will",
+        "feature.mage.control.deny-fate"
+      ],
+      "7": [
+        "feature.mage.control.at-any-cost",
+        "feature.mage.control.nullify"
+      ],
+      "11": [
+        "feature.mage.control.steel-will"
+      ],
+      "15": [
+        "feature.mage.control.supreme-control"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.mage.control.force-of-will",
+        "name": "Force of Will",
+        "text": "(1/round) On your turn, you may Demand Control for free: Choose 1 option from the Control Table which you haven't chosen yet; resets when you roll Initiative, or when you have chosen all options once.\nControl Table: I INSIST. Cast a cantrip for free, ignoring all disadvantage; it cannot miss. ELEMENTAL AFFLICTION. A creature of your choice within 12 spaces gains the Charged, Smoldering, or Slowed condition. NO. Choose a creature; it cannot harm a creature of your choice during its next turn. LOSE CONTROL. Do ALL of the above, but the GM chooses each time.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.control.demand-control",
+              "name": "Demand Control",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) On your turn, choose 1 option from the Control Table you haven't chosen yet. Control Table: I INSIST. Cast a cantrip for free, ignoring all disadvantage; it cannot miss. ELEMENTAL AFFLICTION. A creature of your choice within 12 spaces gains the Charged, Smoldering, or Slowed condition. NO. Choose a creature; it cannot harm a creature of your choice during its next turn. LOSE CONTROL. Do ALL of the above, but the GM chooses each time."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Keep track of which Control Table options you've chosen this encounter (they reset at Initiative or once all are used). FAQ: the 4th time in an encounter you Demand Control you must pick Lose Control, and the GM uses the other three options.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified",
+          "note": "FAQ (PDF 10, printed 18) on Lose Control."
+        }
+      },
+      {
+        "id": "feature.mage.control.deny-fate",
+        "name": "Deny Fate",
+        "text": "Whenever you miss with a spell (or if one or more creatures save vs a spell you cast), you MUST Demand Control.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "When a spell misses or a creature saves against it, Demand Control (from the Control Table).",
+        "modifies": [
+          "action.mage.control.demand-control"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.control.at-any-cost",
+        "name": "At Any Cost",
+        "text": "Learn 1 cantrip and 1 tiered spell from the Necrotic school.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.control.at-any-cost.cantrip",
+              "prompt": "Learn 1 Necrotic cantrip.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.necrotic.entice",
+                    "label": "Entice (necrotic, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.entice"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.withering-touch",
+                    "label": "Withering Touch (necrotic, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.withering-touch"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.control.at-any-cost.tiered",
+              "prompt": "Learn 1 tiered Necrotic spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.necrotic.shadow-trap",
+                    "label": "Shadow Trap (necrotic, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.shadow-trap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.dread-visage",
+                    "label": "Dread Visage (necrotic, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.dread-visage"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.vampiric-greed",
+                    "label": "Vampiric Greed (necrotic, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.vampiric-greed"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.vigor-mortis",
+                    "label": "Vigor Mortis (necrotic, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.vigor-mortis"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.gangrenous-burst",
+                    "label": "Gangrenous Burst (necrotic, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.gangrenous-burst"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.unspeakable-word",
+                    "label": "Unspeakable Word (necrotic, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.unspeakable-word"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.necrotic.creeping-death",
+                    "label": "Creeping Death (necrotic, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.necrotic.creeping-death"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Every tier is offered; cast the tiered spell only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "unverified",
+          "note": "RQ-053: any tier is offered for the tiered spell (it can be cast once its tier is unlocked)."
+        }
+      },
+      {
+        "id": "feature.mage.control.nullify",
+        "name": "Nullify",
+        "text": "(1/encounter) Ignore all disadvantage and other negative effects on your next action this turn, then Demand Control.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.control.nullify",
+              "name": "Nullify",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Ignore all disadvantage and other negative effects on your next action this turn, then Demand Control."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Remove disadvantage from your next action's roll in the roll window, then Demand Control.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.control.steel-will",
+        "name": "Steel Will",
+        "text": "Whenever you roll a 1 on an Elemental Surge die, you may reroll it once. (1/Safe Rest) If you would fail a save, you succeed instead.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.control.steel-will",
+              "name": "Steel Will (succeed on a save)",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) If you would fail a save, you succeed instead."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Reroll a 1 on an Elemental Surge die once, by hand.",
+        "modifies": [
+          "feature.mage.elemental-surge-2",
+          "feature.mage.elemental-surge-3"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.control.supreme-control",
+        "name": "Supreme Control",
+        "text": "Whenever you use Force of Will, you may choose to trigger the selected option twice. You may now use Force of Will as a Reaction.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "You may apply the chosen Control Table option twice, and Demand Control as a Reaction (still 1/round).",
+        "modifies": [
+          "action.mage.control.demand-control"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Mage3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 4,
+      "printedPage": 7,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.mage.chaos",
+    "classId": "class.mage",
+    "name": "Invoker of Chaos",
+    "tagline": "Embrace power beyond your understanding or control. Let the universe flow through you, give in to the wild forces of magic, let randomness and CHAOS reign!",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.mage.chaos.force-of-chaos"
+      ],
+      "7": [
+        "feature.mage.chaos.tempest-mage",
+        "feature.mage.chaos.chaos-lash"
+      ],
+      "11": [
+        "feature.mage.chaos.thrive-in-chaos"
+      ],
+      "15": [
+        "feature.mage.chaos.master-of-chaos"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.mage.chaos.force-of-chaos",
+        "name": "Force of Chaos",
+        "text": "Whenever you cast a spell, you can choose to spend 1 less mana by Invoking Chaos: Roll on the Chaos Table. Whenever you crit you may also Invoke Chaos.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "To Invoke Chaos when you cast a spell, give back 1 of its mana by hand. The Chaos Table is for the GM only (back inside cover of the GM's Guide): ask the GM to roll it.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified",
+          "note": "Levels from the page image (the text layer puts “LEVEL 7” beside Force of Chaos): Force of Chaos is level 3, Tempest Mage and Chaos Lash level 7."
+        }
+      },
+      {
+        "id": "feature.mage.chaos.tempest-mage",
+        "name": "Tempest Mage",
+        "text": "Learn 1 cantrip and 1 tiered spell from the Wind school.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.chaos.tempest-mage.cantrip",
+              "prompt": "Learn 1 Wind cantrip.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.wind.razor-wind",
+                    "label": "Razor Wind (wind, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.razor-wind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.breath-of-life",
+                    "label": "Breath of Life (wind, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.breath-of-life"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.chaos.tempest-mage.tiered",
+              "prompt": "Learn 1 tiered Wind spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.wind.blustery-gale",
+                    "label": "Blustery Gale (wind, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.blustery-gale"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.barrier-of-wind",
+                    "label": "Barrier of Wind (wind, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.barrier-of-wind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.echoburst",
+                    "label": "Echoburst (wind, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.echoburst"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.eye-of-the-storm",
+                    "label": "Eye of the Storm (wind, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.eye-of-the-storm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.updraft",
+                    "label": "Updraft (wind, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.updraft"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.thousand-cuts",
+                    "label": "Thousand Cuts (wind, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.thousand-cuts"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.boisterous-winds",
+                    "label": "Boisterous Winds (wind, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.boisterous-winds"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Every tier is offered; cast the tiered spell only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "unverified",
+          "note": "RQ-053: any tier is offered for the tiered spell (it can be cast once its tier is unlocked)."
+        }
+      },
+      {
+        "id": "feature.mage.chaos.chaos-lash",
+        "name": "Chaos Lash",
+        "text": "(1/encounter) Reaction (when an enemy moves adjacent to you): They are pushed back 2 spaces, and on a failed WIL save, knocked Prone as well. Invoke Chaos.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.chaos.chaos-lash",
+              "name": "Chaos Lash",
+              "kind": "reaction",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Reaction (when an enemy moves adjacent to you): They are pushed back 2 spaces, and on a failed WIL save, knocked Prone as well. Invoke Chaos."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Push the enemy 2 spaces; on a failed WIL save it is Prone. Then Invoke Chaos. The Chaos Table is for the GM only (back inside cover of the GM's Guide): ask the GM to roll it.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.chaos.thrive-in-chaos",
+        "name": "Thrive in Chaos",
+        "text": "Whenever you Invoke Chaos, you may roll twice and cause both effects. (1/Safe Rest) You may choose which roll to use instead.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.chaos.thrive-in-chaos",
+              "name": "Thrive in Chaos (choose the roll)",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) When you Invoke Chaos and roll twice, choose which roll to use instead of causing both effects."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "When you Invoke Chaos you may roll twice and cause both effects. The Chaos Table is for the GM only (back inside cover of the GM's Guide): ask the GM to roll it.",
+        "modifies": [
+          "feature.mage.chaos.force-of-chaos"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.chaos.master-of-chaos",
+        "name": "Master of Chaos",
+        "text": "Whenever you Invoke Chaos, roll with advantage.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Roll the Chaos Table with advantage. The Chaos Table is for the GM only (back inside cover of the GM's Guide): ask the GM to roll it.",
+        "modifies": [
+          "feature.mage.chaos.force-of-chaos"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Mage3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 8,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.mage.wards",
+    "classId": "class.mage",
+    "name": "Invoker of Wards",
+    "tagline": "Cloak yourself in arcane armor, and ward your teammates with elemental safeguards. Become indomitable.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.mage.wards.abjurer",
+        "feature.mage.wards.elemental-wards"
+      ],
+      "7": [
+        "feature.mage.wards.elemental-wards-2"
+      ],
+      "11": [
+        "feature.mage.wards.abjurer-2"
+      ],
+      "15": [
+        "feature.mage.wards.elemental-aegis"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.mage.wards.abjurer",
+        "name": "Abjurer",
+        "text": "Defensive spells you cast on yourself (Flame Barrier, Frost Shield, and Alacrity) are always cast as if you spent +1 mana on them (ignoring your usual upcasting limit).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Apply one extra Upcast step to Flame Barrier, Frost Shield and Alacrity on yourself without paying for it.",
+        "modifies": [
+          "spell.fire.flame-barrier",
+          "spell.ice.frost-shield",
+          "spell.lightning.alacrity"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.wards.elemental-wards",
+        "name": "Elemental Wards",
+        "text": "Reaction (when an ally within Reach 6 Defends): You may spend 1 mana to cast an Elemental Ward on them:\n• Flame Ward. First deal KEY damage and Smoldering to all creatures adjacent to your ally.\n• Frost Ward. Grant 2×KEY Temp HP (lasts until the beginning of their next turn).\n• Lightning Ward. Attacks miss them on 2 or less. They can move KEY spaces for free on their next turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.wards.elemental-ward",
+              "name": "Elemental Ward",
+              "kind": "reaction",
+              "actions": 1,
+              "reach": "6",
+              "cost": {
+                "mana": "1"
+              },
+              "text": "Reaction (when an ally within Reach 6 Defends): spend 1 mana to cast an Elemental Ward on them:\n• Flame Ward. First deal KEY damage and Smoldering to all creatures adjacent to your ally.\n• Frost Ward. Grant 2×KEY Temp HP (lasts until the beginning of their next turn).\n• Lightning Ward. Attacks miss them on 2 or less. They can move KEY spaces for free on their next turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Choose the Ward and apply its effect to your ally by hand.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.wards.elemental-wards-2",
+        "name": "Elemental Wards (2)",
+        "text": "Your Elemental Wards gain +WIL effectiveness and +INT Reach.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Add WIL to each Ward's numbers (damage, Temp HP, spaces moved; Lightning Ward: attacks miss on 2+WIL or less) and INT to its Reach 6.",
+        "modifies": [
+          "action.mage.wards.elemental-ward"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "unverified",
+          "note": "RQ-054: how “+WIL effectiveness” applies to each Ward (Lightning Ward's “miss on 2 or less” in particular) is read as adding WIL to every number."
+        }
+      },
+      {
+        "id": "feature.mage.wards.abjurer-2",
+        "name": "Abjurer (2)",
+        "text": "The 1st defensive spell you cast on yourself each encounter while Dying is free and does not require a save. The 1st Ward you cast on a Dying ally each encounter also grants them +1 action.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "While Dying, your first defensive spell on yourself each encounter costs nothing (give the mana back by hand). Your first Ward on a Dying ally each encounter also gives them 1 action.",
+        "modifies": [
+          "action.mage.wards.elemental-ward",
+          "spell.fire.flame-barrier",
+          "spell.ice.frost-shield",
+          "spell.lightning.alacrity"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.wards.elemental-aegis",
+        "name": "Elemental Aegis",
+        "text": "(1/Safe Rest) Reaction (when a friendly creature is attacked): Up to KEY creatures within Reach 8 gain ALL the effects of your Elemental Wards until their next turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.wards.elemental-aegis",
+              "name": "Elemental Aegis",
+              "kind": "reaction",
+              "actions": 1,
+              "reach": "8",
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) Reaction (when a friendly creature is attacked): Up to KEY creatures within Reach 8 gain ALL the effects of your Elemental Wards until their next turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Apply all three Wards to up to KEY creatures by hand.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Mage3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 9,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.mage.flame",
+    "classId": "class.mage",
+    "name": "Invoker of Flame",
+    "tagline": "You dedicate yourself to the art of Pyromancy; choosing to relinquish control over the other elements so that your flames may burn brighter and hotter than any who has come before you.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.mage.flame.fiery-dedication",
+        "feature.mage.flame.embercaster"
+      ],
+      "5": [
+        "feature.mage.flame.early-tier-3"
+      ],
+      "7": [
+        "feature.mage.flame.thy-embers-keeper",
+        "feature.mage.flame.fireshaper",
+        "feature.mage.flame.early-tier-4"
+      ],
+      "9": [
+        "feature.mage.flame.early-tier-5"
+      ],
+      "11": [
+        "feature.mage.flame.flash-fire",
+        "feature.mage.flame.fireshaper-2",
+        "feature.mage.flame.early-tier-6"
+      ],
+      "13": [
+        "feature.mage.flame.early-tier-7"
+      ],
+      "15": [
+        "feature.mage.flame.phoenixform",
+        "feature.mage.flame.fireshaper-3",
+        "feature.mage.flame.early-tier-8"
+      ],
+      "17": [
+        "feature.mage.flame.early-tier-9"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.mage.flame.fiery-dedication",
+        "name": "Fiery Dedication",
+        "text": "You can only cast fire spells from now on. You unlock fire spells 1 Level earlier.",
+        "effects": [
+          {
+            "type": "spells",
+            "replaceSchool": {
+              "from": "ice",
+              "to": "fire"
+            }
+          },
+          {
+            "type": "spells",
+            "replaceSchool": {
+              "from": "lightning",
+              "to": "fire"
+            }
+          },
+          {
+            "type": "spells",
+            "maxTier": 2
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: tier 2 from level 3."
+        }
+      },
+      {
+        "id": "feature.mage.flame.embercaster",
+        "name": "Embercaster",
+        "text": "When casting Flame Dart, you can spend 1 mana to roll 3d4 instead and ignore all disadvantage.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Pay 1 mana by hand, roll 3d4 instead of 1d10 for Flame Dart and remove disadvantage in the roll window.",
+        "modifies": [
+          "spell.fire.flame-dart"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.flame.thy-embers-keeper",
+        "name": "Thy Embers' Keeper",
+        "text": "When Initiative is rolled, cast Heart's Fire on an ally for free.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "When Initiative is rolled, give an ally 1 action with Heart's Fire without spending an action or mana.",
+        "modifies": [
+          "spell.fire.hearts-fire"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.flame.fireshaper",
+        "name": "Fireshaper",
+        "text": "Choose 1 Ice or Lightning spell and treat it as a fire spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.flame.fireshaper-1",
+              "prompt": "Choose 1 Ice or Lightning spell and treat it as a fire spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.ice.ice-lance",
+                    "label": "Ice Lance (ice, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.ice-lance"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.snowblind",
+                    "label": "Snowblind (ice, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.snowblind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.frost-shield",
+                    "label": "Frost Shield (ice, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.frost-shield"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.shatter",
+                    "label": "Shatter (ice, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.shatter"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.omenrime",
+                    "label": "Omenrime (ice, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.omenrime"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.rimeblades",
+                    "label": "Rimeblades (ice, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.rimeblades"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.arctic-blast",
+                    "label": "Arctic Blast (ice, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.arctic-blast"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.glacier-strike",
+                    "label": "Glacier Strike (ice, tier 8)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.glacier-strike"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.arctic-annihilation",
+                    "label": "Arctic Annihilation (ice, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.arctic-annihilation"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.zap",
+                    "label": "Zap (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.zap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.overload",
+                    "label": "Overload (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.overload"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.arc-lightning",
+                    "label": "Arc Lightning (lightning, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.arc-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.alacrity",
+                    "label": "Alacrity (lightning, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.alacrity"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.stormlash",
+                    "label": "Stormlash (lightning, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.stormlash"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrickery",
+                    "label": "Electrickery (lightning, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrickery"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrocharge",
+                    "label": "Electrocharge (lightning, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrocharge"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.ride-the-lightning",
+                    "label": "Ride the Lightning (lightning, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.ride-the-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.seething-storm",
+                    "label": "Seething Storm (lightning, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.seething-storm"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The spell is added to your spell list as a fire spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell."
+        }
+      },
+      {
+        "id": "feature.mage.flame.flash-fire",
+        "name": "Flash Fire",
+        "text": "+WIL Initiative. When Initiative is rolled, cast Enchant Weapon for free.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "initiative",
+            "op": "add",
+            "value": "WIL"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "When Initiative is rolled, cast Enchant Weapon without spending an action or mana.",
+        "modifies": [
+          "spell.fire.enchant-weapon"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.flame.fireshaper-2",
+        "name": "Fireshaper (2)",
+        "text": "Choose 1 Ice or Lightning spell and treat it as a fire spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.flame.fireshaper-2",
+              "prompt": "Choose 1 Ice or Lightning spell and treat it as a fire spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.ice.ice-lance",
+                    "label": "Ice Lance (ice, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.ice-lance"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.snowblind",
+                    "label": "Snowblind (ice, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.snowblind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.frost-shield",
+                    "label": "Frost Shield (ice, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.frost-shield"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.shatter",
+                    "label": "Shatter (ice, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.shatter"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.omenrime",
+                    "label": "Omenrime (ice, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.omenrime"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.rimeblades",
+                    "label": "Rimeblades (ice, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.rimeblades"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.arctic-blast",
+                    "label": "Arctic Blast (ice, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.arctic-blast"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.glacier-strike",
+                    "label": "Glacier Strike (ice, tier 8)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.glacier-strike"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.arctic-annihilation",
+                    "label": "Arctic Annihilation (ice, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.arctic-annihilation"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.zap",
+                    "label": "Zap (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.zap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.overload",
+                    "label": "Overload (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.overload"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.arc-lightning",
+                    "label": "Arc Lightning (lightning, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.arc-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.alacrity",
+                    "label": "Alacrity (lightning, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.alacrity"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.stormlash",
+                    "label": "Stormlash (lightning, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.stormlash"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrickery",
+                    "label": "Electrickery (lightning, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrickery"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrocharge",
+                    "label": "Electrocharge (lightning, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrocharge"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.ride-the-lightning",
+                    "label": "Ride the Lightning (lightning, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.ride-the-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.seething-storm",
+                    "label": "Seething Storm (lightning, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.seething-storm"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The spell is added to your spell list as a fire spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell."
+        }
+      },
+      {
+        "id": "feature.mage.flame.phoenixform",
+        "name": "Phoenixform",
+        "text": "(1/Safe Rest) Reaction (when you would drop to 0 HP): Instead, gain the effects of the Dragonform spell (except you are a Medium Phoenix), when it ends gain 1 Wound.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.flame.phoenixform",
+              "name": "Phoenixform",
+              "kind": "reaction",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) Reaction (when you would drop to 0 HP): Instead, gain the effects of the Dragonform spell (except you are a Medium Phoenix), when it ends gain 1 Wound."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Don't drop to 0 HP: apply Dragonform's effects (Temp HP, Defense, actions, Tooth & Claw, Immolating Breath) by hand as a Medium Phoenix; when it ends gain 1 Wound.",
+        "modifies": [
+          "spell.fire.dragonform"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.flame.fireshaper-3",
+        "name": "Fireshaper (3)",
+        "text": "Choose 1 Lightning or Ice spell and treat it as a fire spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.flame.fireshaper-3",
+              "prompt": "Choose 1 Lightning or Ice spell and treat it as a fire spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.lightning.zap",
+                    "label": "Zap (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.zap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.overload",
+                    "label": "Overload (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.overload"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.arc-lightning",
+                    "label": "Arc Lightning (lightning, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.arc-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.alacrity",
+                    "label": "Alacrity (lightning, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.alacrity"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.stormlash",
+                    "label": "Stormlash (lightning, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.stormlash"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrickery",
+                    "label": "Electrickery (lightning, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrickery"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrocharge",
+                    "label": "Electrocharge (lightning, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrocharge"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.ride-the-lightning",
+                    "label": "Ride the Lightning (lightning, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.ride-the-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.seething-storm",
+                    "label": "Seething Storm (lightning, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.seething-storm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.ice-lance",
+                    "label": "Ice Lance (ice, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.ice-lance"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.snowblind",
+                    "label": "Snowblind (ice, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.snowblind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.frost-shield",
+                    "label": "Frost Shield (ice, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.frost-shield"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.shatter",
+                    "label": "Shatter (ice, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.shatter"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.omenrime",
+                    "label": "Omenrime (ice, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.omenrime"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.rimeblades",
+                    "label": "Rimeblades (ice, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.rimeblades"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.arctic-blast",
+                    "label": "Arctic Blast (ice, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.arctic-blast"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.glacier-strike",
+                    "label": "Glacier Strike (ice, tier 8)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.glacier-strike"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.ice.arctic-annihilation",
+                    "label": "Arctic Annihilation (ice, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.ice.arctic-annihilation"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The spell is added to your spell list as a fire spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a fire spell."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-3",
+        "name": "Fire Spells 1 Level Earlier: Tier 3",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 3.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 3
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-4",
+        "name": "Fire Spells 1 Level Earlier: Tier 4",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 4.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 4
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-5",
+        "name": "Fire Spells 1 Level Earlier: Tier 5",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 5.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 5
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-6",
+        "name": "Fire Spells 1 Level Earlier: Tier 6",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 6.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 6
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-7",
+        "name": "Fire Spells 1 Level Earlier: Tier 7",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 7.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 7
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-8",
+        "name": "Fire Spells 1 Level Earlier: Tier 8",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 8.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 8
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.flame.early-tier-9",
+        "name": "Fire Spells 1 Level Earlier: Tier 9",
+        "text": "You unlock Fire spells 1 Level earlier: you may now cast spells up to tier 9.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 9
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      }
+    ],
+    "source": {
+      "file": "Mage3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 10,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.mage.frost",
+    "classId": "class.mage",
+    "name": "Invoker of Frost",
+    "tagline": "Ice runs through your veins. A dedicated cryomancer, you relinquish control over the other elements so that your ice can freeze more deeply.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.mage.frost.crown-of-ice",
+        "feature.mage.frost.aura-of-cold"
+      ],
+      "5": [
+        "feature.mage.frost.early-tier-3"
+      ],
+      "7": [
+        "feature.mage.frost.crystalline-aegis",
+        "feature.mage.frost.frostshaper",
+        "feature.mage.frost.early-tier-4"
+      ],
+      "9": [
+        "feature.mage.frost.early-tier-5"
+      ],
+      "11": [
+        "feature.mage.frost.bitter-cold",
+        "feature.mage.frost.frostshaper-2",
+        "feature.mage.frost.early-tier-6"
+      ],
+      "13": [
+        "feature.mage.frost.early-tier-7"
+      ],
+      "15": [
+        "feature.mage.frost.deep-freeze",
+        "feature.mage.frost.frostshaper-3",
+        "feature.mage.frost.early-tier-8"
+      ],
+      "17": [
+        "feature.mage.frost.early-tier-9"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.mage.frost.crown-of-ice",
+        "name": "Crown of Ice",
+        "text": "You can only cast Ice spells from now on. You unlock Ice spells 1 Level earlier.",
+        "effects": [
+          {
+            "type": "spells",
+            "replaceSchool": {
+              "from": "fire",
+              "to": "ice"
+            }
+          },
+          {
+            "type": "spells",
+            "replaceSchool": {
+              "from": "lightning",
+              "to": "ice"
+            }
+          },
+          {
+            "type": "spells",
+            "maxTier": 2
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: tier 2 from level 3. Crown of Ice has no level label of its own; it sits in the level 3 block with Aura of Cold (page image)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.aura-of-cold",
+        "name": "Aura of Cold",
+        "text": "Adjacent enemies are Slowed. Your unused Frost Shield Temp HP last until the end of the encounter. Your Shatter spell has Reach instead of Range.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Enemies adjacent to you are Slowed. Frost Shield's Temp HP stay until the end of the encounter instead of your next turn. Shatter uses Reach 12 instead of Range 12.",
+        "modifies": [
+          "spell.ice.frost-shield",
+          "spell.ice.shatter"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.frost.crystalline-aegis",
+        "name": "Crystalline Aegis",
+        "text": "When your Frost Shield Temp HP is lost, cast Shatter for free on an adjacent enemy.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "When your Frost Shield Temp HP runs out, cast Shatter on an adjacent enemy without spending actions or mana.",
+        "modifies": [
+          "spell.ice.frost-shield",
+          "spell.ice.shatter"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.frost.frostshaper",
+        "name": "Frostshaper",
+        "text": "Choose 1 Fire or Lightning spell and treat it as an Ice spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.frost.frostshaper-1",
+              "prompt": "Choose 1 Fire or Lightning spell and treat it as an Ice spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.fire.flame-dart",
+                    "label": "Flame Dart (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-dart"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.hearts-fire",
+                    "label": "Heart’s Fire (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.hearts-fire"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.ignite",
+                    "label": "Ignite (fire, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.ignite"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.enchant-weapon",
+                    "label": "Enchant Weapon (fire, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.enchant-weapon"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.flame-barrier",
+                    "label": "Flame Barrier (fire, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-barrier"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.pyroclasm",
+                    "label": "Pyroclasm (fire, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.pyroclasm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.fiery-embrace",
+                    "label": "Fiery Embrace (fire, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.fiery-embrace"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.living-inferno",
+                    "label": "Living Inferno (fire, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.living-inferno"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.dragonform",
+                    "label": "Dragonform (fire, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.dragonform"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.zap",
+                    "label": "Zap (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.zap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.overload",
+                    "label": "Overload (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.overload"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.arc-lightning",
+                    "label": "Arc Lightning (lightning, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.arc-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.alacrity",
+                    "label": "Alacrity (lightning, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.alacrity"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.stormlash",
+                    "label": "Stormlash (lightning, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.stormlash"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrickery",
+                    "label": "Electrickery (lightning, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrickery"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrocharge",
+                    "label": "Electrocharge (lightning, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrocharge"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.ride-the-lightning",
+                    "label": "Ride the Lightning (lightning, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.ride-the-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.seething-storm",
+                    "label": "Seething Storm (lightning, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.seething-storm"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The spell is added to your spell list as an Ice spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell."
+        }
+      },
+      {
+        "id": "feature.mage.frost.bitter-cold",
+        "name": "Bitter Cold",
+        "text": "Your spells ignore the Armor of creatures Hampered by you.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Against a creature you Hampered, your spell damage ignores its Armor.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.frost.frostshaper-2",
+        "name": "Frostshaper (2)",
+        "text": "Choose 1 Fire or Lightning spell and treat it as an Ice spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.frost.frostshaper-2",
+              "prompt": "Choose 1 Fire or Lightning spell and treat it as an Ice spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.fire.flame-dart",
+                    "label": "Flame Dart (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-dart"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.hearts-fire",
+                    "label": "Heart’s Fire (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.hearts-fire"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.ignite",
+                    "label": "Ignite (fire, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.ignite"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.enchant-weapon",
+                    "label": "Enchant Weapon (fire, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.enchant-weapon"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.flame-barrier",
+                    "label": "Flame Barrier (fire, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-barrier"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.pyroclasm",
+                    "label": "Pyroclasm (fire, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.pyroclasm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.fiery-embrace",
+                    "label": "Fiery Embrace (fire, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.fiery-embrace"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.living-inferno",
+                    "label": "Living Inferno (fire, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.living-inferno"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.dragonform",
+                    "label": "Dragonform (fire, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.dragonform"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.zap",
+                    "label": "Zap (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.zap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.overload",
+                    "label": "Overload (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.overload"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.arc-lightning",
+                    "label": "Arc Lightning (lightning, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.arc-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.alacrity",
+                    "label": "Alacrity (lightning, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.alacrity"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.stormlash",
+                    "label": "Stormlash (lightning, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.stormlash"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrickery",
+                    "label": "Electrickery (lightning, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrickery"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrocharge",
+                    "label": "Electrocharge (lightning, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrocharge"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.ride-the-lightning",
+                    "label": "Ride the Lightning (lightning, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.ride-the-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.seething-storm",
+                    "label": "Seething Storm (lightning, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.seething-storm"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The spell is added to your spell list as an Ice spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell."
+        }
+      },
+      {
+        "id": "feature.mage.frost.deep-freeze",
+        "name": "Deep Freeze",
+        "text": "Reduce the mana cost of all spells by 2 while you have any Temp HP from Frost Shield.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "While you have Frost Shield Temp HP, give back 2 mana by hand after each spell you cast.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.frost.frostshaper-3",
+        "name": "Frostshaper (3)",
+        "text": "Choose 1 Fire or Lightning spell and treat it as an Ice spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.frost.frostshaper-3",
+              "prompt": "Choose 1 Fire or Lightning spell and treat it as an Ice spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.fire.flame-dart",
+                    "label": "Flame Dart (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-dart"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.hearts-fire",
+                    "label": "Heart’s Fire (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.hearts-fire"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.ignite",
+                    "label": "Ignite (fire, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.ignite"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.enchant-weapon",
+                    "label": "Enchant Weapon (fire, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.enchant-weapon"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.flame-barrier",
+                    "label": "Flame Barrier (fire, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-barrier"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.pyroclasm",
+                    "label": "Pyroclasm (fire, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.pyroclasm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.fiery-embrace",
+                    "label": "Fiery Embrace (fire, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.fiery-embrace"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.living-inferno",
+                    "label": "Living Inferno (fire, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.living-inferno"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.dragonform",
+                    "label": "Dragonform (fire, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.dragonform"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.zap",
+                    "label": "Zap (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.zap"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.overload",
+                    "label": "Overload (lightning, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.overload"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.arc-lightning",
+                    "label": "Arc Lightning (lightning, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.arc-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.alacrity",
+                    "label": "Alacrity (lightning, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.alacrity"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.stormlash",
+                    "label": "Stormlash (lightning, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.stormlash"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrickery",
+                    "label": "Electrickery (lightning, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrickery"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.electrocharge",
+                    "label": "Electrocharge (lightning, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.electrocharge"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.ride-the-lightning",
+                    "label": "Ride the Lightning (lightning, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.ride-the-lightning"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.lightning.seething-storm",
+                    "label": "Seething Storm (lightning, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.lightning.seething-storm"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The spell is added to your spell list as an Ice spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered (not Utility Spells). The spell keeps its own school in the list but counts as a Ice spell."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-3",
+        "name": "Ice Spells 1 Level Earlier: Tier 3",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 3.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 3
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-4",
+        "name": "Ice Spells 1 Level Earlier: Tier 4",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 4.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 4
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-5",
+        "name": "Ice Spells 1 Level Earlier: Tier 5",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 5.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 5
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-6",
+        "name": "Ice Spells 1 Level Earlier: Tier 6",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 6.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 6
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-7",
+        "name": "Ice Spells 1 Level Earlier: Tier 7",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 7.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 7
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-8",
+        "name": "Ice Spells 1 Level Earlier: Tier 8",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 8.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 8
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      },
+      {
+        "id": "feature.mage.frost.early-tier-9",
+        "name": "Ice Spells 1 Level Earlier: Tier 9",
+        "text": "You unlock Ice spells 1 Level earlier: you may now cast spells up to tier 9.",
+        "effects": [
+          {
+            "type": "spells",
+            "maxTier": 9
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "unverified",
+          "note": "RQ-051: read as each tier unlocking 1 level before the class table (tier 2 at level 3, then tier N at level 2N−1)."
+        }
+      }
+    ],
+    "source": {
+      "file": "Mage3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 12,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.mage.surges",
+    "classId": "class.mage",
+    "name": "Invoker of Surges",
+    "tagline": "Galvanize yourself, and blast through your enemies with powerful but unstable energy.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.mage.surges.electrical-dedication",
+        "feature.mage.surges.power-surge",
+        "feature.mage.surges.blur"
+      ],
+      "7": [
+        "feature.mage.surges.jumpstart",
+        "feature.mage.surges.power-surge-2"
+      ],
+      "11": [
+        "feature.mage.surges.power-surge-3",
+        "feature.mage.surges.blur-2"
+      ],
+      "15": [
+        "feature.mage.surges.power-surge-4",
+        "feature.mage.surges.haywire"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.mage.surges.electrical-dedication",
+        "name": "Electrical Dedication",
+        "text": "You can only cast lightning spells from now on. Choose 1 Fire spell and treat it as a Lightning spell.",
+        "effects": [
+          {
+            "type": "spells",
+            "replaceSchool": {
+              "from": "fire",
+              "to": "lightning"
+            }
+          },
+          {
+            "type": "spells",
+            "replaceSchool": {
+              "from": "ice",
+              "to": "lightning"
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.surges.electrical-dedication",
+              "prompt": "Choose 1 Fire spell and treat it as a Lightning spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.fire.flame-dart",
+                    "label": "Flame Dart (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-dart"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.hearts-fire",
+                    "label": "Heart’s Fire (fire, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.hearts-fire"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.ignite",
+                    "label": "Ignite (fire, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.ignite"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.enchant-weapon",
+                    "label": "Enchant Weapon (fire, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.enchant-weapon"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.flame-barrier",
+                    "label": "Flame Barrier (fire, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.flame-barrier"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.pyroclasm",
+                    "label": "Pyroclasm (fire, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.pyroclasm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.fiery-embrace",
+                    "label": "Fiery Embrace (fire, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.fiery-embrace"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.living-inferno",
+                    "label": "Living Inferno (fire, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.living-inferno"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.fire.dragonform",
+                    "label": "Dragonform (fire, tier 9)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.fire.dragonform"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The Fire spell is added to your spell list as a Lightning spell. Every tier is offered; cast it only once you've unlocked its tier.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "unverified",
+          "note": "The other two elements are removed from your spell list (their cantrips and tiered spells). Spells you gain from Fireshaper/Frostshaper-style picks and Elemental Mastery's Utility Spells stay listed (RQ-052). RQ-051: cantrips and every tier are offered for the Fire spell (not Utility Spells). Unlike Flame and Frost, tiers don't unlock earlier."
+        }
+      },
+      {
+        "id": "feature.mage.surges.power-surge",
+        "name": "Power Surge",
+        "text": "You can store up to WIL uses of Charged at a time. After you cast a damaging spell, you may take 4 lightning damage to add 1d8 to the damage.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "powerSurgeDie",
+            "value": "1d8"
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.mage.surges.power-surge",
+              "label": "Power Surge (take 4 lightning damage)",
+              "on": "damage",
+              "change": "addDice",
+              "value": "var.powerSurgeDie",
+              "mode": "toggle",
+              "when": {
+                "situation": "Casting a damaging spell"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick Power Surge in the roll window of a damaging spell and take 4 lightning damage yourself (which Charges you, FAQ). Track how many uses of Charged you've stored (up to WIL) by hand.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified",
+          "note": "FAQ (PDF 10, printed 18): Power Surge's damage Charges you."
+        }
+      },
+      {
+        "id": "feature.mage.surges.blur",
+        "name": "Blur",
+        "text": "While Charged, reduce ALL non-lightning damage you take by KEY.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "While Charged, subtract KEY from non-lightning damage before you enter it.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.surges.jumpstart",
+        "name": "Jumpstart",
+        "text": "When you roll Initiative, become Charged; and gain 1 additional action on the first round of combat.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "When you roll Initiative, mark yourself Charged and add 1 action for the first round.",
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.surges.power-surge-2",
+        "name": "Power Surge (2)",
+        "text": "Your Power Surge die becomes a d10. You may expend Charged to maximize it. Pick 1 Wind spell and treat it as a Lightning spell.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "powerSurgeDie",
+            "value": "1d10"
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.mage.surges.power-surge-2",
+              "prompt": "Pick 1 Wind spell and treat it as a Lightning spell.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "opt.wind.razor-wind",
+                    "label": "Razor Wind (wind, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.razor-wind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.breath-of-life",
+                    "label": "Breath of Life (wind, cantrip)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.breath-of-life"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.blustery-gale",
+                    "label": "Blustery Gale (wind, tier 1)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.blustery-gale"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.barrier-of-wind",
+                    "label": "Barrier of Wind (wind, tier 2)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.barrier-of-wind"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.echoburst",
+                    "label": "Echoburst (wind, tier 3)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.echoburst"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.eye-of-the-storm",
+                    "label": "Eye of the Storm (wind, tier 4)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.eye-of-the-storm"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.updraft",
+                    "label": "Updraft (wind, tier 5)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.updraft"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.thousand-cuts",
+                    "label": "Thousand Cuts (wind, tier 6)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.thousand-cuts"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "opt.wind.boisterous-winds",
+                    "label": "Boisterous Winds (wind, tier 7)",
+                    "effects": [
+                      {
+                        "type": "spells",
+                        "extra": [
+                          "spell.wind.boisterous-winds"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "To maximize the Power Surge die, expend a Charged and count the die as 10 by hand. The Wind spell is added to your spell list as a Lightning spell; every tier is offered, cast it only once you've unlocked its tier.",
+        "modifies": [
+          "roll.mage.surges.power-surge"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "unverified",
+          "note": "RQ-051: cantrips and every tier are offered for the Wind spell (not Utility Spells)."
+        }
+      },
+      {
+        "id": "feature.mage.surges.power-surge-3",
+        "name": "Power Surge (3)",
+        "text": "Your Power Surge die becomes a d12. (1/encounter) You may spend Charged to change any die on a spell you cast to the max.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "powerSurgeDie",
+            "value": "1d12"
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.mage.surges.power-surge-max",
+              "name": "Power Surge (max a die)",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Spend Charged to change any die on a spell you cast to the max."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Spend a Charged and count one die of the spell as its maximum by hand.",
+        "modifies": [
+          "roll.mage.surges.power-surge"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.surges.blur-2",
+        "name": "Blur (2)",
+        "text": "While Charged, reduce ALL non-lightning damage you take by 2×KEY.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "While Charged, subtract 2×KEY from non-lightning damage before you enter it.",
+        "modifies": [
+          "feature.mage.surges.blur"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.surges.power-surge-4",
+        "name": "Power Surge (4)",
+        "text": "Your Power Surge die becomes a d20.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "powerSurgeDie",
+            "value": "1d20"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "roll.mage.surges.power-surge"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.mage.surges.haywire",
+        "name": "Haywire",
+        "text": "Whenever you are Dying, you gain the effects of Electrocharge.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "While Dying you are Charged and have +1 max action, +5 Defense, double Speed and advantage on DEX saves (Electrocharge); apply these by hand.",
+        "modifies": [
+          "spell.lightning.electrocharge"
+        ],
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Mage3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 13,
+      "status": "verified"
+    }
+  }
+]

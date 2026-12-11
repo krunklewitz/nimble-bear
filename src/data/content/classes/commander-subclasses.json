@@ -1056,7 +1056,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 1 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "manualNote": "The tiered spell pick offers tier 1 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -1097,7 +1097,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 2 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "manualNote": "The tiered spell pick offers tier 2 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -1138,7 +1138,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 3 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "manualNote": "The tiered spell pick offers tier 3 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -1179,7 +1179,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 4 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "manualNote": "The tiered spell pick offers tier 4 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",

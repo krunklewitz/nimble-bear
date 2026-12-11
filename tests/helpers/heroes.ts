@@ -4,7 +4,7 @@ import { STAT_IDS } from "../../src/data/schema";
 import { applyLevelUp, createCharacter, levelChoices, levelUpPlan } from "../../src/rules/build";
 import type { Character } from "../../src/rules/persistence/character";
 
-export const CLASSES = ["class.cheat", "class.commander", "class.hexbinder", "class.shepherd", "class.zephyr"];
+export const CLASSES = ["class.cheat", "class.commander", "class.hexbinder", "class.mage", "class.shepherd", "class.zephyr"];
 
 export function heroes(cls: string, passes = 4, maxLevel = 20): Character[] {
   const content = getContent();
