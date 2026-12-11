@@ -1,0 +1,1310 @@
+[
+  {
+    "id": "subclass.commander.bulwark",
+    "classId": "class.commander",
+    "name": "Champion of the Bulwark",
+    "tagline": "Become an iron-clad juggernaut and boost your party with your defensive prowess.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.commander.bulwark.armor-master",
+        "feature.commander.bulwark.shield-expert"
+      ],
+      "7": [
+        "feature.commander.bulwark.juggernaut"
+      ],
+      "11": [
+        "feature.commander.bulwark.taunting-strike"
+      ],
+      "15": [
+        "feature.commander.bulwark.shield-wall"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.commander.bulwark.armor-master",
+        "name": "Armor Master",
+        "text": "You are proficient with plate armor.",
+        "effects": [
+          {
+            "type": "proficiency",
+            "armor": [
+              "plate"
+            ]
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The sheet doesn't count armor proficiency from a subclass yet: in plate armor, ignore the “Not proficient” warning and Defend for 1 action.",
+        "combat": false,
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified",
+          "note": "The proficiency effect is recorded, but the engine checks armor proficiency from the class only."
+        }
+      },
+      {
+        "id": "feature.commander.bulwark.shield-expert",
+        "name": "Shield Expert",
+        "text": "While equipped with a shield you can Defend for free; when you do, you may deal damage to an adjacent enemy equal to your shield's Defense.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "With a shield, Defend costs no action (still your 1 reaction per round); you may deal damage equal to your shield's Defense to an adjacent enemy.",
+        "modifies": [
+          "reaction.defend"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified",
+          "note": "FAQ (PDF 10, printed 18): Defending for free doesn't cost an action, but reactions are still limited to 1/round."
+        }
+      },
+      {
+        "id": "feature.commander.bulwark.juggernaut",
+        "name": "Juggernaut",
+        "text": "When you use Coordinated Strike, you can spend an additional action to add 1 to your Primary Die and deal extra damage equal to your Defense.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Spend 1 more action: raise the Primary Die by 1 in the roll window and add your Defense to the damage.",
+        "modifies": [
+          "action.commander.coordinated-strike"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.bulwark.taunting-strike",
+        "name": "Taunting Strike",
+        "text": "(1/turn) You may Taunt a creature you attack until the end of their next turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.bulwark.taunting-strike",
+              "name": "Taunting Strike",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) You may Taunt a creature you attack until the end of their next turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Mark the creature Taunted until the end of its next turn.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.bulwark.shield-wall",
+        "name": "Shield Wall",
+        "text": "(Reach 2) Your shields gain +2 Defense. Your allies can also use your shield's Defense when they Defend.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Add 2 to your shield's Defense; allies within Reach 2 may use your shield's Defense when they Defend.",
+        "modifies": [
+          "reaction.defend"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified",
+          "note": "Not applied to the Defense number automatically: the +2 is read as applying to allies within Reach 2 as well."
+        }
+      }
+    ],
+    "source": {
+      "file": "Commander3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 9,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.commander.phalanx",
+    "classId": "class.commander",
+    "name": "Champion of the Phalanx",
+    "tagline": "“Together we stand, divided we fall!”",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.commander.phalanx.polearm-mastery",
+        "feature.commander.phalanx.skewer"
+      ],
+      "7": [
+        "feature.commander.phalanx.formation-march"
+      ],
+      "11": [
+        "feature.commander.phalanx.together-we-stand"
+      ],
+      "15": [
+        "feature.commander.phalanx.shoulder-to-shoulder"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.commander.phalanx.polearm-mastery",
+        "name": "Polearm Mastery",
+        "text": "Weapons with Reach 2 gain +1 Reach; OR can be wielded one-handed with a shield.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Your Reach 2 weapons have Reach 3, or you wield them one-handed with a shield.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified",
+          "note": "Whether the OR is picked once or each time isn't stated."
+        }
+      },
+      {
+        "id": "feature.commander.phalanx.skewer",
+        "name": "Skewer",
+        "text": "You can perform Opportunity Attacks against enemies that enter the Reach of your weapon. If the movement was forced, attack with advantage instead of disadvantage.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Opportunity Attacks also trigger when an enemy enters your Reach; on forced movement roll with advantage instead of disadvantage.",
+        "modifies": [
+          "reaction.opportunity-attack"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.phalanx.formation-march",
+        "name": "Formation March",
+        "text": "Whenever you move, allies within Reach of your weapon may move with you for free.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Allies within your weapon's Reach move with you without spending anything.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.phalanx.together-we-stand",
+        "name": "Together We Stand",
+        "text": "Add 1 to your Combat Die rolls for each ally within your weapon's Reach.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Add 1 to each Combat Die you roll per ally within your weapon's Reach.",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.phalanx.shoulder-to-shoulder",
+        "name": "Shoulder to Shoulder",
+        "text": "Allies within your weapon's Reach gain +1 Reach to their weapons and gain the benefits of your Weapon Masteries.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Allies within your weapon's Reach have +1 Reach and your Weapon Masteries.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Commander3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 10,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.commander.vanguard",
+    "classId": "class.commander",
+    "name": "Champion of the Vanguard",
+    "tagline": "A forward-charging general who leads from the front!",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.commander.vanguard.advance"
+      ],
+      "7": [
+        "feature.commander.vanguard.experienced-commander"
+      ],
+      "11": [
+        "feature.commander.vanguard.survey-the-battlefield"
+      ],
+      "15": [
+        "feature.commander.vanguard.as-one"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.commander.vanguard.advance",
+        "name": "Advance!",
+        "text": "(Reach 12) Whenever you use your Coordinated Strike, you and all allies can first move up to half their Speed for free. Gain advantage on the first melee attack you make against enemies you moved toward this turn.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.vanguard.advance",
+              "label": "Advance!",
+              "on": "attack",
+              "change": "advantage",
+              "scope": "melee",
+              "mode": "toggle",
+              "when": {
+                "situation": "First melee attack against an enemy you moved toward this turn (Advance!)"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "When you use Coordinated Strike, you and allies within Reach 12 may first move up to half Speed.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.vanguard.experienced-commander",
+        "name": "Experienced Commander",
+        "text": "Your Coordinated Strike may target 1 additional ally.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Coordinated Strike lets 2 allies attack with you.",
+        "modifies": [
+          "action.commander.coordinated-strike"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.vanguard.survey-the-battlefield",
+        "name": "Survey the Battlefield",
+        "text": "When you roll Initiative, regain 1 use of Coordinated Strike. +1 max Combat Dice.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "combatDiceBonus",
+            "value": "var.combatDiceBonus+1"
+          },
+          {
+            "type": "resourceChange",
+            "resource": "resource.commander.coordinated-strike",
+            "addRecover": [
+              {
+                "on": "initiative",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "unverified",
+          "note": "The regained use is added to the Safe Rest pool from Master Commander (level 5); the per-encounter use is already fresh at Initiative."
+        }
+      },
+      {
+        "id": "feature.commander.vanguard.as-one",
+        "name": "As One!",
+        "text": "All attacks made with your Coordinated Strike are made with advantage.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.vanguard.as-one",
+              "label": "As One!",
+              "on": "attack",
+              "change": "advantage",
+              "mode": "toggle",
+              "when": {
+                "situation": "Attack made with Coordinated Strike"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Your ally's Coordinated Strike attack also has advantage.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Commander3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 11,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.commander.arena",
+    "classId": "class.commander",
+    "name": "Champion of the Arena",
+    "tagline": "A simple, single-minded fighter who goes for the glory!",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.commander.arena.single-minded-fighter",
+        "feature.commander.arena.showstopping-strike",
+        "feature.commander.arena.glory-seeker"
+      ],
+      "7": [
+        "feature.commander.arena.pushed-to-the-brink",
+        "feature.commander.arena.remarkable-strategy"
+      ],
+      "11": [
+        "feature.commander.arena.superior-striker"
+      ],
+      "15": [
+        "feature.commander.arena.outlast-outmatch"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.commander.arena.single-minded-fighter",
+        "name": "Single-minded Fighter",
+        "text": "You forgo all Commander's Orders. Whenever you would choose one, you gain +1 max Combat Die instead.",
+        "effects": [
+          {
+            "type": "replacePool",
+            "from": "commander.orders",
+            "to": "commander.arena.single-minded"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "unverified",
+          "note": "Order picks offer “+1 max Combat Die” entries instead (pool commander.arena.single-minded). See RQ-042."
+        }
+      },
+      {
+        "id": "feature.commander.arena.showstopping-strike",
+        "name": "Showstopping Strike",
+        "text": "(1/Safe Rest) When you use Coordinated Strike, you and your ally both automatically crit.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.arena.showstopping-strike",
+              "name": "Showstopping Strike",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) When you use Coordinated Strike, you and your ally both automatically crit."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Set the Primary Die to its max in the roll window so the attack crits; your ally crits too. Pushed to the Brink and Superior Striker refresh it: reset the counter then.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.arena.glory-seeker",
+        "name": "Glory Seeker",
+        "text": "(1/round) Whenever an ally crits, your next attack is made with advantage.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.arena.glory-seeker",
+              "label": "Glory Seeker",
+              "on": "attack",
+              "change": "advantage",
+              "mode": "toggle",
+              "when": {
+                "situation": "An ally crit since your last attack"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              }
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.arena.pushed-to-the-brink",
+        "name": "Pushed to the Brink",
+        "text": "Showstopping Strike refreshes the first time each encounter you gain the Dying condition.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "The first time each encounter you start Dying, reset the Showstopping Strike counter.",
+        "modifies": [
+          "action.commander.arena.showstopping-strike"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.arena.remarkable-strategy",
+        "name": "Remarkable Strategy",
+        "text": "(1/encounter) When Assessing with an INT skill, you may roll a Combat Die and add it to the result (without expending it).",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.arena.remarkable-strategy",
+              "label": "Remarkable Strategy (Combat Die)",
+              "on": "check",
+              "change": "addDice",
+              "value": "var.combatDie",
+              "scope": "INT",
+              "mode": "toggle",
+              "when": {
+                "situation": "Assessing with an INT skill"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              }
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.arena.superior-striker",
+        "name": "Superior Striker",
+        "text": "Gain +STR Initiative. Showstopping Strike refreshes when you roll Initiative.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "initiative",
+            "op": "add",
+            "value": "STR"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Reset the Showstopping Strike counter when you roll Initiative.",
+        "modifies": [
+          "action.commander.arena.showstopping-strike"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.arena.outlast-outmatch",
+        "name": "Outlast, Outmatch",
+        "text": "Your Coordinated Strike also grants you and your ally temp HP equal to the max value of your Combat Die.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "When you use Coordinated Strike, you and your ally gain temp HP equal to your Combat Die size (6, 8, 10, 12 or 20).",
+        "modifies": [
+          "action.commander.coordinated-strike"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      }
+    ],
+    "optionPools": {
+      "commander.arena.single-minded": [
+        {
+          "id": "feature.commander.arena.single-minded-1",
+          "name": "+1 max Combat Die (1)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        },
+        {
+          "id": "feature.commander.arena.single-minded-2",
+          "name": "+1 max Combat Die (2)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        },
+        {
+          "id": "feature.commander.arena.single-minded-3",
+          "name": "+1 max Combat Die (3)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        },
+        {
+          "id": "feature.commander.arena.single-minded-4",
+          "name": "+1 max Combat Die (4)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        },
+        {
+          "id": "feature.commander.arena.single-minded-5",
+          "name": "+1 max Combat Die (5)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        },
+        {
+          "id": "feature.commander.arena.single-minded-6",
+          "name": "+1 max Combat Die (6)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        },
+        {
+          "id": "feature.commander.arena.single-minded-7",
+          "name": "+1 max Combat Die (7)",
+          "text": "Single-minded Fighter: instead of a Commander's Order, gain +1 max Combat Die.",
+          "effects": [
+            {
+              "type": "setVar",
+              "var": "combatDiceBonus",
+              "value": "var.combatDiceBonus+1"
+            }
+          ],
+          "automation": "full",
+          "modifies": [
+            "feature.commander.combat-dice"
+          ],
+          "source": {
+            "file": "Commander3.0.pdf",
+            "version": "3.0",
+            "pdfPage": 7,
+            "printedPage": 13,
+            "status": "unverified",
+            "note": "Pool entries stand in for Orders (2 at level 4, plus Fit for Any Battlefield picks at 6, 8, 10, 12, 16). See RQ-042."
+          }
+        }
+      ]
+    },
+    "source": {
+      "file": "Commander3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 13,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.commander.siege-breaker",
+    "classId": "class.commander",
+    "name": "Champion of the Siege-Breaker",
+    "tagline": "Unleash aggressive combat tactics to disrupt your enemies. Leave the shield behind, it'll only weigh you down.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.commander.siege-breaker.siege-veteran",
+        "feature.commander.siege-breaker.mighty-cleave"
+      ],
+      "7": [
+        "feature.commander.siege-breaker.shatter-formation"
+      ],
+      "11": [
+        "feature.commander.siege-breaker.relentless-assault",
+        "feature.commander.siege-breaker.tear-asunder"
+      ],
+      "15": [
+        "feature.commander.siege-breaker.against-the-hordes"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.commander.siege-breaker.siege-veteran",
+        "name": "Siege Veteran",
+        "text": "+STR Defense when wielding a weapon with 2 hands.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "defense",
+            "op": "add",
+            "value": "STR",
+            "when": {
+              "situation": "Wielding a weapon with 2 hands"
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 8,
+          "printedPage": 14,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.siege-breaker.mighty-cleave",
+        "name": "Mighty Cleave",
+        "text": "Whenever your damage dice on a melee attack sum to 8+, you may select 1 additional target within your weapon's Reach.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "If a melee attack's damage dice total 8 or more, apply it to 1 more target within your weapon's Reach.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 8,
+          "printedPage": 14,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.siege-breaker.shatter-formation",
+        "name": "Shatter Formation",
+        "text": "(New Combat Tactic) Action: Roll a Combat Die and deal that much damage to up to STR targets within your weapon's Reach, and knockback 2. You may use this ability while moving.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.siege-breaker.shatter-formation",
+              "name": "Shatter Formation",
+              "kind": "ability",
+              "actions": 1,
+              "aoe": true,
+              "cost": {
+                "resource": {
+                  "id": "resource.commander.combat-dice",
+                  "amount": "1"
+                }
+              },
+              "roll": {
+                "kind": "aoe",
+                "dice": "var.combatDie",
+                "noCrit": true
+              },
+              "text": "Roll a Combat Die and deal that much damage to up to STR targets within your weapon's Reach, and knockback 2. You may use this ability while moving."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Choose up to STR targets within your weapon's Reach and push each 2 spaces.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 8,
+          "printedPage": 14,
+          "status": "unverified",
+          "note": "As a “New Combat Tactic” it is read as spending a Combat Die like the other Tactics."
+        }
+      },
+      {
+        "id": "feature.commander.siege-breaker.relentless-assault",
+        "name": "Relentless Assault",
+        "text": "+2 max Combat Dice. You roll Combat Dice with advantage.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "combatDiceBonus",
+            "value": "var.combatDiceBonus+2"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Roll each Combat Die twice and keep the higher.",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 8,
+          "printedPage": 14,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.siege-breaker.tear-asunder",
+        "name": "Tear Asunder",
+        "text": "(New Combat Tactic) Strike an armored foe and deal +Combat Die damage. The next non-critical attack against them ignores armor.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.siege-breaker.tear-asunder",
+              "label": "Tear Asunder (1 Combat Die)",
+              "on": "damage",
+              "change": "addDice",
+              "value": "var.combatDie",
+              "mode": "toggle",
+              "when": {
+                "situation": "Striking an armored foe"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Spend 1 Combat Die; tell the GM the next non-critical attack against the target ignores armor.",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 8,
+          "printedPage": 14,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.siege-breaker.against-the-hordes",
+        "name": "Against the Hordes",
+        "text": "If there are 2+ enemies within your weapon's Reach, your melee attacks have advantage and always trigger Mighty Cleave.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.siege-breaker.against-the-hordes",
+              "label": "Against the Hordes",
+              "on": "attack",
+              "change": "advantage",
+              "scope": "melee",
+              "mode": "toggle",
+              "when": {
+                "situation": "2+ enemies within your weapon's Reach"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "With 2+ enemies in Reach, Mighty Cleave always lets you add a target.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 8,
+          "printedPage": 14,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Commander3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 8,
+      "printedPage": 14,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.commander.spellblade",
+    "classId": "class.commander",
+    "name": "Spellblade",
+    "tagline": "Steel meets spell.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.commander.spellblade.arcane-command",
+        "feature.commander.spellblade.spellforge",
+        "feature.commander.spellblade.deep-knowledge"
+      ],
+      "7": [
+        "feature.commander.spellblade.deep-knowledge-2"
+      ],
+      "11": [
+        "feature.commander.spellblade.deep-knowledge-3"
+      ],
+      "15": [
+        "feature.commander.spellblade.deep-knowledge-4"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.commander.spellblade.arcane-command",
+        "name": "Arcane Command",
+        "text": "You lose access to Weapon Mastery and Combat Tactics, but gain INT mana when you roll Initiative (lost if unspent when combat ends). Whenever you could choose a Combat Tactic or Weapon Mastery, instead choose another Commander's Order or a tier 1 (or lower) spell from any spell school. Your Orders are empowered:\n• Face Me! (Glimmering Decree). Free Reaction (whenever an enemy crits or attacks a Dying ally): that enemy takes STR d8 radiant damage (ignoring armor), is pulled up to 4 spaces toward you, and is Taunted by you until you drop to 0 HP.\n• Move it! Move it! (Borne upon the Wind). When you roll Initiative, you may give yourself and an ally advantage on the roll, +3 Speed, and the ability to fly for 1 round; then you both can also move for free.\n• Hold the Line! (Crystalline Armor). (1/encounter) Reaction (when an ally drops to 0 HP): set their HP to 3× your LVL; they also gain that many temp HP. Enemies who reduce this temp HP in melee have their Speed halved until the end of their next turn.\n• Reposition! (Flashstep). Action: command 1 ally to move up to their Speed (or 2 allies up to half their Speed) for free; you may exchange places with one of them. You may use this as a reaction on an ally's turn.\n• I Can Do This ALL DAY! (Rising Phoenix). (1/encounter) Reaction (when you would drop to 0 HP): expend any number of Hit Dice, set your HP to the sum rolled, and deal that much fire damage to each enemy within Reach 2. They gain the Smoldering condition.\n• Commanding Presence (Withering Presence). Creatures you Command suffer necrotic damage equal to the max value of your Combat Die (ignoring armor) and are considered undead for 1 round.",
+        "effects": [
+          {
+            "type": "resource",
+            "resource": {
+              "id": "resource.mana",
+              "name": "Mana",
+              "max": "INT",
+              "recover": [
+                {
+                  "on": "initiative",
+                  "amount": "all"
+                }
+              ],
+              "lose": [
+                "combatEnd"
+              ],
+              "startsEmpty": true
+            }
+          },
+          {
+            "type": "replacePool",
+            "from": "commander.tactics",
+            "to": "commander.orders",
+            "except": [
+              "choice.commander.combat-tactic"
+            ]
+          },
+          {
+            "type": "replacePool",
+            "from": "commander.weapon-masteries",
+            "to": "commander.orders"
+          },
+          {
+            "type": "replace",
+            "features": [
+              "feature.commander.weapon-mastery-3"
+            ]
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tactic and Weapon Mastery picks offer Commander's Orders here. To take a tier 1 (or lower) spell instead, pick an Order now and note the spell; the spell isn't added to your spell list. You also lose the Combat Tactic you chose at level 2: don't use it (Rigorous Training lets you rechoose). Use the empowered Order texts above in place of the normal ones.",
+        "modifies": [
+          "feature.commander.orders.face-me",
+          "feature.commander.orders.move-it",
+          "feature.commander.orders.hold-the-line",
+          "feature.commander.orders.reposition",
+          "feature.commander.orders.i-can-do-this-all-day",
+          "feature.commander.orders.commanding-presence"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 9,
+          "printedPage": 17,
+          "status": "unverified",
+          "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043). Text condensed from the page. The level-2 Tactic stays on the sheet (the engine can't drop a pick already made); the spell option for Tactic/Mastery picks is by hand. See RQ-044."
+        }
+      },
+      {
+        "id": "feature.commander.spellblade.spellforge",
+        "name": "Spellforge",
+        "text": "When you roll Initiative you may cast Enchant Weapon for free (can be upcast as normal by spending additional mana).",
+        "effects": [
+          {
+            "type": "spells",
+            "extra": [
+              "spell.fire.enchant-weapon"
+            ]
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Cast Enchant Weapon when you roll Initiative without paying its mana; pay only for upcasting.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 9,
+          "printedPage": 17,
+          "status": "unverified",
+          "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043)."
+        }
+      },
+      {
+        "id": "feature.commander.spellblade.deep-knowledge",
+        "name": "Deep Knowledge (1)",
+        "text": "Choose any tier 1 (or lower) spell and any Utility Spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-1.spell",
+              "prompt": "Choose any tier 1 (or lower) spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": 1
+              }
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-1.utility",
+              "prompt": "Choose any Utility Spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": "utility"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The tiered spell pick offers tier 1 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 9,
+          "printedPage": 17,
+          "status": "unverified",
+          "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043). Levels from the page image: Deep Knowledge (1) is under level 3 with Spellforge, then (2) at 7, (3) at 11, (4) at 15."
+        }
+      },
+      {
+        "id": "feature.commander.spellblade.deep-knowledge-2",
+        "name": "Deep Knowledge (2)",
+        "text": "Choose any tier 2 (or lower) spell and any Utility Spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-2.spell",
+              "prompt": "Choose any tier 2 (or lower) spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": 2
+              }
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-2.utility",
+              "prompt": "Choose any Utility Spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": "utility"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The tiered spell pick offers tier 2 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 9,
+          "printedPage": 17,
+          "status": "unverified",
+          "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043). Levels from the page image: Deep Knowledge (1) is under level 3 with Spellforge, then (2) at 7, (3) at 11, (4) at 15."
+        }
+      },
+      {
+        "id": "feature.commander.spellblade.deep-knowledge-3",
+        "name": "Deep Knowledge (3)",
+        "text": "Choose any tier 3 (or lower) spell and any Utility Spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-3.spell",
+              "prompt": "Choose any tier 3 (or lower) spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": 3
+              }
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-3.utility",
+              "prompt": "Choose any Utility Spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": "utility"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The tiered spell pick offers tier 3 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 9,
+          "printedPage": 17,
+          "status": "unverified",
+          "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043). Levels from the page image: Deep Knowledge (1) is under level 3 with Spellforge, then (2) at 7, (3) at 11, (4) at 15."
+        }
+      },
+      {
+        "id": "feature.commander.spellblade.deep-knowledge-4",
+        "name": "Deep Knowledge (4)",
+        "text": "Choose any tier 4 (or lower) spell and any Utility Spell.",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-4.spell",
+              "prompt": "Choose any tier 4 (or lower) spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": 4
+              }
+            }
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.commander.spellblade.deep-knowledge-4.utility",
+              "prompt": "Choose any Utility Spell.",
+              "count": 1,
+              "from": {
+                "kind": "spell",
+                "tier": "utility"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The tiered spell pick offers tier 4 spells and is recorded, but isn't added to your spell list: cast it from its text. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 9,
+          "printedPage": 17,
+          "status": "unverified",
+          "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043). Levels from the page image: Deep Knowledge (1) is under level 3 with Spellforge, then (2) at 7, (3) at 11, (4) at 15."
+        }
+      }
+    ],
+    "source": {
+      "file": "Commander3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 9,
+      "printedPage": 17,
+      "status": "unverified",
+      "note": "Spellblade has no “Champion of the” banner or complexity rating and Arcane Command has no level; read as a subclass with Arcane Command at level 3 (RQ-043)."
+    }
+  }
+]

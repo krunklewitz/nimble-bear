@@ -119,6 +119,33 @@ Monsters & More v0.1 prints Solo monsters (e.g. "lvl 2 Solo …", PDF 4, printed
 - Monsters & More: two Stormshifters are both printed lvl 6 (HP 45 and 60, PDF 21); Kobold Dragon Relic is "Lvl 3x (triple the lvl of all nearby Kobolds)" (stored as 3); Swarm of Bats, Umbral Minion and some minions print no level (stored as 1); Stone Golem's level comes from a banner in the next column (PDF 34); Firelord Blackflame's Last Stand (100hp) repeats its Bloodied value; Kelebek & Poppy (GMG PDF 21) print two HP values (20/hero and 24/hero), stored as 20/hero with Poppy's in the text.
 Status: unverified (needs the GM's call).
 
+### RQ-037 · Commander: does Coordinated Strike cost an action?
+Commander 3.0 PDF 3 (printed 4): "Coordinated Strike! (1/encounter) You and an ally within Reach 6 both immediately make a weapon/Unarmed Strike or cast a cantrip for free." No action cost is printed. Bulwark's Juggernaut (PDF 5, printed 9) says "you can spend an additional action" when you use it, which suggests it costs 1. Readings: (a) 1 action, the attacks are free; (b) no action at all. Planned: (a). Status: unverified.
+
+### RQ-038 · Commander: what does "+1 use of Coordinated Strike" add to?
+PDF 3 (printed 5): level 5 "You gain an additional pool of INT uses of Coordinated Strike to use per Safe Rest (you may use Coordinated Strike only 1/round)"; levels 9, 13, 17 "+1 use of Coordinated Strike." Readings: (a) +1 per encounter (1 → 4 by level 17); (b) +1 to the Safe Rest pool (INT+3 by level 17). Planned: (a). Status: unverified.
+
+### RQ-039 · Commander: "Choose another Combat Ability" at levels 6–16
+PDF 3: level 2 "Choose a Combat Tactic"; levels 6, 8, 10, 12, 16 "Choose another Combat Ability or gain +1 max Combat Dice." The "Combat Abilities" page (PDF 4, printed 6–7) holds Commander's Orders, Combat Tactics and Weapon Mastery. Readings: (a) a Tactic or an Order; (b) a Tactic only (a misprint for "Combat Tactic"); (c) also a Weapon Mastery. Planned: (a), with Weapon Masteries left to levels 6/10/14. Status: unverified.
+
+### RQ-040 · Commander Lunging Strike: "+2× Combat Die damage"
+PDF 4 (printed 7): "Whenever you attack, gain +1 Reach and +2× Combat Die damage." Readings: (a) roll one Combat Die and double it; (b) roll two Combat Dice. The dice roller can't double a die, so the sheet rolls (b). Status: unverified.
+
+### RQ-041 · Commander Rigorous Training: what can be changed?
+PDF 3 (printed 4) and PDF 4 (printed 6): "Whenever you train with your party or other soldiers during a Safe Rest, you may choose different Commander options available to you." Does it cover Orders, Tactics, Weapon Masteries and the Fit for Any Battlefield picks only, or the subclass too? Planned: like the other classes' retraining text (shown as is). Status: unverified.
+
+### RQ-042 · Commander Arena "Single-minded Fighter"
+PDF 7 (printed 13): "You forgo all Commander's Orders. Whenever you would choose one, you gain +1 max Combat Die instead." Planned: the 2 Orders at level 4 become +2 max Combat Dice, and choosing "A Commander's Order" at Fit for Any Battlefield also gives +1 (same as the "+1 max Combat Dice" option there). Is that right? Status: unverified.
+
+### RQ-043 · Commander Spellblade: subclass, and at what level is Arcane Command?
+PDF 9 (printed 17) titles it "COMMANDER / SPELLBLADE — Steel meets spell —" without the "Champion of the" banner, "SUBCLASSES" header or complexity rating the other five have, and Arcane Command has no level. Its other features sit at levels 3 (Spellforge, Deep Knowledge 1), 7, 11, 15 (checked against the page image). Planned: a sixth subclass with Arcane Command at level 3. Status: unverified.
+
+### RQ-044 · Commander Spellblade Arcane Command swaps
+PDF 9 (printed 17): "lose access to Weapon Mastery and Combat Tactics, but you now gain INT mana when you roll Initiative… Whenever you could choose a Combat Tactic or Weapon Mastery, instead choose another Commander's Order or a tier 1 (or lower) spell from any spell school." Questions: (1) is the level 2 Combat Tactic lost (and replaced by an Order or spell)? (2) Combat Dice are kept (Withering Presence uses them) — right? (3) Level 14 "complete mastery of all weapon types" is lost and gives nothing — right? (4) does Fit for Any Battlefield's "+1 max Combat Dice" stay available? Planned: (1) kept on the sheet, player ignores it/retrains; (2) yes; (3) yes; (4) yes. Spell picks are noted by hand (the sheet offers Orders only). Status: unverified.
+
+### RQ-045 · Commander "All Martial Weapons"
+PDF 3 (printed 4): "Weapons: All Martial Weapons". Core Rules 3.2 doesn't define "martial weapons". Planned: proficient with every melee and ranged weapon. Status: unverified.
+
 ## Resolved
 
 ### RQ-035 · Hexbinder Soothsayer Savant (Sight subclass)

@@ -18,6 +18,8 @@ import hexbinder from "./content/classes/hexbinder.json";
 import hexbinderSubclasses from "./content/classes/hexbinder-subclasses.json";
 import zephyr from "./content/classes/zephyr.json";
 import zephyrSubclasses from "./content/classes/zephyr-subclasses.json";
+import commander from "./content/classes/commander.json";
+import commanderSubclasses from "./content/classes/commander-subclasses.json";
 import fireSpells from "./content/spells/fire.json";
 import iceSpells from "./content/spells/ice.json";
 import lightningSpells from "./content/spells/lightning.json";
@@ -135,8 +137,8 @@ export function getContent(): Content {
     gear,
     equipmentRules,
     boons,
-    classes: [cheat, hexbinder, shepherd, zephyr],
-    subclasses: [cheatSubclasses, hexbinderSubclasses, shepherdSubclasses, zephyrSubclasses],
+    classes: [cheat, commander, hexbinder, shepherd, zephyr],
+    subclasses: [cheatSubclasses, commanderSubclasses, hexbinderSubclasses, shepherdSubclasses, zephyrSubclasses],
     spells: [radiantSpells, necroticSpells, fireSpells, iceSpells, lightningSpells, windSpells, hexbinderSpells, shepherdSpells],
   });
   return cached;
