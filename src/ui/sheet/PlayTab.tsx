@@ -3,7 +3,7 @@ import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import { diceText, toDice } from "../../rules/formula";
 import { combatFeatures, isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
-import { ASSESS_CHOICES, assessedSkills, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type Reaction } from "../../rules/play";
+import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type Reaction } from "../../rules/play";
 import { SheetSection } from "./SheetSection";
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
@@ -500,6 +500,28 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         })}
       </ul>
       </SheetSection>
+
+      {combatReferences(sheet).map((r) => (
+        <SheetSection
+          key={r.pool}
+          id={`ref-${r.pool}`}
+          title={r.title}
+          extra={<span className="row-meta section-count">{r.features.length}</span>}
+          rules={
+            <>
+              {r.rule} <SourceTag source={r.source} />
+            </>
+          }
+        >
+          <ul className="rows reference-rows">
+            {r.features.map((f) => (
+              <li key={f.def.id} className="row-item">
+                <span className="row-name">{f.def.name}</span> <span className="reference-text">{f.def.text}</span>
+              </li>
+            ))}
+          </ul>
+        </SheetSection>
+      ))}
 
       {sheet.spells.known.length > 0 && (
         <>

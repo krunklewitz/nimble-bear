@@ -1,6 +1,6 @@
 # Progress
 
-## Lab branch (Nimble Bear Lab) v0.9.22: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
+## Lab branch (Nimble Bear Lab) v0.9.23: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
 - Phase A (v0.9.1, waiting for the user's check): armor is a number (damage off each attack). Monsters keep the printed armor; the encounter builder has an Armor box per monster (starts at Medium 10 / Heavy 20) and the tracker row has one for the fight. Damage box takes one number per attack (12+7) with ! for one that ignores armor; Crit is now "Ignore armor". Optional damageReduction fields, campaign format 1 unchanged.
 - v0.9.2–0.9.3 (user feedback 2026-12-09): no side scrolling at Owlbear's width less its scrollbar (tracker and encounter builder); each combatant a card (blue hero edge, red monster edge); opened monster in order HP (large) → Damage / Ignore armor / Armor → Actions (normal text size, lines between); Link / 🔗 Find on the folded row, Unlink and token options at the bottom; no notes, tactics or source in the tracker; the five GM tabs fit.
 - v0.9.4 (user feedback 2026-12-09): smaller HP box; Damage, Ignore armor and Armor on one line; actions as bullets in one block; Conditions in their own section; GM tabs fit with the scrollbar.
@@ -22,6 +22,7 @@
 - v0.9.20 (user request 2026-12-10): only the top list is boxed; entries inside a box (features in a group, spells in a tier) are indented with ▸ and separated by lines.
 - v0.9.21 (user request 2026-12-10): GM tools Settings tab (this computer only): monster rolls' default Show to (GM only / Everyone / Only me) and 3D dice (Dice+); a roll's Options no longer changes the default. Colour scheme: Owlbear (as before), Frost, Parchment; also on the sheet's Hero tab (Look). Kept in localStorage nimble-bear-lab:monster-roll-privacy, :3d-dice-monsters, :color-scheme.
 - v0.9.22 (user request 2026-12-10): the landing page is the Main menu with Characters, GM Tools and Settings; the colour scheme moved there (for players and the GM; each computer picks its own) from the Hero tab and the GM Settings tab, which keeps the monster roll defaults.
+- v0.9.23 (user request 2026-12-10): the sheet's Play tab is called Combat; a Hexbinder's known Afflictions are listed on it (name and text, after Attacks), with the Afflictions rule behind Rules (Hexbinder3.0.pdf PDF 4, printed 6). Chosen/granted options now remember their pool (ActiveFeature.pool); rules/play.ts combatReferences lists the pools to show.
 
 ## Current (main): v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 

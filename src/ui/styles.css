@@ -490,3 +490,7 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .main-menu .menu-group > h2.section-title { margin: 0; }
 .main-menu .menu-group > h2.section-title::before { content: "◆ "; color: var(--primary); font-size: 0.8em; }
 .main-menu .menu-group > p { margin: 0; }
+/* Reference lists on the Combat tab (Hexbinder Afflictions): name and text at a glance, no folding. */
+.sheet .reference-rows > .row-item { display: block; padding: 6px 10px; line-height: 1.35; }
+.sheet .reference-rows .row-name { font-weight: 700; }
+.sheet .reference-rows .reference-text { color: var(--text); }

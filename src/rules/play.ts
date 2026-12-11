@@ -4,7 +4,7 @@
 // actions, Rushed Attacks, reactions p.14–15; Field and Safe Rests p.16–17.
 import type { CoreRulesDefT, ResourceDefT } from "../data/schema";
 import { initiativeActions, rollPlain, type Rng } from "./dice";
-import type { Sheet, SheetAction } from "./derive";
+import type { ActiveFeature, Sheet, SheetAction } from "./derive";
 import type { Character } from "./persistence/character";
 
 type Trigger = ResourceDefT["recover"][number]["on"];
@@ -338,4 +338,36 @@ export const conditionTakesX = (name: string): boolean => /\bX\b/.test(name);
 export function conditionLabel(name: string, note?: string): string {
   if (note && conditionTakesX(name)) return name.replace(/\bX\b/, note);
   return note ? `${name} (${note})` : name;
+}
+
+/**
+ * Options a hero uses so often in a fight that the Combat tab lists them (user request 2026-12-10: Hexbinder
+ * Afflictions). `rule`: a short paraphrase of the rule printed above the list.
+ */
+const COMBAT_REFERENCE_POOLS: { pool: string; title: string; rule: (sheet: Sheet) => string; source: { file: string; version: string; pdfPage: number; printedPage: number; status: "verified" } }[] = [
+  {
+    pool: "hexbinder.afflictions",
+    title: "Afflictions",
+    // Hexbinder3.0.pdf PDF 4, printed 6: max 1 Afflicted creature at a time, max INT different Afflictions,
+    // they last while you keep Concentration (DC 10 STR save when crit).
+    rule: (sheet) =>
+      `Afflict 1 creature at a time, with up to INT (${sheet.stats.INT >= 0 ? "+" : ""}${sheet.stats.INT}) different Afflictions. They last while you keep Concentration (DC 10 STR save when crit).`,
+    source: { file: "Hexbinder3.0.pdf", version: "3.0", pdfPage: 4, printedPage: 6, status: "verified" },
+  },
+];
+
+export interface CombatReference {
+  pool: string;
+  title: string;
+  rule: string;
+  source: (typeof COMBAT_REFERENCE_POOLS)[number]["source"];
+  features: ActiveFeature[];
+}
+
+/** The hero's known options from the pools above, for the Combat tab. Empty when they have none. */
+export function combatReferences(sheet: Sheet): CombatReference[] {
+  return COMBAT_REFERENCE_POOLS.flatMap((r) => {
+    const features = sheet.features.filter((f) => f.pool === r.pool && !f.replacedBy).sort((a, b) => a.def.name.localeCompare(b.def.name));
+    return features.length ? [{ pool: r.pool, title: r.title, rule: r.rule(sheet), source: r.source, features }] : [];
+  });
 }

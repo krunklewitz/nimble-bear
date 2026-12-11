@@ -32,6 +32,8 @@ export interface ActiveFeature {
   level?: number;
   /** Removed by another feature (e.g. Honorseeker). Its setVar effects still apply. */
   replacedBy?: string;
+  /** The option pool it came from (chosen or granted options, e.g. "hexbinder.afflictions"). */
+  pool?: string;
 }
 
 export interface PendingChoice {
@@ -238,7 +240,7 @@ export function derive(content: Content, c: Character): Sheet {
             continue;
           }
           const where = featureLevel.get(f.def.id);
-          features.push({ def, source: pool.startsWith("boons.") ? "boon" : "option", ...(typeof where === "number" ? { level: where } : {}) });
+          features.push({ def, source: pool.startsWith("boons.") ? "boon" : "option", pool, ...(typeof where === "number" ? { level: where } : {}) });
           featureLevel.set(def.id, where ?? "ancestry");
           added = true;
         }
