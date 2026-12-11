@@ -327,6 +327,13 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
                 title="Actions"
                 label={`${c.name} actions`}
                 extra={
+                  // Minions "ignore dis/advantage" (GMG 3.0 PDF 4, printed 6), so they get no stepper, just that reminder
+                  // (user report 2026-12-11: the dial did nothing for a goblin minion).
+                  c.minion ? (
+                    <span className="adv-stepper minion small" title="Minions ignore advantage and disadvantage (GM's Guide p.6)">
+                      Minion: no Adv/Dis
+                    </span>
+                  ) : (
                   // Advantage for the next taps (Lab Phase D), labelled Adv/Dis: −2 … 0 … +2. Only attack and d66-style rolls use it.
                   <span className={`adv-stepper ${advantage > 0 ? "adv" : advantage < 0 ? "dis" : ""}`}>
                     <span className="adv-label" aria-hidden="true">
@@ -340,6 +347,7 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
                       +
                     </button>
                   </span>
+                  )
                 }
               >
                 <FightAdvantageContext.Provider value={advantage}>
