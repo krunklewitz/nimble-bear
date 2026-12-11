@@ -1,5 +1,5 @@
-// Minions "ignore dis/advantage" (GMG 3.0 PDF 4, printed 6). The tracker shows no Adv/Dis dial for a minion, only a
-// reminder (user request 2026-12-11), while other monsters keep theirs. Made-up monsters only.
+// Minions "ignore dis/advantage" (GMG 3.0 PDF 4, printed 6). The tracker shows no Adv/Dis dial for a minion, and no
+// note in its place (user request 2026-12-11), while other monsters keep theirs. Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMockPlatform } from "../src/platform/mock";
@@ -25,7 +25,7 @@ describe("minions have no advantage dial", () => {
   });
   afterEach(cleanup);
 
-  it("a minion shows a reminder instead of the dial; a normal monster keeps it", async () => {
+  it("a minion has no dial; a normal monster keeps it", async () => {
     const minion = mob("m-gob", "Test Minion", true);
     const boss = mob("m-boss", "Test Boss", false);
     const camp = newCampaign("camp", "2026-12-11T00:00:00Z");
@@ -44,8 +44,10 @@ describe("minions have no advantage dial", () => {
     fireEvent.click(await screen.findByRole("tab", { name: "Tracker" }));
     await openRow("Test Minion");
     await openRow("Test Boss");
-    expect(await screen.findByText("Minion: no Adv/Dis")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "More advantage for Test Boss" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "More advantage for Test Minion" })).toBeNull();
-    expect(screen.getByRole("button", { name: "More advantage for Test Boss" })).toBeTruthy();
+    expect(screen.queryByText(/no Adv\/Dis/)).toBeNull();
+    // One dial (the boss's), not two.
+    expect(screen.getAllByText("Adv/Dis")).toHaveLength(1);
   });
 });
