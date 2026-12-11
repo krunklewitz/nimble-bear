@@ -30,10 +30,12 @@ export function SettingsTab() {
             <option value="self">Only me</option>
           </select>
         </label>
-        <label className="option compact">
-          <input type="checkbox" checked={tray.on} onChange={(e) => tray.setOn(e.target.checked)} />
-          <span>3D dice (Dice+){tray.name ? "" : ": used when a 3D dice extension is in the room"}</span>
-        </label>
+        {tray.name && (
+          <label className="option compact">
+            <input type="checkbox" checked={tray.on} onChange={(e) => tray.setOn(e.target.checked)} />
+            <span>3D dice ({tray.name})</span>
+          </label>
+        )}
       </SheetSection>
     </div>
   );

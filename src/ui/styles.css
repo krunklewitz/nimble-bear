@@ -494,3 +494,34 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .sheet .reference-rows > .row-item { display: block; padding: 6px 10px; line-height: 1.35; }
 .sheet .reference-rows .row-name { font-weight: 700; }
 .sheet .reference-rows .reference-text { color: var(--text); }
+
+/* Dice in the roll window (Lab, 2026-12-11): a short tumble, then they land and the total appears. */
+.dice-roll { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 2px; perspective: 400px; }
+.dice-roll .die {
+  position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px;
+  background: var(--primary); color: var(--primary-contrast); font-weight: 800; font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.dice-roll .die .face { position: relative; z-index: 1; }
+.dice-roll .die.d4 { clip-path: polygon(50% 4%, 98% 92%, 2% 92%); padding-top: 8px; }
+.dice-roll .die.d6 { border-radius: 6px; }
+.dice-roll .die.d8 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.dice-roll .die.d10 { clip-path: polygon(50% 0, 100% 42%, 50% 100%, 0 42%); }
+.dice-roll .die.d12 { clip-path: polygon(50% 0, 98% 36%, 80% 96%, 20% 96%, 2% 36%); }
+.dice-roll .die.d20 { clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); }
+.dice-roll .die.max { background: var(--pass); color: #fff; }
+.dice-roll .die.one { background: var(--fail); color: #fff; }
+.dice-roll .die.dropped { opacity: 0.35; filter: grayscale(1); }
+.dice-roll.tumbling .die { animation: die-tumble 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.dice-roll.landed .die { animation: die-land 0.18s ease-out both; }
+@keyframes die-tumble {
+  0% { transform: translateY(-14px) rotateX(200deg) rotateZ(-160deg) scale(0.6); opacity: 0.2; }
+  60% { transform: translateY(2px) rotateX(-30deg) rotateZ(25deg) scale(1.05); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes die-land { 0% { transform: scale(1.12); } 100% { transform: none; } }
+.roll-result .total.pop { animation: total-pop 0.22s ease-out 0.45s both; }
+@keyframes total-pop { 0% { opacity: 0; transform: scale(0.7); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .dice-roll .die, .roll-result .total.pop { animation: none !important; }
+}

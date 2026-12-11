@@ -8,6 +8,7 @@ import type { RollMessage } from "../platform/types";
 import { signed, UsesNote } from "./common";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
+import { DiceRoll, shownDice } from "./DiceRoll";
 import { DiceTraySwitch, useDiceTray } from "./DiceTray";
 import { useRollLog } from "./RollContext";
 
@@ -201,7 +202,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
 
         {shown && (
           <div className="roll-result" aria-live="polite">
-            <p className={`total ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
+            {outcome && <DiceRoll dice={shownDice(outcome.kind === "plain" ? outcome.dice : outcome.result.dice)} />}
+            <p className={`total pop ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
               {shown.total}
               {shown.miss ? " · miss" : shown.crit ? (outcome?.kind === "d20" ? " · natural 20" : " · crit!") : ""}
             </p>

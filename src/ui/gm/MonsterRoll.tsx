@@ -8,6 +8,7 @@ import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, spli
 import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
+import { DiceRoll, shownDice, type ShownDie } from "../DiceRoll";
 import { DiceTraySwitch, MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
 import { monsterPrivacy } from "../prefs";
 import { useRollLog } from "../RollContext";
@@ -25,7 +26,7 @@ interface Target {
   printed?: DiceMention;
 }
 
-type Shown = { summary: string; detail: string[]; total: number; crit: boolean; miss: boolean; count: number };
+type Shown = { summary: string; detail: string[]; total: number; crit: boolean; miss: boolean; count: number; dice: ShownDie[] };
 
 /** What a roll uses besides its dice: set in the dialog, or from the text and stepper for one tap. */
 interface RollSettings {
@@ -61,13 +62,13 @@ function useMonsterRoller() {
     let result: Shown;
     if (isMinionRoll(target)) {
       const r = await tray.roll((rng) => rollMinions(d.spec, s.times, rng), privacy, label);
-      result = { ...describeMinionRoll(d.spec, r), count: 1 };
+      result = { ...describeMinionRoll(d.spec, r), count: 1, dice: shownDice(r.dice) };
     } else {
       // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9), and
       // d44/d66/d88 (roll 1 extra, drop the lowest; GMG PDF 14, printed 26).
       const input: MonsterRollInput = { spec: d.spec, times: s.times, attack: s.attack && !tens, canMiss: s.canMiss, canCrit: s.canCrit, vicious: s.vicious, advantage: s.attack || tens ? s.advantage : 0 };
       const rolls: MonsterRollOne[] = await tray.roll((rng) => rollMonster(input, rng), privacy, label);
-      result = { ...describeMonsterRoll(input, rolls), count: rolls.length };
+      result = { ...describeMonsterRoll(input, rolls), count: rolls.length, dice: shownDice(rolls.flatMap((x) => x.dice)) };
     }
     const m: RollMessage = {
       v: 1,
@@ -146,7 +147,8 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
             </div>
             {sheet.shown ? (
               <div className="roll-result" aria-live="polite" key={sheet.n}>
-                <p className={`total ${sheet.shown.crit ? "crit" : ""} ${sheet.shown.miss ? "miss" : ""}`}>
+                <DiceRoll dice={sheet.shown.dice} />
+                <p className={`total pop ${sheet.shown.crit ? "crit" : ""} ${sheet.shown.miss ? "miss" : ""}`}>
                   {sheet.shown.total}
                   {sheet.shown.count === 1 && (sheet.shown.miss ? " · miss" : sheet.shown.crit ? " · crit!" : "")}
                 </p>
@@ -353,7 +355,8 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
         )}
         {shown && (
           <div className="roll-result" aria-live="polite">
-            <p className={`total ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
+            <DiceRoll dice={shown.dice} />
+            <p className={`total pop ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
               {shown.total}
               {shown.count === 1 && (shown.miss ? " · miss" : shown.crit ? " · crit!" : "")}
             </p>
