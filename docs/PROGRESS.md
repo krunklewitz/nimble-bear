@@ -1,6 +1,6 @@
 # Progress
 
-## Lab branch (Nimble Bear Lab) v0.9.30: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
+## Lab branch (Nimble Bear Lab) v0.9.31: copy of Nimble Bear v0.8.14 for UI experiments, at /nimble-bear/lab/ with its own storage and Owlbear keys (see CLAUDE.md "Two versions"). Tracker v2 approved 2026-12-05 (DESIGN.md §12), built in phases A–E.
 - Phase A (v0.9.1, waiting for the user's check): armor is a number (damage off each attack). Monsters keep the printed armor; the encounter builder has an Armor box per monster (starts at Medium 10 / Heavy 20) and the tracker row has one for the fight. Damage box takes one number per attack (12+7) with ! for one that ignores armor; Crit is now "Ignore armor". Optional damageReduction fields, campaign format 1 unchanged.
 - v0.9.2–0.9.3 (user feedback 2026-12-09): no side scrolling at Owlbear's width less its scrollbar (tracker and encounter builder); each combatant a card (blue hero edge, red monster edge); opened monster in order HP (large) → Damage / Ignore armor / Armor → Actions (normal text size, lines between); Link / 🔗 Find on the folded row, Unlink and token options at the bottom; no notes, tactics or source in the tracker; the five GM tabs fit.
 - v0.9.4 (user feedback 2026-12-09): smaller HP box; Damage, Ignore armor and Armor on one line; actions as bullets in one block; Conditions in their own section; GM tabs fit with the scrollbar.
@@ -30,6 +30,7 @@
 - v0.9.28 (2026-12-11): main v1.2.1 merged in: GM rulings RQ-046 to RQ-055.
 - v0.9.29 (user request 2026-12-11): rolls stay in the extension window. Dice+ is no longer used (dicePlus.ts kept and tested, the Owlbear platform passes no tray); each roll shows its dice tumbling for under half a second, landing on the rolled numbers (dropped advantage dice faded, max green, 1 red), then the total. Only on Lab for now.
 - v0.9.30 (user request 2026-12-11, "a genuine 3D dice animation"): the roll window draws real 3D dice with three.js (MIT; loaded as its own file shortly after the app opens): d4, d6, d8, d10, d12 and d20 drop, bounce and tumble for about 0.7 s and land with the rolled number facing the viewer (the rotation is worked out from the landing face; no physics engine). Dropped advantage dice fade. Flat dice remain where WebGL is missing (and in tests).
+- v0.9.31 (2026-12-11): main v1.2.2 merged in: no Adv/Dis dial on minions.
 
 ## Current (main): v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
