@@ -62,10 +62,7 @@ function useMonsterRoller() {
     let result: Shown;
     if (isMinionRoll(target)) {
       const r = await tray.roll((rng) => rollMinions(d.spec, s.times, rng), privacy, label);
-      const described = describeMinionRoll(d.spec, r);
-      // Say so when advantage was set but doesn't count (GMG 3.0 PDF 4, printed 6), rather than dropping it silently.
-      if (s.advantage !== 0) described.detail.push(`${s.advantage > 0 ? "Advantage" : "Disadvantage"} not applied: minions ignore dis/advantage (GM's Guide p.6)`);
-      result = { ...described, count: 1, dice: shownDice(r.dice) };
+      result = { ...describeMinionRoll(d.spec, r), count: 1, dice: shownDice(r.dice) };
     } else {
       // Advantage only changes attack rolls (an extra die, drop the lowest; Core p.9), and
       // d44/d66/d88 (roll 1 extra, drop the lowest; GMG PDF 14, printed 26).
