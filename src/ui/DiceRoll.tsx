@@ -1,7 +1,7 @@
 // Dice shown tumbling in the roll window for a moment, then landing on the numbers the app rolled (Lab, user request
 // 2026-12-11: rolls stay in the extension window, quicker than a 3D tray, with the total shown). Only for show: the
 // numbers come from the app's dice (Web Crypto) before anything moves.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RolledDie } from "../rules/dice";
 
 export interface ShownDie {
@@ -20,7 +20,51 @@ const MAX_SHOWN = 12;
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+let webgl: boolean | undefined;
+/** Whether this browser can draw the 3D dice (not in tests, where there is no WebGL). */
+function canDraw3d(): boolean {
+  if (webgl !== undefined) return webgl;
+  try {
+    webgl = typeof navigator !== "undefined" && !/jsdom/i.test(navigator.userAgent) && !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    webgl = false;
+  }
+  return webgl;
+}
+const load3d = () => import("./dice3d");
+// Fetch the 3D dice a moment after the app opens, so the first roll doesn't wait for them.
+if (canDraw3d()) setTimeout(() => void load3d().catch(() => undefined), 1500);
+
+/** The roll's dice: 3D where the browser can draw them, else flat ones. Mount a new one for each roll. */
 export function DiceRoll({ dice }: { dice: ShownDie[] }) {
+  const [flat, setFlat] = useState(() => !canDraw3d());
+  if (dice.length === 0) return null;
+  return flat ? <FlatDice dice={dice} /> : <Dice3d dice={dice} onFail={() => setFlat(true)} />;
+}
+
+function Dice3d({ dice, onFail }: { dice: ShownDie[]; onFail: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let scene: { dispose: () => void } | null = null;
+    let live = true;
+    const css = getComputedStyle(document.documentElement);
+    load3d()
+      .then((m) => {
+        if (!live || !host.current) return;
+        scene = m.createDiceScene(host.current, dice, { body: css.getPropertyValue("--primary").trim() || "#bb99ff", ink: css.getPropertyValue("--primary-contrast").trim() || "#1e2231", still: reducedMotion() });
+      })
+      .catch(() => live && onFail());
+    return () => {
+      live = false;
+      scene?.dispose();
+    };
+    // Each roll mounts a new DiceRoll, so this runs once per roll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <div className="dice-3d" ref={host} aria-hidden="true" />;
+}
+
+function FlatDice({ dice }: { dice: ShownDie[] }) {
   const [tumbling, setTumbling] = useState(() => dice.length > 0 && !reducedMotion());
   const [faces, setFaces] = useState<number[]>(() => dice.map((d) => d.value));
 
@@ -40,7 +84,6 @@ export function DiceRoll({ dice }: { dice: ShownDie[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (dice.length === 0) return null;
   const shown = dice.slice(0, MAX_SHOWN);
   return (
     <div className={`dice-roll ${tumbling ? "tumbling" : "landed"}`} aria-hidden="true">
