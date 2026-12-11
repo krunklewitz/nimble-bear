@@ -46,7 +46,7 @@
     "combatDie": "1d6",
     "combatDieMax": "6",
     "combatDiceBonus": "0",
-    "coordinatedStrikes": "1"
+    "coordinatedStrikeBonus": "0"
   },
   "levels": {
     "1": [
@@ -143,7 +143,7 @@
             "actions": 1,
             "reach": "6",
             "limit": {
-              "uses": "var.coordinatedStrikes",
+              "uses": "1",
               "per": "encounter"
             },
             "text": "(1/encounter) You and an ally within Reach 6 both immediately make a weapon/Unarmed Strike or cast a cantrip for free."
@@ -157,8 +157,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 4,
-        "status": "unverified",
-        "note": "The book gives no action cost for Coordinated Strike itself; modelled as 1 action because Juggernaut (Bulwark) says “spend an additional action” when you use it. See RQ-037. Per-encounter uses are var.coordinatedStrikes (1, +1 at levels 9, 13, 17; RQ-038)."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-037): Coordinated Strike costs 1 action (the book gives no cost; Juggernaut says “spend an additional action”). GM ruling 2026-12-10 (RQ-038): it stays 1 per encounter at every level; “+1 use” at 9, 13, 17 adds to the Safe Rest pool."
       }
     },
     {
@@ -356,7 +356,7 @@
           "resource": {
             "id": "resource.commander.coordinated-strike",
             "name": "Coordinated Strike (Safe Rest uses)",
-            "max": "INT",
+            "max": "INT+var.coordinatedStrikeBonus",
             "recover": [
               {
                 "on": "safeRest",
@@ -475,24 +475,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "id": "option.commander.ffab-2.order",
-                  "label": "A Commander’s Order",
-                  "effects": [
-                    {
-                      "type": "choice",
-                      "choice": {
-                        "id": "choice.commander.ffab-2.order",
-                        "prompt": "Choose a Commander’s Order.",
-                        "count": 1,
-                        "from": {
-                          "kind": "pool",
-                          "pool": "commander.orders"
-                        }
-                      }
-                    }
-                  ]
                 }
               ]
             }
@@ -505,8 +487,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-039): “Combat Ability” here is a misprint for Combat Tactic, so the pick is +1 max Combat Dice or a Combat Tactic (a Spellblade's Arcane Command turns the Tactic into a Commander’s Order)."
       },
       "modifies": [
         "feature.commander.combat-dice"
@@ -601,24 +583,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "id": "option.commander.ffab-3.order",
-                  "label": "A Commander’s Order",
-                  "effects": [
-                    {
-                      "type": "choice",
-                      "choice": {
-                        "id": "choice.commander.ffab-3.order",
-                        "prompt": "Choose a Commander’s Order.",
-                        "count": 1,
-                        "from": {
-                          "kind": "pool",
-                          "pool": "commander.orders"
-                        }
-                      }
-                    }
-                  ]
                 }
               ]
             }
@@ -631,8 +595,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-039): “Combat Ability” here is a misprint for Combat Tactic, so the pick is +1 max Combat Dice or a Combat Tactic (a Spellblade's Arcane Command turns the Tactic into a Commander’s Order)."
       },
       "modifies": [
         "feature.commander.combat-dice"
@@ -686,22 +650,22 @@
         },
         {
           "type": "setVar",
-          "var": "coordinatedStrikes",
-          "value": "var.coordinatedStrikes+1"
+          "var": "coordinatedStrikeBonus",
+          "value": "var.coordinatedStrikeBonus+1"
         }
       ],
       "automation": "full",
       "modifies": [
         "feature.commander.combat-dice",
-        "action.commander.coordinated-strike"
+        "feature.commander.master-commander"
       ],
       "source": {
         "file": "Commander3.0.pdf",
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“+1 use of Coordinated Strike” is modelled as +1 per encounter (var.coordinatedStrikes); it could instead mean +1 to the Safe Rest pool from Master Commander. See RQ-038."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-038): “+1 use of Coordinated Strike” adds 1 to the Safe Rest pool from Master Commander (INT+1, +2, +3 at levels 9, 13, 17); per encounter stays 1."
       }
     },
     {
@@ -777,24 +741,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "id": "option.commander.ffab-4.order",
-                  "label": "A Commander’s Order",
-                  "effects": [
-                    {
-                      "type": "choice",
-                      "choice": {
-                        "id": "choice.commander.ffab-4.order",
-                        "prompt": "Choose a Commander’s Order.",
-                        "count": 1,
-                        "from": {
-                          "kind": "pool",
-                          "pool": "commander.orders"
-                        }
-                      }
-                    }
-                  ]
                 }
               ]
             }
@@ -807,8 +753,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-039): “Combat Ability” here is a misprint for Combat Tactic, so the pick is +1 max Combat Dice or a Combat Tactic (a Spellblade's Arcane Command turns the Tactic into a Commander’s Order)."
       },
       "modifies": [
         "feature.commander.combat-dice"
@@ -901,24 +847,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "id": "option.commander.ffab-5.order",
-                  "label": "A Commander’s Order",
-                  "effects": [
-                    {
-                      "type": "choice",
-                      "choice": {
-                        "id": "choice.commander.ffab-5.order",
-                        "prompt": "Choose a Commander’s Order.",
-                        "count": 1,
-                        "from": {
-                          "kind": "pool",
-                          "pool": "commander.orders"
-                        }
-                      }
-                    }
-                  ]
                 }
               ]
             }
@@ -931,8 +859,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-039): “Combat Ability” here is a misprint for Combat Tactic, so the pick is +1 max Combat Dice or a Combat Tactic (a Spellblade's Arcane Command turns the Tactic into a Commander’s Order)."
       },
       "modifies": [
         "feature.commander.combat-dice"
@@ -986,22 +914,22 @@
         },
         {
           "type": "setVar",
-          "var": "coordinatedStrikes",
-          "value": "var.coordinatedStrikes+1"
+          "var": "coordinatedStrikeBonus",
+          "value": "var.coordinatedStrikeBonus+1"
         }
       ],
       "automation": "full",
       "modifies": [
         "feature.commander.combat-dice",
-        "action.commander.coordinated-strike"
+        "feature.commander.master-commander"
       ],
       "source": {
         "file": "Commander3.0.pdf",
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“+1 use of Coordinated Strike” is modelled as +1 per encounter (var.coordinatedStrikes); it could instead mean +1 to the Safe Rest pool from Master Commander. See RQ-038."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-038): “+1 use of Coordinated Strike” adds 1 to the Safe Rest pool from Master Commander (INT+1, +2, +3 at levels 9, 13, 17); per encounter stays 1."
       }
     },
     {
@@ -1115,24 +1043,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "id": "option.commander.ffab-6.order",
-                  "label": "A Commander’s Order",
-                  "effects": [
-                    {
-                      "type": "choice",
-                      "choice": {
-                        "id": "choice.commander.ffab-6.order",
-                        "prompt": "Choose a Commander’s Order.",
-                        "count": 1,
-                        "from": {
-                          "kind": "pool",
-                          "pool": "commander.orders"
-                        }
-                      }
-                    }
-                  ]
                 }
               ]
             }
@@ -1145,8 +1055,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-039): “Combat Ability” here is a misprint for Combat Tactic, so the pick is +1 max Combat Dice or a Combat Tactic (a Spellblade's Arcane Command turns the Tactic into a Commander’s Order)."
       },
       "modifies": [
         "feature.commander.combat-dice"
@@ -1200,22 +1110,22 @@
         },
         {
           "type": "setVar",
-          "var": "coordinatedStrikes",
-          "value": "var.coordinatedStrikes+1"
+          "var": "coordinatedStrikeBonus",
+          "value": "var.coordinatedStrikeBonus+1"
         }
       ],
       "automation": "full",
       "modifies": [
         "feature.commander.combat-dice",
-        "action.commander.coordinated-strike"
+        "feature.commander.master-commander"
       ],
       "source": {
         "file": "Commander3.0.pdf",
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "“+1 use of Coordinated Strike” is modelled as +1 per encounter (var.coordinatedStrikes); it could instead mean +1 to the Safe Rest pool from Master Commander. See RQ-038."
+        "status": "verified",
+        "note": "GM ruling 2026-12-10 (RQ-038): “+1 use of Coordinated Strike” adds 1 to the Safe Rest pool from Master Commander (INT+1, +2, +3 at levels 9, 13, 17); per encounter stays 1."
       }
     },
     {
@@ -1599,7 +1509,7 @@
           "pdfPage": 4,
           "printedPage": 7,
           "status": "verified",
-          "note": "“+2× Combat Die damage” is rolled as two Combat Dice (the dice roller can't double one die); it may mean one die doubled. See RQ-040."
+          "note": "GM ruling 2026-12-10 (RQ-040): “+2× Combat Die damage” is two Combat Dice."
         }
       },
       {
@@ -1731,13 +1641,13 @@
       }
     ]
   },
-  "retrainText": "Rigorous Training. Whenever you train with your party or other soldiers during a Safe Rest, you may choose different Commander options available to you.",
+  "retrainText": "Rigorous Training. Whenever you train with your party or other soldiers during a Safe Rest, you may choose different Commander options available to you: your Commander's Orders, Combat Tactics, Weapon Masteries and Fit for Any Battlefield picks (not your subclass).",
   "source": {
     "file": "Commander3.0.pdf",
     "version": "3.0",
     "pdfPage": 3,
     "printedPage": 4,
-    "status": "unverified",
-    "note": "Stat block and levels 1–4 on PDF 3 printed 4, levels 5–20 printed 5. Secondary stats DEX, WIL from the “Secondary Stat Increase. +1 DEX or WIL.” lines. Combat Abilities (Orders printed 6; Tactics and Weapon Mastery printed 7) on PDF 4. Rigorous Training (retrainText) printed on PDF 3 (printed 4) and PDF 4 (printed 6); what it lets you change is RQ-041. “All Martial Weapons” isn't defined in Core Rules 3.2; modelled as every melee and ranged weapon (RQ-045). Javelins (4) is one stack of 4 (weapon.javelins, Stack of 4). Mail Armor proficiency only covers Mail (RQ-016). Quick build (PDF 11, printed 20): level 1 HP 17, level 2 HP 24 (d10 average +7)."
+    "status": "verified",
+    "note": "Stat block and levels 1–4 on PDF 3 printed 4, levels 5–20 printed 5. Secondary stats DEX, WIL from the “Secondary Stat Increase. +1 DEX or WIL.” lines. Combat Abilities (Orders printed 6; Tactics and Weapon Mastery printed 7) on PDF 4. Rigorous Training (retrainText) printed on PDF 3 (printed 4) and PDF 4 (printed 6); GM ruling 2026-12-10 (RQ-041): it swaps Orders, Tactics, Weapon Masteries and Fit for Any Battlefield picks, not the subclass (added to retrainText). GM ruling 2026-12-10 (RQ-045): “All Martial Weapons” (not defined in Core Rules 3.2) is every melee and ranged weapon. Javelins (4) is one stack of 4 (weapon.javelins, Stack of 4). Mail Armor proficiency only covers Mail (RQ-016). Quick build (PDF 11, printed 20): level 1 HP 17, level 2 HP 24 (d10 average +7)."
   }
 }
