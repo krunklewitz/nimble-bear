@@ -128,6 +128,27 @@ Commander 3.0 PDF 8 (printed 14): "(New Combat Tactic) Action: Roll a Combat Die
 ### RQ-048 · Commander Phalanx Polearm Mastery: is the "OR" chosen once?
 Commander 3.0 PDF 6 (printed 10): "Weapons with Reach 2 gain +1 Reach; OR can be wielded one-handed with a shield." Readings: (a) choose one when you take it; (b) choose each time you wield one (as built, by hand). Status: unverified. Found in the audit of 2026-12-11.
 
+### RQ-049 · Mage Elemental Surge: extra mana or regained mana?
+Mage 3.0 PDF 3 (printed 5): "When you roll Initiative, regain WIL mana (this expires at the end of combat if unused)." Level 10: "WIL+1d4", level 17: "WIL+2d4". Readings: (a) extra mana on top of the Safe Rest pool, which can exceed its max and is lost at combat end (as built: a separate "Elemental Surge mana" counter, filled to WIL at Initiative and emptied at combat end; the 1d4/2d4 are rolled and added by hand; spending it is by hand); (b) mana regained into the normal pool up to its max, with whatever of it is unspent lost at combat end. Status: unverified. Found when adding the Mage 2026-12-11.
+
+### RQ-050 · Mage Echo Casting cost "2×Mana (min. 1)"
+Mage 3.0 PDF 4 (printed 6): "Echo Casting 2×Mana (min. 1). When you cast a tiered, single-target spell, cast a copy of it on a 2nd target." Readings: (a) the spell costs twice its mana in total (the copy costs the spell's mana again); (b) 2× the spell's mana on top (3× in total); (c) 2 mana per spell tier. "(min. 1)" only matters if the spell's cost was reduced. Built: text only, mana paid by hand. Status: unverified. Found when adding the Mage 2026-12-11.
+
+### RQ-051 · Mage Invoker of Flame/Frost/Surges: earlier tiers and the "treat as" spell picks
+Mage 3.0 PDF 6 (printed 10) and PDF 7 (printed 12–13): "You can only cast fire spells from now on. You unlock fire spells 1 Level earlier." (Crown of Ice the same for Ice); Fireshaper "Choose 1 Ice or Lightning spell and treat it as a fire spell"; Surges "Choose 1 Fire spell…", "Pick 1 Wind spell and treat it as a Lightning spell." Questions: (1) "1 Level earlier": built as tier 2 at level 3 and tier N at level 2N−1 (tier 9 at 17); (2) can the picks be cantrips and any tier? Built: cantrips and every tier, not Utility Spells; a pick above your unlocked tier is listed but castable only once unlocked; (3) the other two elements' cantrips and tiered spells are removed from the spell list (as built). Status: unverified. Found when adding the Mage 2026-12-11.
+
+### RQ-052 · Mage Elemental Mastery: which schools?
+Mage 3.0 PDF 3 (printed 4–5): "Learn the Utility Spells from 1 spell school you know." (2nd at level 6, 3rd at 14). Questions: (1) do Necrotic (Invoker of Control, At Any Cost) or Wind (Invoker of Chaos, Tempest Mage) count as schools you know after learning one cantrip and one spell from them? (2) can an Invoker of Flame/Frost/Surges, who "can only cast" one element, still learn and cast the other elements' Utility Spells? Built: only Fire, Ice and Lightning are offered, and the dedicated Invokers keep any Utility Spells they pick. Status: unverified. Found when adding the Mage 2026-12-11.
+
+### RQ-053 · Mage At Any Cost / Tempest Mage: which tier is the "tiered spell"?
+Mage 3.0 PDF 4 (printed 7) and PDF 5 (printed 8), level 7: "Learn 1 cantrip and 1 tiered spell from the Necrotic school." (Wind for Tempest Mage). Readings: (a) any tier, castable once you've unlocked it (as built: every tier is offered); (b) only a tier you can already cast. Status: unverified. Found when adding the Mage 2026-12-11.
+
+### RQ-054 · Mage Elemental Wards (2): "+WIL effectiveness"
+Mage 3.0 PDF 5 (printed 9): "Your Elemental Wards gain +WIL effectiveness and +INT Reach." Readings: (a) add WIL to every number in each Ward (Flame KEY+WIL damage, Frost 2×KEY+WIL Temp HP, Lightning attacks miss on 2+WIL or less and KEY+WIL free movement); (b) only the KEY-based numbers. Built: text only, by hand, noted as (a). Status: unverified. Found when adding the Mage 2026-12-11.
+
+### RQ-055 · Mage Elemental Mastery (2) and (3): only schools you still know?
+Mage 3.0 PDF 3 (printed 5): "Learn the Utility Spells from a 2nd spell school you know" (level 6; a 3rd at 14). An Invoker of Flame, Frost or Surges knows only one school after level 3. As built, the picks offer Fire, Ice and Lightning, so a Flame Mage can take Ice utility spells. Readings: (a) any of the three elements (as built); (b) only schools the Mage still knows, so a dedicated Invoker gets nothing more. Status: unverified. Found in the Mage audit, 2026-12-11.
+
 ## Resolved
 
 ### RQ-037 · Commander: does Coordinated Strike cost an action?

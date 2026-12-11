@@ -110,6 +110,8 @@ export const ResourceDef = z
     uncapped: z.boolean().optional(),
     /** Starts at 0 until gained (combat-only resources such as Momentum), instead of starting full. */
     startsEmpty: z.boolean().optional(),
+    /** Extra mana, spent before the mana pool when casting (Mage Elemental Surge). */
+    spendsAsMana: z.boolean().optional(),
     /** Dice-pool resources: the die, and whether it's rolled when gained or when spent. */
     dice: z.object({ die: Formula, rolled: z.enum(["gained", "spent"]) }).strict().optional(),
   })

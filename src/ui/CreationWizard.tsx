@@ -3,7 +3,7 @@ import { getContent } from "../data/content";
 import type { ChoiceDefT, StatId } from "../data/schema";
 import { STAT_IDS } from "../data/schema";
 import { availableClasses, choicesIn, createCharacter, validateCreation, type CreationInput, type Problem } from "../rules/build";
-import { derive } from "../rules/derive";
+import { derive, spellHasTier } from "../rules/derive";
 import { ChoicePicker, FeatureCard, SourceTag, signed, type ChoiceOption } from "./common";
 import { useLibrary } from "./LibraryContext";
 
@@ -208,7 +208,7 @@ function optionsForChoice(choice: ChoiceDefT, classId: string): ChoiceOption[] {
       return saveCandidates(classId, from.from === "neutral" ? "neutral" : "disadvantaged").map((s) => ({ id: s, label: `${s} save` }));
     case "spell":
       return [...content.spells.values()]
-        .filter((s) => s.tier === from.tier && (!from.school || s.school === from.school))
+        .filter((s) => spellHasTier(s, from.tier) && (!from.school || s.school === from.school))
         .map((s) => ({ id: s.id, label: `${s.name} (${s.school})`, detail: s.text }));
     case "options":
       return from.options.map((o) => ({ id: o.id, label: o.label }));

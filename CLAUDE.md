@@ -13,7 +13,7 @@ Read first: `nimble-sheet-prompt.md` (requirements, decides what gets built), `d
 - One phase at a time. Gate: typecheck, lint, tests, build, commit, manual test steps, then stop for approval. Don't weaken tests.
 
 ## Scope decisions (see DESIGN.md §11)
-- Classes: The Cheat, Hexbinder, Shepherd, Zephyr, Commander (added 2026-12-10 at the user's request; more later via data). No homebrew, no multiclassing.
+- Classes: The Cheat, Hexbinder, Shepherd, Zephyr, Commander (added 2026-12-10 at the user's request), Mage (added 2026-12-11 at the user's request); more later via data. No homebrew, no multiclassing.
 - Desktop Chrome only. No mobile work. GitHub Pages hosting.
 
 ## Two versions (since 2026-12-05)

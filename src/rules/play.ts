@@ -32,6 +32,11 @@ function recover(draft: Character, sheet: Sheet, on: Trigger) {
   }
 }
 
+/** Extra mana left in resources spent before the pool (Elemental Surge). */
+function extraManaLeft(draft: Character, sheet: Sheet): number {
+  return sheet.resources.filter((r) => r.def.spendsAsMana).reduce((n, r) => n + (draft.play.resources[r.def.id]?.current ?? (r.def.startsEmpty ? 0 : r.max)), 0);
+}
+
 function lose(draft: Character, sheet: Sheet, on: Trigger) {
   for (const r of sheet.resources) if (r.def.lose?.includes(on)) draft.play.resources[r.def.id] = { current: 0 };
 }
@@ -144,6 +149,8 @@ export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean
   draft.play.wounds = Math.max(0, draft.play.wounds - 1);
   recover(draft, sheet, "safeRest");
   recover(draft, sheet, "fieldRest");
+  // A Safe Rest ends any fight, so combat-only resources (Momentum, Combat Dice, Surge mana) go (audit 2026-12-11).
+  lose(draft, sheet, "combatEnd");
   resetUses(draft, sheet, ["safeRest", "fieldRest", "encounter", "turn", "round", "day", "minute"]);
   clearAssessed(draft);
   draft.play.combat = { active: false, round: 0, actions: sheet.actionsPerTurn, attacks: {}, reactionsUsed: [] };
@@ -285,7 +292,7 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
   if (c.active && (action.actions ?? 0) > c.actions) problems.push(`Needs ${action.actions} action${action.actions === 1 ? "" : "s"}, you have ${c.actions}.`);
   const mana = opts.mana ?? action.manaCost ?? 0;
   if (mana > 0) {
-    const have = sheet.mana ? (draft.play.resources[sheet.mana.def.id]?.current ?? sheet.mana.max) : 0;
+    const have = (sheet.mana ? (draft.play.resources[sheet.mana.def.id]?.current ?? sheet.mana.max) : 0) + extraManaLeft(draft, sheet);
     if (mana > have) problems.push(`Needs ${mana} mana, you have ${have}.`);
   }
   if (action.resourceCost) {
@@ -308,7 +315,15 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
 export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { mana?: number | undefined; creature?: string | undefined } = {}) {
   const c = draft.play.combat;
   if (c.active) c.actions = Math.max(0, c.actions - (action.actions ?? 0));
-  const mana = opts.mana ?? action.manaCost ?? 0;
+  let mana = opts.mana ?? action.manaCost ?? 0;
+  // Extra mana (Elemental Surge) goes first, as it is lost when combat ends (audit 2026-12-11).
+  for (const r of sheet.resources) {
+    if (mana <= 0 || !r.def.spendsAsMana) continue;
+    const cur = draft.play.resources[r.def.id]?.current ?? (r.def.startsEmpty ? 0 : r.max);
+    const take = Math.min(cur, mana);
+    draft.play.resources[r.def.id] = { current: cur - take };
+    mana -= take;
+  }
   if (mana > 0 && sheet.mana) {
     const cur = draft.play.resources[sheet.mana.def.id]?.current ?? sheet.mana.max;
     draft.play.resources[sheet.mana.def.id] = { current: Math.max(0, cur - mana) };
