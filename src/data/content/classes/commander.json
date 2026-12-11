@@ -1,0 +1,1743 @@
+{
+  "id": "class.commander",
+  "name": "Commander",
+  "keyStats": [
+    "STR",
+    "INT"
+  ],
+  "secondaryStats": [
+    "DEX",
+    "WIL"
+  ],
+  "hitDie": "d10",
+  "startingHp": 17,
+  "saves": {
+    "advantaged": "STR",
+    "disadvantaged": "DEX"
+  },
+  "armorText": "Mail Armor, Shields",
+  "weaponsText": "All Martial Weapons",
+  "startingGearText": "Short Sword, Javelins (4), Rusty Mail",
+  "startingGear": [
+    {
+      "id": "weapon.short-sword",
+      "qty": 1
+    },
+    {
+      "id": "weapon.javelins",
+      "qty": 1
+    },
+    {
+      "id": "armor.rusty-mail",
+      "qty": 1
+    }
+  ],
+  "proficiency": {
+    "armor": [
+      "mail"
+    ],
+    "shields": true,
+    "weapons": [
+      "melee",
+      "ranged"
+    ]
+  },
+  "vars": {
+    "combatDie": "1d6",
+    "combatDieMax": "6",
+    "combatDiceBonus": "0",
+    "coordinatedStrikes": "1"
+  },
+  "levels": {
+    "1": [
+      "feature.commander.coordinated-strike"
+    ],
+    "2": [
+      "feature.commander.combat-dice",
+      "feature.commander.fit-for-any-battlefield",
+      "feature.commander.field-medic"
+    ],
+    "3": [
+      "feature.commander.subclass"
+    ],
+    "4": [
+      "feature.commander.commanders-orders",
+      "feature.commander.key-stat-increase-4"
+    ],
+    "5": [
+      "feature.commander.master-commander",
+      "feature.commander.secondary-stat-increase-5"
+    ],
+    "6": [
+      "feature.commander.fit-for-any-battlefield-2",
+      "feature.commander.weapon-mastery"
+    ],
+    "7": [
+      "feature.commander.subclass-7"
+    ],
+    "8": [
+      "feature.commander.fit-for-any-battlefield-3",
+      "feature.commander.key-stat-increase-8"
+    ],
+    "9": [
+      "feature.commander.master-commander-2",
+      "feature.commander.secondary-stat-increase-9"
+    ],
+    "10": [
+      "feature.commander.fit-for-any-battlefield-4",
+      "feature.commander.weapon-mastery-2"
+    ],
+    "11": [
+      "feature.commander.subclass-11"
+    ],
+    "12": [
+      "feature.commander.fit-for-any-battlefield-5",
+      "feature.commander.key-stat-increase-12"
+    ],
+    "13": [
+      "feature.commander.master-commander-3",
+      "feature.commander.secondary-stat-increase-13"
+    ],
+    "14": [
+      "feature.commander.weapon-mastery-3"
+    ],
+    "15": [
+      "feature.commander.subclass-15"
+    ],
+    "16": [
+      "feature.commander.fit-for-any-battlefield-6",
+      "feature.commander.key-stat-increase-16"
+    ],
+    "17": [
+      "feature.commander.master-commander-4",
+      "feature.commander.secondary-stat-increase-17"
+    ],
+    "18": [
+      "feature.commander.unparalleled-tactics"
+    ],
+    "19": [
+      "feature.commander.epic-boon"
+    ],
+    "20": [
+      "feature.commander.captain-of-legions"
+    ]
+  },
+  "subclassLevels": [
+    3,
+    7,
+    11,
+    15
+  ],
+  "features": [
+    {
+      "id": "feature.commander.coordinated-strike",
+      "name": "Coordinated Strike!",
+      "text": "(1/encounter) You and an ally within Reach 6 both immediately make a weapon/Unarmed Strike or cast a cantrip for free.",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.commander.coordinated-strike",
+            "name": "Coordinated Strike!",
+            "kind": "ability",
+            "actions": 1,
+            "reach": "6",
+            "limit": {
+              "uses": "var.coordinatedStrikes",
+              "per": "encounter"
+            },
+            "text": "(1/encounter) You and an ally within Reach 6 both immediately make a weapon/Unarmed Strike or cast a cantrip for free."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "After using it, make your attack (or cantrip) from the Combat tab without paying for it; your ally makes theirs on their own sheet.",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "unverified",
+        "note": "The book gives no action cost for Coordinated Strike itself; modelled as 1 action because Juggernaut (Bulwark) says “spend an additional action” when you use it. See RQ-037. Per-encounter uses are var.coordinatedStrikes (1, +1 at levels 9, 13, 17; RQ-038)."
+      }
+    },
+    {
+      "id": "feature.commander.combat-dice",
+      "name": "Combat Dice",
+      "text": "When you roll Initiative, gain STR Combat Dice (each a d6), they are lost when combat ends if unspent.",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.commander.combat-dice",
+            "name": "Combat Dice",
+            "max": "STR+var.combatDiceBonus",
+            "recover": [
+              {
+                "on": "initiative",
+                "amount": "all"
+              }
+            ],
+            "lose": [
+              "combatEnd"
+            ],
+            "startsEmpty": true,
+            "dice": {
+              "die": "var.combatDie",
+              "rolled": "spent"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Spend 1 Combat Die from this counter whenever you use a Combat Tactic (max 1 per attack), then tick that Tactic in the roll window.",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "Split out of Fit for Any Battlefield (level 2) so the dice stay when a subclass replaces the Tactic picks (Spellblade). Die size is var.combatDie (d6; Master Commander steps it up). Quick build (PDF 11, printed 20): level 2 with STR +2 gains 2 Combat Dice (each a d6)."
+      }
+    },
+    {
+      "id": "feature.commander.fit-for-any-battlefield",
+      "name": "Fit for Any Battlefield",
+      "text": "Choose a Combat Tactic. When you roll Initiative, gain STR Combat Dice (each a d6), they are lost when combat ends if unspent.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.combat-tactic",
+            "prompt": "Choose a Combat Tactic.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "commander.tactics"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.commander.combat-dice"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "The Combat Dice half of this feature is feature.commander.combat-dice."
+      }
+    },
+    {
+      "id": "feature.commander.field-medic",
+      "name": "Field Medic",
+      "text": "Roll 1 additional die for any Healing Potion you administer. Whenever you or an ally spends any number of Hit Dice to recover HP, if you spent at least ten minutes examining their wounds, they can add your Examination bonus to the HP recovered.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "Roll 1 extra die when you give someone a Healing Potion. After 10 minutes examining a hero's wounds, they add your Examination bonus to HP they recover from Hit Dice.",
+      "combat": false,
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "Quick build (PDF 11, printed 20) summarises it as “+1 die on healing potions. +4 to Hit Die rolls.” (Examination +4)."
+      }
+    },
+    {
+      "id": "feature.commander.subclass",
+      "name": "Subclass",
+      "text": "Choose a Commander subclass.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.subclass",
+            "prompt": "Choose a Commander subclass.",
+            "count": 1,
+            "from": {
+              "kind": "subclass"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.commanders-orders",
+      "name": "Commander’s Orders",
+      "text": "Choose 2 Commander’s Orders.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.orders",
+            "prompt": "Choose 2 Commander’s Orders.",
+            "count": 2,
+            "from": {
+              "kind": "pool",
+              "pool": "commander.orders"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.key-stat-increase-4",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.key-stat-4",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.master-commander",
+      "name": "Master Commander",
+      "text": "Your Combat Dice are now d8s. You gain an additional pool of INT uses of Coordinated Strike to use per Safe Rest (you may use Coordinated Strike only 1/round). Attacks made from your Coordinated Strikes also now ignore disadvantage.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "combatDie",
+          "value": "1d8"
+        },
+        {
+          "type": "setVar",
+          "var": "combatDieMax",
+          "value": "8"
+        },
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.commander.coordinated-strike",
+            "name": "Coordinated Strike (Safe Rest uses)",
+            "max": "INT",
+            "recover": [
+              {
+                "on": "safeRest",
+                "amount": "all"
+              }
+            ]
+          }
+        },
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.commander.coordinated-strike-extra",
+            "name": "Coordinated Strike! (Safe Rest use)",
+            "kind": "ability",
+            "actions": 1,
+            "reach": "6",
+            "cost": {
+              "resource": {
+                "id": "resource.commander.coordinated-strike",
+                "amount": "1"
+              }
+            },
+            "limit": {
+              "uses": "1",
+              "per": "round"
+            },
+            "text": "Use Coordinated Strike from your pool of INT uses per Safe Rest (Coordinated Strike only 1/round)."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Use the Safe Rest pool once your per-encounter use is spent; Coordinated Strike is still only 1/round in total (the two counters don't know about each other). Ignore disadvantage on the attacks it gives.",
+      "modifies": [
+        "action.commander.coordinated-strike",
+        "feature.commander.combat-dice"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "The Safe Rest pool is a separate resource with its own action; the 1/round cap is shown on that action only."
+      }
+    },
+    {
+      "id": "feature.commander.secondary-stat-increase-5",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.secondary-stat-5",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.fit-for-any-battlefield-2",
+      "name": "Fit for Any Battlefield (2)",
+      "text": "Choose another Combat Ability or gain +1 max Combat Dice.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.fit-for-any-battlefield-2",
+            "prompt": "Choose another Combat Ability or gain +1 max Combat Dice.",
+            "count": 1,
+            "from": {
+              "kind": "options",
+              "options": [
+                {
+                  "id": "option.commander.ffab-2.combat-dice",
+                  "label": "+1 max Combat Dice",
+                  "effects": [
+                    {
+                      "type": "setVar",
+                      "var": "combatDiceBonus",
+                      "value": "var.combatDiceBonus+1"
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-2.tactic",
+                  "label": "A Combat Tactic",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-2.tactic",
+                        "prompt": "Choose a Combat Tactic.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.tactics"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-2.order",
+                  "label": "A Commander’s Order",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-2.order",
+                        "prompt": "Choose a Commander’s Order.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.orders"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+      },
+      "modifies": [
+        "feature.commander.combat-dice"
+      ]
+    },
+    {
+      "id": "feature.commander.weapon-mastery",
+      "name": "Weapon Mastery",
+      "text": "You may sheathe a weapon and draw a different one 2×/round for free. Choose a Weapon Mastery.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.weapon-mastery",
+            "prompt": "Choose a Weapon Mastery.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "commander.weapon-masteries"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Swap weapons up to twice a round without spending actions.",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "“Choose a weapon mastery at Levels 6, 10, and 14” (PDF 4, printed 7)."
+      }
+    },
+    {
+      "id": "feature.commander.subclass-7",
+      "name": "Subclass",
+      "text": "Gain your Commander subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.fit-for-any-battlefield-3",
+      "name": "Fit for Any Battlefield (3)",
+      "text": "Choose another Combat Ability or gain +1 max Combat Dice.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.fit-for-any-battlefield-3",
+            "prompt": "Choose another Combat Ability or gain +1 max Combat Dice.",
+            "count": 1,
+            "from": {
+              "kind": "options",
+              "options": [
+                {
+                  "id": "option.commander.ffab-3.combat-dice",
+                  "label": "+1 max Combat Dice",
+                  "effects": [
+                    {
+                      "type": "setVar",
+                      "var": "combatDiceBonus",
+                      "value": "var.combatDiceBonus+1"
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-3.tactic",
+                  "label": "A Combat Tactic",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-3.tactic",
+                        "prompt": "Choose a Combat Tactic.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.tactics"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-3.order",
+                  "label": "A Commander’s Order",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-3.order",
+                        "prompt": "Choose a Commander’s Order.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.orders"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+      },
+      "modifies": [
+        "feature.commander.combat-dice"
+      ]
+    },
+    {
+      "id": "feature.commander.key-stat-increase-8",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.key-stat-8",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.master-commander-2",
+      "name": "Master Commander (2)",
+      "text": "Your Combat Dice are now d10s. +1 use of Coordinated Strike.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "combatDie",
+          "value": "1d10"
+        },
+        {
+          "type": "setVar",
+          "var": "combatDieMax",
+          "value": "10"
+        },
+        {
+          "type": "setVar",
+          "var": "coordinatedStrikes",
+          "value": "var.coordinatedStrikes+1"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.commander.combat-dice",
+        "action.commander.coordinated-strike"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“+1 use of Coordinated Strike” is modelled as +1 per encounter (var.coordinatedStrikes); it could instead mean +1 to the Safe Rest pool from Master Commander. See RQ-038."
+      }
+    },
+    {
+      "id": "feature.commander.secondary-stat-increase-9",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.secondary-stat-9",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.fit-for-any-battlefield-4",
+      "name": "Fit for Any Battlefield (4)",
+      "text": "Choose another Combat Ability or gain +1 max Combat Dice.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.fit-for-any-battlefield-4",
+            "prompt": "Choose another Combat Ability or gain +1 max Combat Dice.",
+            "count": 1,
+            "from": {
+              "kind": "options",
+              "options": [
+                {
+                  "id": "option.commander.ffab-4.combat-dice",
+                  "label": "+1 max Combat Dice",
+                  "effects": [
+                    {
+                      "type": "setVar",
+                      "var": "combatDiceBonus",
+                      "value": "var.combatDiceBonus+1"
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-4.tactic",
+                  "label": "A Combat Tactic",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-4.tactic",
+                        "prompt": "Choose a Combat Tactic.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.tactics"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-4.order",
+                  "label": "A Commander’s Order",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-4.order",
+                        "prompt": "Choose a Commander’s Order.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.orders"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+      },
+      "modifies": [
+        "feature.commander.combat-dice"
+      ]
+    },
+    {
+      "id": "feature.commander.weapon-mastery-2",
+      "name": "Weapon Mastery (2)",
+      "text": "Choose a 2nd Weapon Mastery.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.weapon-mastery-2",
+            "prompt": "Choose a 2nd Weapon Mastery.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "commander.weapon-masteries"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.subclass-11",
+      "name": "Subclass",
+      "text": "Gain your Commander subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.fit-for-any-battlefield-5",
+      "name": "Fit for Any Battlefield (5)",
+      "text": "Choose another Combat Ability or gain +1 max Combat Dice.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.fit-for-any-battlefield-5",
+            "prompt": "Choose another Combat Ability or gain +1 max Combat Dice.",
+            "count": 1,
+            "from": {
+              "kind": "options",
+              "options": [
+                {
+                  "id": "option.commander.ffab-5.combat-dice",
+                  "label": "+1 max Combat Dice",
+                  "effects": [
+                    {
+                      "type": "setVar",
+                      "var": "combatDiceBonus",
+                      "value": "var.combatDiceBonus+1"
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-5.tactic",
+                  "label": "A Combat Tactic",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-5.tactic",
+                        "prompt": "Choose a Combat Tactic.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.tactics"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-5.order",
+                  "label": "A Commander’s Order",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-5.order",
+                        "prompt": "Choose a Commander’s Order.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.orders"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+      },
+      "modifies": [
+        "feature.commander.combat-dice"
+      ]
+    },
+    {
+      "id": "feature.commander.key-stat-increase-12",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.key-stat-12",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.master-commander-3",
+      "name": "Master Commander (3)",
+      "text": "Your Combat Dice are now d12s. +1 use of Coordinated Strike.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "combatDie",
+          "value": "1d12"
+        },
+        {
+          "type": "setVar",
+          "var": "combatDieMax",
+          "value": "12"
+        },
+        {
+          "type": "setVar",
+          "var": "coordinatedStrikes",
+          "value": "var.coordinatedStrikes+1"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.commander.combat-dice",
+        "action.commander.coordinated-strike"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“+1 use of Coordinated Strike” is modelled as +1 per encounter (var.coordinatedStrikes); it could instead mean +1 to the Safe Rest pool from Master Commander. See RQ-038."
+      }
+    },
+    {
+      "id": "feature.commander.secondary-stat-increase-13",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.secondary-stat-13",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.weapon-mastery-3",
+      "name": "Weapon Mastery (3)",
+      "text": "You have complete mastery of all weapon types.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "You have all three Weapon Masteries (1/turn each): Slashing (strike 1 more creature adjacent to you and your target), Bludgeoning (+10 damage vs armored foes), Piercing (strike another creature behind your target within Reach).",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "Shown as text rather than granting the three pool entries, so a subclass that gives up Weapon Mastery (Spellblade) can replace it."
+      }
+    },
+    {
+      "id": "feature.commander.subclass-15",
+      "name": "Subclass",
+      "text": "Gain your Commander subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.fit-for-any-battlefield-6",
+      "name": "Fit for Any Battlefield (6)",
+      "text": "Choose another Combat Ability or gain +1 max Combat Dice.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.fit-for-any-battlefield-6",
+            "prompt": "Choose another Combat Ability or gain +1 max Combat Dice.",
+            "count": 1,
+            "from": {
+              "kind": "options",
+              "options": [
+                {
+                  "id": "option.commander.ffab-6.combat-dice",
+                  "label": "+1 max Combat Dice",
+                  "effects": [
+                    {
+                      "type": "setVar",
+                      "var": "combatDiceBonus",
+                      "value": "var.combatDiceBonus+1"
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-6.tactic",
+                  "label": "A Combat Tactic",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-6.tactic",
+                        "prompt": "Choose a Combat Tactic.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.tactics"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "option.commander.ffab-6.order",
+                  "label": "A Commander’s Order",
+                  "effects": [
+                    {
+                      "type": "choice",
+                      "choice": {
+                        "id": "choice.commander.ffab-6.order",
+                        "prompt": "Choose a Commander’s Order.",
+                        "count": 1,
+                        "from": {
+                          "kind": "pool",
+                          "pool": "commander.orders"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“Combat Ability” is read as a Combat Tactic or a Commander’s Order (the book's “Combat Abilities” page, PDF 4 printed 6, holds Orders, Tactics and Weapon Mastery; Weapon Masteries have their own levels). Level 2 says “Choose a Combat Tactic”. See RQ-039."
+      },
+      "modifies": [
+        "feature.commander.combat-dice"
+      ]
+    },
+    {
+      "id": "feature.commander.key-stat-increase-16",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.key-stat-16",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.master-commander-4",
+      "name": "Master Commander (4)",
+      "text": "Your Combat Dice are now d20s. +1 use of Coordinated Strike.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "combatDie",
+          "value": "1d20"
+        },
+        {
+          "type": "setVar",
+          "var": "combatDieMax",
+          "value": "20"
+        },
+        {
+          "type": "setVar",
+          "var": "coordinatedStrikes",
+          "value": "var.coordinatedStrikes+1"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.commander.combat-dice",
+        "action.commander.coordinated-strike"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "unverified",
+        "note": "“+1 use of Coordinated Strike” is modelled as +1 per encounter (var.coordinatedStrikes); it could instead mean +1 to the Safe Rest pool from Master Commander. See RQ-038."
+      }
+    },
+    {
+      "id": "feature.commander.secondary-stat-increase-17",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.secondary-stat-17",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.unparalleled-tactics",
+      "name": "Unparalleled Tactics",
+      "text": "The first time each encounter you use Coordinated Strike, an ally who can hear you also gains 1 action to use on their next turn.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "The first Coordinated Strike each encounter: tell one ally who can hear you to take 1 extra action on their next turn.",
+      "modifies": [
+        "action.commander.coordinated-strike"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.epic-boon",
+      "name": "Epic Boon",
+      "text": "Choose an Epic Boon (see pg. 75 of the GM’s Guide).",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.epic-boon",
+            "prompt": "Choose an Epic Boon.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "boons.epic"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.commander.captain-of-legions",
+      "name": "Captain of Legions",
+      "text": "+1 to any 2 of your stats. The 1st time each encounter you use Coordinated Strike, INT allies gain +1 action (replaces Unparalleled Tactics).",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.commander.capstone-stats",
+            "prompt": "+1 to any 2 of your stats.",
+            "count": 2,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX",
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        },
+        {
+          "type": "replace",
+          "features": [
+            "feature.commander.unparalleled-tactics"
+          ]
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "The first Coordinated Strike each encounter: up to INT allies each take 1 extra action.",
+      "modifies": [
+        "action.commander.coordinated-strike"
+      ],
+      "source": {
+        "file": "Commander3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    }
+  ],
+  "optionPools": {
+    "commander.orders": [
+      {
+        "id": "feature.commander.orders.commanding-presence",
+        "name": "Commanding Presence",
+        "text": "1 Action. (1/encounter) Make an Influence check, and Command an enemy to perform a single simple action and they spend their entire next turn obeying it:\n• 1–9: Move! The creature moves to a place you choose.\n• 10–19: Kneel! Move them, then they are considered Prone.\n• 20+: Strike! They move and attack a target of your choice.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.commanding-presence",
+              "name": "Commanding Presence",
+              "kind": "ability",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Make an Influence check and Command an enemy; they spend their next turn obeying: 1–9 Move!, 10–19 Kneel! (moved, then Prone), 20+ Strike! (move and attack a target of your choice)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Roll Influence from the Skills tab and tell the GM the command for the result.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.orders.face-me",
+        "name": "Face Me!",
+        "text": "0 Actions. After an enemy crits or attacks a Dying ally, you may Taunt them. Lasts until you drop to 0 HP.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.face-me",
+              "name": "Face Me!",
+              "kind": "reaction",
+              "actions": 0,
+              "text": "After an enemy crits or attacks a Dying ally, you may Taunt them. Lasts until you drop to 0 HP."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Mark the enemy Taunted until you drop to 0 HP.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.orders.hold-the-line",
+        "name": "Hold the Line!",
+        "text": "1 Action. (1/encounter) Reaction (when an ally drops to 0 HP): Command them to continue the fight! Set their HP to 3× your LVL.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.hold-the-line",
+              "name": "Hold the Line!",
+              "kind": "reaction",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "roll": {
+                "kind": "flat",
+                "dice": "3*LVL"
+              },
+              "text": "(1/encounter) Reaction (when an ally drops to 0 HP): Command them to continue the fight! Set their HP to 3× your LVL."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The ally sets their own HP to the number shown.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.orders.i-can-do-this-all-day",
+        "name": "I Can Do This ALL DAY!",
+        "text": "1 Action. (1/encounter) Reaction (when you would drop to 0 HP): Expend any number of Hit Dice and set your HP to the sum rolled instead (do not add your STR).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.i-can-do-this-all-day",
+              "name": "I Can Do This ALL DAY!",
+              "kind": "reaction",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Reaction (when you would drop to 0 HP): Expend any number of Hit Dice and set your HP to the sum rolled instead (do not add your STR)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Roll the Hit Dice you spend (without STR), mark them spent, and set your HP to the total.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.orders.move-it",
+        "name": "Move it! Move it!",
+        "text": "Passive. When you roll Initiative, give yourself and an ally advantage on the roll and +3 Speed for 1 round.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.move-it",
+              "label": "Move it! Move it!",
+              "on": "initiative",
+              "change": "advantage",
+              "mode": "auto"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Your Initiative roll gets advantage automatically. Tell one ally to roll with advantage too; you both have +3 Speed for 1 round.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.orders.reposition",
+        "name": "Reposition!",
+        "text": "1 Action. Command 1 ally to move up to their Speed (or 2 allies up to half their Speed) for free. You may use this as a reaction on an ally's turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.reposition",
+              "name": "Reposition!",
+              "kind": "ability",
+              "actions": 1,
+              "text": "Command 1 ally to move up to their Speed (or 2 allies up to half their Speed) for free. You may use this as a reaction on an ally's turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The allies move their own tokens. Used on an ally's turn it is your reaction.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      }
+    ],
+    "commander.tactics": [
+      {
+        "id": "feature.commander.tactics.heavy-strike",
+        "name": "Heavy Strike",
+        "text": "Passive. Whenever you hit, deal +Combat Die damage and knockback your target STR spaces.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.heavy-strike",
+              "label": "Heavy Strike (1 Combat Die)",
+              "on": "damage",
+              "change": "addDice",
+              "value": "var.combatDie",
+              "mode": "toggle"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). Tick it in the roll window and spend 1 Combat Die; push the target STR spaces.",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.tactics.inerrant-strike",
+        "name": "Inerrant Strike",
+        "text": "Passive. Whenever you miss, add 1 to the Primary Die and deal +Combat Die damage.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). After a miss: spend 1 Combat Die, add 1 to the Primary Die (the attack hits) and add a Combat Die roll to the damage.",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified",
+          "note": "The quick build (PDF 11, printed 20) words it differently: “Reroll a missed attack, add 1 to the Primary Die, and deal +1d6 damage.” The class page text is used."
+        }
+      },
+      {
+        "id": "feature.commander.tactics.lunging-strike",
+        "name": "Lunging Strike",
+        "text": "Passive. Whenever you attack, gain +1 Reach and +2× Combat Die damage.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.lunging-strike",
+              "label": "Lunging Strike (1 Combat Die)",
+              "on": "damage",
+              "change": "addDice",
+              "value": "var.combatDie+var.combatDie",
+              "mode": "toggle"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). Tick it in the roll window and spend 1 Combat Die; you have +1 Reach for this attack.",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified",
+          "note": "“+2× Combat Die damage” is rolled as two Combat Dice (the dice roller can't double one die); it may mean one die doubled. See RQ-040."
+        }
+      },
+      {
+        "id": "feature.commander.tactics.sweeping-strike",
+        "name": "Sweeping Strike",
+        "text": "Passive. Whenever you attack, spend 1 additional action to select any contiguous area within your weapon's Reach, deal +Combat Die damage to ALL targets there (AoE attacks do not miss on a 1, nor crit on the max).",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.sweeping-strike",
+              "label": "Sweeping Strike (1 Combat Die)",
+              "on": "damage",
+              "change": "addDice",
+              "value": "var.combatDie",
+              "mode": "toggle"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). Spend 1 more action and 1 Combat Die; the attack hits everyone in the area (it can't miss on a 1 or crit).",
+        "modifies": [
+          "feature.commander.combat-dice"
+        ],
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified",
+          "note": "FAQ (PDF 10, printed 18): the area must make sense (you can't strike two enemies around an ally between them); Sweeping Strike and Slashing Mastery don't stack."
+        }
+      }
+    ],
+    "commander.weapon-masteries": [
+      {
+        "id": "feature.commander.weapon-masteries.slashing",
+        "name": "Slashing",
+        "text": "(1/turn) Your attacks with slashing weapons can strike 1 additional creature adjacent to you and your target.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.slashing-mastery",
+              "name": "Slashing Mastery",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) Your attacks with slashing weapons can strike 1 additional creature adjacent to you and your target."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Apply the same attack to the extra creature.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified",
+          "note": "FAQ (PDF 10, printed 18): Sweeping Strike and Slashing Mastery don't stack."
+        }
+      },
+      {
+        "id": "feature.commander.weapon-masteries.bludgeoning",
+        "name": "Bludgeoning",
+        "text": "(1/turn) Your attacks with bludgeoning weapons deal +10 damage vs armored foes.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.bludgeoning-mastery",
+              "label": "Bludgeoning Mastery",
+              "on": "damage",
+              "change": "add",
+              "value": "10",
+              "mode": "toggle",
+              "when": {
+                "situation": "Bludgeoning weapon attack against an armored foe"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              }
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.commander.weapon-masteries.piercing",
+        "name": "Piercing",
+        "text": "(1/turn) Your attacks with piercing weapons can strike another creature behind your target within Reach.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.commander.piercing-mastery",
+              "name": "Piercing Mastery",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) Your attacks with piercing weapons can strike another creature behind your target within Reach."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Apply the same attack to the creature behind your target.",
+        "source": {
+          "file": "Commander3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      }
+    ]
+  },
+  "retrainText": "Rigorous Training. Whenever you train with your party or other soldiers during a Safe Rest, you may choose different Commander options available to you.",
+  "source": {
+    "file": "Commander3.0.pdf",
+    "version": "3.0",
+    "pdfPage": 3,
+    "printedPage": 4,
+    "status": "unverified",
+    "note": "Stat block and levels 1–4 on PDF 3 printed 4, levels 5–20 printed 5. Secondary stats DEX, WIL from the “Secondary Stat Increase. +1 DEX or WIL.” lines. Combat Abilities (Orders printed 6; Tactics and Weapon Mastery printed 7) on PDF 4. Rigorous Training (retrainText) printed on PDF 3 (printed 4) and PDF 4 (printed 6); what it lets you change is RQ-041. “All Martial Weapons” isn't defined in Core Rules 3.2; modelled as every melee and ranged weapon (RQ-045). Javelins (4) is one stack of 4 (weapon.javelins, Stack of 4). Mail Armor proficiency only covers Mail (RQ-016). Quick build (PDF 11, printed 20): level 1 HP 17, level 2 HP 24 (d10 average +7)."
+  }
+}
