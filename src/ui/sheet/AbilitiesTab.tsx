@@ -2,14 +2,14 @@ import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
 import { ChoicePicker, SourceTag, signed, UsesNote } from "../common";
 import { isBookkeeping } from "../../rules/combat";
-import type { ActiveFeature } from "../../rules/derive";
+import { picksNeeded, type ActiveFeature } from "../../rules/derive";
 import { ClassAbilitiesSection, rollTargetFor } from "./PlayTab";
 import { SheetSection } from "./SheetSection";
 import type { TabProps } from "./shared";
 
 /** Abilities: choices to make, class abilities with their Use buttons, then every feature as a reference (Lab sheet v2). */
 export function AbilitiesTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
-  const unanswered = sheet.choices.filter((c) => c.selected.length < c.choice.count && c.choice.from.kind !== "save" && typeof c.where === "number");
+  const unanswered = sheet.choices.filter((c) => c.selected.length < picksNeeded(c) && c.choice.from.kind !== "save" && typeof c.where === "number");
   // Abilities kept off the Combat tab (Consult the BONES): their Use button and counter sit on the feature's row.
   const offCombatActions = (f: ActiveFeature) => (f.def.combat === false ? sheet.actions.filter((a) => a.sourceId === f.def.id && a.kind !== "passive") : []);
   // A reference of what the hero can do: leave out what the leveler already did (stat increases, picks, spell tiers).

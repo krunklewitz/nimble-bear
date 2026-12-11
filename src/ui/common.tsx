@@ -48,7 +48,7 @@ export function ChoicePicker({ choice, options, value, onChange }: { choice: Cho
       <legend>
         {choice.prompt} {choice.count > 1 && <span className="small">(choose {choice.count})</span>}
       </legend>
-      {options.length === 0 && <p className="small">No options available.</p>}
+      {options.length === 0 && <p className="small">{choice.knownSchoolsOnly ? "Nothing left to learn from the schools you know, so there is nothing to pick." : "No options available."}</p>}
       {options.map((o) => (
         <label key={o.id} className={`option ${value.includes(o.id) ? "selected" : ""}`}>
           <input type={choice.count === 1 ? "radio" : "checkbox"} name={choice.id} checked={value.includes(o.id)} onChange={() => toggle(o.id)} />

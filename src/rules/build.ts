@@ -3,7 +3,7 @@
 import type { Content } from "../data/content";
 import type { ChoiceDefT, ClassDefT, FeatureDefT, StatId } from "../data/schema";
 import { STAT_IDS } from "../data/schema";
-import { derive, type PendingChoice, type Sheet } from "./derive";
+import { derive, picksNeeded, type PendingChoice, type Sheet } from "./derive";
 import { newCharacter, type Character, type LevelRecord } from "./persistence/character";
 
 /** "The maximum a hero's stat can typically go is +5" (Core Rules p.6). */
@@ -186,7 +186,8 @@ export function validateLevelUp(content: Content, c: Character, plan: LevelUpPla
   for (const { choice } of levelChoices(content, c, plan, input.choices)) {
     const picked = input.choices[choice.id] ?? [];
     if (choice.from.kind === "stat" && new Set(picked).size !== picked.length) problems.push(`Choose different stats for ${choice.prompt}`);
-    if (picked.length !== choice.count) problems.push(choice.prompt);
+    const offeredNow = after.choices.find((pc) => pc.choice.id === choice.id);
+    if (picked.length !== (offeredNow ? picksNeeded(offeredNow) : choice.count)) problems.push(choice.prompt);
     if (choice.from.kind === "stat" && picked.some((p) => !(choice.from as { stats: string[] }).stats.includes(p))) problems.push(`Invalid choice for ${choice.prompt}`);
     // Every pick must still be on offer with the other choices made (e.g. a spell from a school a
     // later subclass pick replaced, Shepherd 3.0 PDF 7).

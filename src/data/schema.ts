@@ -110,8 +110,11 @@ export const ResourceDef = z
     uncapped: z.boolean().optional(),
     /** Starts at 0 until gained (combat-only resources such as Momentum), instead of starting full. */
     startsEmpty: z.boolean().optional(),
-    /** Extra mana, spent before the mana pool when casting (Mage Elemental Surge). */
-    spendsAsMana: z.boolean().optional(),
+    /**
+     * Mana regained into the mana pool (up to its max) and tracked here so whatever of it is unspent can be taken back
+     * when it's lost (Mage Elemental Surge, GM ruling 2026-12-11, RQ-049). Spells spend it first.
+     */
+    regainsIntoMana: z.boolean().optional(),
     /** Dice-pool resources: the die, and whether it's rolled when gained or when spent. */
     dice: z.object({ die: Formula, rolled: z.enum(["gained", "spent"]) }).strict().optional(),
   })
@@ -122,6 +125,10 @@ export const ChoiceDef = z
     id: Id,
     prompt: z.string(),
     count: z.number().int().min(1),
+    /** Only offer spell picks you can cast now: cantrips, utility spells and tiers you've unlocked (GM ruling 2026-12-11, RQ-051/053). */
+    castableTiersOnly: z.boolean().optional(),
+    /** Only offer picks whose spells come from schools you know (Mage Elemental Mastery, GM ruling 2026-12-11, RQ-052/055). */
+    knownSchoolsOnly: z.boolean().optional(),
     from: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("pool"), pool: Id }).strict(),
       z.object({ kind: z.literal("options"), options: z.array(z.object({ id: Id, label: z.string(), effects: z.lazy(() => z.array(Effect)).optional() }).strict()) }).strict(),
@@ -168,7 +175,7 @@ type EffectT =
   | { type: "grant"; action: z.infer<typeof ActionDef> }
   | { type: "resource"; resource: z.infer<typeof ResourceDef> }
   | { type: "choice"; choice: z.infer<typeof ChoiceDef> }
-  | { type: "spells"; schools?: string[] | undefined; list?: string | undefined; maxTier?: number | undefined; cantrips?: boolean | undefined; extra?: string[] | undefined; utility?: "all" | undefined; replaceSchool?: { from: string; to: string } | undefined }
+  | { type: "spells"; schools?: string[] | undefined; list?: string | undefined; maxTier?: number | undefined; cantrips?: boolean | undefined; extra?: string[] | undefined; utility?: "all" | undefined; replaceSchool?: { from: string; to: string } | undefined; knowsSchool?: string | undefined }
   | { type: "rollOption"; option: z.infer<typeof RollOptionDef> }
   | { type: "replace"; features: string[]; with?: string[] | undefined }
   | { type: "replacePool"; from: string; to: string; except?: string[] | undefined }
@@ -198,6 +205,8 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
         extra: z.array(Id).optional(),
         utility: z.literal("all").optional(),
         replaceSchool: z.object({ from: Id, to: Id }).strict().optional(),
+        /** A school that counts as one you know for picks, without giving its spells (Mage At Any Cost: Necrotic). */
+        knowsSchool: Id.optional(),
       })
       .strict(),
     z.object({ type: z.literal("rollOption"), option: RollOptionDef }).strict(),

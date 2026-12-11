@@ -279,7 +279,8 @@
             "from": {
               "kind": "pool",
               "pool": "mage.elemental-mastery"
-            }
+            },
+            "knownSchoolsOnly": true
           }
         }
       ],
@@ -290,8 +291,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 4,
-        "status": "unverified",
-        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element."
+        "status": "verified",
+        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element. Settled by GM ruling 2026-12-11 (RQ-052)."
       }
     },
     {
@@ -397,20 +398,19 @@
               "combatEnd"
             ],
             "startsEmpty": true,
-            "uncapped": true,
-            "spendsAsMana": true
+            "regainsIntoMana": true
           }
         }
       ],
       "automation": "partial",
-      "manualNote": "Surge mana is its own counter: it fills to WIL when you roll Initiative and empties when combat ends (or on a Safe Rest). Casting spends it before your Mana.",
+      "manualNote": "When you roll Initiative, WIL mana goes back into your Mana (up to its max); the Elemental Surge counter shows how much of it is left. Spells spend it first, and whatever is left is taken back out of your Mana when combat ends (or on a Safe Rest). At level 10 and 17 roll the extra 1d4/2d4 and add it to Mana by hand.",
       "source": {
         "file": "Mage3.0.pdf",
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "RQ-049: built as extra mana on top of the Safe Rest pool (a separate counter that may go above WIL for the Elemental Surge (2)/(3) dice), not as mana regained into the pool up to its max."
+        "status": "verified",
+        "note": "RQ-049: built as extra mana on top of the Safe Rest pool (a separate counter that may go above WIL for the Elemental Surge (2)/(3) dice), not as mana regained into the pool up to its max. Settled by GM ruling 2026-12-11 (RQ-049)."
       }
     },
     {
@@ -502,7 +502,8 @@
             "from": {
               "kind": "pool",
               "pool": "mage.elemental-mastery"
-            }
+            },
+            "knownSchoolsOnly": true
           }
         }
       ],
@@ -513,8 +514,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element."
+        "status": "verified",
+        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element. Settled by GM ruling 2026-12-11 (RQ-052)."
       }
     },
     {
@@ -659,7 +660,7 @@
         }
       ],
       "automation": "partial",
-      "manualNote": "When you roll Initiative the Surge counter fills to WIL; roll 1d4 and add it to the counter (it can go above WIL).",
+      "manualNote": "When you roll Initiative, WIL mana goes into your Mana automatically; roll 1d4 and add that to your Mana and to the Surge counter by hand (Mana can't go above its max; GM ruling 2026-12-11, RQ-049).",
       "modifies": [
         "feature.mage.elemental-surge"
       ],
@@ -668,8 +669,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "RQ-049. The counter can't roll dice when it fills, so the 1d4 is added by hand."
+        "status": "verified",
+        "note": "RQ-049. The counter can't roll dice when it fills, so the 1d4 is added by hand. Settled by GM ruling 2026-12-11 (RQ-049)."
       }
     },
     {
@@ -886,7 +887,8 @@
             "from": {
               "kind": "pool",
               "pool": "mage.elemental-mastery"
-            }
+            },
+            "knownSchoolsOnly": true
           }
         }
       ],
@@ -897,8 +899,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element."
+        "status": "verified",
+        "note": "Each pick adds all 3 Utility Spells of that school. RQ-052: only Fire, Ice and Lightning are offered (not a Necrotic or Wind school learned from a subclass), and the Invoker of Flame/Frost/Surges can pick another element. Settled by GM ruling 2026-12-11 (RQ-052)."
       }
     },
     {
@@ -1005,7 +1007,7 @@
         }
       ],
       "automation": "partial",
-      "manualNote": "When you roll Initiative the Surge counter fills to WIL; roll 2d4 and add them to the counter (it can go above WIL).",
+      "manualNote": "When you roll Initiative, WIL mana goes into your Mana automatically; roll 2d4 and add that to your Mana and to the Surge counter by hand (Mana can't go above its max; GM ruling 2026-12-11, RQ-049).",
       "modifies": [
         "feature.mage.elemental-surge"
       ],
@@ -1014,8 +1016,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 5,
-        "status": "unverified",
-        "note": "RQ-049. The counter can't roll dice when it fills, so the 2d4 is added by hand."
+        "status": "verified",
+        "note": "RQ-049. The counter can't roll dice when it fills, so the 2d4 is added by hand. Settled by GM ruling 2026-12-11 (RQ-049)."
       }
     },
     {
@@ -1186,14 +1188,14 @@
           }
         ],
         "automation": "manual",
-        "manualNote": "Cast the copy on a 2nd target and pay the extra mana by hand (the copy's target must meet the spell's conditions, FAQ). Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "manualNote": "Cast the copy on a 2nd target (it must meet the spell's conditions, FAQ). It costs twice the spell's mana in total (GM ruling 2026-12-11, RQ-050): pay the spell's mana once more by hand. Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
           "pdfPage": 4,
           "printedPage": 6,
-          "status": "unverified",
-          "note": "RQ-050: the cost “2×Mana (min. 1)” is unclear (the spell's cost again, or twice it on top). FAQ (PDF 10, printed 18): the copy's target must meet the spell's conditions (Ignite, Shatter)."
+          "status": "verified",
+          "note": "RQ-050: the cost “2×Mana (min. 1)” is unclear (the spell's cost again, or twice it on top). FAQ (PDF 10, printed 18): the copy's target must meet the spell's conditions (Ignite, Shatter). Settled by GM ruling 2026-12-11 (RQ-050)."
         }
       },
       {
@@ -1427,6 +1429,56 @@
           "printedPage": 4,
           "status": "verified",
           "note": "Pick for Elemental Mastery (PDF 3, printed 4–5); the Utility Spells are in the Core Rules 3.2 (PDF 27, printed 52) and reprinted in Mage 3.0 (PDF 9, printed 17)."
+        }
+      },
+      {
+        "id": "feature.mage.elemental-mastery.necrotic",
+        "name": "Necrotic Utility Spells",
+        "text": "Learn the Necrotic Utility Spells.",
+        "effects": [
+          {
+            "type": "spells",
+            "extra": [
+              "spell.necrotic.gravecraft",
+              "spell.necrotic.false-face",
+              "spell.necrotic.thought-leech"
+            ]
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 3,
+          "printedPage": 4,
+          "status": "verified",
+          "note": "Elemental Mastery (Mage3.0.pdf PDF 3, printed 4): Utility Spells of a school you know. Necrotic/Wind count once known: GM ruling 2026-12-11 (RQ-052). Spell ids from the core spell lists."
+        }
+      },
+      {
+        "id": "feature.mage.elemental-mastery.wind",
+        "name": "Wind Utility Spells",
+        "text": "Learn the Wind Utility Spells.",
+        "effects": [
+          {
+            "type": "spells",
+            "extra": [
+              "spell.wind.wind-whisper",
+              "spell.wind.helpful-gust",
+              "spell.wind.feather-fall"
+            ]
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Mage3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 3,
+          "printedPage": 4,
+          "status": "verified",
+          "note": "Elemental Mastery (Mage3.0.pdf PDF 3, printed 4): Utility Spells of a school you know. Necrotic/Wind count once known: GM ruling 2026-12-11 (RQ-052). Spell ids from the core spell lists."
         }
       }
     ]
