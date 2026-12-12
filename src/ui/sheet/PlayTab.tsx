@@ -9,6 +9,7 @@ import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, condi
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
 import type { RollTarget } from "../RollDialog";
+import { Pill, PlayGroup } from "./parts";
 import type { TabProps } from "./shared";
 import { useConfirm } from "../Confirm";
 
@@ -107,15 +108,6 @@ export function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: 
   );
 }
 
-/** A badge on a card: what you roll, what it costs, mana, a resource. */
-function Pill({ kind, title, children }: { kind?: "dice" | "mana"; title?: string; children: ReactNode }) {
-  return (
-    <span className={`pill${kind ? ` ${kind}` : ""}`} title={title}>
-      {children}
-    </span>
-  );
-}
-
 /** "1 action", "2 actions", or "free" for 0; nothing when it has no action cost. */
 const actionsText = (n: number) => (n === 0 ? "free" : `${n} action${n === 1 ? "" : "s"}`);
 const actionsPill = (n: number | undefined) => (n === undefined ? null : <Pill title="What it costs on your turn">{actionsText(n)}</Pill>);
@@ -146,27 +138,6 @@ function OptionCard({ name, tag, summary, pills, buttons, wide, children }: { na
         {buttons && <span className="card-buttons">{buttons}</span>}
       </div>
     </li>
-  );
-}
-
-/** A headed group of options on the Play tab. `rules`: a reminder the Rules link shows and hides. */
-function PlayGroup({ title, note, extra, rules, label, id, children }: { title: string; note?: ReactNode; extra?: ReactNode; rules?: ReactNode; label?: string; id?: string; children: ReactNode }) {
-  const [showRules, setShowRules] = useState(false);
-  return (
-    <section className="play-group" aria-label={label ?? title} id={id}>
-      <h2 className="play-group-head">
-        <span className="section-title">{title}</span>
-        {note && <span className="section-note">{note}</span>}
-        {extra}
-        {rules && (
-          <button type="button" className="link rules-link" aria-expanded={showRules} aria-label={`${label ?? title} rules`} onClick={() => setShowRules(!showRules)}>
-            Rules
-          </button>
-        )}
-      </h2>
-      {showRules && rules && <div className="rules-box small">{rules}</div>}
-      {children}
-    </section>
   );
 }
 

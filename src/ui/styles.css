@@ -595,3 +595,25 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .attention-banner { border: 1px solid var(--pending); border-radius: 8px; padding: 5px 9px; margin: 6px 0; }
 .reference-list { margin: 2px 0 0; }
 .reference-list .row-meta { font-size: 0.78rem; color: var(--text-2); }
+
+/* Sheet v3 layout A, slice 3: Skills, Gear, Rolls, Hero and the Rest dialog in the Play tab's style. */
+.stat-adv { font-size: 0.72rem; line-height: 1.2; color: var(--text-2); }
+.stat-adv.up { color: var(--pass); font-weight: 700; }
+.stat-adv.down { color: var(--fail); font-weight: 700; }
+.fact-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.fact-chips .chip { font-size: 0.86rem; }
+.skill-grid { gap: 6px; }
+.skill { padding: 6px 10px; }
+.gear-list .equip { display: flex; align-items: center; gap: 5px; padding-top: 6px; white-space: nowrap; cursor: pointer; }
+.gear-list .row-meta { text-align: right; }
+.gear-qty { align-items: center; margin-top: 6px; }
+.gold-field { max-width: 12em; }
+.override-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 6px 0; }
+.override { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid rgba(127, 127, 127, 0.3); padding: 2px 0 4px; }
+.override-name { font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.backup-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 8px; }
+.backup-list li { display: grid; grid-template-columns: 11.5em 1fr; align-items: center; gap: 10px; }
+.rest-box { border: 1px solid rgba(127, 127, 127, 0.45); border-radius: 10px; padding: 6px 10px 10px; margin: 8px 0; }
+.rest-box h3 { margin: 2px 0 4px; font-size: 1rem; display: flex; align-items: baseline; gap: 8px; }
+.rest-box .section-note { font-size: 0.8rem; font-weight: 400; color: var(--text-2); }
+.rest-box > p { margin: 2px 0 8px; }

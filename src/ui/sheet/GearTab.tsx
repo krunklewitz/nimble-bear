@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getContent } from "../../data/content";
 import { itemInfo } from "../../rules/items";
 import { SourceTag } from "../common";
+import { PlayGroup } from "./parts";
 import { rollTargetFor } from "./PlayTab";
 import type { TabProps } from "./shared";
 
@@ -18,12 +19,12 @@ export function GearTab({ sheet, character, update, onRoll, readOnly = false }: 
   const picked = pick ? itemInfo(content, pick, pick, sheet) : null;
 
   return (
-    <div>
-      <p className="small">
-        Inventory slots {sheet.inventorySlots.used}/{sheet.inventorySlots.max}
-        {sheet.inventorySlots.used > sheet.inventorySlots.max ? " · over your limit" : ""} (Core Rules p.20).
-      </p>
-      <ul className="rows">
+    <div className="gear-tab">
+      <PlayGroup title="Carried" note={`${sheet.inventorySlots.used}/${sheet.inventorySlots.max} inventory slots · Core Rules p.20`}>
+      {sheet.inventorySlots.used > sheet.inventorySlots.max && <p className="small warn">⚠ Over your limit of {sheet.inventorySlots.max} slots.</p>}
+      {character.play.inventory.length === 0 && <p className="small">Nothing carried yet.</p>}
+      {character.play.inventory.length > 0 && <p className="small">Tap an item to read it{readOnly ? "" : " or change how many you carry"}. Tick weapons you have ready and armor you're wearing.</p>}
+      <ul className="rows gear-list">
         {character.play.inventory.map((it, i) => {
           const info = itemInfo(content, it.itemId, it.name, sheet);
           const wearable = info.kind === "weapon" || info.kind === "armor" || info.kind === "shield";
@@ -74,34 +75,35 @@ export function GearTab({ sheet, character, update, onRoll, readOnly = false }: 
                   </div>
                 )}
                 {info.source && <SourceTag source={info.source} />}
-                <div className="row">
+                <div className="row gear-qty">
+                  <span className="small">You carry {it.qty}.</span>
                   <button type="button" className="mini" aria-label={`One fewer ${it.name}`} onClick={() => update(`${it.name} −1`, (d) => {
                     const row = d.play.inventory[i];
                     if (!row) return;
                     if (row.qty <= 1) d.play.inventory.splice(i, 1);
                     else row.qty -= 1;
                   })}>
-                    −
+                    − {it.qty <= 1 ? "Drop it" : "One fewer"}
                   </button>
                   <button type="button" className="mini" aria-label={`One more ${it.name}`} onClick={() => update(`${it.name} +1`, (d) => void ((d.play.inventory[i] as { qty: number }).qty += 1))}>
-                    +
+                    + One more
                   </button>
                 </div>
               </details>
               {wearable && (
                 <label className="equip">
                   <input type="checkbox" checked={it.equipped} onChange={() => update(`${it.equipped ? "Unequip" : "Equip"} ${it.name}`, (d) => void ((d.play.inventory[i] as { equipped: boolean }).equipped = !it.equipped))} />
-                  <span className="small">{info.kind === "weapon" ? "ready" : "worn"}</span>
+                  <span className="small">{info.kind === "weapon" ? "Ready" : "Worn"}</span>
                 </label>
               )}
             </li>
           );
         })}
       </ul>
+      </PlayGroup>
 
       {!readOnly && (
-      <>
-      <h2>Add an item</h2>
+      <PlayGroup title="Add an item" note="from the book's lists">
       <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Choose an item">
         <option value="">Choose…</option>
         {groups.map((g) => (
@@ -141,13 +143,15 @@ export function GearTab({ sheet, character, update, onRoll, readOnly = false }: 
           </button>
         </div>
       )}
-      </>
+      </PlayGroup>
       )}
 
-      <label className="field">
+      <PlayGroup title="Money">
+      <label className="field gold-field">
         Gold (gp)
         <input type="number" min={0} value={character.play.gold} onChange={(e) => update("Change gold", (d) => void (d.play.gold = Math.max(0, Number(e.target.value) || 0)))} />
       </label>
+      </PlayGroup>
     </div>
   );
 }

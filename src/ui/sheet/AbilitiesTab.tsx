@@ -3,7 +3,7 @@ import { getContent } from "../../data/content";
 import { ChoicePicker, SourceTag, signed } from "../common";
 import { isBookkeeping } from "../../rules/combat";
 import { picksNeeded, type ActiveFeature, type Sheet } from "../../rules/derive";
-import { SheetSection } from "./SheetSection";
+import { PlayGroup } from "./parts";
 import type { TabProps } from "./shared";
 
 /** Choices the player still has to make on the sheet (a level's picks left open). */
@@ -88,46 +88,63 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
   );
 }
 
-/** Skills: stats and saves, then skills, each tap rolls (Lab sheet v2). */
+/** Skills: stats and saves, the hero's other numbers, then skills; a tap rolls (Lab sheet v2; plain headings since v3). */
 export function SkillsTab({ sheet, onRoll, readOnly = false }: TabProps) {
+  const facts: [string, string][] = [
+    ["Speed", String(sheet.speed)],
+    ["Initiative", signed(sheet.initiative.mod)],
+    ["Size", sheet.size],
+    ["Save DC", String(sheet.saveDc)],
+    ["KEY", signed(sheet.key)],
+  ];
   return (
-    <div>
-      <SheetSection id="stats" title="Stats & saves">
-      <p className="small">{readOnly ? "" : "Tap a save to roll it. "}▲ advantage · ▼ disadvantage.</p>
-      <div className="stat-grid">
-        {STAT_IDS.map((s) => {
-          const save = sheet.saves[s];
-          const key = sheet.cls?.keyStats.includes(s);
-          return (
-            <button key={s} type="button" className={`stat ${key ? "key" : ""}`} onClick={() => onRoll({ kind: "save", label: `${s} save`, modifier: save.mod, baseAdvantage: save.advantage, stat: s })}>
-              <span className="stat-name">{s}</span>
-              <span className="stat-value">{signed(sheet.stats[s])}</span>
-              <span className="small">
-                Save {save.advantage > 0 ? "▲" : save.advantage < 0 ? "▼" : ""}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <p className="small">
-        Speed {sheet.speed} · Initiative {signed(sheet.initiative.mod)} · Size {sheet.size} · Save DC {sheet.saveDc} · KEY {signed(sheet.key)}
-      </p>
-
-      </SheetSection>
-
-      <SheetSection id="skills" title="Skills">
-      <div className="skill-grid">
-        {sheet.skills.map((sk) => (
-          <button key={sk.id} type="button" className="skill" onClick={() => onRoll({ kind: "check", label: `${sk.name} check`, modifier: sk.total, skill: sk.id, stat: sk.stat })}>
-            <span>
-              {sk.name} <span className="small">{sk.stat}</span>
+    <div className="skills-tab">
+      <PlayGroup title="Stats & saves" note={readOnly ? undefined : "tap one to roll its save"}>
+        <div className="stat-grid">
+          {STAT_IDS.map((s) => {
+            const save = sheet.saves[s];
+            const key = sheet.cls?.keyStats.includes(s);
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`stat ${key ? "key" : ""}`}
+                title={key ? "A key stat of your class" : undefined}
+                onClick={() => onRoll({ kind: "save", label: `${s} save`, modifier: save.mod, baseAdvantage: save.advantage, stat: s })}
+              >
+                <span className="stat-name">
+                  {s}
+                  {key ? " · key" : ""}
+                </span>
+                <span className="stat-value">{signed(sheet.stats[s])}</span>
+                <span className="small">Save {signed(save.mod)}</span>
+                {/* In words: the ▲/▼ marks needed a legend. */}
+                <span className={`stat-adv ${save.advantage > 0 ? "up" : save.advantage < 0 ? "down" : ""}`}>{save.advantage > 0 ? "▲ advantage" : save.advantage < 0 ? "▼ disadvantage" : "\u00a0"}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="fact-chips">
+          {facts.map(([label, value]) => (
+            <span key={label} className="chip">
+              <span className="chip-label">{label}</span> <strong>{value}</strong>
             </span>
-            <strong>{signed(sk.total)}</strong>
-          </button>
-        ))}
-      </div>
+          ))}
+        </p>
+      </PlayGroup>
 
-      </SheetSection>
+      <PlayGroup title="Skills" note={readOnly ? undefined : "tap one to roll a check"}>
+        <div className="skill-grid">
+          {sheet.skills.map((sk) => (
+            <button key={sk.id} type="button" className="skill" onClick={() => onRoll({ kind: "check", label: `${sk.name} check`, modifier: sk.total, skill: sk.id, stat: sk.stat })}>
+              <span>
+                {sk.name} <span className="small">{sk.stat}</span>
+              </span>
+              <strong>{signed(sk.total)}</strong>
+            </button>
+          ))}
+        </div>
+      </PlayGroup>
     </div>
   );
 }

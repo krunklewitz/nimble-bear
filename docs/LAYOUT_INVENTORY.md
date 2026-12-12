@@ -1437,3 +1437,14 @@ in the running app and adds the user's and players' own complaints, which come f
 - Added: a "You have a choice to make" banner on the other tabs when a pick is open.
 - Removed on purpose (user decision 2026-12-12): the players' "Creatures" card on the Play tab, and the GM tools
   sending the reveal board to the room.
+
+## v0.9.46, slice 3: Skills, Gear, Rolls, Hero, Rest dialog
+- All four tabs: folding ◆ sections → plain headings (folding and its remembered state removed on purpose).
+- Skills: "▲ advantage · ▼ disadvantage" legend → the words on each stat card, with "Save +N"; the facts line
+  (Speed · Initiative · Size · Save DC · KEY) → labelled chips.
+- Gear: the slots line → the "Carried" heading; "−" / "+" → "− One fewer" (or "− Drop it") / "+ One more";
+  "Add an item" and "Gold (gp)" → groups "Add an item" and "Money".
+- Rolls: the roll log's intro line → the heading's note.
+- Hero: overrides table → two columns; Backups buttons each gained a line of explanation; order is now
+  Snapshots, Copy as text, Remove from this computer.
+- Rest dialog: one paragraph and a row of buttons → "Field Rest" and "Safe Rest" boxes; "Dice" → "Hit Dice to spend".

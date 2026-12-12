@@ -11,7 +11,7 @@ import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
 import { useRollLog } from "../RollContext";
-import { SheetSection } from "./SheetSection";
+import { PlayGroup } from "./parts";
 
 const PRIVACY_NOTE: Record<RollMessage["privacy"], string | null> = {
   public: null,
@@ -41,7 +41,7 @@ export function RollsTab({ character }: { character: Character }) {
 
   return (
     <>
-      <SheetSection id="dice" title="Dice">
+      <PlayGroup title="Dice" note="tap dice to add them, or type them">
         <div className="row simple-dice" role="group" aria-label="Add a die">
           {SIMPLE_DIE_SIZES.map((s) => (
             <button key={s} type="button" onClick={() => setText((t) => addDie(t, s))}>
@@ -86,11 +86,10 @@ export function RollsTab({ character }: { character: Character }) {
             <p className="small">{result.summary}</p>
           </div>
         )}
-      </SheetSection>
-      <SheetSection id="roll-log" title="Roll log">
-        <p className="small">Your rolls and the rolls others share with you this session.</p>
+      </PlayGroup>
+      <PlayGroup title="Roll log" note="your rolls and the rolls others share with you this session">
         <RollLogView />
-      </SheetSection>
+      </PlayGroup>
     </>
   );
 }

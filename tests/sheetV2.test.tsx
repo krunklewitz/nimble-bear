@@ -82,6 +82,27 @@ describe("the sheet v2 layout", () => {
     fireEvent.click(screen.getByRole("button", { name: "⛺ Rest" }));
     const rest = screen.getByRole("dialog", { name: "Rest" });
     expect(within(rest).getByRole("button", { name: "Safe Rest" })).toBeTruthy();
+    // Two labelled boxes, each with its own buttons (sheet v3, layout A).
+    const field = within(rest).getByRole("region", { name: "Field Rest" });
+    expect(within(field).getByRole("button", { name: "Catch Breath" })).toBeTruthy();
+    expect(within(field).getByRole("button", { name: "Make Camp" })).toBeTruthy();
+    expect(within(field).getByLabelText(/Hit Dice to spend/)).toBeTruthy();
+    expect(within(within(rest).getByRole("region", { name: "Safe Rest" })).getByRole("button", { name: "Safe Rest" })).toBeTruthy();
+  });
+
+  it("the Hero tab: level, notes, table rules and backups under plain headings, nothing lost", async () => {
+    await open(false);
+    fireEvent.click(screen.getByRole("tab", { name: "Hero" }));
+    expect(within(screen.getByRole("region", { name: "Level" })).getByRole("button", { name: /^Level up to \d+$/ })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Level" })).getByRole("button", { name: "Undo last level" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Notes" })).getByRole("textbox", { name: "Notes" })).toBeTruthy();
+    const rules = screen.getByRole("region", { name: "Table rules & adjustments" });
+    for (const label of ["Defense", "Initiative", "Max HP", "Speed", "Max Wounds", "Max Hit Dice", "Save DC", "Inventory slots"]) expect(within(rules).getByRole("spinbutton", { name: `Override ${label}` })).toBeTruthy();
+    fireEvent.change(within(rules).getByRole("spinbutton", { name: "Override Speed" }), { target: { value: "9" } });
+    expect(await within(rules).findByText("overridden")).toBeTruthy();
+    expect(screen.getByText(/Speed 9 ·/)).toBeTruthy();
+    const backups = screen.getByRole("region", { name: "Backups" });
+    for (const name of ["Snapshots", "Copy as text", "Remove from this computer"]) expect(within(backups).getByRole("button", { name })).toBeTruthy();
   });
 
   it("the header buttons say what they do, and Defense is labelled (sheet v3, layout A)", async () => {

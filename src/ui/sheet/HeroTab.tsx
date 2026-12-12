@@ -8,7 +8,7 @@ import { useConfirm } from "../Confirm";
 import { useDiceTray } from "../DiceTray";
 import { useLibrary } from "../LibraryContext";
 import type { TabProps } from "./shared";
-import { SheetSection } from "./SheetSection";
+import { PlayGroup } from "./parts";
 
 const OVERRIDABLE: { path: string; label: string }[] = [
   { path: "defense", label: "Defense" },
@@ -35,8 +35,8 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
   const ask = useConfirm();
   const { library } = useLibrary();
   return (
-    <div>
-      <SheetSection id="level" title="Level">
+    <div className="hero-tab">
+      <PlayGroup title="Level" note={`level ${sheet.level}`}>
         <div className="row">
           <button type="button" className="primary" disabled={!canLevelUp} onClick={onLevelUp}>
             Level up to {sheet.level + 1}
@@ -53,14 +53,13 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
             Undo last level
           </button>
         </div>
-      </SheetSection>
+      </PlayGroup>
 
-      <SheetSection id="notes" title="Notes">
+      <PlayGroup title="Notes" note="saved as you type">
         <textarea rows={5} value={character.play.notes} onChange={(e) => update("Edit notes", (d) => void (d.play.notes = e.target.value))} aria-label="Notes" />
-      </SheetSection>
+      </PlayGroup>
 
-
-      <SheetSection id="table-rules" title="Table rules & adjustments">
+      <PlayGroup title="Table rules & adjustments" note="only if your GM says so">
         <label className="option compact">
           <input type="checkbox" checked={character.settings.deflect} onChange={() => update("Toggle Deflect!", (d) => void (d.settings.deflect = !d.settings.deflect))} />
           <span>
@@ -68,14 +67,15 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
           </span>
         </label>
         <p className="small">Override any number the sheet works out. Leave blank for automatic.</p>
-        <table className="stats-table">
-          <tbody>
+        <div className="override-grid">
             {OVERRIDABLE.map(({ path, label }) => {
               const o = character.overrides[path];
               return (
-                <tr key={path}>
-                  <th scope="row">{label}</th>
-                  <td>
+                <label key={path} className={`override ${sheet.overridden.includes(path) ? "on" : ""}`}>
+                  <span className="override-name">
+                    {label}
+                    {sheet.overridden.includes(path) && <span className="badge pending">overridden</span>}
+                  </span>
                     <input
                       type="number"
                       className="small-input"
@@ -89,28 +89,34 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
                         })
                       }
                     />
-                  </td>
-                  <td>{sheet.overridden.includes(path) && <span className="badge pending">overridden</span>}</td>
-                </tr>
+                </label>
               );
             })}
-          </tbody>
-        </table>
-      </SheetSection>
-
-      <SheetSection id="backups" title="Backups">
-        <div className="button-grid">
-          <button type="button" onClick={() => void onCopy()}>
-            Copy as text
-          </button>
-          <button type="button" onClick={onSnapshots}>
-            Snapshots
-          </button>
-          <button type="button" className="danger" onClick={onDelete}>
-            Remove from this computer
-          </button>
         </div>
-      </SheetSection>
+      </PlayGroup>
+
+      <PlayGroup title="Backups" note="Save file is at the top of the sheet">
+        <ul className="backup-list">
+          <li>
+            <button type="button" onClick={onSnapshots}>
+              Snapshots
+            </button>
+            <span className="small">Earlier copies kept in this browser, to look at or go back to.</span>
+          </li>
+          <li>
+            <button type="button" onClick={() => void onCopy()}>
+              Copy as text
+            </button>
+            <span className="small">Copies the character file to the clipboard. This doesn't replace saving a file.</span>
+          </li>
+          <li>
+            <button type="button" className="danger" onClick={onDelete}>
+              Remove from this computer
+            </button>
+            <span className="small">A snapshot is kept, and your saved files aren't touched.</span>
+          </li>
+        </ul>
+      </PlayGroup>
     </div>
   );
 }
@@ -131,12 +137,17 @@ export function RestPanel({ sheet, character, update, onClose }: Omit<TabProps, 
             Close
           </button>
         </div>
+        {/* Two labelled boxes (sheet v3, layout A): which rest, what it gives, its buttons. */}
+        <section className="rest-box" aria-label="Field Rest">
+        <h3>
+          Field Rest <span className="section-note">Core Rules p.16</span>
+        </h3>
         <p className="small">
-          Hit Dice {sheet.hitDice.remaining}/{sheet.hitDice.max} ({sheet.hitDice.die}). Field Rest (Core Rules p.16): Catch Breath rolls each die, Make Camp (8 hours with food and sleep) takes its max; add STR to each.
+          Spend Hit Dice to heal, adding STR to each. You have {sheet.hitDice.remaining}/{sheet.hitDice.max} ({sheet.hitDice.die}). <strong>Catch Breath</strong> rolls each die; <strong>Make Camp</strong> (8 hours with food and sleep) takes its max.
         </p>
         <div className="row">
           <label className="small">
-            Dice{" "}
+            Hit Dice to spend{" "}
             <input type="number" className="small-input" min={0} max={sheet.hitDice.remaining} value={Math.min(hd, sheet.hitDice.remaining)} onChange={(e) => setHd(Math.max(0, Number(e.target.value) || 0))} />
           </label>
           <button
@@ -172,9 +183,15 @@ export function RestPanel({ sheet, character, update, onClose }: Omit<TabProps, 
             Make Camp
           </button>
         </div>
-        <p className="small">Safe Rest (p.17): full HP, Hit Dice, mana and class resources; heal 1 Wound; temp HP expire.</p>
+        </section>
+        <section className="rest-box" aria-label="Safe Rest">
+        <h3>
+          Safe Rest <span className="section-note">Core Rules p.17</span>
+        </h3>
+        <p className="small">Full HP, Hit Dice, mana and class resources; heal 1 Wound; temp HP expire.</p>
         <button
           type="button"
+          className="primary"
           disabled={dead}
           onClick={async () => {
             if (!(await ask("Take a Safe Rest?", { yes: "Take a Safe Rest" }))) return;
@@ -185,6 +202,7 @@ export function RestPanel({ sheet, character, update, onClose }: Omit<TabProps, 
         >
           Safe Rest
         </button>
+        </section>
         {dead && <p className="small">At max Wounds your hero is dead (Core Rules p.9); resting won't bring them back. Lower Wounds by hand if your GM allows it.</p>}
         {note && <p className="small" role="status">{note}</p>}
       </div>
