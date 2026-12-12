@@ -84,9 +84,9 @@ update banner, About.
 
 **Character sheet:** header with name, one-line summary, undo, save state, ⛺ Rest (Field/Safe), HP bar (HP panel),
 action circles and turn buttons in a fight, chips (Defense, Wounds, resources, conditions). Tabs:
-- Combat: Class abilities, Heroic Actions (Move, Attack, Cast, Assess, Grapple), Attacks, Spells, Heroic Reactions,
-  Conditions.
-- Abilities: Choices to make (when there are any), Features.
+- Combat: the players' Creatures card, Heroic Actions (Move, Attack, Cast, Assess, Grapple), Attacks, Spells,
+  Heroic Reactions, Conditions (with Situations).
+- Abilities: Choices to make (when there are any), Class abilities, Features.
 - Skills: Stats & saves, Skills.
 - Gear: items, Add an item.
 - Rolls: Dice (simple roller), Roll log.
@@ -96,8 +96,9 @@ Roll window (advantage, Show to, 3D dice or Dice+), level-up wizard, snapshots.
 **Players also see:** revealed creatures (the reveal board).
 
 **GM tools:** Tracker, Party, Encounters, Monsters, Campaign, Settings. Monster rolls from the tracker and the
-Monsters tab; reveals; the GM's roll log.
+Monsters tab; what tokens show (HP bar, conditions, name); the GM's roll log. The reveal tick boxes were removed in
+v0.8.10, so the players' Creatures card has no controls today (see LAYOUT_INVENTORY.md's appendix).
 
 **Owlbear:** background script with roll cards and notifications for others' rolls.
 
-Check this map against the code: it's a starting point, not the inventory.
+This map is a summary. The full checklist (910 items) is docs/LAYOUT_INVENTORY.md.
