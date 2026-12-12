@@ -75,9 +75,9 @@ describe("the sheet v2 layout", () => {
   });
   afterEach(cleanup);
 
-  it("has five tabs, a line about the hero, and Rest in the header", async () => {
+  it("has six tabs (Rolls added 2026-12-11), a line about the hero, and Rest in the header", async () => {
     await open(false);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Combat", "Abilities", "Skills", "Gear", "Hero"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Combat", "Abilities", "Skills", "Gear", "Rolls", "Hero"]);
     expect(screen.getByText(/Zephyr \d+ · Speed \d+ · Hit Dice/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "⛺ Rest" }));
     const rest = screen.getByRole("dialog", { name: "Rest" });

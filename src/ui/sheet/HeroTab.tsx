@@ -7,7 +7,6 @@ import { scriptedRng } from "../../rules/dice";
 import { useConfirm } from "../Confirm";
 import { useDiceTray } from "../DiceTray";
 import { useLibrary } from "../LibraryContext";
-import { RollLogView } from "../RollDialog";
 import type { TabProps } from "./shared";
 import { SheetSection } from "./SheetSection";
 
@@ -60,9 +59,6 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
         <textarea rows={5} value={character.play.notes} onChange={(e) => update("Edit notes", (d) => void (d.play.notes = e.target.value))} aria-label="Notes" />
       </SheetSection>
 
-      <SheetSection id="roll-log" title="Roll log">
-        <RollLogView />
-      </SheetSection>
 
       <SheetSection id="table-rules" title="Table rules & adjustments">
         <label className="option compact">

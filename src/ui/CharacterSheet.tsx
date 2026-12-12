@@ -16,17 +16,20 @@ import { RollDialog, type RollTarget } from "./RollDialog";
 import { AbilitiesTab, SkillsTab } from "./sheet/AbilitiesTab";
 import { PlayTab } from "./sheet/PlayTab";
 import { GearTab } from "./sheet/GearTab";
+import { RollsTab } from "./sheet/RollsTab";
 import { HpPanel } from "./sheet/HpPanel";
 import { HeroTab, RestPanel } from "./sheet/HeroTab";
 import { WoundsPanel } from "./sheet/WoundsPanel";
 
 // Lab sheet v2 (approved 2026-12-10): Play, Abilities, Skills, Gear, Hero.
-type Tab = "play" | "abilities" | "skills" | "gear" | "hero";
+type Tab = "play" | "abilities" | "skills" | "gear" | "rolls" | "hero";
 const TABS: { id: Tab; label: string }[] = [
   { id: "play", label: "Combat" },
   { id: "abilities", label: "Abilities" },
   { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },
+  // Simple dice and the roll log (Lab, user request 2026-12-11).
+  { id: "rolls", label: "Rolls" },
   { id: "hero", label: "Hero" },
 ];
 const TAB_KEY = "nimble-bear-lab:sheet-tab";
@@ -323,6 +326,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
         {tab === "abilities" && <AbilitiesTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
         {tab === "skills" && <SkillsTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
         {tab === "gear" && <GearTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
+        {tab === "rolls" && <RollsTab character={character} />}
         {tab === "hero" && (
           <HeroTab
             sheet={sheet}
