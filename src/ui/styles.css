@@ -617,3 +617,16 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .rest-box h3 { margin: 2px 0 4px; font-size: 1rem; display: flex; align-items: baseline; gap: 8px; }
 .rest-box .section-note { font-size: 0.8rem; font-weight: 400; color: var(--text-2); }
 .rest-box > p { margin: 2px 0 8px; }
+
+/* Reference and Gear rows as cards like the Play tab's (user request 2026-12-12): no thick outlines, no alternating colours. */
+.sheet .reference-list, .sheet .gear-list { display: grid; gap: 6px; }
+.sheet .reference-list > .row-item, .sheet .reference-list > .row-item:nth-child(even),
+.sheet .gear-list > .row-item, .sheet .gear-list > .row-item:nth-child(even) { background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; padding: 5px 10px 6px; }
+:root[data-host="owlbear"] .sheet .reference-list > .row-item, :root[data-host="owlbear"] .sheet .gear-list > .row-item { background: rgba(127, 127, 127, 0.12); }
+.sheet .reference-list > .row-item:has(> details[open]), .sheet .gear-list > .row-item:has(> details[open]) { border-color: var(--primary); }
+.sheet .reference-list summary, .sheet .gear-list summary { align-items: baseline; font-weight: 700; font-size: 1.02rem; }
+.sheet .reference-list summary::before, .sheet .gear-list summary::before, .sheet .reference-list details[open] summary::before, .sheet .gear-list details[open] summary::before { content: none; }
+.sheet .reference-list summary .row-name, .sheet .gear-list summary .row-name { flex: 1; min-width: 0; }
+.sheet .reference-list summary .row-meta, .sheet .gear-list summary .row-meta { font-weight: 400; font-size: 0.8rem; color: var(--text-2); }
+.sheet .reference-list summary::after, .sheet .gear-list summary::after { content: "›"; color: var(--text-2); font-size: 1.15rem; line-height: 1; font-weight: 700; transition: transform 0.12s; }
+.sheet .reference-list details[open] > summary::after, .sheet .gear-list details[open] > summary::after { transform: rotate(90deg); }
