@@ -150,4 +150,23 @@ describe("GM hero viewer", () => {
     expect(screen.getByRole("button", { name: "Ash's sheet" })).toBeTruthy();
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
+
+  it("the GM tools' header says what its buttons do, and Campaign file opens the Campaign tab (sheet v3, layout A)", async () => {
+    const store = createMemoryStore();
+    await store.putCharacter({ id: "h1", schemaVersion: CURRENT_SCHEMA_VERSION, character: cheat("Vex", "h1"), meta: emptyMeta() });
+    await setup(store);
+    expect((await screen.findByRole("button", { name: "Back to the main menu" })).textContent).toBe("← Menu");
+    expect(screen.getByRole("button", { name: "Nothing to undo" }).textContent).toBe("↶ Undo");
+    fireEvent.click(await screen.findByRole("tab", { name: "Party" }));
+    // Other heroes are under their own heading, as cards.
+    const others = await screen.findByRole("region", { name: "Other heroes" });
+    expect(within(others).getByRole("button", { name: "Sheet" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Heroes in play" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Campaign file (● not saved|✓ saved)$/ }));
+    expect(screen.getByRole("tab", { name: "Campaign" }).getAttribute("aria-selected")).toBe("true");
+    expect(within(screen.getByRole("region", { name: "Campaign file" })).getByRole("button", { name: "Save campaign file" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Campaign" })).getByLabelText("Campaign name")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(within(screen.getByRole("region", { name: "Monster rolls" })).getByLabelText("Show to")).toBeTruthy();
+  });
 });

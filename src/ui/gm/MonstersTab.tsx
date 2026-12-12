@@ -390,9 +390,12 @@ export function MonstersTab() {
           )}
         </div>
       )}
+      <h2 className="play-group-head">
+        <span className="section-title">Your monsters</span>
+        <span className="section-note">{shown.length === monsters.length ? monsters.length : `${shown.length} of ${monsters.length}`}</span>
+      </h2>
       {monsters.length === 0 && <p className="small">No monsters yet.</p>}
-      {monsters.length > 6 && <p className="small">{shown.length === monsters.length ? `${monsters.length} monsters` : `${shown.length} of ${monsters.length} monsters`}</p>}
-      <ul className="rows">
+      <ul className="rows card-list monster-list">
         {shown.slice(0, limit).map((m) => (
           <li key={m.id} className="row-item">
             <details>

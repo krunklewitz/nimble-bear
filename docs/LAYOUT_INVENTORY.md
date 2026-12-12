@@ -1448,3 +1448,15 @@ in the running app and adds the user's and players' own complaints, which come f
 - Hero: overrides table → two columns; Backups buttons each gained a line of explanation; order is now
   Snapshots, Copy as text, Remove from this computer.
 - Rest dialog: one paragraph and a row of buttons → "Field Rest" and "Safe Rest" boxes; "Dice" → "Hit Dice to spend".
+
+## v0.9.47
+- Reference and Gear rows → cards like the Play tab's (styling only).
+
+## v0.9.48, slice 4: GM tools, part 1
+- Header: "← Characters" → "← Menu"; "↶" (shown only when there was something to undo) → "↶ Undo" (always shown);
+  the Unsaved / Saved badge → a "Campaign file ● not saved / ✓ saved" button that opens the Campaign tab.
+- Tabs: filled current tab → the sheet's underlined tab.
+- Party: "No heroes open right now…" → the "Heroes in play" heading and its note; "Other heroes" keeps its name.
+- Monsters: the count line (shown past 6 monsters) → the "Your monsters" heading's count (always shown).
+- Campaign: one run of controls → groups Campaign, Campaign file, Backups on this device.
+- Settings: folding "Monster rolls" section → plain heading.

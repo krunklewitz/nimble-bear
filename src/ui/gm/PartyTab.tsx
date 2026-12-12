@@ -10,6 +10,7 @@ import { timeAgo } from "../format";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { useRoom } from "../RoomContext";
 import { HeroViewer } from "./HeroViewer";
+import { Pill, PlayGroup } from "../sheet/parts";
 
 export function PartyTab() {
   const room = useRoom();
@@ -37,10 +38,11 @@ export function PartyTab() {
   const saved = known.filter((k) => !liveIds.has(k.characterId));
   return (
     <div className="tab-body">
+      <PlayGroup title="Heroes in play" note={heroes.length ? `${heroes.length} open now` : "none open now"}>
       {heroes.length === 0 ? (
-        <p>No heroes open right now. A hero shows up here while its player has it open in Nimble Bear.</p>
+        <p className="small">A hero shows up here while its player has it open in Nimble Bear.</p>
       ) : (
-        <ul className="rows">
+        <ul className="rows card-list">
           {heroes.map((h) => {
             const k = knownHeroFor({ characterId: h.characterId, name: h.name }, known);
             return (
@@ -52,12 +54,13 @@ export function PartyTab() {
                 <div className="small">
                   Level {h.level} {[h.ancestry, h.className].filter(Boolean).join(" ")}
                 </div>
-                <div className="row">
+                <div className="row party-foot">
                   <span className={h.dead || h.dying ? "badge fail" : "badge pass"}>{h.dead ? "Dead" : h.dying ? "Dying" : `${h.hp}/${h.hpMax} HP`}</span>
-                  {h.tempHp > 0 && <span className="small">+{h.tempHp} temp</span>}
-                  <span className="small">
+                  {h.tempHp > 0 && <Pill>+{h.tempHp} temp HP</Pill>}
+                  <Pill>
                     Wounds {h.wounds}/{h.woundsMax}
-                  </span>
+                  </Pill>
+                  <span className="head-gap" />
                   {k && (
                     <button type="button" className="mini" onClick={() => setOpen(k.characterId)}>
                       Sheet
@@ -74,11 +77,11 @@ export function PartyTab() {
         </ul>
       )}
       {without.length > 0 && <p className="small">In the room without a hero open: {without.map((m) => m.playerName).join(", ")}.</p>}
+      </PlayGroup>
 
       {saved.length > 0 && (
-        <>
-          <h2>Other heroes</h2>
-          <ul className="rows">
+        <PlayGroup title="Other heroes" note="your copies of players' heroes, and heroes on this computer">
+          <ul className="rows card-list party-saved">
             {saved.map((k) => (
               <li key={k.characterId} className="row-item">
                 <span className="row-name">
@@ -101,7 +104,7 @@ export function PartyTab() {
               </li>
             ))}
           </ul>
-        </>
+        </PlayGroup>
       )}
       {open && <HeroViewer characterId={open} onClose={() => setOpen(null)} />}
     </div>

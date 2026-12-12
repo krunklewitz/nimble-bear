@@ -76,20 +76,29 @@ function GmTabs({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="screen gm" aria-labelledby="gm-title">
-      <div className="row space">
-        <button type="button" className="link" onClick={onBack}>
-          ← Characters
+      {/* Sheet v3 (layout A): the same header as the character sheet, with buttons that say what they do. */}
+      <div className="bar-row head-buttons">
+        <button type="button" className="head-btn back" onClick={onBack} aria-label="Back to the main menu">
+          ← Menu
         </button>
-        <span className="row">
-          {undo && (
-            <button type="button" className="mini" title={`Undo: ${undo}`} aria-label={`Undo: ${undo}`} onClick={() => void book.undoLast()}>
-              ↶
-            </button>
-          )}
-          <span className={`badge ${book.isUnsaved() ? "pending" : "pass"}`}>{book.isUnsaved() ? "Unsaved" : "Saved"}</span>
-        </span>
+        <span className="head-gap" />
+        <button type="button" className="head-btn" disabled={!undo} title={undo ? `Undo: ${undo}` : "Nothing to undo"} aria-label={undo ? `Undo: ${undo}` : "Nothing to undo"} onClick={() => void book.undoLast()}>
+          ↶ Undo
+        </button>
+        {!book.newerVersion && (
+          <button
+            type="button"
+            className={`head-btn save-btn ${book.isUnsaved() ? "pending" : "pass"}`}
+            title={book.isUnsaved() ? "There are changes since the campaign file was last saved. Opens the Campaign tab." : "Your campaign file is up to date. Opens the Campaign tab."}
+            onClick={() => setTab("campaign")}
+          >
+            Campaign file <span className="save-state">{book.isUnsaved() ? "● not saved" : "✓ saved"}</span>
+          </button>
+        )}
       </div>
-      <h1 id="gm-title">GM tools</h1>
+      <h1 id="gm-title" className="gm-title">
+        GM tools
+      </h1>
       {book.newerVersion && (
         <div className="banner error" role="alert">
           <p>{book.newerVersionMessage()}</p>

@@ -630,3 +630,26 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .sheet .reference-list summary .row-meta, .sheet .gear-list summary .row-meta { font-weight: 400; font-size: 0.8rem; color: var(--text-2); }
 .sheet .reference-list summary::after, .sheet .gear-list summary::after { content: "›"; color: var(--text-2); font-size: 1.15rem; line-height: 1; font-weight: 700; transition: transform 0.12s; }
 .sheet .reference-list details[open] > summary::after, .sheet .gear-list details[open] > summary::after { transform: rotate(90deg); }
+
+/* Sheet v3 layout A, slice 4: the GM tools' header, tabs and lists match the character sheet. */
+.gm .gm-title { margin: 0 0 4px; font-size: 1.45rem; font-weight: 800; }
+.gm .tabs { border-bottom: 1px solid var(--paper); }
+.gm .tabs button { border-bottom: 2px solid transparent; font-weight: 600; padding: 8px 2px; }
+.gm .tabs button.current { background: var(--paper); color: var(--text); border-bottom-color: var(--primary); }
+.rows.card-list { display: grid; gap: 6px; list-style: none; padding: 0; }
+.rows.card-list > .row-item, .rows.card-list > .row-item:nth-child(even) { background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; padding: 5px 10px 6px; }
+:root[data-host="owlbear"] .rows.card-list > .row-item { background: rgba(127, 127, 127, 0.12); }
+.rows.card-list > .row-item:has(> details[open]) { border-color: var(--primary); }
+.rows.card-list > .row-item > details > summary { align-items: baseline; font-weight: 700; font-size: 1.02rem; }
+.rows.card-list > .row-item > details > summary::before, .rows.card-list > .row-item > details[open] > summary::before { content: none; }
+.rows.card-list > .row-item > details > summary .row-name { flex: 1; min-width: 0; }
+.rows.card-list > .row-item > details > summary .row-meta { font-weight: 400; font-size: 0.8rem; color: var(--text-2); }
+.rows.card-list > .row-item > details > summary::after { content: "›"; color: var(--text-2); font-size: 1.15rem; line-height: 1; font-weight: 700; transition: transform 0.12s; }
+.rows.card-list > .row-item > details[open] > summary::after { transform: rotate(90deg); }
+.monster-list > .row-item > details > summary { flex-wrap: wrap; gap: 0 8px; }
+.monster-list > .row-item > details > summary .row-meta { order: 3; flex-basis: 100%; }
+.card-list > .party-hero { display: grid; gap: 3px; }
+.party-foot { align-items: center; flex-wrap: wrap; }
+.party-saved > .row-item { align-items: center; }
+.party-saved .row-name { flex: 1; min-width: 0; }
+.backup-line { margin: 4px 0; }

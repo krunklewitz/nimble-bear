@@ -6,6 +6,7 @@ import { useConfirm } from "../Confirm";
 import { useKnownHeroes } from "../HeroCopiesContext";
 import { useCampaign } from "./CampaignContext";
 import { useOlderCopies } from "./useOlderCopies";
+import { PlayGroup } from "../sheet/parts";
 
 export function CampaignTab() {
   const book = useCampaign();
@@ -35,6 +36,7 @@ export function CampaignTab() {
 
   return (
     <div className="tab-body">
+      <PlayGroup title="Campaign" note={`${campaign.monsters.length} monsters · ${campaign.encounters.length} encounters`}>
       <label className="field">
         Campaign name
         <input
@@ -53,9 +55,10 @@ export function CampaignTab() {
           {nameNote}
         </p>
       )}
-      <p className="small">
-        {campaign.monsters.length} monsters · {campaign.encounters.length} encounters. Everything autosaves on this device; the campaign file is your backup and how you move it to another computer.
-      </p>
+      </PlayGroup>
+
+      <PlayGroup title="Campaign file" extra={<span className={`badge ${book.isUnsaved() ? "pending" : "pass"}`}>{book.isUnsaved() ? "not saved" : "saved"}</span>}>
+      <p className="small">Everything autosaves on this device; the campaign file is your backup and how you move it to another computer.</p>
       <div className="row">
         <button type="button" className="primary" onClick={() => void save()}>
           Save campaign file
@@ -149,11 +152,14 @@ export function CampaignTab() {
         </div>
       )}
 
+      </PlayGroup>
+
+      {(hasPrevious || unreadable.length > 0) && (
+      <PlayGroup title="Backups on this device">
       {hasPrevious && (
-        <p>
+        <p className="backup-line">
           <button
             type="button"
-            className="link"
             onClick={() =>
               void ask("Swap the current campaign with the backup kept before the last load?", { yes: "Swap" }).then(
                 (yes) => yes && void book.restorePrevious().then((ok) => setMessage(ok ? "Backup restored (the other copy is now the backup)." : "The backup couldn't be read.")),
@@ -161,7 +167,8 @@ export function CampaignTab() {
             }
           >
             Bring back the previous campaign
-          </button>
+          </button>{" "}
+          <span className="small">The campaign kept before the last load. The two swap places.</span>
         </p>
       )}
 
@@ -180,6 +187,8 @@ export function CampaignTab() {
             ))}
           </ul>
         </div>
+      )}
+      </PlayGroup>
       )}
     </div>
   );
