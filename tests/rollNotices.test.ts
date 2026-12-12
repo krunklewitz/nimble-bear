@@ -2,7 +2,8 @@
 // rolls only showed in the roller's window and in the roll logs).
 import { describe, expect, it } from "vitest";
 import { buildManifest, PROD_SITE_URL } from "../manifest.config";
-import { rollNoticeText, startRollNotices, type NoticeHost } from "../src/platform/rollNotices";
+import { ROLL_CARD_SIZE, rollNoticeText, startRollNotices, type NoticeHost } from "../src/platform/rollNotices";
+import { CARD_COLORS, CARD_CSS, renderRollCard } from "../src/ui/rollCard";
 import type { RollMessage } from "../src/platform/types";
 
 const roll = (patch: Partial<RollMessage> = {}): RollMessage => ({
@@ -64,5 +65,43 @@ describe("roll notifications", () => {
 
   it("the manifest loads the background script", () => {
     expect(buildManifest(PROD_SITE_URL, "1.2.3").background_url).toBe(`${PROD_SITE_URL}background.html?v=1.2.3`);
+  });
+});
+
+describe("roll card (user request 2026-12-11: bigger, larger text, dark text on the miss colour)", () => {
+  const lum = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+  };
+  const contrast = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+  it("every card's text is dark on a light background, with strong contrast", () => {
+    for (const c of Object.values(CARD_COLORS)) expect(contrast(c.background, c.text)).toBeGreaterThanOrEqual(7);
+    expect(CARD_COLORS.miss.text).toBe("#111111");
+  });
+
+  it("shows the total big, who rolled what, the dice, and Crit!/Miss", () => {
+    const root = document.createElement("div");
+    renderRollCard(root, roll({ miss: true, total: 0, summary: "2d6+3 → 0 (miss)" }));
+    expect(root.querySelector(".roll-card")?.className).toContain("miss");
+    expect(root.querySelector(".total")?.textContent).toBe("0");
+    expect(root.querySelector(".who")?.textContent).toBe("🎲 Test Kira · Stomp");
+    expect(root.querySelector(".what")?.textContent).toBe("2d6+3Miss");
+    expect(CARD_CSS).toMatch(/\.total \{ font-size: 46px/);
+    expect(ROLL_CARD_SIZE.width).toBeGreaterThanOrEqual(400);
+  });
+
+  it("uses the card when it can, and the notification when the card fails", async () => {
+    const a = fakeHost("PLAYER");
+    const cards: string[] = [];
+    startRollNotices({ ...a.host, showCard: async (m) => void cards.push(m.label) });
+    a.send(roll());
+    expect(cards).toEqual(["Stomp"]);
+    expect(a.shown).toEqual([]);
+    const b = fakeHost("PLAYER");
+    startRollNotices({ ...b.host, showCard: () => Promise.reject(new Error("no popover")) });
+    b.send(roll());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(b.shown).toHaveLength(1);
   });
 });

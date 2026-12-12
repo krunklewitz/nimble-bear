@@ -30,8 +30,8 @@ export default defineConfig(({ command }) => {
     base: new URL(siteUrl).pathname,
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     plugins: [react(), owlbearManifest(siteUrl)],
-    // Two pages: the window (index.html) and the background script that shows others' rolls (background.html).
-    build: { rollupOptions: { input: { main: "index.html", background: "background.html" } } },
+    // Pages: the window (index.html), the background script that shows others' rolls (background.html) and its roll card (rollcard.html).
+    build: { rollupOptions: { input: { main: "index.html", background: "background.html", rollcard: "rollcard.html" } } },
     // Owlbear loads the dev site in an iframe, so the dev server must allow its origin.
     server: { port: 5173, strictPort: true, cors: { origin: "https://www.owlbear.rodeo" } },
     test: { environment: "jsdom", include: ["tests/**/*.test.{ts,tsx}"] },
