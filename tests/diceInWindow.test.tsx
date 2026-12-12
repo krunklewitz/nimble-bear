@@ -48,7 +48,10 @@ describe("dice in the roll window", () => {
     await expect.poll(() => sheet.querySelectorAll(".dice-roll.landed .die").length, { timeout: TUMBLE_MS * 4 }).toBeGreaterThanOrEqual(2);
     const faces = [...sheet.querySelectorAll(".dice-roll .die.d6 .face")].map((e) => Number(e.textContent));
     expect(faces.every((f) => f >= 1 && f <= 6)).toBe(true);
-    const total = faces.reduce((a, b) => a + b, 0) + 3;
+    // A 1 on the Primary Die is a miss: the total is 0 (Core Rules p.14). Otherwise the dice plus 3.
+    const miss = faces[0] === 1;
+    expect(sheet.querySelector(".total")?.classList.contains("miss")).toBe(miss);
+    const total = miss ? 0 : faces.reduce((a, b) => a + b, 0) + 3;
     expect(parseInt(sheet.querySelector(".total")?.textContent ?? "", 10)).toBe(total);
     expect(sent[0]?.total).toBe(total);
   });
