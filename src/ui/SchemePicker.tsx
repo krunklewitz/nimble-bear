@@ -6,7 +6,7 @@ export function SchemePicker() {
   const { scheme, setScheme } = usePlatform();
   return (
     <fieldset className="choice scheme-picker">
-      <legend className="small">Colour scheme (this computer only)</legend>
+      <legend>Colour scheme <span className="small">(this computer only)</span></legend>
       {SCHEMES.map((s) => (
         <label key={s.id} className={`option scheme-option ${scheme === s.id ? "selected" : ""}`}>
           <input type="radio" name="color-scheme" checked={scheme === s.id} onChange={() => setScheme(s.id)} />

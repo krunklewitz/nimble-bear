@@ -1468,3 +1468,14 @@ in the running app and adds the user's and players' own complaints, which come f
 - Encounters list: + "Your encounters" heading and count; rows → cards.
 - Encounter editor: "Monsters" and "Run it" → the sheet's headings (Monsters shows the total); + "Encounter"
   heading; the bare count between − and + gained the label "How many".
+
+## v0.9.50, slice 6: main menu, new-hero wizard, level-up
+- Main menu: "+ New hero", "Load character file", "Paste character file" → group "Add a character";
+  the "Snapshots and deleted characters" link → a card in group "Backups"; the dashed "GM tools: encounters,
+  combat tracker, monsters and campaign" button → a "GM tools" card in group "GM Tools"; hero rows → cards
+  that also show the class.
+- New hero: "← Characters" → "← Menu"; step buttons "1"…"8" → "1 Class"…"8 Name & review";
+  "Back" / "Next" → "← Back: <step>" / "Next: <step> →"; "Saves STR▲ DEX▼" → "Saves: advantage on STR,
+  disadvantage on DEX"; badge "Key" → "Key Stat"; + "Step N of 8" line.
+- Level up: the "Confirm level N" button moved to a bottom bar beside a second "Cancel".
+- Snapshots, About, Storage check: "← Back" link → the header's "← Back" button.

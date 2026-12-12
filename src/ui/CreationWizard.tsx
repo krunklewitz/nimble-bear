@@ -6,6 +6,7 @@ import { availableClasses, choicesIn, createCharacter, validateCreation, type Cr
 import { derive, spellHasTier } from "../rules/derive";
 import { ChoicePicker, FeatureCard, SourceTag, signed, type ChoiceOption } from "./common";
 import { useLibrary } from "./LibraryContext";
+import { PlayGroup } from "./sheet/parts";
 
 const STEPS = ["class", "ancestry", "background", "stats", "skills", "languages", "equipment", "name"] as const;
 type Step = (typeof STEPS)[number];
@@ -81,13 +82,14 @@ export function CreationWizard({ onDone, onCancel }: { onDone: (id: string) => v
 
   return (
     <section className="screen wizard" aria-labelledby="wiz-title">
-      <div className="row">
-        <button type="button" className="link" onClick={onCancel}>
-          ← Characters
+      <div className="bar-row head-buttons">
+        <button type="button" className="head-btn back" aria-label="Back to the main menu" onClick={onCancel}>
+          ← Menu
         </button>
+        <span className="head-gap" />
         <button
           type="button"
-          className="link"
+          className="head-btn"
           onClick={() => {
             setDraft({ step: "class", input: empty() });
           }}
@@ -96,14 +98,20 @@ export function CreationWizard({ onDone, onCancel }: { onDone: (id: string) => v
         </button>
       </div>
       <h1 id="wiz-title">New hero: {STEP_TITLE[step]}</h1>
+      <p className="small step-count">
+        Step {i + 1} of {STEPS.length}. Your answers are kept if you go back to the menu.
+      </p>
       <ol className="steps" aria-label="Steps">
-        {STEPS.map((s, n) => (
-          <li key={s}>
-            <button type="button" className={`step ${s === step ? "current" : ""} ${stepProblems(s).length === 0 && n < i ? "done" : ""}`} onClick={() => go(s)} aria-current={s === step}>
-              {n + 1}
-            </button>
-          </li>
-        ))}
+        {STEPS.map((s, n) => {
+          const done = stepProblems(s).length === 0 && n < i;
+          return (
+            <li key={s}>
+              <button type="button" className={`step ${s === step ? "current" : ""} ${done ? "done" : ""}`} onClick={() => go(s)} aria-current={s === step}>
+                <span className="step-num">{done ? "✓" : n + 1}</span> {STEP_TITLE[s]}
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
       {step === "class" && <ClassStep input={input} set={set} />}
@@ -124,11 +132,11 @@ export function CreationWizard({ onDone, onCancel }: { onDone: (id: string) => v
       )}
       <div className="row wizard-nav">
         <button type="button" disabled={i === 0} onClick={() => go(STEPS[i - 1] ?? "class")}>
-          Back
+          ← Back{i > 0 ? `: ${STEP_TITLE[STEPS[i - 1] ?? "class"]}` : ""}
         </button>
         {step !== "name" ? (
           <button type="button" className="primary" disabled={stepProblems(step).length > 0} onClick={() => go(STEPS[i + 1] ?? "name")}>
-            Next
+            Next: {STEP_TITLE[STEPS[i + 1] ?? "name"]} →
           </button>
         ) : (
           <button type="button" className="primary" disabled={!ready} onClick={() => void finish()}>
@@ -162,7 +170,10 @@ function ClassStep({ input, set }: StepProps) {
           <span>
             <strong>{c.name}</strong>
             <span className="small option-detail">
-              Key Stats {c.keyStats.join(", ")} · Hit Die {c.hitDie} · Starting HP {c.startingHp} · Saves {c.saves.advantaged}▲ {c.saves.disadvantaged}▼
+              Key Stats {c.keyStats.join(", ")} · Hit Die {c.hitDie} · Starting HP {c.startingHp}
+            </span>
+            <span className="small option-detail">
+              Saves: advantage on {c.saves.advantaged}, disadvantage on {c.saves.disadvantaged}
             </span>
             <span className="small option-detail">
               Armor: {c.armorText} · Weapons: {c.weaponsText}
@@ -181,13 +192,12 @@ function LevelOnePreview({ classId }: { classId: string }) {
   if (!cls) return null;
   const ids = cls.levels["1"] ?? [];
   return (
-    <div className="panel">
-      <h2>Level 1 features</h2>
+    <PlayGroup title="Level 1 features" note={`what a ${cls.name} starts with`}>
       {ids.map((id) => {
         const f = cls.features.find((x) => x.id === id);
         return f ? <FeatureCard key={id} feature={f} /> : null;
       })}
-    </div>
+    </PlayGroup>
   );
 }
 
@@ -239,7 +249,7 @@ function AncestryStep({ input, set }: StepProps) {
     <div>
       <p className="small">Uncommon and exotic ancestries depend on your setting: check with your GM.</p>
       {groups.map((g) => (
-        <details key={g} open={g === "common" || chosen?.rarity === g}>
+        <details key={g} className="wizard-fold" open={g === "common" || chosen?.rarity === g}>
           <summary>{g[0]?.toUpperCase() + g.slice(1)} ancestries</summary>
           {[...content.ancestries.values()]
             .filter((a) => a.rarity === g)
@@ -259,14 +269,13 @@ function AncestryStep({ input, set }: StepProps) {
         </details>
       ))}
       {chosen && (
-        <div className="panel">
-          <h2>{chosen.name}</h2>
+        <PlayGroup title={chosen.name} note="your ancestry">
           <p className="small">{chosen.description}</p>
           {chosen.features.map((f) => (
             <FeatureCard key={f.id} feature={f} />
           ))}
           <FeatureChoices features={chosen.features} values={input.ancestryChoices} onChange={(v) => set({ ancestryChoices: v })} classId={input.classId} />
-        </div>
+        </PlayGroup>
       )}
     </div>
   );
@@ -289,13 +298,12 @@ function BackgroundStep({ input, set }: StepProps) {
         </label>
       ))}
       {chosen && (
-        <div className="panel">
-          <h2>{chosen.name}</h2>
+        <PlayGroup title={chosen.name} note="your background">
           {chosen.features.map((f) => (
             <FeatureCard key={f.id} feature={f} />
           ))}
           <FeatureChoices features={chosen.features} values={input.backgroundChoices} onChange={(v) => set({ backgroundChoices: v })} classId={input.classId} />
-        </div>
+        </PlayGroup>
       )}
     </div>
   );
@@ -332,7 +340,7 @@ function StatsStep({ input, set }: StepProps) {
             {STAT_IDS.map((s) => (
               <tr key={s}>
                 <th scope="row">
-                  {s} {cls.keyStats.includes(s) ? <span className="badge pass">Key</span> : null}
+                  {s} {cls.keyStats.includes(s) ? <span className="badge pass">Key Stat</span> : null}
                 </th>
                 <td>{signed(input.assign[s] ?? 0)}</td>
                 <td>
@@ -499,15 +507,14 @@ function ReviewStep({ input, set, problems, go }: StepProps & { problems: Proble
         </ul>
       )}
       {preview && (
-        <div className="panel">
-          <h2>Preview</h2>
+        <PlayGroup title="Preview" note="your hero at level 1">
           <p>
             {preview.ancestry?.name} {preview.cls?.name}, level 1 · HP {preview.hp.max} · Defense {preview.defense.value} · Initiative {signed(preview.initiative.mod)} · Speed {preview.speed}
           </p>
           <p className="small">
             {STAT_IDS.map((s) => `${s} ${signed(preview.stats[s])}`).join(" · ")} · Hit Die {preview.hitDice.die} · Save DC {preview.saveDc}
           </p>
-        </div>
+        </PlayGroup>
       )}
     </div>
   );

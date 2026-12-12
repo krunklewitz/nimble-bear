@@ -63,9 +63,11 @@ export function StorageCheck({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="screen" aria-labelledby="check-title">
-      <button type="button" className="link" onClick={onBack}>
-        ← Back
-      </button>
+      <div className="bar-row head-buttons">
+        <button type="button" className="head-btn back" onClick={onBack}>
+          ← Back
+        </button>
+      </div>
       <h1 id="check-title">Storage check</h1>
       <p className="small">
         Running in: <strong>{context}</strong>. Click each test button below, then copy the results for the developer.

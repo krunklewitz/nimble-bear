@@ -243,7 +243,6 @@ p.warn { color: var(--pending); }
 .reaction-upgrades > summary { cursor: pointer; }
 
 /* GM tools */
-.gm-entry { margin: 4px 0 10px; border-style: dashed; }
 .combatant > input[type="checkbox"] { flex: 0 0 auto; width: auto; margin-top: 8px; }
 /* Acted this round (v0.8.9): a clear button at the row's start; acted rows are dimmed. */
 .acted-btn { flex: 0 0 auto; align-self: flex-start; min-width: 4.6rem; padding: 4px 6px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--primary); color: var(--primary); background: transparent; }
@@ -485,11 +484,6 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .scheme-swatch span { width: 14px; height: 22px; display: block; }
 .scheme-swatch .owlbear-swatch { width: 56px; background: linear-gradient(90deg, #1e2231 50%, #f5f5f5 50%); }
 /* Main menu groups (Lab, user request 2026-12-10). */
-.main-menu .menu-group { display: grid; gap: 10px; padding: 10px 0 14px; border-bottom: 1px solid rgba(127, 127, 127, 0.35); }
-.main-menu .menu-group:last-child { border-bottom: none; }
-.main-menu .menu-group > h2.section-title { margin: 0; }
-.main-menu .menu-group > h2.section-title::before { content: "◆ "; color: var(--primary); font-size: 0.8em; }
-.main-menu .menu-group > p { margin: 0; }
 /* Reference lists on the Combat tab (Hexbinder Afflictions): name and text at a glance, no folding. */
 .sheet .reference-rows > .row-item { display: block; padding: 6px 10px; line-height: 1.35; }
 .sheet .reference-rows .row-name { font-weight: 700; }
@@ -669,3 +663,48 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .encounter-cards .char-row { border: none; background: none; padding: 8px 10px; align-items: center; cursor: pointer; }
 .encounter-cards .char-row .char-name { font-weight: 700; font-size: 1.02rem; }
 .encounter-cards .char-row .badge { justify-self: start; }
+
+/* Sheet v3 slice 6 (v0.9.50): main menu, new-hero wizard, level-up and the small screens in layout A. */
+.main-menu .play-group { margin-bottom: 6px; }
+.main-menu .play-group-head { margin-top: 14px; }
+.hero-cards > .row-item { padding: 0; }
+.hero-cards .char-row { border: none; background: none; padding: 8px 10px; align-items: center; cursor: pointer; grid-template-columns: 1fr auto; }
+.hero-cards .char-row .char-name { font-weight: 700; font-size: 1.02rem; }
+.hero-cards .char-row .badge { justify-self: start; }
+.hero-cards .char-row .open-word { font-size: 0.82rem; font-weight: 700; color: var(--primary); grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.hero-cards .char-row .small { grid-column: 1; }
+.hero-cards .char-row.broken { cursor: default; grid-template-columns: 1fr; }
+.hero-cards > .row-item:hover { border-color: var(--primary); }
+.menu-note { margin: 4px 0 0; }
+.main-menu .button-grid { margin: 4px 0 6px; }
+.menu-card { width: 100%; display: grid; gap: 1px; text-align: left; background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; padding: 8px 10px; }
+:root[data-host="owlbear"] .menu-card { background: rgba(127, 127, 127, 0.12); }
+.menu-card strong { font-size: 1.02rem; }
+.menu-card strong::after { content: " ›"; color: var(--primary); }
+.scheme-picker legend { font-weight: 700; padding: 0; margin-bottom: 2px; }
+.scheme-option, .scheme-option.option { background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; margin: 0; }
+:root[data-host="owlbear"] .scheme-option { background: rgba(127, 127, 127, 0.12); }
+.scheme-option.selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+
+.wizard h1 { margin-bottom: 2px; }
+.step-count { margin: 0 0 6px; }
+.wizard .steps { gap: 5px; margin: 4px 0 12px; }
+.wizard .step { width: auto; height: auto; border-radius: 999px; padding: 2px 10px 2px 4px; font-size: 0.82rem; border-color: rgba(127, 127, 127, 0.5); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.wizard .step .step-num { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: rgba(127, 127, 127, 0.22); font-weight: 700; font-size: 0.75rem; }
+.wizard .step.current { font-weight: 700; }
+.wizard .step.current .step-num { background: rgba(255, 255, 255, 0.28); }
+.wizard .step.done { border-color: var(--pass); color: var(--text); }
+.wizard .step.done .step-num { background: none; color: var(--pass); }
+.wizard .option { background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; padding: 7px 10px; margin: 6px 0; }
+:root[data-host="owlbear"] .wizard .option { background: rgba(127, 127, 127, 0.12); }
+.wizard .option.selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.wizard .option.compact { background: none; border: none; box-shadow: none; padding: 3px 0; }
+.wizard .feature { border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; padding: 7px 10px; }
+:root[data-host="owlbear"] .wizard .feature { background: rgba(127, 127, 127, 0.12); }
+.wizard fieldset.choice { border: none; padding: 0; margin: 10px 0 4px; }
+.wizard fieldset.choice > legend { font-weight: 700; padding: 0; }
+.wizard-fold > summary { font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin: 12px 0 4px; }
+.wizard .stats-table th { text-align: left; font-weight: 600; }
+.wizard .wizard-nav { border-top: 1px solid rgba(127, 127, 127, 0.35); margin-top: 10px; padding: 8px 0; }
+.snapshot-cards > .row-item { display: grid; gap: 4px; justify-items: start; }
+fieldset.choice.scheme-picker { border: none; padding: 0; margin: 0; }

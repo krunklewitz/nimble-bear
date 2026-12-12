@@ -56,7 +56,7 @@ describe("App", () => {
     localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
     renderApp(store);
     fireEvent.click(await screen.findByRole("button", { name: "+ New hero" }));
-    const next = () => fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    const next = () => fireEvent.click(screen.getByRole("button", { name: /^Next: / }));
     fireEvent.click(await screen.findByRole("radio", { name: /^Shepherd/ }));
     next();
     fireEvent.click(screen.getByRole("radio", { name: /^Human/ }));

@@ -40,20 +40,22 @@ export function Snapshots({ characterId, onBack, onRestored }: Props) {
 
   return (
     <section className="screen" aria-labelledby="snap-title">
-      <button type="button" className="link" onClick={onBack}>
-        ← Back
-      </button>
+      <div className="bar-row head-buttons">
+        <button type="button" className="head-btn back" onClick={onBack}>
+          ← Back
+        </button>
+      </div>
       <h1 id="snap-title">Snapshots</h1>
       <p className="small">
         Nimble Bear keeps a copy before loading a file, restoring, deleting, levelling up, or an app update. Restoring also keeps a snapshot of the current copy first.
       </p>
       {snaps === null && <p role="status">Loading…</p>}
       {snaps?.length === 0 && <p>No snapshots yet.</p>}
-      <ul className="char-list">
+      <ul className="rows card-list snapshot-cards">
         {snaps?.map((s) => {
           const deleted = !library.get(s.characterId);
           return (
-            <li key={s.id} className="panel">
+            <li key={s.id} className="row-item">
               <strong>{s.characterName}</strong> {deleted && <span className="badge fail">Deleted</span>}
               <div className="small">
                 {SNAPSHOT_REASON[s.reason]} · {dateTime(s.takenAt)}

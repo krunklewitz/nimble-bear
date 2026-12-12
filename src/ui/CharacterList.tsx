@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { isUnsaved, type Entry } from "../app/library";
+import { getContent } from "../data/content";
 import { characterLevel } from "../rules/persistence/character";
 import { downloadTextFile, readClipboardText, readFileText } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
 import { SchemePicker } from "./SchemePicker";
+import { PlayGroup } from "./sheet/parts";
 
 interface Props {
   onOpen: (id: string) => void;
@@ -28,25 +30,28 @@ export function CharacterList({ onOpen, onCreate, onImportText, onRecover, onGm 
   const [pasteText, setPasteText] = useState("");
   const [message, setMessage] = useState("");
   const entries = library.list();
+  const classes = getContent().classes;
+  const className = (id: string | undefined) => (id ? (classes.get(id)?.name ?? "") : "");
 
   return (
-    // The main menu (Lab, user request 2026-12-10): Characters, GM Tools, Settings.
+    // The main menu (Lab, user request 2026-12-10): Characters, GM Tools, Settings. Layout A since v0.9.50.
     <section className="screen main-menu" aria-labelledby="list-title">
       <h1 id="list-title">Main menu</h1>
-      <section className="menu-group" aria-labelledby="menu-characters">
-      <h2 id="menu-characters" className="section-title">Characters</h2>
-
+      <PlayGroup title="Characters">
       {entries.length === 0 ? (
         <p className="small">No characters on this computer yet. Make a new hero, or load a character file.</p>
       ) : (
-        <ul className="char-list">
+        <ul className="rows card-list hero-cards">
           {entries.map((e) => (
-            <li key={e.id}>
+            <li key={e.id} className="row-item">
               {e.status === "ok" ? (
                 <button type="button" className="char-row" onClick={() => onOpen(e.id)}>
                   <span className="char-name">{e.character.name}</span>
-                  <span className="small">Level {characterLevel(e.character)}</span>
+                  <span className="small">
+                    Level {characterLevel(e.character)} {className(e.character.build.levels[0]?.classId)}
+                  </span>
                   <Status entry={e} />
+                  <span className="open-word" aria-hidden="true">Open ›</span>
                 </button>
               ) : (
                 <div className="char-row broken">
@@ -63,10 +68,13 @@ export function CharacterList({ onOpen, onCreate, onImportText, onRecover, onGm 
         </ul>
       )}
 
+      </PlayGroup>
+
+      <PlayGroup title="Add a character">
       <button type="button" className="primary wide" onClick={onCreate}>
         + New hero
       </button>
-
+      <p className="small menu-note">Or bring in a hero from a character file:</p>
       <div className="button-grid">
         <button type="button" onClick={() => fileInput.current?.click()}>
           Load character file
@@ -112,26 +120,27 @@ export function CharacterList({ onOpen, onCreate, onImportText, onRecover, onGm 
         </div>
       )}
 
-      <p>
-        <button type="button" className="link" onClick={onRecover}>
-          Snapshots and deleted characters
+      </PlayGroup>
+
+      <PlayGroup title="Backups">
+        <button type="button" className="menu-card" onClick={onRecover}>
+          <strong>Snapshots and deleted characters</strong>
+          <span className="small">Bring back an earlier copy of a hero, or one you deleted.</span>
         </button>
-      </p>
-      </section>
+      </PlayGroup>
 
       {onGm && (
-        <section className="menu-group" aria-labelledby="menu-gm">
-          <h2 id="menu-gm" className="section-title">GM Tools</h2>
-          <button type="button" className="wide gm-entry" onClick={onGm}>
-            GM tools: encounters, combat tracker, monsters and campaign
+        <PlayGroup title="GM Tools">
+          <button type="button" className="menu-card" onClick={onGm}>
+            <strong>GM tools</strong>
+            <span className="small">Encounters, combat tracker, monsters and campaign.</span>
           </button>
-        </section>
+        </PlayGroup>
       )}
 
-      <section className="menu-group" aria-labelledby="menu-settings">
-        <h2 id="menu-settings" className="section-title">Settings</h2>
+      <PlayGroup title="Settings">
         <SchemePicker />
-      </section>
+      </PlayGroup>
     </section>
   );
 }
