@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { cryptoRng } from "../../platform/random";
 import type { Armor, Monster } from "../../rules/persistence/campaign";
-import { BUILDER_LEVELS, DIE_GUIDE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, legendaryRow, stepUp, type BuildInput, type BuildKind, type FlavorAbility } from "../../rules/monsterBuilder";
+import { BUILDER_LEVELS, DIE_GUIDE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, keptAbilities, legendaryRow, startFrom, stepUp, type BuildInput, type StartingPoint, type BuildKind, type FlavorAbility } from "../../rules/monsterBuilder";
 import { useCampaign } from "./CampaignContext";
 import { MonsterDetails, hpText } from "./MonstersTab";
 
@@ -38,10 +38,15 @@ const ARMORS: { id: Armor; label: string }[] = [
 /** Which ability was picked: a row and column of the flavor table, written by hand, or none. */
 type AbilityPick = { kind: "table"; row: number; col: 0 | 1 } | { kind: "own" } | { kind: "none" };
 
-export function MonsterBuilder({ onDone }: { onDone: (saved?: Monster) => void }) {
+export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => void; from?: Monster | undefined }) {
   const book = useCampaign();
   const [step, setStep] = useState(0);
-  const [b, setB] = useState<BuildInput>(START);
+  const first = useMemo(() => (from ? startFrom(from) : undefined), [from]);
+  const [b, setB] = useState<BuildInput>(first ? { ...START, ...first.input } : START);
+  /** Building from one of the GM's monsters: which one, and which of its abilities stay. */
+  const [base, setBase] = useState<Monster | undefined>(from);
+  const [kept, setKept] = useState<StartingPoint["abilities"]>(first?.abilities ?? []);
+  const [replace, setReplace] = useState(false);
   const [pick, setPick] = useState<AbilityPick>({ kind: "none" });
   const [own, setOwn] = useState<FlavorAbility>({ name: "", text: "" });
   const [rolled, setRolled] = useState<number | null>(null);
@@ -52,7 +57,23 @@ export function MonsterBuilder({ onDone }: { onDone: (saved?: Monster) => void }
     () => (pick.kind === "table" ? FLAVOR_ABILITIES[pick.row]?.[pick.col] : pick.kind === "own" && own.name.trim() ? { name: own.name.trim(), text: own.text.trim() } : undefined),
     [pick, own],
   );
-  const preview = useMemo(() => buildMonster({ ...b, ability }), [b, ability]);
+  const preview = useMemo(() => buildMonster({ ...b, ability, keep: base ? keptAbilities(kept) : undefined }), [b, ability, base, kept]);
+  // A copy keeping the original's name gets the new kind or level after it: "Yeti (Legendary)".
+  const copyName = base && preview.monster.name === base.name ? `${base.name} (${b.kind === "legendary" ? "Legendary" : b.kind === "minion" ? "minion" : `level ${preview.monster.level}`})` : preview.monster.name;
+  const loadFrom = (id: string) => {
+    const m = book.get().monsters.find((x) => x.id === id);
+    setBase(m);
+    setReplace(false);
+    if (!m) {
+      setB(START);
+      setKept([]);
+      return;
+    }
+    const sp = startFrom(m);
+    setB({ ...START, ...sp.input });
+    setKept(sp.abilities);
+    setPick({ kind: "none" });
+  };
   const legendary = b.kind === "legendary";
   const minion = b.kind === "minion";
 
@@ -64,9 +85,14 @@ export function MonsterBuilder({ onDone }: { onDone: (saved?: Monster) => void }
   const setLevel = (level: string) => set({ level, hpLevel: level, damageLevel: level });
 
   const save = async () => {
-    const monster: Monster = { ...preview.monster, id: `monster.${book.newId()}` };
+    const replacing = replace && base;
+    const monster: Monster = { ...preview.monster, name: replacing ? preview.monster.name : copyName, id: replacing ? base.id : `monster.${book.newId()}` };
     try {
-      await book.update(`Build ${monster.name}`, (c) => void c.monsters.push(monster));
+      await book.update(replacing ? `Rebuild ${base.name}` : `Build ${monster.name}`, (c) => {
+        // Replacing keeps the id, so encounters with it get the new stats.
+        if (replacing) c.monsters = c.monsters.map((x) => (x.id === base.id ? monster : x));
+        else c.monsters.push(monster);
+      });
       onDone(monster);
     } catch {
       setError("It couldn't be saved: check the name.");
@@ -90,6 +116,21 @@ export function MonsterBuilder({ onDone }: { onDone: (saved?: Monster) => void }
 
       {step === 0 && (
         <>
+          <label className="field">
+            Start from one of your monsters (optional)
+            <select value={base?.id ?? ""} onChange={(e) => loadFrom(e.target.value)}>
+              <option value="">A new monster</option>
+              {[...book.get().monsters]
+                .sort((x, y) => x.name.localeCompare(y.name))
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} (level {m.level}
+                    {m.legendary ? `, ${m.legendary}` : m.minion ? ", minion" : ""})
+                  </option>
+                ))}
+            </select>
+          </label>
+          {base && <p className="small">Its name, size, type, speed, armor and abilities are filled in. Choose a kind and level, and the builder gives it that level's HP and attacks; you choose which of its own abilities to keep.</p>}
           <fieldset className="choice">
             <legend>What kind of monster?</legend>
             <KindOption kind="monster" current={b.kind} onPick={setKind} label="Monster" detail="Uses the Monster Builder table: HP, damage and Save DC by level." />
@@ -242,6 +283,21 @@ export function MonsterBuilder({ onDone }: { onDone: (saved?: Monster) => void }
 
       {step === 3 && (
         <>
+          {base && kept.length > 0 && (
+            <fieldset className="choice">
+              <legend>Keep from {base.name}</legend>
+              {kept.map((a, i) => (
+                <label key={i} className={`option compact ${a.keep ? "selected" : ""}`}>
+                  <input type="checkbox" checked={a.keep} onChange={() => setKept(kept.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))} />
+                  <span>
+                    <strong>{a.name}</strong>
+                    {a.text && <span className="small"> {a.text}</span>}
+                    {a.attack && <span className="small option-detail">{a.keep ? "Kept as written: its dice aren't scaled to the new level." : "Replaced by the builder's attacks."}</span>}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <p className="small">
             Monsters are assumed to have a simple ability that makes them hit harder or last longer. Roll 1d20 and choose a column, or pick one (GMG p.27).{" "}
             {legendary ? "" : "With no ability, its HP or damage goes up one step."}
@@ -362,6 +418,21 @@ export function MonsterBuilder({ onDone }: { onDone: (saved?: Monster) => void }
               {w}
             </p>
           ))}
+          {base && (
+            <fieldset className="choice">
+              <legend>Save</legend>
+              <label className={`option compact ${!replace ? "selected" : ""}`}>
+                <input type="radio" name="save-as" checked={!replace} onChange={() => setReplace(false)} />
+                <span>
+                  As a new monster, {copyName} ({base.name} stays as it is)
+                </span>
+              </label>
+              <label className={`option compact ${replace ? "selected" : ""}`}>
+                <input type="radio" name="save-as" checked={replace} onChange={() => setReplace(true)} />
+                <span>In place of {base.name} (encounters with it get the new stats)</span>
+              </label>
+            </fieldset>
+          )}
           <p className="small">It's saved to your monsters, where you can edit anything afterwards.</p>
           {error && <p className="small warn">{error}</p>}
         </>

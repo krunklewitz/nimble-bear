@@ -9,9 +9,11 @@ import { App } from "../src/ui/App";
 import { LibraryProvider } from "../src/ui/LibraryContext";
 import { PlatformProvider } from "../src/ui/PlatformContext";
 
-async function openBuilder() {
+async function openBuilder(build = true) {
   const store = createMemoryStore();
-  await store.putSetting("campaign", JSON.stringify(newCampaign("camp", "2026-12-11T00:00:00Z")));
+  const camp = newCampaign("camp", "2026-12-11T00:00:00Z");
+  camp.monsters.push({ id: "monster.beast", name: "Test Snow Beast", level: "6", minion: false, armor: "none", size: "large", hp: 99, abilities: [{ name: "Claws (2x)", text: "1d10+5." }, { name: "Thick Fur", text: "Resists cold." }] });
+  await store.putSetting("campaign", JSON.stringify(camp));
   render(
     <PlatformProvider platform={createMockPlatform({ role: "GM" })}>
       <LibraryProvider version="0.9.9" store={store}>
@@ -21,7 +23,7 @@ async function openBuilder() {
   );
   fireEvent.click(await screen.findByRole("button", { name: /^GM tools/ }));
   fireEvent.click(await screen.findByRole("tab", { name: "Monsters" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Build a monster" }));
+  if (build) fireEvent.click(await screen.findByRole("button", { name: "Build a monster" }));
   return store;
 }
 
@@ -71,5 +73,27 @@ describe("monster builder wizard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(await screen.findByRole("button", { name: "Build a monster" })).toBeTruthy();
     expect(screen.queryByText("Test Wyrm")).toBeNull();
+  });
+
+  it("rebuilds an existing monster as legendary, in place, keeping its non-attack abilities", async () => {
+    const store = await openBuilder(false);
+    fireEvent.click(await screen.findByText("Test Snow Beast"));
+    fireEvent.click(await screen.findByRole("button", { name: "Rebuild" }));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Test Snow Beast");
+    fireEvent.click(screen.getByLabelText(/Legendary/));
+    next();
+    next();
+    next();
+    expect((screen.getByRole("checkbox", { name: /Thick Fur/ }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: /Claws/ }) as HTMLInputElement).checked).toBe(false);
+    next();
+    fireEvent.click(screen.getByLabelText(/In place of Test Snow Beast/));
+    fireEvent.click(screen.getByRole("button", { name: "Save monster" }));
+    await expect
+      .poll(async () => {
+        const saved = JSON.parse((await store.getSetting("campaign")) ?? "{}") as { monsters: { id: string; legendary?: string; abilities: { name: string }[] }[] };
+        return saved.monsters;
+      })
+      .toMatchObject([{ id: "monster.beast", legendary: "Legendary", abilities: [{ name: "Move & Strike" }, { name: "Claws" }, { name: "Thick Fur" }] }]);
   });
 });

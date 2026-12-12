@@ -172,7 +172,7 @@ export function MonstersTab() {
   const monsters = book.get().monsters;
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
   /** The GMG monster builder wizard is open (Lab, experimental). */
-  const [building, setBuilding] = useState(false);
+  const [building, setBuilding] = useState<{ from?: Monster } | null>(null);
   const [message, setMessage] = useState("");
   const [filter, setFilter] = useState("");
   const [bookFilter, setBookFilter] = useState("");
@@ -235,8 +235,9 @@ export function MonstersTab() {
   if (building)
     return (
       <MonsterBuilder
+        from={building.from}
         onDone={(saved) => {
-          setBuilding(false);
+          setBuilding(null);
           if (saved) {
             setMessage(`Built ${saved.name}: it's in your monsters below.`);
             setFilter(saved.name);
@@ -366,7 +367,7 @@ export function MonstersTab() {
         <button type="button" className="primary" onClick={() => setEditing({ id: null, draft: EMPTY })}>
           + Add monster
         </button>
-        <button type="button" onClick={() => setBuilding(true)}>
+        <button type="button" onClick={() => setBuilding({})}>
           Build a monster
         </button>
         <button type="button" onClick={() => fileInput.current?.click()}>
@@ -433,6 +434,9 @@ export function MonstersTab() {
               <div className="row">
                 <button type="button" className="mini" onClick={() => setEditing({ id: m.id, draft: toDraft(m) })}>
                   Edit
+                </button>
+                <button type="button" className="mini" onClick={() => setBuilding({ from: m })}>
+                  Rebuild
                 </button>
                 <button
                   type="button"

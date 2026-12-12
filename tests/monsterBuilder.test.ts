@@ -1,9 +1,9 @@
 // GMG monster builders (Lab, user request 2026-12-11). Numbers checked against NimbleGMG3.0.pdf page images: Monster
 // Builder PDF 14 (printed 26), Legendary Monster Builder PDF 21 (printed 40, worked examples printed 41).
 import { describe, expect, it } from "vitest";
-import { MonsterSchema } from "../src/rules/persistence/campaign";
+import { MonsterSchema, type Monster } from "../src/rules/persistence/campaign";
 import { findDice } from "../src/rules/monsterRolls";
-import { BUILDER_TABLE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, diceAverage, diceFor, legendaryRow, type BuildInput } from "../src/rules/monsterBuilder";
+import { BUILDER_TABLE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, diceAverage, diceFor, keptAbilities, legendaryRow, startFrom, type BuildInput } from "../src/rules/monsterBuilder";
 
 const input = (patch: Partial<BuildInput>): BuildInput => ({
   kind: "monster", name: "Test Brute", size: "medium", type: "", level: "5", armor: "none", attacks: 1, attackName: "Slam", reach: "", die: "book",
@@ -138,5 +138,53 @@ describe("building a monster", () => {
   it("the flavor table has 20 rows of two abilities", () => {
     expect(FLAVOR_ABILITIES).toHaveLength(20);
     for (const [a, b] of FLAVOR_ABILITIES) expect(a.name && a.text && b.name && b.text).toBeTruthy();
+  });
+});
+
+describe("building from an existing monster (user request 2026-12-11)", () => {
+  // Made up, shaped like a book monster: a "Choose 1" list of attacks and a Bloodied line.
+  const beast: Monster = {
+    id: "monster.t1",
+    name: "Test Snow Beast",
+    level: "6",
+    minion: false,
+    armor: "none",
+    size: "large",
+    speed: "8",
+    hp: 99,
+    notes: "Test lore.",
+    group: "Test Peaks",
+    abilities: [
+      { name: "Choose 1", text: "" },
+      { name: "• Cold Breath", text: "(1 use, Cone 4) 3d10, Slowed." },
+      { name: "• Claws (2x)", text: "(Reach 2) 1d10+5." },
+      { name: "Thick Fur", text: "Resists cold." },
+      { name: "BLOODIED", text: "It roars." },
+    ],
+  };
+
+  it("fills the answers from the monster and offers its dice abilities for replacement", () => {
+    const sp = startFrom(beast);
+    expect(sp.input).toMatchObject({ kind: "monster", name: "Test Snow Beast", size: "large", speed: "8", level: "6", attackName: "Claws", attacks: 2, reach: "Reach 2", bloodied: "It roars.", basedOn: "Test Snow Beast" });
+    expect(sp.abilities.map((a) => [a.name, a.keep])).toEqual([
+      ["Choose 1", true],
+      ["• Cold Breath", false],
+      ["• Claws (2x)", false],
+      ["Thick Fur", true],
+    ]);
+    // A heading with nothing kept under it goes.
+    expect(keptAbilities(sp.abilities)).toEqual([{ name: "Thick Fur", text: "Resists cold." }]);
+    expect(keptAbilities(sp.abilities.map((a) => (a.name.includes("Claws") ? { ...a, keep: true } : a))).map((a) => a.name)).toEqual(["Choose 1", "• Claws (2x)", "Thick Fur"]);
+  });
+
+  it("makes it legendary: per-hero HP, its own Bloodied, kept abilities, and no +1 step for having none", () => {
+    const sp = startFrom(beast);
+    const out = buildMonster({ ...(sp.input as BuildInput), kind: "legendary", level: "6", die: "book", noAbilityBoost: "hp", attacks: 1, smallName: "Pounce", bigName: "Claws", lastStand: "", keep: keptAbilities(sp.abilities) });
+    expect(out.monster).toMatchObject({ legendary: "Legendary", level: "6", hpPerHero: legendaryRow(6).hp.none?.[0], size: "large", source: "Monster Builder (GMG p.26), from Test Snow Beast", group: "Test Peaks" });
+    expect(out.monster.notes).toMatch(/^Test lore\.\n\nKept from Test Snow Beast/);
+    expect(out.monster.abilities.map((a) => a.name)).toEqual(["Pounce", "Claws", "Thick Fur", "Bloodied"]);
+    expect(() => MonsterSchema.parse({ ...out.monster, id: "x" })).not.toThrow();
+    const normal = buildMonster({ ...(sp.input as BuildInput), die: "book", noAbilityBoost: "hp", smallName: "", bigName: "", lastStand: "", keep: keptAbilities(sp.abilities) });
+    expect(normal.monster.hp).toBe(builderRow("6").hp.none);
   });
 });

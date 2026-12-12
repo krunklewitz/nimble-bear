@@ -236,6 +236,13 @@ export interface BuildInput {
   bloodied: string;
   lastStand: string;
   speed: string;
+  /** Building from an existing monster: its name, and the abilities and saves it keeps. */
+  basedOn?: string | undefined;
+  keep?: { name: string; text: string }[] | undefined;
+  saves?: string | undefined;
+  /** The original's notes and tactics, and its book family, kept as they were. */
+  baseNotes?: string | undefined;
+  group?: string | undefined;
 }
 
 export interface BuildPreview {
@@ -244,6 +251,9 @@ export interface BuildPreview {
   notes: string[];
   warnings: string[];
 }
+
+/** The builder's notes after the original's own (cut to fit the 4000-character limit). */
+const withBase = (input: BuildInput, notes: string[]) => [input.baseNotes?.trim(), ...notes].filter(Boolean).join("\n\n").slice(0, 4000);
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -257,8 +267,12 @@ export function buildMonster(input: BuildInput): BuildPreview {
     ...(input.size.trim() ? { size: input.size.trim() } : {}),
     ...(input.type.trim() ? { type: input.type.trim() } : {}),
     ...(input.speed.trim() && input.speed.trim() !== "6" ? { speed: input.speed.trim() } : {}),
-    source: "Monster Builder (GMG p.26)",
+    ...(input.saves?.trim() ? { saves: input.saves.trim() } : {}),
+    ...(input.group?.trim() ? { group: input.group.trim() } : {}),
+    source: input.basedOn ? `Monster Builder (GMG p.26), from ${input.basedOn}` : "Monster Builder (GMG p.26)",
   };
+  const kept = input.keep ?? [];
+  if (input.basedOn && kept.length) notes.push(`Kept from ${input.basedOn}: ${kept.filter((a) => a.text.trim()).map((a) => cleanName(a.name)).join(", ")}. Their numbers are as they were: check them against this level.`);
   const abilities: Monster["abilities"] = [];
   const reach = input.reach.trim() ? `(${input.reach.trim()}) ` : "";
 
@@ -274,12 +288,13 @@ export function buildMonster(input: BuildInput): BuildPreview {
     abilities.push({ name: input.smallName.trim() || "Move & Strike", text: `Move ${input.speed.trim() || "6"}, then attack for ${small.text}.` });
     abilities.push({ name: input.bigName.trim() || "Big Attack", text: `${reach}${big.text}.` });
     if (input.ability) abilities.push({ name: input.ability.name, text: input.ability.text });
+    abilities.push(...kept);
     if (input.bloodied.trim()) abilities.push({ name: "Bloodied", text: input.bloodied.trim() });
     if (input.lastStand.trim()) abilities.push({ name: "Last Stand", text: input.lastStand.trim() });
     notes.push(`Legendary Monster Builder (GMG p.40), party level ${hero}: ${hp[0]} HP per hero (${hp[1]} per hero at the Last Stand), Save DC ${r.saveDc}, small attack about ${r.small} damage (${small.text}, average ${small.average}), big attack about ${r.big} (${big.text}, average ${big.average}).`);
     notes.push("After each hero's turn it takes one of its actions (alternating is recommended).");
     return {
-      monster: { ...base, level: String(hero), minion: false, armor: input.armor, legendary: "Legendary", hpPerHero: hp[0], lastStandHpPerHero: hp[1], abilities, notes: notes.join("\n") },
+      monster: { ...base, level: String(hero), minion: false, armor: input.armor, legendary: "Legendary", hpPerHero: hp[0], lastStandHpPerHero: hp[1], abilities, notes: withBase(input, notes) },
       notes,
       warnings,
     };
@@ -294,13 +309,16 @@ export function buildMonster(input: BuildInput): BuildPreview {
     const sides = input.die === "book" ? (DIE_GUIDE.reduce((best, g) => (Math.abs((g.sides + 1) / 2 - target) < Math.abs((best.sides + 1) / 2 - target) ? g : best)).sides) : input.die;
     abilities.push({ name: input.attackName.trim() || "Attack", text: `${reach}1d${sides}. Can't crit.` });
     if (input.ability) abilities.push({ name: input.ability.name, text: input.ability.text });
+    abilities.push(...kept);
     notes.push(`Minion built from the level ${level} row (GMG p.26): no HP (any damage kills it), one d${sides} (average ${(sides + 1) / 2}; the table's damage for one attack is ${target}), Save DC ${levelRow.saveDc}. Minions can't crit, miss on a 1 and ignore dis/advantage (GMG p.6).`);
-    return { monster: { ...base, level, minion: true, armor: input.armor, abilities, notes: notes.join("\n") }, notes, warnings };
+    return { monster: { ...base, level, minion: true, armor: input.armor, abilities, notes: withBase(input, notes) }, notes, warnings };
   }
 
   let hpLevel = input.hpLevel && BUILDER_LEVELS.includes(input.hpLevel) ? input.hpLevel : level;
   let damageLevel = input.damageLevel && BUILDER_LEVELS.includes(input.damageLevel) ? input.damageLevel : level;
-  if (!input.ability) {
+  // Abilities kept from the monster it's built from count as its ability.
+  const noAbility = !input.ability && !kept.some((k) => k.text.trim());
+  if (noAbility) {
     // "For monsters with no ability, increase the HP or damage 1 step."
     if (input.noAbilityBoost === "hp") hpLevel = stepUp(hpLevel);
     else damageLevel = stepUp(damageLevel);
@@ -320,9 +338,86 @@ export function buildMonster(input: BuildInput): BuildPreview {
   const repeat = attacks > 1 ? ` (${attacks}×)` : "";
   abilities.push({ name: `${input.attackName.trim() || "Attack"}${repeat}`, text: `${reach}${dice.text}.${dmgRow.canCrit ? "" : " Can't crit."}` });
   if (input.ability) abilities.push({ name: input.ability.name, text: input.ability.text });
+  abilities.push(...kept);
   notes.push(
     `Monster Builder (GMG p.26), level ${level}${hpLevel !== level || damageLevel !== level ? ` (HP of level ${hpLevel}, damage of level ${damageLevel})` : ""}: ${hp ?? hpRow.hp.none} HP, ${attacks > 1 ? `${attacks} attacks of about ${perAttack} damage each (${dice.text}, average ${dice.average})` : `one attack of about ${perAttack} damage (${dice.text}, average ${dice.average})`}, Save DC ${levelRow.saveDc}, about CR ${levelRow.cr}.`,
   );
-  if (!input.ability) notes.push(`No special ability, so its ${input.noAbilityBoost === "hp" ? "HP" : "damage"} is one step higher (GMG p.26).`);
-  return { monster: { ...base, level, minion: false, hp: hp ?? hpRow.hp.none, armor: input.armor, abilities, notes: notes.join("\n") }, notes, warnings };
+  if (noAbility) notes.push(`No special ability, so its ${input.noAbilityBoost === "hp" ? "HP" : "damage"} is one step higher (GMG p.26).`);
+  return { monster: { ...base, level, minion: false, hp: hp ?? hpRow.hp.none, armor: input.armor, abilities, notes: withBase(input, notes) }, notes, warnings };
+}
+
+/** An ability name without the list bullet and repeat: "• Claws (2x)" → "Claws". */
+export function cleanName(name: string): string {
+  return name.replace(/^[•*\s]+/, "").replace(/\s*\([^)]*\d\s*[x×][^)]*\)\s*$/i, "").trim();
+}
+
+/** Has dice to roll: an attack the builder's own attacks can replace. */
+const hasDice = (text: string) => /\b\d*d(4|6|8|10|12|20)\b/i.test(text);
+
+export interface StartingPoint {
+  input: Partial<BuildInput>;
+  /** The monster's abilities, each marked as kept unless the builder's attacks replace it. */
+  abilities: { name: string; text: string; keep: boolean; attack: boolean }[];
+}
+
+/**
+ * The wizard's answers taken from one of the GM's monsters, to rebuild it at another level or as a different kind
+ * (user request 2026-12-11: "load up the yeti and make it legendary"). Its abilities with dice are offered for
+ * replacement by the builder's attacks; the rest are kept. Bloodied and Last Stand fill the legendary boxes.
+ */
+export function startFrom(m: Monster): StartingPoint {
+  const isLeg = !!m.legendary;
+  const level = isLeg ? String(Math.max(1, Math.min(20, Number.parseInt(m.level, 10) || 1))) : BUILDER_LEVELS.includes(m.level) ? m.level : "1";
+  const abilities: StartingPoint["abilities"] = [];
+  let bloodied = "";
+  let lastStand = "";
+  for (const a of m.abilities) {
+    const n = cleanName(a.name);
+    if (/^bloodied$/i.test(n)) bloodied = a.text;
+    else if (/^last stand\b/i.test(n)) lastStand = a.text;
+    else abilities.push({ name: a.name, text: a.text, attack: hasDice(a.text), keep: !hasDice(a.text) });
+  }
+  // The builder's attack takes its name from a plain attack (Claws), not an area or limited-use one (a breath).
+  const firstAttack = abilities.find((a) => a.attack && !/\b(cone|line|blast|aura|burst|\d+ uses?)\b/i.test(a.text)) ?? abilities.find((a) => a.attack);
+  const repeat = firstAttack ? /\((\d)\s*[x×]/i.exec(firstAttack.name) : null;
+  const reach = firstAttack ? /^\((?:[^)]*?\b)?((?:Reach|Range) \d+)/i.exec(firstAttack.text) : null;
+  const attacks = Math.max(1, Math.min(3, Number(repeat?.[1] ?? 1))) as 1 | 2 | 3;
+  return {
+    input: {
+      kind: isLeg ? "legendary" : m.minion ? "minion" : "monster",
+      name: m.name,
+      size: m.size ?? "medium",
+      type: m.type ?? "",
+      speed: m.speed ?? "6",
+      armor: m.armor,
+      level,
+      hpLevel: level,
+      damageLevel: level,
+      attacks,
+      ...(firstAttack ? { attackName: cleanName(firstAttack.name), bigName: cleanName(firstAttack.name) } : {}),
+      reach: reach?.[1] ?? "Reach 1",
+      bloodied,
+      lastStand,
+      basedOn: m.name,
+      ...(m.saves ? { saves: m.saves } : {}),
+      ...(m.notes ? { baseNotes: m.notes } : {}),
+      ...(m.group ? { group: m.group } : {}),
+    },
+    abilities,
+  };
+}
+
+/** The kept abilities, dropping list headings ("Choose 1") left with nothing under them. */
+export function keptAbilities(list: StartingPoint["abilities"]): { name: string; text: string }[] {
+  const out: { name: string; text: string }[] = [];
+  list.forEach((a, i) => {
+    if (!a.keep) return;
+    if (!a.text.trim()) {
+      // A heading: keep it only if a bulleted ability under it is kept.
+      for (let j = i + 1; j < list.length && /^\s*[•*]/.test(list[j]?.name ?? ""); j++) if (list[j]?.keep) return void out.push({ name: a.name, text: a.text });
+      return;
+    }
+    out.push({ name: a.name, text: a.text });
+  });
+  return out;
 }
