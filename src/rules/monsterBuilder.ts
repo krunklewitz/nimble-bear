@@ -249,7 +249,7 @@ export interface BuildInput {
   name: string;
   size: string;
   type: string;
-  /** Monster/minion: a table level ("1/2", "5"). Legendary: the party's level ("1"…"20"). */
+  /** Monster/minion: a table level ("1/2", "5"). Legendary: the party's average level ("1"…"20"). */
   level: string;
   armor: Armor;
   /** "Mix and match": the table level used for HP and for damage (monster only). Defaults to `level`. */
@@ -319,8 +319,8 @@ export function buildMonster(input: BuildInput): BuildPreview {
     const hero = Math.max(1, Math.min(20, Number(input.level) || 1));
     const r = legendaryRow(hero);
     const hp = r.hp[input.armor] ?? r.hp.none;
-    if (!r.hp[input.armor]) warnings.push(`The table has no ${input.armor} armor at party level ${hero}: unarmored HP used.`);
-    if (r.harder.includes(input.armor)) warnings.push(`${capitalise(input.armor)} armor at party level ${hero} may be more challenging than intended for unprepared parties (GMG p.40).`);
+    if (!r.hp[input.armor]) warnings.push(`The table has no ${input.armor} armor at an average party level of ${hero}: unarmored HP used.`);
+    if (r.harder.includes(input.armor)) warnings.push(`${capitalise(input.armor)} armor at an average party level of ${hero} may be more challenging than intended for unprepared parties (GMG p.40).`);
     const sides = input.die === "book" ? 8 : input.die;
     const small = diceFor(r.small, sides);
     const big = diceFor(r.big, sides);
@@ -349,7 +349,7 @@ export function buildMonster(input: BuildInput): BuildPreview {
     if (input.breatheIn) abilities.push({ ...BREATHE_IN });
     if (input.bloodied.trim()) abilities.push({ name: "Bloodied", text: input.bloodied.trim() });
     if (input.lastStand.trim()) abilities.push({ name: "Last Stand", text: input.lastStand.trim() });
-    notes.push(`Legendary Monster Builder (GMG p.40), party level ${hero}: ${hp[0]} HP per hero (${hp[1]} per hero at the Last Stand), Save DC ${r.saveDc}, small attack about ${r.small} damage (${small.text}, average ${small.average}), big attack about ${r.big} (${big.text}, average ${big.average}).`);
+    notes.push(`Legendary Monster Builder (GMG p.40), average party level ${hero}: ${hp[0]} HP per hero (${hp[1]} per hero at the Last Stand), Save DC ${r.saveDc}, small attack about ${r.small} damage (${small.text}, average ${small.average}), big attack about ${r.big} (${big.text}, average ${big.average}).`);
     notes.push("After each hero's turn it takes one of its actions (alternating is recommended).");
     return {
       monster: { ...base, level: String(hero), minion: false, armor: input.armor, legendary: "Legendary", hpPerHero: hp[0], lastStandHpPerHero: hp[1], abilities, notes: withBase(input, notes) },

@@ -66,7 +66,7 @@ describe("monster builder wizard", () => {
     fireEvent.click(screen.getByLabelText(/Legendary/));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Test Wyrm" } });
     next();
-    fireEvent.change(screen.getByLabelText(/^Party level/), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText(/^Average level of the party/), { target: { value: "10" } });
     expect(screen.getByText("86 HP per hero (33 at the Last Stand)")).toBeTruthy();
     expect(screen.getByText("64 HP per hero (20 at the Last Stand)")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));

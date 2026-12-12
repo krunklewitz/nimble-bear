@@ -85,7 +85,7 @@ export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => 
   const minion = b.kind === "minion";
 
   const setKind = (kind: BuildKind) => {
-    // Legendary levels are party levels (1–20); the others use the table's levels, 1/3 to 20.
+    // Legendary levels are the party's average level (1–20); the others use the table's levels, 1/3 to 20.
     const level = kind === "legendary" ? (BUILDER_LEVELS.includes(b.level) && !b.level.includes("/") ? b.level : "1") : b.level;
     set({ kind, level, hpLevel: level, damageLevel: level, ...(kind !== "monster" ? { attacks: 1 } : {}) });
   };
@@ -169,7 +169,7 @@ export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => 
       {step === 1 && (
         <>
           <label className="field">
-            {legendary ? "Party level (a level N party faces a level N legendary monster)" : "Level"}
+            {legendary ? "Average level of the party (level N heroes face a level N legendary monster; its HP is per hero)" : "Level"}
             <select value={b.level} onChange={(e) => setLevel(e.target.value)}>
               {(legendary ? LEGENDARY_TABLE.map((r) => String(r.heroLevel)) : BUILDER_LEVELS).map((l) => (
                 <option key={l} value={l}>
