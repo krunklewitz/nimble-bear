@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- Lab character sheet v3: three PROPOSAL mockups for the user to choose from (2026-12-12, docs/LAYOUT_BRIEF.md step 3).
+     Static, not wired to the app. The hero is the made-up test hero "Layout Hexbinder 6"; names, numbers and rule text
+     are copied from what Lab v0.9.43 shows for it. Where the app's text wasn't copied, the mockup says "(rule text)".
+     The grouping by use (my turn / reactions / always on / out of combat) is illustrative: the build takes it from the
+     rules data, never from memory. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Nimble Bear Lab: sheet v3 options</title>
+<style>
+  :root { --bg:#efe2c2; --paper:#f9f0d8; --text:#3a2716; --text-2:#6f5940; --primary:#8e2f1e; --on-primary:#fff7e6; --line:#d6c39a; --pass:#4f7a32; --warn:#9a6a12;
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size:15px; line-height:1.4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#2a241c; color:var(--text); padding:14px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; margin:0 auto 8px; max-width:760px; }
+  .pick button { flex:1 1 200px; text-align:left; font:inherit; background:#3b3328; color:#f3e6c6; border:2px solid #5a4d3a; border-radius:8px; padding:8px 10px; cursor:pointer; }
+  .pick button b { display:block; font-size:1.05rem; }
+  .pick button span { font-size:.82rem; color:#cdbd97; }
+  .pick button.on { background:#f3e6c6; color:#3a2716; border-color:#f3e6c6; }
+  .pick button.on span { color:#6f5940; }
+  .why { max-width:760px; margin:0 auto 10px; color:#e6d7b0; font-size:.9rem; }
+  .why ul { margin:4px 0 0; padding-left:18px; }
+  .stage { display:flex; justify-content:center; }
+  .frame { width:520px; height:780px; background: radial-gradient(ellipse at center, #f6ead0 0%, #ecdcb6 70%, #dfc99a 100%); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; position:relative; box-shadow:0 6px 24px #0008; }
+  .scroll { flex:1; overflow-y:auto; padding:0 14px 20px; }
+  button { font:inherit; color:var(--text); cursor:pointer; }
+
+  /* Header (all options) */
+  header { padding:10px 14px 0; background:#f3e6c6; border-bottom:1px solid var(--line); }
+  .top { display:flex; align-items:center; gap:8px; }
+  .top h1 { font-size:1.35rem; margin:0; flex:1; }
+  .sub { color:var(--text-2); font-size:.85rem; margin:1px 0 7px; }
+  .btn { background:var(--paper); border:1px solid #b9a37a; border-radius:7px; padding:5px 11px; font-weight:700; }
+  .btn.sm { padding:3px 9px; font-size:.88rem; }
+  .btn.go { background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+  .btn.ghost { background:none; }
+  .hp { display:flex; align-items:center; gap:8px; }
+  .hpbar { flex:1; background:#b9d7a8; border:1px solid #7fa568; border-radius:8px; padding:6px 10px; font-weight:800; text-align:center; font-size:1.1rem; }
+  .hpbar small { font-weight:400; font-size:.78rem; color:#2f4a1f; }
+  .stats { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .stat { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:3px 8px; font-size:.86rem; display:flex; align-items:center; gap:6px; }
+  .stat b { font-size:1rem; }
+  .stat .pm { border:1px solid #b9a37a; background:#fff8e6; border-radius:5px; width:22px; height:22px; line-height:1; padding:0; font-weight:700; }
+  .stat.tap { border-color:#b9a37a; box-shadow:0 1px 0 #b9a37a; }
+  nav { display:flex; gap:2px; }
+  nav button { flex:1; background:none; border:0; border-bottom:3px solid transparent; padding:7px 2px; font-weight:700; color:var(--text-2); }
+  nav button.on { color:var(--text); border-bottom-color:var(--primary); background:#f9f0d8; border-radius:6px 6px 0 0; }
+
+  /* Shared pieces */
+  h2 { font-variant:small-caps; letter-spacing:.04em; font-size:1.12rem; margin:14px 0 4px; display:flex; align-items:baseline; gap:8px; }
+  h2 .n { font-variant:normal; font-size:.8rem; color:var(--text-2); font-weight:400; letter-spacing:0; }
+  h2 .rules { margin-left:auto; font-variant:normal; font-size:.8rem; font-weight:400; color:var(--primary); text-decoration:underline; letter-spacing:0; }
+  h3 { font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-2); margin:10px 0 2px; }
+  .note { color:var(--text-2); font-size:.84rem; margin:2px 0 6px; }
+  .pill { display:inline-block; border-radius:10px; padding:0 7px; font-size:.78rem; line-height:1.5; border:1px solid var(--line); background:#fff8e6; white-space:nowrap; }
+  .pill.dice { background:#3a2716; color:#fff7e6; border-color:#3a2716; font-weight:700; }
+  .pill.mana { background:#e3ecf7; border-color:#a9bedb; color:#22405f; }
+  .pill.uses { background:#f6e3b3; border-color:#d0a94e; color:#5c3f06; }
+  .pill.tier { background:none; }
+  .row { display:flex; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .row:hover { background:#fff8e655; }
+  .row .nm { font-weight:700; }
+  .row .sum { color:var(--text-2); font-size:.84rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .main { flex:1; min-width:0; }
+  .row .meta { display:flex; gap:4px; align-items:center; flex-shrink:0; }
+  .row .chev { color:var(--text-2); font-size:1.1rem; width:18px; text-align:center; flex-shrink:0; }
+  .open > .row .chev { transform:rotate(90deg); }
+  .detail { display:none; padding:6px 8px 10px 30px; border-bottom:1px solid var(--line); background:#fff8e688; font-size:.92rem; }
+  .open > .detail { display:block; }
+  .src { font-size:.76rem; color:var(--text-2); font-style:italic; margin-top:6px; }
+  .opt { display:flex; gap:8px; align-items:baseline; margin:3px 0; }
+  .box { border:1px solid var(--line); border-radius:8px; padding:6px 9px; margin:6px 0; background:#fff8e6aa; }
+  .box legend, .box .lg { font-size:.8rem; color:var(--text-2); font-weight:700; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .chip { border:1px solid #b9a37a; background:var(--paper); border-radius:14px; padding:3px 11px; font-weight:700; font-size:.88rem; }
+  .chip.on { background:var(--text); color:#fff7e6; border-color:var(--text); }
+  .sticky { position:sticky; top:0; background:#eedfba; margin:0 -14px; padding:6px 14px; z-index:2; border-bottom:1px solid var(--line); }
+  .key { font-size:.78rem; color:var(--text-2); margin:10px 0 0; border-top:1px dashed var(--line); padding-top:6px; }
+  .passive { padding:6px 4px; border-bottom:1px solid var(--line); }
+  .passive b { margin-right:6px; }
+  .passive span { color:var(--text-2); font-size:.88rem; }
+
+  /* Option B: dense list + drawer */
+  .dense .row { padding:4px 4px; }
+  .dense .row .sum { display:none; }
+  .find { width:100%; font:inherit; padding:6px 10px; border:1px solid #b9a37a; border-radius:8px; background:#fff8e6; }
+  .drawer { position:absolute; left:0; right:0; bottom:0; background:var(--paper); border-top:2px solid var(--primary); border-radius:14px 14px 0 0; padding:12px 16px 16px; box-shadow:0 -8px 24px #0005; max-height:62%; overflow-y:auto; display:none; z-index:5; }
+  .drawer.show { display:block; }
+  .drawer h4 { margin:0; font-size:1.2rem; }
+  .drawer .x { position:absolute; right:10px; top:8px; }
+  .drawer .act { display:flex; gap:8px; margin-top:10px; }
+  .drawer .act .btn { flex:1; padding:8px; font-size:1.02rem; }
+  .sel { background:#fff8e6; box-shadow:inset 3px 0 0 var(--primary); }
+
+  /* Option A: cards */
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .card.wide { grid-column:1 / -1; }
+  .card .hd { display:flex; align-items:baseline; gap:6px; }
+  .card .hd b { flex:1; font-size:1.02rem; }
+  .card .sum { font-size:.82rem; color:var(--text-2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card.open .sum { display:block; -webkit-line-clamp:unset; color:var(--text); font-size:.9rem; }
+  .card .more { display:none; }
+  .sum:empty { display:none; }
+  .card.open .more { display:block; }
+  .card .ft { display:flex; align-items:center; gap:4px; margin-top:auto; flex-wrap:wrap; }
+  .card .ft .btn { margin-left:auto; }
+</style>
+</head>
+<body>
+<div class="pick" id="pick"></div>
+<div class="why" id="why"></div>
+<div class="stage"><div class="frame" id="frame"></div></div>
+
+<script>
+const RT = "(rule text)";
+// Copied from Lab v0.9.43's sheet for the test hero. `when` is illustrative (see the comment at the top).
+const ITEMS = [
+  { id:"dagger", name:"Dagger", kind:"attack", when:"turn", cost:1, dice:"1d4+2", btn:"Roll", text:"Reach 1. Range 4 (thrown). Light, Thrown 4." },
+  { id:"unarmed", name:"Unarmed Strike", kind:"attack", when:"turn", cost:1, dice:"1d4+3", btn:"Roll", text:"Reach 1. Not proficient: can't crit (Core p.32)." },
+  { id:"hex", name:"Hex", kind:"attack", when:"turn", cost:1, dice:"1d4", btn:"Roll", text:"Reach 4. 1d4 damage. On hit: +LVL damage, OR apply an Affliction. On crit: do both. Changed by Blightwielder’s Touch (level 5): gain advantage with Hex at Reach 1.", src:"Hexbinder 3.0 p.5", class:true,
+    afflictions:[["Brittle","Target suffers 1 damage for each space it moves (or is moved). Level 10: 2 damage/space."],["Frenzied","Target's first attack each round MUST be against the nearest random creature (acts first amongst monsters)."],["Withered","Target's first attack each round against a friendly creature is disadvantaged."]] },
+  { id:"bramble", name:"Bramble Mark", kind:"ability", when:"turn", cost:1, btn:"Use", text:"Action: Touch an ally and grant them an aura of mystical thorns (max 1 ally at a time). Attackers take damage equal to the ally’s Defense whenever they Defend. The thorns last for WIL attacks or 1 min.", src:"Hexbinder 3.0 p.7", class:true },
+  { id:"lifebloom", name:"Life Bloom", kind:"spell", when:"turn", tier:1, mana:1, cost:1, btn:"Cast", text:"Reach: 8. You and a willing target each spend 1 Hit Die. Your target and another creature within Reach each heal 10 HP.", src:"Hexbinder 3.0 p.8" },
+  { id:"misery", name:"Misery", kind:"spell", when:"turn", tier:1, mana:1, cost:2, btn:"Cast", text:"Reach: 8. Damage: 1d8+LVL. On hit: apply an Affliction. On crit: apply 2 instead.", src:"Hexbinder 3.0 p.8" },
+  { id:"bloodcurse", name:"Bloodcurse", kind:"spell", when:"turn", tier:2, mana:2, cost:2, btn:"Cast", text:"Reach: 8. Damage: 1d4+LVL (increment the die size for each Affliction it has). On hit: the target becomes secretly Bloodcursed, suffering the same damage it deals next (ignoring armor).", src:"Hexbinder 3.0 p.8" },
+  { id:"twitch", name:"Twitch Curse", kind:"spell", when:"reaction", tier:2, mana:2, cost:0, btn:"Cast", text:"Castable only while Defending. Reach: 8. First, move the attacker 1 space (+1 for each Affliction on it). Opportunity Attacks this triggers have advantage instead of disadvantage.", src:"Hexbinder 3.0" },
+  { id:"frogify", name:"Frogify", kind:"spell", when:"turn", tier:3, mana:3, cost:1, uses:"0/1 this fight", btn:"Cast", text:"Reach: 8. (1/encounter) Turn a Medium or smaller creature into a harmless frog until the end of its next turn. Make it hop immediately up to KEY spaces, and again on its turn instead of acting. The first attack against it crits and ends the effect.", src:"Hexbinder 3.0" },
+  { id:"wyrding", name:"Wyrding Strands", kind:"spell", when:"turn", tier:3, mana:3, cost:2, btn:"Cast", text:"Reach: 8. Move creatures within Reach a total of 2d6 spaces, divided among them as you choose.", src:"Hexbinder 3.0 p.8" },
+  { id:"defend", name:"Defend", kind:"reaction", when:"reaction", cost:1, btn:"Take", text:"" },
+  { id:"interpose", name:"Interpose", kind:"reaction", when:"reaction", cost:1, btn:"Take", text:"" },
+  { id:"opp", name:"Opportunity Attack", kind:"reaction", when:"reaction", cost:1, btn:"Take", text:"" },
+  { id:"help", name:"Help", kind:"reaction", when:"reaction", cost:1, btn:"Take", text:"" },
+  { id:"dimin", name:"Diminution", kind:"passive", when:"always", text:"Reduce the mana cost of spells by 1 for each condition chosen: Humble (Range/Reach halved), Slow (1 additional action), Weak (roll with disadvantage). Choose each only once per spell.", src:"Hexbinder 3.0", class:true },
+  { id:"sooth", name:"Soothsayer", kind:"passive", when:"always", uses:"Futuresight Dice 0/1", text:"Whenever combat begins, roll a Futuresight Die (1d4). (Reach 4) Expend it to increase or decrease any die by that much. It expires at the end of combat if unused.", src:"Hexbinder 3.0 p.5", class:true },
+  { id:"haunted", name:"Haunted", kind:"passive", when:"always", text:"When an Afflicted creature dies, apply all of their Afflictions to another enemy within Reach 8 of them.", src:"Hexbinder 3.0 p.10", class:true },
+  { id:"blight", name:"Blightwielder's Touch", kind:"passive", when:"always", text:"Gain advantage with Hex at Reach 1.", src:"Hexbinder 3.0 p.5", class:true },
+  { id:"tenacious", name:"Tenacious", kind:"passive", when:"always", text:"+1 to all skills and Initiative.", src:"NimbleCoreRules 3.2 p.23", from:"Human" },
+  { id:"acrobat", name:"Acrobat", kind:"passive", when:"always", text:"Can be thrown by a larger ally, REALLY far. Resistant to falling and forced movement damage.", src:"NimbleCoreRules 3.2 p.28", from:"Background" },
+  { id:"rite", name:"Rite of Mending", kind:"ability", when:"out", text:"During a Field Rest, you can cast Life Bloom for 0 mana. You and your target can each spend any equal number of Hit Dice, and each creature it heals regains 10 HP per pair.", src:"Hexbinder 3.0 p.4", class:true },
+  { id:"bones", name:"Consult the BONES", kind:"ability", when:"out", uses:"0/1 used", btn:"Use", text:"1/Safe Rest. Spend 10 min performing a ceremony to obtain information not otherwise available to you on a successful Insight check; rolled with disadvantage.", src:"Hexbinder 3.0 p.4", class:true },
+  { id:"broom", name:"Broom Flight", kind:"ability", when:"out", text:"Spend 1 mana to gain flying for 1 hour (or until you fall). When crit while flying, you fall, landing Prone.", src:"Hexbinder 3.0 p.7", class:true },
+];
+const by = (f) => ITEMS.filter(f);
+const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const costPill = (i) => i.cost === undefined ? "" : `<span class="pill">${i.cost === 0 ? "free" : i.cost + (i.cost === 1 ? " action" : " actions")}</span>`;
+const pills = (i) => [i.dice ? `<span class="pill dice">${i.dice}</span>` : "", i.mana ? `<span class="pill mana">${i.mana} mana</span>` : "", costPill(i), i.uses ? `<span class="pill uses">${i.uses}</span>` : ""].join("");
+const dimin = `<div class="box"><div class="lg">Diminution: −1 mana each</div><label class="opt"><input type="checkbox"> <b>Humble</b> <span class="note">Range/Reach halved</span></label><label class="opt"><input type="checkbox"> <b>Slow</b> <span class="note">Spend 1 more action</span></label></div>`;
+const affl = (i) => i.afflictions ? `<div class="box"><div class="lg">Afflictions you can apply with Hex</div>${i.afflictions.map(([n,t]) => `<div class="opt"><b>${n}</b> <span>${esc(t)}</span></div>`).join("")}</div>` : "";
+const body = (i) => `<div>${esc(i.text)}</div>${i.kind === "spell" ? dimin : ""}${affl(i)}${i.src ? `<div class="src">${i.src}</div>` : ""}`;
+
+function header(opt) {
+  const save = opt === "C" ? `<button class="btn sm ghost">● Unsaved ▾</button>` : `<button class="btn sm">Save file</button>`;
+  return `<header>
+    <div class="top"><button class="btn sm ghost" title="Back to your characters">← Heroes</button><span style="flex:1"></span><button class="btn sm ghost" title="Undo the last change">↶ Undo</button>${save}<button class="btn sm">⛺ Rest</button></div>
+    <h1 style="font-size:1.4rem;margin:6px 0 0">Layout Hexbinder 6</h1>
+    <div class="sub">Human · Hexbinder 6 · Speed 6 · Hit Dice 6/6 (d8)</div>
+    <div class="hp"><div class="hpbar">♡ 38 / 38 <small>HP · tap to change</small></div></div>
+    <div class="stats">
+      <span class="stat">Defense <b>4</b></span>
+      <span class="stat tap">Wounds <b>0/6</b></span>
+      <span class="stat"><button class="pm">−</button>Mana <b>5/5</b><button class="pm">+</button></span>
+      <span class="stat"><button class="pm">−</button>Futuresight Dice <b>0/1</b><button class="pm">+</button></span>
+    </div>
+    <nav id="tabs"></nav></header>`;
+}
+const row = (i, extra = "") => `<div class="item" data-id="${i.id}"><div class="row"><span class="chev">›</span><div class="main"><div class="nm">${i.name}${extra}</div><div class="sum">${esc(i.text)}</div></div><div class="meta">${pills(i)}${i.btn ? `<button class="btn sm go">${i.btn}</button>` : ""}</div></div><div class="detail">${body(i)}</div></div>`;
+const passive = (i) => `<div class="item" data-id="${i.id}"><div class="row"><span class="chev">›</span><div class="main"><span class="nm">${i.name}</span> <span class="note">${i.from ?? "Hexbinder"}</span></div><div class="meta">${pills(i)}</div></div><div class="detail">${body(i)}</div></div>`;
+const KEY = `<p class="key">Key: <span class="pill dice">1d4+2</span> what you roll · <span class="pill">1 action</span> what it costs on your turn · <span class="pill mana">1 mana</span> mana spent · <span class="pill uses">0/1 used</span> limited uses.</p>`;
+const initBtn = `<button class="btn go" style="width:100%;margin:10px 0 2px;padding:8px">Roll Initiative +3 · starts combat</button>`;
+
+const OPTIONS = {
+  A: { name:"A. By what you're doing", tag:"Biggest change", tabs:["Play","Reference","Skills","Gear","Rolls","Hero"],
+    why:["Every option appears once, filed under when you use it: <b>My turn</b>, <b>Reactions</b>, <b>Always on</b>, <b>Out of combat</b>.","Cards show the roll, the cost and the button at a glance; tap a card to read it in full. Afflictions live inside Hex, where you use them.","The old Abilities tab becomes <b>Reference</b>: the same options listed by where they came from (class, ancestry…), for reading only.","Trade-off: the most to relearn, and the most tests and code to change."],
+    render(tab, st) {
+      if (tab === "Reference") return `<p class="note">Everything your hero has, by where it came from. To use something, find it on Play.</p>` + [["Hexbinder", (i) => i.class], ["Coven of the Hex (subclass)", (i) => i.id === "haunted"], ["Human", (i) => i.from === "Human"], ["Background: Acrobat", (i) => i.from === "Background"]].map(([t, f]) => `<h2>${t} <span class="n">${by(f).length}</span></h2>` + by(f).map(passive).join("")).join("");
+      if (tab !== "Play") return other(tab);
+      const w = st.when ?? "turn";
+      const chip = (id, label, n) => `<button class="chip ${w === id ? "on" : ""}" data-when="${id}">${label} <span style="font-weight:400">${n}</span></button>`;
+      const card = (i, wide) => `<div class="card item ${wide ? "wide" : ""}" data-id="${i.id}"><div class="hd"><b>${i.name}</b>${i.tier ? `<span class="pill tier">Tier ${i.tier}</span>` : ""}</div><div class="sum">${esc(i.text)}</div><div class="more">${i.kind === "spell" ? dimin : ""}${affl(i)}${i.src ? `<div class="src">${i.src}</div>` : ""}</div><div class="ft">${pills(i)}${i.btn ? `<button class="btn sm go">${i.btn}</button>` : ""}</div></div>`;
+      let h = `<div class="sticky"><div class="chips" style="margin:0">${chip("turn","My turn",by((i) => i.when === "turn").length)}${chip("reaction","Reactions",by((i) => i.when === "reaction").length)}${chip("always","Always on",by((i) => i.when === "always").length)}${chip("out","Out of combat",3)}</div></div>`;
+      if (w === "turn") h += initBtn + `<h2>Move &amp; basics <span class="rules">Rules</span></h2><div class="chips"><button class="chip">Move 6</button><button class="chip">Assess…</button><button class="chip">Grapple…</button></div>
+        <h2>Attacks <span class="n">3</span></h2><div class="cards">${by((i) => i.kind === "attack").map((i) => card(i, i.id === "hex")).join("")}</div>
+        <h2>Class actions <span class="n">1</span></h2><div class="cards">${by((i) => i.kind === "ability" && i.when === "turn").map((i) => card(i)).join("")}</div>
+        <h2>Spells <span class="n">${by((i) => i.kind === "spell" && i.when === "turn").length} · Mana 5/5</span></h2><div class="cards">${by((i) => i.kind === "spell" && i.when === "turn").map((i) => card(i)).join("")}</div>`;
+      if (w === "reaction") h += `<p class="note">On others' turns. 1 action each, once a round each. Tap Take when you use one; tap again to take it back.</p><div class="cards">${by((i) => i.kind === "reaction").map((i) => card(i)).join("")}</div><h2>Spells you cast as a reaction <span class="n">1</span></h2><div class="cards">${by((i) => i.kind === "spell" && i.when === "reaction").map((i) => card(i, true)).join("")}</div>`;
+      if (w === "always") h += `<p class="note">Nothing to press: these change your other rolls and options.</p>` + by((i) => i.when === "always").map(passive).join("") + `<h2>Conditions <span class="n">none</span></h2><div class="chips"><button class="chip">+ Add a condition</button></div><h2>Situations</h2><p class="note">Switches that change your roll bonuses show here.</p>`;
+      if (w === "out") h += `<p class="note">For between fights.</p><div class="cards">${by((i) => i.when === "out").map((i) => card(i)).join("")}</div>`;
+      return h + KEY;
+    } },
+  B: { name:"B. One list, details in a drawer", tag:"Fastest to scan", tabs:["Combat","Features","Skills","Gear","Rolls","Hero"],
+    why:["Everything you can press in a fight is on <b>one dense list</b>: one line each, no boxes, nothing folded away. About twice as much fits on screen.","Tap a line and its full text and choices (cast, Diminution, afflictions) slide up in a <b>drawer</b>; the list stays put behind it. No folds inside folds.","A <b>Find</b> box filters the list as you type. Passive features move to a quieter Features tab, each listed once.","Trade-off: reading an option always takes one tap; the drawer covers the lower half while open."],
+    render(tab, st) {
+      if (tab === "Features") return `<p class="note">Always-on features and things for outside a fight. Each is listed once.</p><h2>Always on <span class="n">6</span></h2>` + by((i) => i.when === "always").map(passive).join("") + `<h2>Out of combat <span class="n">3</span></h2>` + by((i) => i.when === "out").map((i) => row(i)).join("");
+      if (tab !== "Combat") return other(tab);
+      const line = (i) => `<div class="item ${st.sel === i.id ? "sel" : ""}" data-id="${i.id}" data-drawer="1"><div class="row"><div class="main"><span class="nm">${i.name}</span>${i.tier ? ` <span class="note">Tier ${i.tier}</span>` : ""}</div><div class="meta">${pills(i)}${i.btn ? `<button class="btn sm go">${i.btn}</button>` : ""}</div></div></div>`;
+      return `<div class="sticky"><input class="find" placeholder="Find an attack, spell or ability…"></div>${initBtn}
+        <div class="dense"><h3>Basics</h3><div class="chips"><button class="chip">Move 6</button><button class="chip">Assess…</button><button class="chip">Grapple…</button></div>
+        <h3>Attacks</h3>${by((i) => i.kind === "attack").map(line).join("")}
+        <h3>Class actions</h3>${by((i) => i.kind === "ability" && i.when === "turn").map(line).join("")}
+        <h3>Spells · Mana 5/5</h3>${by((i) => i.kind === "spell").map(line).join("")}
+        <h3>Reactions (others' turns)</h3>${by((i) => i.when === "reaction").map(line).join("")}
+        <h3>Conditions</h3><div class="chips"><button class="chip">+ Add a condition</button></div></div>${KEY}`;
+    } },
+  C: { name:"C. Same places, tidied up", tag:"Least change", tabs:["Combat","Abilities","Skills","Gear","Rolls","Hero"],
+    why:["The tabs and sections you know <b>stay where they are</b>. Rows lose their boxes and colours; a clear › shows what opens; costs and dice become labelled badges.","<b>Duplicates go</b>: class actions with a button move to Combat, afflictions sit under Hex, and Abilities keeps each feature once.","Spells are one list with tier headings: <b>one level of folding</b> instead of three.","Trade-off: clearer, but the sheet is still long and still organised by rulebook section."],
+    render(tab, st) {
+      if (tab === "Abilities") return `<p class="note">What your hero has. Things you press in a fight are on Combat.</p>` + [["Class features (Hexbinder)", (i) => i.class && i.kind !== "attack" && i.id !== "haunted"], ["Subclass (Coven of the Hex)", (i) => i.id === "haunted"], ["Ancestry (Human)", (i) => i.from === "Human"], ["Background (Acrobat)", (i) => i.from === "Background"]].map(([t, f]) => `<h2>${t} <span class="n">${by(f).length}</span></h2>` + by(f).map(passive).join("")).join("");
+      if (tab !== "Combat") return other(tab);
+      return initBtn + `<h2>Heroic actions <span class="n">on your turn</span><span class="rules">Rules</span></h2><div class="chips"><button class="chip">Move 6</button><button class="chip">Assess…</button><button class="chip">Grapple…</button></div>
+        <h2>Attacks <span class="n">3</span></h2>${by((i) => i.kind === "attack").map((i) => row(i)).join("")}
+        <h2>Class actions <span class="n">1</span></h2>${by((i) => i.kind === "ability" && i.when === "turn").map((i) => row(i)).join("")}
+        <h2>Spells <span class="n">6 · Mana 5/5 · highest tier 3</span></h2>${[1,2,3].map((t) => `<h3>Tier ${t} · ${t} mana</h3>` + by((i) => i.tier === t).map((i) => row(i)).join("")).join("")}
+        <h2>Heroic reactions <span class="n">on others' turns</span><span class="rules">Rules</span></h2><p class="note">1 action each, once a round each. Tap one when you take it; tap again to take it back.</p><div class="chips">${by((i) => i.when === "reaction").map((i) => `<button class="chip">${i.name}</button>`).join("")}</div>
+        <h2>Conditions <span class="n">none</span></h2><div class="chips"><button class="chip">+ Add a condition</button></div>` + KEY;
+    } },
+};
+const other = (tab) => `<p class="note" style="margin-top:16px">The ${tab} tab isn't drawn in this mockup. It keeps everything it has today, restyled to match.</p>`;
+
+const state = { opt:"A", tab:{}, when:"turn", open:new Set(["lifebloom"]), sel:null };
+function draw() {
+  const o = OPTIONS[state.opt], tab = state.tab[state.opt] ?? o.tabs[0];
+  document.getElementById("pick").innerHTML = Object.entries(OPTIONS).map(([k, v]) => `<button class="${k === state.opt ? "on" : ""}" data-opt="${k}"><b>${v.name}</b><span>${v.tag}</span></button>`).join("");
+  document.getElementById("why").innerHTML = `<ul>${o.why.map((w) => `<li>${w}</li>`).join("")}</ul>`;
+  const sel = ITEMS.find((i) => i.id === state.sel);
+  const drawer = state.opt === "B" && sel ? `<div class="drawer show"><button class="btn sm ghost x" data-close="1">✕ Close</button><h4>${sel.name}</h4><div style="margin:4px 0 8px">${sel.tier ? `<span class="pill tier">Tier ${sel.tier}</span> ` : ""}${pills(sel)}</div>${body(sel)}${sel.btn ? `<div class="act"><button class="btn go">${sel.btn} ${sel.name}</button></div>` : ""}</div>` : "";
+  const keep = document.querySelector(".scroll")?.scrollTop ?? 0;
+  document.getElementById("frame").innerHTML = header(state.opt) + `<div class="scroll">${o.render(tab, state)}</div>` + drawer;
+  document.getElementById("tabs").innerHTML = o.tabs.map((t) => `<button class="${t === tab ? "on" : ""}" data-tab="${t}">${t}</button>`).join("");
+  document.querySelectorAll(".item").forEach((e) => { if (!e.dataset.drawer && state.open.has(e.dataset.id)) e.classList.add("open"); });
+  document.querySelector(".scroll").scrollTop = state.keepScroll ? keep : 0;
+  state.keepScroll = false;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-opt],[data-tab],[data-when],[data-close],.item");
+  if (!t) return;
+  if (t.dataset.opt) { state.opt = t.dataset.opt; state.sel = null; }
+  else if (t.dataset.tab) { state.tab[state.opt] = t.dataset.tab; state.sel = null; }
+  else if (t.dataset.when) state.when = t.dataset.when;
+  else if (t.dataset.close) { state.sel = null; state.keepScroll = true; }
+  else if (e.target.closest("input,label,.btn")) return;
+  else if (t.dataset.drawer) { state.sel = state.sel === t.dataset.id ? null : t.dataset.id; state.keepScroll = true; }
+  else { const id = t.dataset.id; state.open.has(id) ? state.open.delete(id) : state.open.add(id); state.keepScroll = true; }
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
