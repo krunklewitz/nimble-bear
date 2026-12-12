@@ -1,17 +1,17 @@
 import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
-import { ChoicePicker, SourceTag, signed, UsesNote } from "../common";
+import { ChoicePicker, SourceTag, signed } from "../common";
 import { isBookkeeping } from "../../rules/combat";
 import { picksNeeded, type ActiveFeature } from "../../rules/derive";
-import { ClassAbilitiesSection, rollTargetFor } from "./PlayTab";
 import { SheetSection } from "./SheetSection";
 import type { TabProps } from "./shared";
 
-/** Abilities: choices to make, class abilities with their Use buttons, then every feature as a reference (Lab sheet v2). */
-export function AbilitiesTab({ sheet, character, update, onRoll, readOnly = false }: TabProps) {
+/**
+ * Abilities: choices to make, then every feature as a reference, by where it came from. Anything with a button
+ * (class actions, reactions, out-of-combat abilities) is used from the Play tab (Lab sheet v3, layout A).
+ */
+export function AbilitiesTab({ sheet, character, update, readOnly = false }: TabProps) {
   const unanswered = sheet.choices.filter((c) => c.selected.length < picksNeeded(c) && c.choice.from.kind !== "save" && typeof c.where === "number");
-  // Abilities kept off the Combat tab (Consult the BONES): their Use button and counter sit on the feature's row.
-  const offCombatActions = (f: ActiveFeature) => (f.def.combat === false ? sheet.actions.filter((a) => a.sourceId === f.def.id && a.kind !== "passive") : []);
   // A reference of what the hero can do: leave out what the leveler already did (stat increases, picks, spell tiers).
   const listed = (f: ActiveFeature) => !f.replacedBy && !((f.source === "class" || f.source === "subclass") && isBookkeeping(f.def));
   const groups = [
@@ -44,9 +44,8 @@ export function AbilitiesTab({ sheet, character, update, onRoll, readOnly = fals
         </section>
       )}
 
-      <ClassAbilitiesSection sheet={sheet} character={character} onRoll={onRoll} />
-
       <SheetSection id="features" title="Features">
+      <p className="small">Everything your hero has, by where it came from. To use something, find it on the Play tab.</p>
       {groups.map(({ src, title }) => {
         const list = sheet.features.filter((f) => f.source === src && listed(f));
         if (!list.length) return null;
@@ -59,29 +58,18 @@ export function AbilitiesTab({ sheet, character, update, onRoll, readOnly = fals
               </span>
             </summary>
             <ul className="rows">
-              {list.map((f) => {
-                const uses = offCombatActions(f);
-                return (
-                  <li key={f.def.id} className="row-item">
-                    <details>
-                      <summary>
-                        <span className="row-name">{f.def.name}</span>
-                        <span className="row-meta">
-                          {f.level ? `Lv ${f.level}` : ""}
-                          {uses.map((a) => a.limit && <UsesNote key={a.id} used={a.limit.used} max={a.limit.max} />)}
-                        </span>
-                      </summary>
-                      <p className="small feature-text">{f.def.text}</p>
-                      <SourceTag source={f.def.source} />
-                    </details>
-                    {uses.map((a) => (
-                      <button key={a.id} type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
-                        {a.roll ? "Roll" : "Use"}
-                      </button>
-                    ))}
-                  </li>
-                );
-              })}
+              {list.map((f) => (
+                <li key={f.def.id} className="row-item">
+                  <details>
+                    <summary>
+                      <span className="row-name">{f.def.name}</span>
+                      <span className="row-meta">{f.level ? `Lv ${f.level}` : ""}</span>
+                    </summary>
+                    <p className="small feature-text">{f.def.text}</p>
+                    <SourceTag source={f.def.source} />
+                  </details>
+                </li>
+              ))}
             </ul>
           </details>
         );

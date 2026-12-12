@@ -24,7 +24,8 @@ import { WoundsPanel } from "./sheet/WoundsPanel";
 // Lab sheet v2 (approved 2026-12-10): Play, Abilities, Skills, Gear, Hero.
 type Tab = "play" | "abilities" | "skills" | "gear" | "rolls" | "hero";
 const TABS: { id: Tab; label: string }[] = [
-  { id: "play", label: "Combat" },
+  // "Play" since sheet v3 (layout A): it also holds always-on and out-of-combat options.
+  { id: "play", label: "Play" },
   { id: "abilities", label: "Abilities" },
   { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },

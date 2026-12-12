@@ -1411,3 +1411,20 @@ in the running app and adds the user's and players' own complaints, which come f
 - Editing is inconsistent: names save per keystroke, armor on Enter/blur, the monster form has Save/Cancel with no
   warning on dropped edits. A monster file loads at once on Monsters but through a review panel on Campaign.
 - The header "Saved/Unsaved" badge means the campaign file, not autosave.
+
+---
+
+# Changes log (where things moved)
+
+## v0.9.44, slice 1: the Play tab (layout A)
+- Tab "Combat" is now "Play". Its sections are groups under four chips: My turn, Reactions, Always on, Out of combat.
+- "Class abilities" (Abilities tab) → Play: class actions (My turn), class reactions (Reactions), passives (Always on).
+- Use buttons of out-of-combat features (Abilities tab → Features) → Play → Out of combat.
+- "Afflictions" section → inside Hex's card (My turn → Attacks), with its rule shown (no separate Rules link).
+- Spell tier folds → plain tier headings; reaction spells → Reactions; casting-time spells → Out of combat.
+- Conditions, Situations and the wound-hook note → Always on.
+- Row meta "1d4 · 1◆", "T1 · 1 mana · 1◆" → labelled badges.
+- Reaction buttons named by the reaction → a card each with a "Take" / "✓ Taken" button (same accessible names).
+- Removed on purpose: "Attack ↓" and "Cast ↓" (scroll shortcuts); "Attack ✓" is now "Attacked ✓ · the next is rushed"
+  on the Attacks heading. Folding and remembering the Play tab's sections (the chips replace it).
+- Added: Assess/Grapple menus close on Escape or a tap outside; a key under the cards.

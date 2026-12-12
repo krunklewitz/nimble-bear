@@ -384,10 +384,12 @@ export function conditionLabel(name: string, note?: string): string {
  * Options a hero uses so often in a fight that the Combat tab lists them (user request 2026-12-10: Hexbinder
  * Afflictions). `rule`: a short paraphrase of the rule printed above the list.
  */
-const COMBAT_REFERENCE_POOLS: { pool: string; title: string; rule: (sheet: Sheet) => string; source: { file: string; version: string; pdfPage: number; printedPage: number; status: "verified" } }[] = [
+const COMBAT_REFERENCE_POOLS: { pool: string; title: string; under: string; rule: (sheet: Sheet) => string; source: { file: string; version: string; pdfPage: number; printedPage: number; status: "verified" } }[] = [
   {
     pool: "hexbinder.afflictions",
     title: "Afflictions",
+    // Shown with the attack that applies them: Hex's text is "On hit: +LVL damage, OR apply an Affliction."
+    under: "action.hexbinder.hex",
     // Hexbinder3.0.pdf PDF 4, printed 6: max 1 Afflicted creature at a time, max INT different Afflictions,
     // they last while you keep Concentration (DC 10 STR save when crit).
     rule: (sheet) =>
@@ -399,6 +401,8 @@ const COMBAT_REFERENCE_POOLS: { pool: string; title: string; rule: (sheet: Sheet
 export interface CombatReference {
   pool: string;
   title: string;
+  /** The action these options are used with (the Play tab lists them on its card). */
+  under: string;
   rule: string;
   source: (typeof COMBAT_REFERENCE_POOLS)[number]["source"];
   features: ActiveFeature[];
@@ -408,6 +412,6 @@ export interface CombatReference {
 export function combatReferences(sheet: Sheet): CombatReference[] {
   return COMBAT_REFERENCE_POOLS.flatMap((r) => {
     const features = sheet.features.filter((f) => f.pool === r.pool && !f.replacedBy).sort((a, b) => a.def.name.localeCompare(b.def.name));
-    return features.length ? [{ pool: r.pool, title: r.title, rule: r.rule(sheet), source: r.source, features }] : [];
+    return features.length ? [{ pool: r.pool, title: r.title, under: r.under, rule: r.rule(sheet), source: r.source, features }] : [];
   });
 }

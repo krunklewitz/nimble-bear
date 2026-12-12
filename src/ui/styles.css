@@ -533,3 +533,50 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .roll-show-to { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .simple-dice button { min-width: 3.2em; }
 .simple-dice-text input { width: 9em; }
+
+/* Play tab, sheet v3 layout A (chosen 2026-12-12): options filed by when you use them, each on a card. */
+.play-when { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.when-chip { display: inline-flex; align-items: baseline; gap: 5px; border: 1px solid var(--text-2); background: var(--paper); border-radius: 16px; padding: 4px 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; user-select: none; }
+.when-chip:hover { border-color: var(--primary); }
+.when-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.when-chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.when-count { font-weight: 400; font-size: 0.82rem; opacity: 0.85; }
+.play-group { margin: 0 0 12px; }
+.play-group-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 10px 0 5px; font-size: 1rem; }
+.play-group-head .section-note { font-size: 0.82rem; font-weight: 400; color: var(--text-2); }
+.play-group-head .rules-link { margin-left: auto; font-size: 0.82rem; font-weight: 400; }
+.play-group .subhead { margin: 8px 0 4px; }
+.option-cards { list-style: none; padding: 0; margin: 4px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.option-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--paper); border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 10px; padding: 7px 10px 8px; }
+:root[data-host="owlbear"] .option-card { background: rgba(127, 127, 127, 0.12); }
+.option-card.wide, .option-card:has(> details[open]) { grid-column: 1 / -1; }
+.option-card:has(> details[open]) { border-color: var(--primary); }
+.option-card > details > summary { display: flex; align-items: baseline; gap: 6px; list-style: none; cursor: pointer; font-weight: 700; font-size: 1.02rem; }
+.option-card > details > summary::-webkit-details-marker { display: none; }
+.option-card > details > summary .row-name { flex: 1; min-width: 0; }
+.option-card > details > summary::after { content: "›"; color: var(--text-2); font-size: 1.15rem; line-height: 1; transition: transform 0.12s; }
+.option-card > details[open] > summary::after { transform: rotate(90deg); }
+.card-more { padding-top: 4px; }
+.card-more > p { margin: 3px 0; }
+.card-sum { margin: 0; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.option-card > details[open] ~ .card-sum { display: none; }
+.card-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 2px; }
+.card-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.card-buttons { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.card-buttons .roll-btn, .card-buttons .reaction { background: var(--primary); color: var(--primary-contrast); border-color: var(--primary); font-weight: 700; padding: 4px 12px; display: inline-block; }
+.card-buttons .reaction.used { background: var(--paper); color: var(--text-2); border-style: dashed; border-color: var(--text-2); opacity: 1; }
+.card-buttons .roll-btn:disabled { opacity: 0.5; }
+.pill { display: inline-block; border: 1px solid rgba(127, 127, 127, 0.55); border-radius: 10px; padding: 0 7px; font-size: 0.78rem; line-height: 1.5; white-space: nowrap; font-weight: 400; }
+.pill.dice { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+.pill.mana { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+.card-pills .uses { border: 1px solid var(--pending); border-radius: 10px; padding: 0 7px; font-size: 0.78rem; line-height: 1.5; }
+.reference-box { border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 8px; padding: 4px 9px 6px; margin: 6px 0 2px; }
+.reference-box .subhead { margin-top: 2px; }
+.reference-box > p { margin: 2px 0; }
+.reference-rows { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 3px; }
+.reference-rows .row-name { font-weight: 700; margin-right: 4px; }
+.quick-actions .end-combat { margin-left: auto; }
+.play-key { margin: 14px 0 0; padding-top: 6px; border-top: 1px dashed rgba(127, 127, 127, 0.45); line-height: 1.9; }
+.readonly-sheet .card-buttons .reaction { display: inline-block; }
+@media (max-width: 420px) { .option-cards { grid-template-columns: minmax(0, 1fr); } }

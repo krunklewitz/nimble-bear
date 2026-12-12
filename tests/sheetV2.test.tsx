@@ -77,7 +77,7 @@ describe("the sheet v2 layout", () => {
 
   it("has six tabs (Rolls added 2026-12-11), a line about the hero, and Rest in the header", async () => {
     await open(false);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Combat", "Abilities", "Skills", "Gear", "Rolls", "Hero"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Play", "Abilities", "Skills", "Gear", "Rolls", "Hero"]);
     expect(screen.getByText(/Zephyr \d+ · Speed \d+ · Hit Dice/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "⛺ Rest" }));
     const rest = screen.getByRole("dialog", { name: "Rest" });
@@ -121,16 +121,24 @@ describe("the sheet v2 layout", () => {
 
   it("the headings say Heroic Actions (your turn) and Heroic Reactions (others' turns), whatever the turn", async () => {
     await open(true);
-    const title = (label: string) => document.querySelector(`details.sheet-section[aria-label="${label}"] .section-title`)?.textContent;
+    // Sheet v3 (layout A): the two headings are under the My turn and Reactions chips.
+    const title = (label: string) => {
+      const head = document.querySelector(`section.play-group[aria-label="${label}"] .play-group-head`);
+      return `${head?.querySelector(".section-title")?.textContent} (${head?.querySelector(".section-note")?.textContent})`;
+    };
     expect(title("Combat")).toBe("Heroic Actions (on your turn only)");
+    fireEvent.click(screen.getByRole("button", { name: /^Reactions \d+$/ }));
     expect(title("Reactions")).toBe("Heroic Reactions (only on others' turns)");
+    fireEvent.click(screen.getByRole("button", { name: /^My turn \d+$/ }));
     fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    // Ending the turn doesn't switch what's shown (the tracker can be wrong).
     expect(title("Combat")).toBe("Heroic Actions (on your turn only)");
     expect(screen.getByRole("button", { name: "Start my turn" })).toBeTruthy();
   });
 
   it("a reaction tapped again is taken back", async () => {
     await open(true);
+    fireEvent.click(screen.getByRole("button", { name: /^Reactions \d+$/ }));
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
     expect(actionsLeft()).toBe("2 actions left");
     fireEvent.click(screen.getByRole("button", { name: "Help (used this round)" }));
@@ -138,12 +146,15 @@ describe("the sheet v2 layout", () => {
     expect(screen.getByRole("button", { name: "Help" })).toBeTruthy();
   });
 
-  it("the Rules link shows the rules without folding the section", async () => {
+  it("the Rules link shows the rules and leaves the reactions in view", async () => {
     await open(true);
-    const section = document.querySelector('details.sheet-section[aria-label="Reactions"]');
-    if (!(section instanceof HTMLDetailsElement)) throw new Error("no Reactions section");
+    fireEvent.click(screen.getByRole("button", { name: /^Reactions \d+$/ }));
+    const section = screen.getByRole("region", { name: "Reactions" });
     fireEvent.click(within(section).getByRole("button", { name: "Reactions rules" }));
-    expect(section.open).toBe(true);
     expect(within(section).getByText(/Core Rules p.13, p.15/)).toBeTruthy();
+    expect(within(section).getByRole("button", { name: "Defend" })).toBeTruthy();
+    // The link hides them again.
+    fireEvent.click(within(section).getByRole("button", { name: "Reactions rules" }));
+    expect(within(section).queryByText(/Core Rules p.13, p.15/)).toBeNull();
   });
 });

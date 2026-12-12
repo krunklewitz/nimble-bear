@@ -57,8 +57,12 @@ describe("GM hero viewer", () => {
     expect(within(v).queryByRole("button", { name: /Roll Initiative/ })).toBeNull();
     const body = v.querySelector("fieldset.readonly-sheet");
     expect(body?.hasAttribute("disabled")).toBe(true);
+    // The groups can be looked through, read-only (sheet v3, layout A).
+    fireEvent.click(within(v).getByRole("button", { name: /^Always on \d+$/ }));
+    expect(within(v).getByRole("region", { name: "Always on" })).toBeTruthy();
+    expect(within(v).queryByRole("combobox", { name: "Add a condition" })).toBeNull();
     fireEvent.click(within(v).getByRole("tab", { name: "Abilities" }));
-    expect(within(v).getByText("Class abilities")).toBeTruthy();
+    expect(within(v).getByText("Features")).toBeTruthy();
     fireEvent.click(within(v).getByRole("tab", { name: "Skills" }));
     expect(within(v).getByText("Stats & saves")).toBeTruthy();
     fireEvent.click(within(v).getByRole("tab", { name: "Gear" }));

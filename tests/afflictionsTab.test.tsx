@@ -1,4 +1,5 @@
-// The Combat tab lists a Hexbinder's Afflictions (user request 2026-12-10).
+// The Play tab lists a Hexbinder's Afflictions (user request 2026-12-10); since sheet v3 (layout A) on Hex's card,
+// the attack that applies them, with their rule shown beside them.
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { getContent } from "../src/data/content";
@@ -20,11 +21,15 @@ describe("Afflictions on the Combat tab", () => {
         </div>
       </PlatformProvider>,
     );
-    const section = document.querySelector('details.sheet-section[aria-label="Afflictions"]') as HTMLElement | null;
-    if (!section) throw new Error("no Afflictions section");
+    const hex = screen.getByText("Hex").closest("li") as HTMLElement;
+    const section = within(hex).getByRole("group", { name: "Afflictions" });
     expect(within(section).getByText("Withered")).toBeTruthy();
     expect(within(section).getByText(/first attack each round against a friendly creature/)).toBeTruthy();
     expect(within(section).getByText("Frenzied")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Afflictions rules" })).toBeTruthy();
+    // The rule that governs them, with its source.
+    expect(within(section).getByText(/Afflict 1 creature at a time, with up to INT/)).toBeTruthy();
+    expect(within(section).getByText(/Hexbinder 3\.0 p\.6/)).toBeTruthy();
+    // The closed card says how many there are.
+    expect(within(hex).getByText(/^\d+ Afflictions$/)).toBeTruthy();
   });
 });
