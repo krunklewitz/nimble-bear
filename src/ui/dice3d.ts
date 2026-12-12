@@ -20,6 +20,9 @@ export interface DiceScene {
 /** Tumble time for each die, and the most the last die can start after the first. */
 export const TUMBLE_3D_MS = 700;
 const MAX_STAGGER_MS = 150;
+
+/** How long after the start the last of `n` dice lands (ms). */
+export const landingMs = (n: number): number => TUMBLE_3D_MS + (n > 1 ? Math.min(45, MAX_STAGGER_MS / (n - 1)) : 0) * Math.max(0, n - 1);
 const HEIGHT = 120;
 
 export interface Face {
@@ -262,7 +265,7 @@ export function createDiceScene(host: HTMLElement, dice: ShownDie[], opts: DiceS
     return { ...b, shadow, target, from, axis, turns, delay: i * stagger, dropped: d.dropped === true };
   });
 
-  const total = TUMBLE_3D_MS + stagger * Math.max(0, n - 1);
+  const total = landingMs(n);
   const t0 = performance.now();
   let frame = 0;
   let disposed = false;

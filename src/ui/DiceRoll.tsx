@@ -25,7 +25,10 @@ let webgl: boolean | undefined;
 function canDraw3d(): boolean {
   if (webgl !== undefined) return webgl;
   try {
-    webgl = typeof navigator !== "undefined" && !/jsdom/i.test(navigator.userAgent) && !!document.createElement("canvas").getContext("webgl2");
+    const gl = typeof navigator !== "undefined" && !/jsdom/i.test(navigator.userAgent) ? document.createElement("canvas").getContext("webgl2") : null;
+    webgl = !!gl;
+    // Give the test context back straight away (audit 2026-12-11): browsers allow only a few at a time.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
     webgl = false;
   }
@@ -39,7 +42,14 @@ if (canDraw3d()) setTimeout(() => void load3d().catch(() => undefined), 1500);
 export function DiceRoll({ dice }: { dice: ShownDie[] }) {
   const [flat, setFlat] = useState(() => !canDraw3d());
   if (dice.length === 0) return null;
-  return flat ? <FlatDice dice={dice} /> : <Dice3d dice={dice} onFail={() => setFlat(true)} />;
+  if (flat) return <FlatDice dice={dice} />;
+  // At most MAX_SHOWN in 3D too (audit 2026-12-11): a 10× attack with crits could otherwise draw 40 tiny dice.
+  return (
+    <>
+      <Dice3d dice={dice.slice(0, MAX_SHOWN)} onFail={() => setFlat(true)} />
+      {dice.length > MAX_SHOWN && <span className="small dice-more">+{dice.length - MAX_SHOWN} more</span>}
+    </>
+  );
 }
 
 function Dice3d({ dice, onFail }: { dice: ShownDie[]; onFail: () => void }) {
@@ -51,6 +61,8 @@ function Dice3d({ dice, onFail }: { dice: ShownDie[]; onFail: () => void }) {
     load3d()
       .then((m) => {
         if (!live || !host.current) return;
+        // The total pops in as the last die lands (audit 2026-12-11: a fixed delay ran ahead of 3 or more dice).
+        host.current.closest<HTMLElement>(".roll-result")?.style.setProperty("--dice-land", `${m.landingMs(dice.length)}ms`);
         scene = m.createDiceScene(host.current, dice, { body: css.getPropertyValue("--primary").trim() || "#bb99ff", ink: css.getPropertyValue("--primary-contrast").trim() || "#1e2231", still: reducedMotion() });
       })
       .catch(() => live && onFail());

@@ -14,6 +14,7 @@ document.head.append(style);
 const root = document.getElementById("card") ?? document.body;
 
 let ready = false;
+let shown = false;
 const fit = () => {
   if (!ready) return;
   const { width, height } = cardSize(root);
@@ -22,7 +23,10 @@ const fit = () => {
 const draw = () => {
   try {
     const m = parseRollMessage(JSON.parse(decodeURIComponent(location.hash.slice(1))));
-    if (m) renderRollCard(root, m);
+    if (m) {
+      renderRollCard(root, m);
+      shown = true;
+    }
   } catch {
     /* not a roll */
   }
@@ -33,6 +37,8 @@ draw();
 window.addEventListener("hashchange", draw);
 OBR.onReady(() => {
   ready = true;
+  // No roll to show: close rather than leave an empty box over the map (audit 2026-12-11).
+  if (!shown) return void OBR.popover.close(ROLL_CARD_POPOVER);
   fit();
   root.addEventListener("click", () => void OBR.popover.close(ROLL_CARD_POPOVER));
 });

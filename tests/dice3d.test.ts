@@ -2,7 +2,7 @@
 // on turns the face carrying the rolled number towards the viewer, upright. Geometry only (no WebGL in tests).
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { landingOf } from "../src/ui/dice3d";
+import { landingMs, landingOf, TUMBLE_3D_MS } from "../src/ui/dice3d";
 
 describe("3D dice land on the rolled face", () => {
   for (const sides of [4, 6, 8, 10, 12, 20]) {
@@ -30,5 +30,12 @@ describe("3D dice land on the rolled face", () => {
   it("the d10's kite faces are flat", () => {
     const { faces } = landingOf({ sides: 10, value: 1 });
     for (const f of faces) for (const t of f.triangles) for (const p of t) expect(new THREE.Vector3().subVectors(p, f.centre).dot(f.normal)).toBeCloseTo(0, 5);
+  });
+
+  it("the total waits for the last die: landing time grows with the dice, up to 850 ms (audit 2026-12-11)", () => {
+    expect(landingMs(1)).toBe(TUMBLE_3D_MS);
+    expect(landingMs(2)).toBe(TUMBLE_3D_MS + 45);
+    expect(landingMs(4)).toBe(TUMBLE_3D_MS + 135);
+    expect(landingMs(12)).toBeCloseTo(TUMBLE_3D_MS + 150);
   });
 });

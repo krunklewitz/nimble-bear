@@ -54,6 +54,8 @@ describe("dice in the roll window", () => {
     const total = miss ? 0 : faces.reduce((a, b) => a + b, 0) + 3;
     expect(parseInt(sheet.querySelector(".total")?.textContent ?? "", 10)).toBe(total);
     expect(sent[0]?.total).toBe(total);
+    // Screen readers hear the result from a live region that's always on the page (audit 2026-12-11).
+    await expect.poll(() => document.querySelector('.visually-hidden[aria-live="polite"]')?.textContent).toBe(`${sent[0]?.label}: ${total}${miss ? ", miss" : sent[0]?.crit ? ", crit" : ""}`);
   });
 
   it("lands on the rolled numbers", () => {

@@ -8,6 +8,7 @@ import type { RollMessage } from "../platform/types";
 import { signed, UsesNote } from "./common";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
+import { announce, rollAnnouncement } from "./announce";
 import { DiceRoll, shownDice } from "./DiceRoll";
 import { DiceTraySwitch, useDiceTray } from "./DiceTray";
 import { useRollLog } from "./RollContext";
@@ -85,7 +86,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const share = async (req: RollRequest, out: RollOutcome) => {
     const m = toMessage(library.newId(), character.name, await platform.getPlayerName().catch(() => "Player"), req, out, privacy, new Date().toISOString());
     log.add(m);
-    void platform.sendRoll(m);
+    void platform.sendRoll(m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
+    announce(rollAnnouncement(m));
   };
 
   const roll = async () => {
@@ -201,7 +203,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
         )}
 
         {shown && (
-          <div className="roll-result" aria-live="polite">
+          <div className="roll-result">
             {outcome && <DiceRoll dice={shownDice(outcome.kind === "plain" ? outcome.dice : outcome.result.dice)} />}
             <p className={`total pop ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
               {shown.total}

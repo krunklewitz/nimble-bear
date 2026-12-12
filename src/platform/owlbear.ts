@@ -122,7 +122,9 @@ export function createOwlbearPlatform(): Platform {
       // rolls (with the monster's real name) are never sent at all. A player's GM-only roll still
       // has to be broadcast for the GM to see it; other players' copies of the app ignore it.
       if (message.privacy === "gm" && (role = await OBR.player.getRole()) === "GM") return;
-      await OBR.broadcast.sendMessage(ROLL_CHANNEL, message, { destination: "REMOTE" });
+      // Well inside the 16 KB broadcast limit (audit 2026-12-11); the receiver keeps no more than this anyway.
+      const detail = message.detail.slice(0, 30).map((d) => d.slice(0, 300));
+      await OBR.broadcast.sendMessage(ROLL_CHANNEL, { ...message, detail, summary: message.summary.slice(0, 400), label: message.label.slice(0, 200) }, { destination: "REMOTE" });
     },
     onRoll: (callback) =>
       OBR.broadcast.onMessage(ROLL_CHANNEL, (event) => {

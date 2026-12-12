@@ -8,6 +8,7 @@ import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, spli
 import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
+import { announce, rollAnnouncement } from "../announce";
 import { DiceRoll, shownDice, type ShownDie } from "../DiceRoll";
 import { DiceTraySwitch, MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
 import { monsterPrivacy } from "../prefs";
@@ -85,7 +86,8 @@ function useMonsterRoller() {
       at: new Date().toISOString(),
     };
     log.add(m);
-    void platform.sendRoll(m);
+    void platform.sendRoll(m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
+    announce(rollAnnouncement(m));
     return result;
   };
   return { roll, tray };
@@ -146,7 +148,7 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
               </button>
             </div>
             {sheet.shown ? (
-              <div className="roll-result" aria-live="polite" key={sheet.n}>
+              <div className="roll-result" key={sheet.n}>
                 <DiceRoll dice={sheet.shown.dice} />
                 <p className={`total pop ${sheet.shown.crit ? "crit" : ""} ${sheet.shown.miss ? "miss" : ""}`}>
                   {sheet.shown.total}
@@ -354,7 +356,7 @@ function MonsterRollDialog({ target, initial, onClose }: { target: Target; initi
           </>
         )}
         {shown && (
-          <div className="roll-result" aria-live="polite">
+          <div className="roll-result">
             <DiceRoll dice={shown.dice} />
             <p className={`total pop ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
               {shown.total}
