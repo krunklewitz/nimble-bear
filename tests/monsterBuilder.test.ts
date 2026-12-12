@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { MonsterSchema, type Monster } from "../src/rules/persistence/campaign";
 import { findDice } from "../src/rules/monsterRolls";
-import { BUILDER_TABLE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, diceAverage, diceFor, keptAbilities, legendaryRow, startFrom, type BuildInput } from "../src/rules/monsterBuilder";
+import { BUILDER_TABLE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, diceAverage, diceFor, keptAbilities, legendaryRow, rediceAttack, startFrom, type BuildInput } from "../src/rules/monsterBuilder";
 
 const input = (patch: Partial<BuildInput>): BuildInput => ({
   kind: "monster", name: "Test Brute", size: "medium", type: "", level: "5", armor: "none", attacks: 1, attackName: "Slam", reach: "", die: "book",
@@ -181,10 +181,45 @@ describe("building from an existing monster (user request 2026-12-11)", () => {
     const sp = startFrom(beast);
     const out = buildMonster({ ...(sp.input as BuildInput), kind: "legendary", level: "6", die: "book", noAbilityBoost: "hp", attacks: 1, smallName: "Pounce", bigName: "Claws", lastStand: "", keep: keptAbilities(sp.abilities) });
     expect(out.monster).toMatchObject({ legendary: "Legendary", level: "6", hpPerHero: legendaryRow(6).hp.none?.[0], size: "large", source: "Monster Builder (GMG p.26), from Test Snow Beast", group: "Test Peaks" });
-    expect(out.monster.notes).toMatch(/^Test lore\.\n\nKept from Test Snow Beast/);
+    expect(out.monster.notes).toMatch(/^Test lore\.\n\nKept as written from Test Snow Beast/);
     expect(out.monster.abilities.map((a) => a.name)).toEqual(["Pounce", "Claws", "Thick Fur", "Bloodied"]);
     expect(() => MonsterSchema.parse({ ...out.monster, id: "x" })).not.toThrow();
     const normal = buildMonster({ ...(sp.input as BuildInput), die: "book", noAbilityBoost: "hp", smallName: "", bigName: "", lastStand: "", keep: keptAbilities(sp.abilities) });
     expect(normal.monster.hp).toBe(builderRow("6").hp.none);
+  });
+
+  it("legendary: kept attacks become its small and big actions, re-diced to the table, effects kept (GMG p.40-41)", () => {
+    const sp = startFrom(beast);
+    const roles = sp.abilities.map((a) => (a.name.includes("Claws") ? { ...a, keep: true, role: "small" as const } : a.name.includes("Breath") ? { ...a, keep: true, role: "big" as const } : a));
+    const keep = keptAbilities(roles, true);
+    // The "Choose 1" heading goes: nothing stays listed under it.
+    expect(keep.map((k) => [k.name, k.role])).toEqual([
+      ["• Cold Breath", "big"],
+      ["• Claws (2x)", "small"],
+      ["Thick Fur", undefined],
+    ]);
+    const out = buildMonster({ ...(sp.input as BuildInput), kind: "legendary", level: "6", die: "book", noAbilityBoost: "hp", smallName: "", bigName: "", lastStand: "", keep, breatheIn: true });
+    const row = legendaryRow(6);
+    const [small, big, ...rest] = out.monster.abilities;
+    // Claws (2x): two hits sharing the small damage, d10s kept; it moves first.
+    expect(small?.name).toBe("Claws (2x)");
+    expect(small?.text).toMatch(/^Move 8, then \(Reach 2\) 1d10\+\d+\.$/);
+    expect(Math.abs(2 * diceAverage(/1d10\+\d+/.exec(small?.text ?? "")?.[0] ?? "") - row.small)).toBeLessThanOrEqual(2);
+    // Cold Breath: the big damage on d10s, still 1 use, still a cone, still Slowed.
+    expect(big?.name).toBe("Cold Breath");
+    expect(big?.text).toMatch(/^\(1 use, Cone 4\) \d*d10(\+\d+)?, Slowed\.$/);
+    expect(Math.abs(diceAverage(/\d*d10(\+\d+)?/.exec(big?.text ?? "")?.[0] ?? "") - row.big)).toBeLessThanOrEqual(3);
+    expect(rest.map((a) => a.name)).toEqual(["Thick Fur", "Wind Up / Breathe In", "Bloodied"]);
+    expect(() => MonsterSchema.parse({ ...out.monster, id: "x" })).not.toThrow();
+    for (const a of out.monster.abilities) expect(findDice(a.text, a.name).length).toBeLessThanOrEqual(1);
+  });
+
+  it("re-dicing keeps the die size and leaves text without dice alone", () => {
+    expect(rediceAttack({ name: "Bite", text: "(Reach 2) 1d6+1, Grappled." }, 21)?.text).toBe("(Reach 2) 1d6+18, Grappled.");
+    // Its number of dice stays: 2d10 for 21 is 2d10+10; 3d10 for 13 drops to 2d10+2.
+    expect(rediceAttack({ name: "Skewer", text: "(Range 8) 2d10, Prone." }, 21)?.dice).toBe("2d10+10");
+    expect(rediceAttack({ name: "Breath", text: "3d10." }, 13)?.dice).toBe("2d10+2");
+    expect(rediceAttack({ name: "Claws (2x)", text: "1d10+5." }, 13)?.dice).toBe("1d10+2");
+    expect(rediceAttack({ name: "Gaze", text: "30 damage – WIL save." }, 21)).toBeUndefined();
   });
 });

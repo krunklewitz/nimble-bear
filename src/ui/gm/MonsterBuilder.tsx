@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { cryptoRng } from "../../platform/random";
 import type { Armor, Monster } from "../../rules/persistence/campaign";
-import { BUILDER_LEVELS, DIE_GUIDE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, keptAbilities, legendaryRow, startFrom, stepUp, type BuildInput, type StartingPoint, type BuildKind, type FlavorAbility } from "../../rules/monsterBuilder";
+import { BUILDER_LEVELS, DIE_GUIDE, FLAVOR_ABILITIES, LEGENDARY_TABLE, buildMonster, builderRow, isSingleUse, keptAbilities, legendaryRow, rediceAttack, startFrom, stepUp, type BuildInput, type StartingPoint, type BuildKind, type FlavorAbility } from "../../rules/monsterBuilder";
 import { useCampaign } from "./CampaignContext";
 import { MonsterDetails, hpText } from "./MonstersTab";
 
@@ -47,6 +47,8 @@ export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => 
   const [base, setBase] = useState<Monster | undefined>(from);
   const [kept, setKept] = useState<StartingPoint["abilities"]>(first?.abilities ?? []);
   const [replace, setReplace] = useState(false);
+  /** Legendary with a kept single-use ability: add the optional Breathe In action. */
+  const [breathe, setBreathe] = useState(true);
   const [pick, setPick] = useState<AbilityPick>({ kind: "none" });
   const [own, setOwn] = useState<FlavorAbility>({ name: "", text: "" });
   const [rolled, setRolled] = useState<number | null>(null);
@@ -57,7 +59,12 @@ export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => 
     () => (pick.kind === "table" ? FLAVOR_ABILITIES[pick.row]?.[pick.col] : pick.kind === "own" && own.name.trim() ? { name: own.name.trim(), text: own.text.trim() } : undefined),
     [pick, own],
   );
-  const preview = useMemo(() => buildMonster({ ...b, ability, keep: base ? keptAbilities(kept) : undefined }), [b, ability, base, kept]);
+  const keep = useMemo(() => (base ? keptAbilities(kept, b.kind === "legendary") : []), [base, kept, b.kind]);
+  const singleUseKept = keep.some((k) => isSingleUse(k.text));
+  const preview = useMemo(
+    () => buildMonster({ ...b, ability, keep: base ? keep : undefined, breatheIn: b.kind === "legendary" && singleUseKept && breathe }),
+    [b, ability, base, keep, singleUseKept, breathe],
+  );
   // A copy keeping the original's name gets the new kind or level after it: "Yeti (Legendary)".
   const copyName = base && preview.monster.name === base.name ? `${base.name} (${b.kind === "legendary" ? "Legendary" : b.kind === "minion" ? "minion" : `level ${preview.monster.level}`})` : preview.monster.name;
   const loadFrom = (id: string) => {
@@ -286,7 +293,16 @@ export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => 
           {base && kept.length > 0 && (
             <fieldset className="choice">
               <legend>Keep from {base.name}</legend>
-              {kept.map((a, i) => (
+              {legendary && <p className="small">Like the book's legendaries, an attack can become its small or big action: its dice are re-sized to the table's damage and its effects (range, uses, Prone…) stay (GMG p.40–41).</p>}
+              {kept.map((a, i) =>
+                legendary && a.attack ? (
+                  <LegendaryKeep
+                    key={i}
+                    a={a}
+                    targets={legendaryRow(Number(b.level) || 1)}
+                    onChange={(patch) => setKept(kept.map((x, j) => (j === i ? { ...x, ...patch } : x)))}
+                  />
+                ) : (
                 <label key={i} className={`option compact ${a.keep ? "selected" : ""}`}>
                   <input type="checkbox" checked={a.keep} onChange={() => setKept(kept.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))} />
                   <span>
@@ -295,7 +311,16 @@ export function MonsterBuilder({ onDone, from }: { onDone: (saved?: Monster) => 
                     {a.attack && <span className="small option-detail">{a.keep ? "Kept as written: its dice aren't scaled to the new level." : "Replaced by the builder's attacks."}</span>}
                   </span>
                 </label>
-              ))}
+                ),
+              )}
+              {legendary && singleUseKept && (
+                <label className={`option compact ${breathe ? "selected" : ""}`}>
+                  <input type="checkbox" checked={breathe} onChange={() => setBreathe(!breathe)} />
+                  <span>
+                    <strong>Add Wind Up / Breathe In</strong> <span className="small">An optional action to regain a single-use ability instead of attacking (GMG p.38).</span>
+                  </span>
+                </label>
+              )}
             </fieldset>
           )}
           <p className="small">
@@ -502,5 +527,29 @@ function AttackPreview({ m }: { m: Omit<Monster, "id"> }) {
         </span>
       ))}
     </p>
+  );
+}
+
+/** A kept attack on a legendary monster: its small action, its big action, kept as written, or replaced. */
+function LegendaryKeep({ a, targets, onChange }: { a: StartingPoint["abilities"][number]; targets: { small: number; big: number }; onChange: (patch: Partial<StartingPoint["abilities"][number]>) => void }) {
+  const value = !a.keep ? "drop" : (a.role ?? "asis");
+  const fitted = value === "small" || value === "big" ? rediceAttack(a, targets[value]) : undefined;
+  return (
+    <div className={`option compact ${a.keep ? "selected" : ""}`}>
+      <span>
+        <strong>{a.name}</strong> <span className="small">{a.text}</span>
+        <label className="small option-detail">
+          Becomes{" "}
+          <select value={value} onChange={(e) => onChange(e.target.value === "drop" ? { keep: false } : { keep: true, role: e.target.value as "small" | "big" | "asis" })}>
+            <option value="drop">nothing (the builder's attacks instead)</option>
+            <option value="small">its small action (about {targets.small} damage)</option>
+            <option value="big">its big action (about {targets.big} damage)</option>
+            <option value="asis">an extra action, as written</option>
+          </select>
+        </label>
+        {fitted && <span className="small option-detail">Gives: {fitted.text}</span>}
+        {value === "asis" && <span className="small option-detail">As written: its dice aren't fitted to the table.</span>}
+      </span>
+    </div>
   );
 }

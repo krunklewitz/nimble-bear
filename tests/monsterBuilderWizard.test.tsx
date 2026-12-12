@@ -85,7 +85,11 @@ describe("monster builder wizard", () => {
     next();
     next();
     expect((screen.getByRole("checkbox", { name: /Thick Fur/ }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole("checkbox", { name: /Claws/ }) as HTMLInputElement).checked).toBe(false);
+    // On a legendary monster an attack can become its big action, re-diced to the table (GMG p.40-41).
+    const becomes = screen.getByLabelText(/Becomes/) as HTMLSelectElement;
+    expect(becomes.value).toBe("drop");
+    fireEvent.change(becomes, { target: { value: "big" } });
+    expect(screen.getByText(/^Gives: /)).toBeTruthy();
     next();
     fireEvent.click(screen.getByLabelText(/In place of Test Snow Beast/));
     fireEvent.click(screen.getByRole("button", { name: "Save monster" }));
@@ -94,6 +98,6 @@ describe("monster builder wizard", () => {
         const saved = JSON.parse((await store.getSetting("campaign")) ?? "{}") as { monsters: { id: string; legendary?: string; abilities: { name: string }[] }[] };
         return saved.monsters;
       })
-      .toMatchObject([{ id: "monster.beast", legendary: "Legendary", abilities: [{ name: "Move & Strike" }, { name: "Claws" }, { name: "Thick Fur" }] }]);
+      .toMatchObject([{ id: "monster.beast", legendary: "Legendary", abilities: [{ name: "Move & Strike" }, { name: "Claws (2x)" }, { name: "Thick Fur" }] }]);
   });
 });

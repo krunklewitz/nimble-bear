@@ -206,6 +206,42 @@ export function diceAverage(text: string): number {
   return average(m[1] ? Number(m[1]) : 1, sides, flat);
 }
 
+/**
+ * What a kept attack becomes on a legendary monster: its small or big action, with its dice re-sized to the
+ * table's damage and its effects kept (as the book's legendaries do: Pudge's Move & Smack is 1d8 and Prone,
+ * GMG printed 41), or kept as written.
+ */
+export type KeepRole = "small" | "big" | "asis";
+export interface KeptAbility {
+  name: string;
+  text: string;
+  role?: KeepRole | undefined;
+}
+
+const DICE_TERM = /(\d*)d(4|6|8|10|12|20)\b(\s*[+−-]\s*\d+)?/i;
+
+/**
+ * An attack's text with its first dice term re-sized to about `target` damage a hit, keeping its die size and
+ * everything else (range, uses, Prone…). A repeated attack ("Claws (2x)") shares the target between its hits.
+ */
+export function rediceAttack(a: { name: string; text: string }, target: number): { text: string; dice: string; average: number } | undefined {
+  const m = DICE_TERM.exec(a.text);
+  if (!m) return undefined;
+  const repeat = Number(/\((\d)\s*[x×]/i.exec(a.name)?.[1] ?? 1) || 1;
+  const each = Math.max(1, Math.round(target / repeat));
+  const sides = Number(m[2]);
+  // Keep its number of dice (2d10 stays 2d10) and make up the rest with a flat bonus; fewer dice if they'd overshoot.
+  let count = Math.max(1, Number(m[1] || 1));
+  while (count > 1 && (count * (sides + 1)) / 2 > each) count--;
+  const flat = Math.max(0, Math.round(each - (count * (sides + 1)) / 2));
+  const dice = `${count}d${sides}${flat ? `+${flat}` : ""}`;
+  return { text: a.text.slice(0, m.index) + dice + a.text.slice(m.index + m[0].length), dice, average: diceAverage(dice) };
+}
+
+export const BREATHE_IN = { name: "Wind Up / Breathe In", text: "Instead of attacking: regain the use of a single-use ability." } as const;
+/** "(1 use, Cone 4)" */
+export const isSingleUse = (text: string) => /\b1 use\b/i.test(text);
+
 export type BuildKind = "monster" | "minion" | "legendary";
 
 export interface BuildInput {
@@ -238,7 +274,9 @@ export interface BuildInput {
   speed: string;
   /** Building from an existing monster: its name, and the abilities and saves it keeps. */
   basedOn?: string | undefined;
-  keep?: { name: string; text: string }[] | undefined;
+  keep?: KeptAbility[] | undefined;
+  /** Legendary: add the optional "Wind Up / Breathe In" action (regain a single-use ability; GMG printed 38). */
+  breatheIn?: boolean | undefined;
   saves?: string | undefined;
   /** The original's notes and tactics, and its book family, kept as they were. */
   baseNotes?: string | undefined;
@@ -272,7 +310,8 @@ export function buildMonster(input: BuildInput): BuildPreview {
     source: input.basedOn ? `Monster Builder (GMG p.26), from ${input.basedOn}` : "Monster Builder (GMG p.26)",
   };
   const kept = input.keep ?? [];
-  if (input.basedOn && kept.length) notes.push(`Kept from ${input.basedOn}: ${kept.filter((a) => a.text.trim()).map((a) => cleanName(a.name)).join(", ")}. Their numbers are as they were: check them against this level.`);
+  const asWritten = kept.filter((a) => a.text.trim() && a.role !== "small" && a.role !== "big");
+  if (input.basedOn && asWritten.length) notes.push(`Kept as written from ${input.basedOn}: ${asWritten.map((a) => cleanName(a.name)).join(", ")}. Their numbers are as they were: check them against this level.`);
   const abilities: Monster["abilities"] = [];
   const reach = input.reach.trim() ? `(${input.reach.trim()}) ` : "";
 
@@ -285,10 +324,29 @@ export function buildMonster(input: BuildInput): BuildPreview {
     const sides = input.die === "book" ? 8 : input.die;
     const small = diceFor(r.small, sides);
     const big = diceFor(r.big, sides);
-    abilities.push({ name: input.smallName.trim() || "Move & Strike", text: `Move ${input.speed.trim() || "6"}, then attack for ${small.text}.` });
-    abilities.push({ name: input.bigName.trim() || "Big Attack", text: `${reach}${big.text}.` });
+    // Kept attacks given the small or big role take the builder's place, re-diced to the table's damage.
+    const fitted = (role: KeepRole, target: number) =>
+      kept
+        .filter((k) => k.role === role)
+        .map((k) => {
+          const r = rediceAttack(k, target);
+          const hits = Number(/\((\d)\s*[x×]/i.exec(k.name)?.[1] ?? 1) || 1;
+          if (r) notes.push(`${cleanName(k.name)} is its ${role} action: ${hits > 1 ? `${hits} hits of ${r.dice} (about ${Math.round(hits * r.average)} in all)` : `${r.dice} (average ${r.average})`}, for the table's ${target}; its other effects are as they were.`);
+          const name = k.name.replace(/^[•*\s]+/, "");
+          const text = r?.text ?? k.text;
+          // "One that allows them to move … and deals a small amount of damage" (GMG printed 40).
+          return { name, text: role === "small" && !/\bmove\b/i.test(text) ? `Move ${input.speed.trim() || "6"}, then ${text}` : text };
+        });
+    const smallKept = fitted("small", r.small);
+    const bigKept = fitted("big", r.big);
+    if (smallKept.length) abilities.push(...smallKept);
+    else abilities.push({ name: input.smallName.trim() || "Move & Strike", text: `Move ${input.speed.trim() || "6"}, then attack for ${small.text}.` });
+    if (bigKept.length) abilities.push(...bigKept);
+    else abilities.push({ name: input.bigName.trim() || "Big Attack", text: `${reach}${big.text}.` });
     if (input.ability) abilities.push({ name: input.ability.name, text: input.ability.text });
-    abilities.push(...kept);
+    // A legendary monster already chooses one action after each hero's turn, so "Choose 1" headings and bullets go.
+    abilities.push(...kept.filter((k) => k.role !== "small" && k.role !== "big" && k.text.trim()).map(({ name, text }) => ({ name: name.replace(/^[•*\s]+/, ""), text })));
+    if (input.breatheIn) abilities.push({ ...BREATHE_IN });
     if (input.bloodied.trim()) abilities.push({ name: "Bloodied", text: input.bloodied.trim() });
     if (input.lastStand.trim()) abilities.push({ name: "Last Stand", text: input.lastStand.trim() });
     notes.push(`Legendary Monster Builder (GMG p.40), party level ${hero}: ${hp[0]} HP per hero (${hp[1]} per hero at the Last Stand), Save DC ${r.saveDc}, small attack about ${r.small} damage (${small.text}, average ${small.average}), big attack about ${r.big} (${big.text}, average ${big.average}).`);
@@ -309,7 +367,7 @@ export function buildMonster(input: BuildInput): BuildPreview {
     const sides = input.die === "book" ? (DIE_GUIDE.reduce((best, g) => (Math.abs((g.sides + 1) / 2 - target) < Math.abs((best.sides + 1) / 2 - target) ? g : best)).sides) : input.die;
     abilities.push({ name: input.attackName.trim() || "Attack", text: `${reach}1d${sides}. Can't crit.` });
     if (input.ability) abilities.push({ name: input.ability.name, text: input.ability.text });
-    abilities.push(...kept);
+    abilities.push(...kept.map(({ name, text }) => ({ name, text })));
     notes.push(`Minion built from the level ${level} row (GMG p.26): no HP (any damage kills it), one d${sides} (average ${(sides + 1) / 2}; the table's damage for one attack is ${target}), Save DC ${levelRow.saveDc}. Minions can't crit, miss on a 1 and ignore dis/advantage (GMG p.6).`);
     return { monster: { ...base, level, minion: true, armor: input.armor, abilities, notes: withBase(input, notes) }, notes, warnings };
   }
@@ -338,7 +396,7 @@ export function buildMonster(input: BuildInput): BuildPreview {
   const repeat = attacks > 1 ? ` (${attacks}×)` : "";
   abilities.push({ name: `${input.attackName.trim() || "Attack"}${repeat}`, text: `${reach}${dice.text}.${dmgRow.canCrit ? "" : " Can't crit."}` });
   if (input.ability) abilities.push({ name: input.ability.name, text: input.ability.text });
-  abilities.push(...kept);
+  abilities.push(...kept.map(({ name, text }) => ({ name, text })));
   notes.push(
     `Monster Builder (GMG p.26), level ${level}${hpLevel !== level || damageLevel !== level ? ` (HP of level ${hpLevel}, damage of level ${damageLevel})` : ""}: ${hp ?? hpRow.hp.none} HP, ${attacks > 1 ? `${attacks} attacks of about ${perAttack} damage each (${dice.text}, average ${dice.average})` : `one attack of about ${perAttack} damage (${dice.text}, average ${dice.average})`}, Save DC ${levelRow.saveDc}, about CR ${levelRow.cr}.`,
   );
@@ -357,7 +415,7 @@ const hasDice = (text: string) => /\b\d*d(4|6|8|10|12|20)\b/i.test(text);
 export interface StartingPoint {
   input: Partial<BuildInput>;
   /** The monster's abilities, each marked as kept unless the builder's attacks replace it. */
-  abilities: { name: string; text: string; keep: boolean; attack: boolean }[];
+  abilities: { name: string; text: string; keep: boolean; attack: boolean; role?: KeepRole | undefined }[];
 }
 
 /**
@@ -408,16 +466,20 @@ export function startFrom(m: Monster): StartingPoint {
 }
 
 /** The kept abilities, dropping list headings ("Choose 1") left with nothing under them. */
-export function keptAbilities(list: StartingPoint["abilities"]): { name: string; text: string }[] {
-  const out: { name: string; text: string }[] = [];
+export function keptAbilities(list: StartingPoint["abilities"], legendary = false): KeptAbility[] {
+  const out: KeptAbility[] = [];
+  // On a legendary monster a kept attack can become its small or big action (moved out of any "Choose 1" list).
+  const roleOf = (a: StartingPoint["abilities"][number]) => (legendary && a.attack ? (a.role ?? "asis") : "asis");
+  const listed = (a: StartingPoint["abilities"][number] | undefined) => !!a?.keep && roleOf(a) === "asis";
   list.forEach((a, i) => {
     if (!a.keep) return;
     if (!a.text.trim()) {
-      // A heading: keep it only if a bulleted ability under it is kept.
-      for (let j = i + 1; j < list.length && /^\s*[•*]/.test(list[j]?.name ?? ""); j++) if (list[j]?.keep) return void out.push({ name: a.name, text: a.text });
+      // A heading: keep it only if a bulleted ability under it stays listed under it.
+      for (let j = i + 1; j < list.length && /^\s*[•*]/.test(list[j]?.name ?? ""); j++) if (listed(list[j])) return void out.push({ name: a.name, text: a.text });
       return;
     }
-    out.push({ name: a.name, text: a.text });
+    const role = roleOf(a);
+    out.push(role === "asis" ? { name: a.name, text: a.text } : { name: a.name, text: a.text, role });
   });
   return out;
 }
