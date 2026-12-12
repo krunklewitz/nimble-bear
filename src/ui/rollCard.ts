@@ -9,16 +9,30 @@ export const CARD_COLORS = {
   miss: { background: "#ffd9a8", text: "#111111", border: "#c46a00" },
 } as const;
 
+/** Room around the card for its shadow, inside the popover. */
+export const CARD_MARGIN = 6;
+
 export const CARD_CSS = `
-  html, body { margin: 0; background: transparent; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
-  .roll-card { box-sizing: border-box; height: 100vh; display: flex; align-items: center; gap: 16px; padding: 12px 20px;
-    border: 3px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--fg); cursor: pointer;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
-  .roll-card .total { font-size: 46px; font-weight: 800; line-height: 1; min-width: 64px; text-align: center; }
-  .roll-card .who { font-size: 20px; font-weight: 700; line-height: 1.2; }
-  .roll-card .what { font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
-  .roll-card .tag { font-size: 18px; font-weight: 800; text-transform: uppercase; margin-left: 6px; }
+  html, body { margin: 0; background: transparent; }
+  /* The extension's own fonts (styles.css): its usual one, and Georgia with the Parchment colour scheme. */
+  :root { font-family: system-ui, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+  :root[data-scheme="parchment"] { font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+  body { padding: ${CARD_MARGIN}px; display: inline-block; }
+  .roll-card { display: inline-flex; align-items: center; gap: 14px; padding: 8px 16px 8px 14px; white-space: nowrap;
+    border: 2px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--fg); cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+  .roll-card .total { font-size: 46px; font-weight: 800; line-height: 1; min-width: 1.2em; text-align: center; }
+  .roll-card .who { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  .roll-card .what { font-size: 18px; line-height: 1.3; }
+  .roll-card .tag { font-weight: 800; text-transform: uppercase; margin-left: 8px; }
 `;
+
+/** The popover size that fits the card drawn in `root` (the card plus its margin), capped to stay on screen. */
+export function cardSize(root: HTMLElement): { width: number; height: number } {
+  const r = root.querySelector(".roll-card")?.getBoundingClientRect();
+  if (!r) return { width: 0, height: 0 };
+  return { width: Math.min(720, Math.ceil(r.width) + 2 * CARD_MARGIN), height: Math.ceil(r.height) + 2 * CARD_MARGIN };
+}
 
 /** Draws the card for a roll into `root`. */
 export function renderRollCard(root: HTMLElement, m: RollMessage): void {

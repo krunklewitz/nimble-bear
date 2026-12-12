@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { buildManifest, PROD_SITE_URL } from "../manifest.config";
 import { ROLL_CARD_SIZE, rollNoticeText, startRollNotices, type NoticeHost } from "../src/platform/rollNotices";
-import { CARD_COLORS, CARD_CSS, renderRollCard } from "../src/ui/rollCard";
+import { CARD_COLORS, CARD_CSS, CARD_MARGIN, cardSize, renderRollCard } from "../src/ui/rollCard";
+import { readFileSync } from "node:fs";
 import type { RollMessage } from "../src/platform/types";
 
 const roll = (patch: Partial<RollMessage> = {}): RollMessage => ({
@@ -89,6 +90,19 @@ describe("roll card (user request 2026-12-11: bigger, larger text, dark text on 
     expect(root.querySelector(".what")?.textContent).toBe("2d6+3Miss");
     expect(CARD_CSS).toMatch(/\.total \{ font-size: 46px/);
     expect(ROLL_CARD_SIZE.width).toBeGreaterThanOrEqual(400);
+  });
+
+  it("uses the extension's fonts, Georgia with the Parchment scheme, and fits the popover to the card", () => {
+    const appCss = readFileSync("src/ui/styles.css", "utf8");
+    const base = /font-family: (system-ui[^;]+);/.exec(appCss)?.[1];
+    const parchment = /data-scheme="parchment"\] \{[^}]*font-family: ([^;]+);/.exec(appCss)?.[1];
+    expect(base && CARD_CSS.includes(base)).toBeTruthy();
+    expect(parchment && CARD_CSS.includes(parchment)).toBeTruthy();
+    const root = document.createElement("div");
+    renderRollCard(root, roll());
+    const card = root.querySelector(".roll-card") as HTMLElement;
+    card.getBoundingClientRect = () => ({ width: 250.4, height: 61.2 }) as DOMRect;
+    expect(cardSize(root)).toEqual({ width: 251 + 2 * CARD_MARGIN, height: 62 + 2 * CARD_MARGIN });
   });
 
   it("uses the card when it can, and the notification when the card fails", async () => {

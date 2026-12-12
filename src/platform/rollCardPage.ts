@@ -1,14 +1,24 @@
 // The roll card page (rollcard.html), opened by the background script as an Owlbear popover. The roll comes in
-// the URL's #fragment, which the browser never sends to the web server. A click closes it.
+// the URL's #fragment, which the browser never sends to the web server. It uses the extension's font (and the
+// colour scheme's, read from this device's settings), shrinks the popover to fit, and closes on a click.
 import OBR from "@owlbear-rodeo/sdk";
-import { CARD_CSS, renderRollCard } from "../ui/rollCard";
+import { colorScheme } from "../ui/prefs";
+import { CARD_CSS, cardSize, renderRollCard } from "../ui/rollCard";
 import { ROLL_CARD_POPOVER } from "./rollNotices";
 import { parseRollMessage } from "./validate";
 
+document.documentElement.dataset["scheme"] = colorScheme();
 const style = document.createElement("style");
 style.textContent = CARD_CSS;
 document.head.append(style);
 const root = document.getElementById("card") ?? document.body;
+
+let ready = false;
+const fit = () => {
+  if (!ready) return;
+  const { width, height } = cardSize(root);
+  if (width && height) void Promise.all([OBR.popover.setWidth(ROLL_CARD_POPOVER, width), OBR.popover.setHeight(ROLL_CARD_POPOVER, height)]).catch(() => undefined);
+};
 const draw = () => {
   try {
     const m = parseRollMessage(JSON.parse(decodeURIComponent(location.hash.slice(1))));
@@ -16,7 +26,13 @@ const draw = () => {
   } catch {
     /* not a roll */
   }
+  // After the fonts load, so the size is measured in the real font.
+  void document.fonts.ready.then(fit);
 };
 draw();
 window.addEventListener("hashchange", draw);
-OBR.onReady(() => root.addEventListener("click", () => void OBR.popover.close(ROLL_CARD_POPOVER)));
+OBR.onReady(() => {
+  ready = true;
+  fit();
+  root.addEventListener("click", () => void OBR.popover.close(ROLL_CARD_POPOVER));
+});

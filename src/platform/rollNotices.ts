@@ -4,7 +4,7 @@
 // https://docs.owlbear.rodeo/extensions/reference/manifest (background_url) and
 // https://docs.owlbear.rodeo/extensions/apis/notification (show(message, variant)). The card (user request
 // 2026-12-11: bigger, larger text, dark text on the miss colour) is a popover: docs checked 2026-12-11,
-// https://docs.owlbear.rodeo/extensions/apis/popover (open/close, anchorPosition, hidePaper, disableClickAway)
+// https://docs.owlbear.rodeo/extensions/apis/popover (open/close/setWidth/setHeight, anchorPosition, hidePaper, disableClickAway)
 // and https://docs.owlbear.rodeo/extensions/apis/viewport (getWidth/getHeight).
 import { ROLL_CHANNEL } from "./owlbear";
 import type { RollMessage } from "./types";
@@ -26,8 +26,8 @@ export interface NoticeHost {
 export const ROLL_CARD_POPOVER = `${ROLL_CHANNEL.split("/")[0] ?? "nimble-bear"}/roll-card`;
 /** How long a card stays up. */
 export const ROLL_CARD_MS = 8000;
-/** The card's size: big enough for 46 px totals and 20 px text (user request 2026-12-11). */
-export const ROLL_CARD_SIZE = { width: 460, height: 120 } as const;
+/** The size the card opens at; the card then shrinks the popover to fit its text (user request 2026-12-11). */
+export const ROLL_CARD_SIZE = { width: 420, height: 90 } as const;
 
 /** "🎲 Kira · Stomp: 2d6+3 → 14 · crit!" */
 export function rollNoticeText(m: RollMessage): string {
