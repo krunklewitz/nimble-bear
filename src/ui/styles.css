@@ -529,14 +529,6 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
   .dice-roll .die, .roll-result .total.pop { animation: none !important; }
 }
 
-/* Monster builder wizard (Lab, 2026-12-11). */
-.builder-steps { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; padding: 0; margin: 0 0 8px; }
-.builder-steps li { color: var(--text-2); }
-.builder-steps li.done { color: var(--text); }
-.builder-steps li.current { color: var(--primary); font-weight: 800; }
-.builder-steps li + li::before { content: "›"; margin-right: 12px; color: var(--text-2); }
-.monster-builder .row > .option { flex: 1 1 200px; }
-
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .roll-show-to { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .simple-dice button { min-width: 3.2em; }
