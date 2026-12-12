@@ -30,7 +30,8 @@ export function monsterLine(m: Monster): string {
  * highlighted while they are in effect. `phase`: the tracker's monster is Bloodied or in its Last Stand, so a Bloodied
  * change to its damage dice shows on its roll buttons.
  */
-export function MonsterDetails({ m, who, phase }: { m: Monster; who?: string; phase?: "bloodied" | "last-stand" | undefined }) {
+/** `shownAs`: the name players know it by, for rolls shown to everyone (unrevealed: "Unknown creature"). */
+export function MonsterDetails({ m, who, shownAs, phase }: { m: Monster; who?: string; shownAs?: string; phase?: "bloodied" | "last-stand" | undefined }) {
   const change = phase ? bloodiedDice(m.abilities) : undefined;
   const rules = ownRollRules(m.abilities);
   const active = (p: AbilityLine["phase"]) => p !== undefined && phase !== undefined && (p === phase || (p === "bloodied" && phase === "last-stand"));
@@ -40,7 +41,7 @@ export function MonsterDetails({ m, who, phase }: { m: Monster; who?: string; ph
       {abilityLines(m).map((a, i) => (
         <p key={i} className={`small ability-${a.kind}${a.phase ? ` phase-${a.phase}` : ""}${active(a.phase) ? " active" : ""}`}>
           {a.name && <strong>{a.name}{/[.!?:]$/.test(a.name) ? " " : ". "}</strong>}
-          <AbilityText text={withoutMinionMark(a.text, m.minion)} who={who ?? m.name} ability={a.name} minion={m.minion} rules={rules} bloodied={a.phase === "bloodied" ? undefined : change} />
+          <AbilityText text={withoutMinionMark(a.text, m.minion)} who={who ?? m.name} {...(shownAs ? { shownAs } : {})} ability={a.name} minion={m.minion} rules={rules} bloodied={a.phase === "bloodied" ? undefined : change} />
         </p>
       ))}
     </div>

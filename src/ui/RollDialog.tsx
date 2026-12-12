@@ -191,13 +191,17 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               <button type="button" onClick={onClose}>
                 Cancel
               </button>
+              <DiceTraySwitch tray={tray} />
+            </div>
+            {/* Labelled on its own row (user request 2026-12-11: players can send a roll to the GM only). */}
+            <label className="roll-show-to">
+              <span className="field-label">Show to</span>
               <select value={privacy} onChange={(e) => setPrivacy(e.target.value as RollMessage["privacy"])} aria-label="Show to">
                 <option value="public">Everyone</option>
                 <option value="gm">GM only</option>
                 <option value="self">Only me</option>
               </select>
-              <DiceTraySwitch tray={tray} />
-            </div>
+            </label>
             {PRIVACY_NOTE[privacy] && <p className="small warn">{PRIVACY_NOTE[privacy]}</p>}
           </>
         )}

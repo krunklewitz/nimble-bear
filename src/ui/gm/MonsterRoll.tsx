@@ -9,6 +9,7 @@ import type { RollMessage } from "../../platform/types";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
 import { announce, rollAnnouncement } from "../announce";
+import { UNKNOWN_CREATURE } from "../../app/reveals";
 import { DiceRoll, shownDice, type ShownDie } from "../DiceRoll";
 import { DiceTraySwitch, MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
 import { monsterPrivacy } from "../prefs";
@@ -18,6 +19,8 @@ import { useRollLog } from "../RollContext";
 
 interface Target {
   who: string;
+  /** The name players know it by; rolls shown to everyone use it (unset: "Unknown creature"). */
+  shownAs?: string;
   ability: string;
   dice: DiceMention;
   minion: boolean;
@@ -86,7 +89,9 @@ function useMonsterRoller() {
       at: new Date().toISOString(),
     };
     log.add(m);
-    void platform.sendRoll(m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
+    // Players see the name they know it by: a monster whose name isn't revealed is "Unknown creature" (user
+    // request 2026-12-11). The GM's own log keeps the real name.
+    void platform.sendRoll(privacy === "public" ? { ...m, character: target.shownAs ?? UNKNOWN_CREATURE } : m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
     announce(rollAnnouncement(m));
     return result;
   };
@@ -207,7 +212,7 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
  * `rules`: the monster's own miss/crit rules (ownRollRules), shown in the dialog as a reminder.
  * `bloodied`: a Bloodied change to its damage dice (bloodiedDice): the buttons roll the new dice.
  */
-export function AbilityText({ text, who, ability, minion = false, rules = [], bloodied }: { text: string; who: string; ability: string; minion?: boolean; rules?: string[]; bloodied?: BloodiedDice | undefined }) {
+export function AbilityText({ text, who, shownAs, ability, minion = false, rules = [], bloodied }: { text: string; who: string; shownAs?: string; ability: string; minion?: boolean; rules?: string[]; bloodied?: BloodiedDice | undefined }) {
   const [target, setTarget] = useState<Target | null>(null);
   const rollNow = useContext(RollSheetContext);
   const advantage = useContext(FightAdvantageContext);
@@ -222,7 +227,7 @@ export function AbilityText({ text, who, ability, minion = false, rules = [], bl
             const changed = d.text !== p.text;
             return (
               <button key={i} type="button" className={`dice-roll ${changed ? "bloodied" : ""}`} title={`Roll ${d.repeat > 1 ? `${d.repeat}× ` : ""}${d.text}${changed ? ` (Bloodied; printed ${p.text})` : ""}`} aria-label={`Roll ${d.text} for ${ability || who}`} onClick={() => {
-                const t: Target = { who, ability, dice: d, minion, rules, ...(changed ? { printed: p } : {}) };
+                const t: Target = { who, ...(shownAs ? { shownAs } : {}), ability, dice: d, minion, rules, ...(changed ? { printed: p } : {}) };
                 if (rollNow) rollNow(t, advantage);
                 else setTarget(t);
               }}>

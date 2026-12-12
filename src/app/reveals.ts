@@ -3,7 +3,7 @@
 // No React.
 import type { RevealBoard } from "../platform/types";
 import type { Campaign } from "../rules/persistence/campaign";
-import { statusWord } from "../rules/tracker";
+import { showsTokenName, statusWord } from "../rules/tracker";
 
 /** Owlbear room metadata is shared by every extension and must stay under 16 kB in total. */
 export const REVEAL_BUDGET_BYTES = 6000;
@@ -80,3 +80,24 @@ export function fitReveals(board: RevealBoard, budget = REVEAL_BUDGET_BYTES): Re
 
 /** Everything but the time, to skip sending a board that hasn't changed. */
 export const boardKey = (b: RevealBoard | null): string => (b ? JSON.stringify({ ...b, updatedAt: "" }) : "none");
+
+/** What players call a monster whose name they haven't been shown. */
+export const UNKNOWN_CREATURE = "Unknown creature";
+
+/**
+ * The name players know a fighting monster by, for rolls the GM shows to everyone (user request 2026-12-11:
+ * hide unrevealed monster names). Its own name once "reveal name" is ticked or its token shows its name;
+ * otherwise "Unknown creature N" as on the players' reveal board, or "Unknown creature" when it isn't on it.
+ */
+export function publicNameOf(campaign: Campaign, combatantId: string): string {
+  let unknown = 0;
+  for (const c of campaign.tracker.combatants) {
+    if (c.kind !== "monster") continue;
+    // Numbered as buildReveals numbers them.
+    if (c.reveal && !c.reveal.name) unknown++;
+    if (c.id !== combatantId) continue;
+    if (c.reveal?.name || showsTokenName(c)) return c.name;
+    return c.reveal ? `${UNKNOWN_CREATURE} ${unknown}` : UNKNOWN_CREATURE;
+  }
+  return UNKNOWN_CREATURE;
+}

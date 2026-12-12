@@ -16,6 +16,7 @@ import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
 import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
+import { publicNameOf } from "../../app/reveals";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
 import { FightAdvantageContext, RollSheetHost } from "./MonsterRoll";
 import { FightSection } from "./FightSection";
@@ -346,7 +347,7 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
                 }
               >
                 <FightAdvantageContext.Provider value={advantage}>
-                  <MonsterDetails m={monster} who={c.name} phase={lastStand ? "last-stand" : bloodied ? "bloodied" : undefined} />
+                  <MonsterDetails m={monster} who={c.name} shownAs={publicNameOf(book.get(), c.id)} phase={lastStand ? "last-stand" : bloodied ? "bloodied" : undefined} />
                 </FightAdvantageContext.Provider>
               </FightSection>
             )}

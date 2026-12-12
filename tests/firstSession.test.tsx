@@ -62,6 +62,20 @@ describe("who sees a roll", () => {
     fireEvent.change(showTo, { target: { value: "gm" } });
     expect(within(dialog).getByText("Only you and the GM will see this roll.")).toBeTruthy();
   });
+
+  it("a player can send a roll to the GM only: Show to is labelled, and the roll goes out as GM only (user request 2026-12-11)", async () => {
+    const platform = createMockPlatform();
+    const sent: { privacy: string }[] = [];
+    platform.sendRoll = async (m) => void sent.push(m);
+    await openHero("class.hexbinder", platform);
+    fireEvent.click(screen.getByRole("button", { name: /Roll Initiative/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Show to")).toBeTruthy();
+    fireEvent.change(within(dialog).getByRole("combobox", { name: "Show to" }), { target: { value: "gm" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.privacy).toBe("gm");
+  });
 });
 
 describe("Dice+ that stops answering", () => {
