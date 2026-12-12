@@ -2,7 +2,7 @@
 // Acted button and no "LAST STAND", one row open at a time, and a monster that falls folds its row.
 // Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMockPlatform } from "../src/platform/mock";
 import { createMemoryStore } from "../src/platform/storage/memory";
 import { newCampaign, type Combatant } from "../src/rules/persistence/campaign";
@@ -41,6 +41,10 @@ describe("tracker fixes from the test fights", () => {
   it("says 1 monster, 2 monsters", async () => {
     await tracker([monster("a", "Alpha"), monster("b", "Beta", { defeated: true, hp: 0 })]);
     expect(await screen.findByText("1 monster standing")).toBeTruthy();
+    // Sheet v3 (layout A): plain headings, and words where there were shield symbols and bare arrows.
+    expect(document.querySelector(".gm")?.textContent).not.toMatch(/🛡/);
+    expect(within(screen.getByRole("region", { name: "Monsters" })).getByRole("heading", { name: /^Monsters \d+$/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Roll log" })).toBeTruthy();
     cleanup();
     await tracker([monster("a", "Alpha"), monster("b", "Beta")]);
     expect(await screen.findByText("2 monsters standing")).toBeTruthy();

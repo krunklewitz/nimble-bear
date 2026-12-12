@@ -653,3 +653,19 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .party-saved > .row-item { align-items: center; }
 .party-saved .row-name { flex: 1; min-width: 0; }
 .backup-line { margin: 4px 0; }
+
+/* Sheet v3 layout A, slice 5: the Tracker and Encounters tabs. */
+.gm h3.play-group-head { font-size: 1rem; }
+.fight-head { margin-top: 2px; }
+.fight-head .section-note { margin-left: auto; }
+.add-to-fight { border: 1px dashed rgba(127, 127, 127, 0.6); border-radius: 10px; padding: 6px 10px; margin: 8px 0; }
+.add-to-fight > summary { cursor: pointer; font-weight: 700; }
+.add-to-fight[open] > summary { margin-bottom: 6px; }
+.row-tools .mini { white-space: nowrap; }
+.encounter-list > .row-item { gap: 6px; }
+.encounter-list .field-label { margin-right: 2px; }
+.encounter-armor { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.encounter-cards > .row-item { padding: 0; }
+.encounter-cards .char-row { border: none; background: none; padding: 8px 10px; align-items: center; cursor: pointer; }
+.encounter-cards .char-row .char-name { font-weight: 700; font-size: 1.02rem; }
+.encounter-cards .char-row .badge { justify-self: start; }

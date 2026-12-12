@@ -1460,3 +1460,11 @@ in the running app and adds the user's and players' own complaints, which come f
 - Monsters: the count line (shown past 6 monsters) → the "Your monsters" heading's count (always shown).
 - Campaign: one run of controls → groups Campaign, Campaign file, Backups on this device.
 - Settings: folding "Monster rolls" section → plain heading.
+
+## v0.9.49, slice 5: GM tools, part 2 (Tracker, Encounters)
+- Tracker: "Name · Round N" line → heading; group labels → the sheet's headings; "Ignore 🛡️" → "Ignore armor";
+  "🛡️" before the armor box → "Armor"; "🛡️ N" on a folded row → "Armor N"; "↑" / "↓" → "↑ Up" / "↓ Down";
+  the folding "Rolls" list → a "Roll log" heading (folding removed on purpose).
+- Encounters list: + "Your encounters" heading and count; rows → cards.
+- Encounter editor: "Monsters" and "Run it" → the sheet's headings (Monsters shows the total); + "Encounter"
+  heading; the bare count between − and + gained the label "How many".

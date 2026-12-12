@@ -137,7 +137,7 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
   };
   return (
     <label className="armor-entry" title={`Damage taken off each incoming attack. Printed: ${printed}.`}>
-      <span className="field-label shield" aria-hidden="true">🛡️</span>
+      <span className="field-label" aria-hidden="true">Armor</span>
       <input
         className="small-input"
         inputMode="numeric"
@@ -257,7 +257,7 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
           <span className="row-meta">
             {[
               c.kind === "hero" ? (hero ? [heroActions(hero), heroStatus(hero), `updated ${timeAgo(hero.updatedAt || null)}`].filter(Boolean).join(" · ") : known ? savedStatus(known) : "hero") : c.minion ? "minion" : tookWithoutHp !== undefined ? (tookWithoutHp > 0 ? `−${tookWithoutHp} (no HP set)` : "no HP set") : c.hp !== undefined && !hasHp ? `${c.hp} HP` : "",
-lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated && !open ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `🛡️ ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
+lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeated && !open ? `turns ${c.turns ?? 0}/${heroes}` : "", c.kind === "monster" && armorOf(c) > 0 ? `Armor ${armorOf(c)}` : "", c.conditions.join(", ")].filter(Boolean).join(" · ")}
           </span>
         </summary>
         {c.kind === "monster" && (
@@ -284,7 +284,7 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
               <label className="ignore-armor" title={'Crits ignore armor, and so do abilities whose text says "ignoring armor" (Core p.15)'}>
                 <input type="checkbox" aria-label="Ignore armor" checked={ignoreArmor} onChange={(e) => setIgnoreArmor(e.target.checked)} />
                 <span className="field-label" aria-hidden="true">
-                  Ignore <span className="shield">🛡️</span>
+                  Ignore armor
                 </span>
               </label>
               <ArmorBox c={c} onChange={(v) => act(`Armor ${v}`, (d) => setArmor(d, c.id, v))} />
@@ -404,10 +404,10 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
           {!c.defeated && (
             <>
           <button type="button" className="mini" disabled={first} aria-label={`Move ${c.name} up`} onClick={() => act("Move up", (d) => moveCombatant(d, c.id, -1))}>
-            ↑
+            ↑ Up
           </button>
           <button type="button" className="mini" disabled={last} aria-label={`Move ${c.name} down`} onClick={() => act("Move down", (d) => moveCombatant(d, c.id, 1))}>
-            ↓
+            ↓ Down
           </button>
             </>
           )}
@@ -473,7 +473,9 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
   if (!tracker.active) {
     return (
       <div className="tab-body">
-        <p>No fight running.</p>
+        <h2 className="play-group-head">
+          <span className="section-title">No fight running.</span>
+        </h2>
         <p className="small">
           Build one on the{" "}
           <button type="button" className="link" onClick={onPlan}>
@@ -492,14 +494,14 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
     // Dice buttons inside roll with one tap; the result slides up from the bottom (Lab Phase D).
     <RollSheetHost>
     <div className="tab-body">
-      <div className="row space">
-        <strong>
+      <h2 className="play-group-head fight-head">
+        <span className="section-title">
           {encounter?.name ?? "Fight"} · Round {tracker.round}
-        </strong>
-        <span className="small">
+        </span>
+        <span className="section-note">
           {standing} {standing === 1 ? "monster" : "monsters"} standing
         </span>
-      </div>
+      </h2>
       {heroesOnly(book.get()) && (
         <p className="small note">
           No monsters yet. Start an encounter from the{" "}
@@ -537,8 +539,8 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         const title = kind === "hero" ? "Heroes" : kind === "monster" ? "Monsters" : "Out";
         return (
           <section key={kind} aria-label={title} className={`fight-group ${kind}`}>
-            <h3 className="group-label">
-              {title} <span className="small">{group.length}</span>
+            <h3 className="play-group-head">
+              <span className="section-title">{title}</span> <span className="section-note">{group.length}</span>
             </h3>
             <ul className="rows">
               {group.map(({ c, first, last }) => (
@@ -574,8 +576,8 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
           )
         );
       })()}
-      <details>
-        <summary className="small">Add someone to the fight</summary>
+      <details className="add-to-fight">
+        <summary>Add someone to the fight</summary>
         {/* Reinforcements from the Monsters tab, with their stat blocks (v0.8.12). */}
         {book.get().monsters.length > 0 && <MonsterPicker monsters={book.get().monsters} label="Find a monster to add to the fight" onAdd={(id) => void book.update("Add a monster to the fight", (d) => addMonsters(d, id, 1, () => book.newId()))} />}
         {(() => {
@@ -628,10 +630,13 @@ export function TrackerTab({ onPlan }: { onPlan: () => void }) {
         </div>
         <p className="small">Or just a name: with HP it's a monster without a stat block; leave HP blank for a hero.</p>
       </details>
-      <details open>
-        <summary>Rolls</summary>
+      <section className="play-group" aria-label="Roll log">
+        <h2 className="play-group-head">
+          <span className="section-title">Roll log</span>
+          <span className="section-note">your rolls and the rolls players share with you this session</span>
+        </h2>
         <RollLogView />
-      </details>
+      </section>
       {sheetOf && <HeroViewer characterId={sheetOf} onClose={() => setSheetOf(null)} />}
     </div>
     </RollSheetHost>

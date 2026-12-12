@@ -143,9 +143,13 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
   if (open) {
     return (
       <div className="tab-body">
-        <button type="button" className="link" onClick={() => setOpenId(null)}>
+        <button type="button" className="head-btn back" onClick={() => setOpenId(null)}>
           ← All encounters
         </button>
+        <h2 className="play-group-head">
+          <span className="section-title">Encounter</span>
+          <span className="section-note">saved as you type</span>
+        </h2>
         <label className="field">
           Name
           <input
@@ -181,9 +185,12 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
         )}
         <BudgetSummary encounter={open} />
 
-        <h2>Monsters</h2>
+        <h2 className="play-group-head">
+          <span className="section-title">Monsters</span>
+          <span className="section-note">{open.monsters.reduce((n, x) => n + x.count, 0)}</span>
+        </h2>
         {open.monsters.length === 0 && <p className="small">None yet.</p>}
-        <ul className="rows">
+        <ul className="rows card-list encounter-list">
           {open.monsters.map((entry) => {
             const m = campaign.monsters.find((x) => x.id === entry.monsterId);
             if (!m) return null;
@@ -192,6 +199,7 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
                 <span style={{ flex: "1 1 100%", minWidth: 0 }}>
                   <strong>{m.name}</strong> <span className="small">{monsterLine(m)}</span>
                 </span>
+                <span className="field-label">How many</span>
                 <button type="button" className="mini" aria-label={`One fewer ${m.name}`} onClick={() => change(`− ${m.name}`, (x) => void (x.monsters = x.monsters.flatMap((y) => (y.monsterId !== m.id ? [y] : y.count > 1 ? [{ ...y, count: y.count - 1 }] : []))))}>
                   −
                 </button>
@@ -200,8 +208,8 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
                   +
                 </button>
                 {/* Armor as a number for this encounter (Lab tracker v2): starts from the printed armor. */}
-                <label className="small" title="Damage taken off each incoming attack. Starts from the printed armor (Medium 10, Heavy 20).">
-                  Armor{" "}
+                <label className="encounter-armor" title="Damage taken off each incoming attack. Starts from the printed armor (Medium 10, Heavy 20).">
+                  <span className="field-label">Armor</span>{" "}
                   <ArmorInput name={m.name} value={entryArmor(entry, m)} onChange={(v) => change(`Armor ${m.name}`, (x) => setEntryArmor(x, m.id, v, m))} />
                 </label>
               </li>
@@ -229,7 +237,10 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
           />
         )}
 
-        <h2>Run it</h2>
+        <h2 className="play-group-head">
+          <span className="section-title">Run it</span>
+          <span className="section-note">pick the heroes, then start</span>
+        </h2>
         <p className="small subhead">Heroes in the fight (they go first)</p>
         {heroesOnly(campaign) && <p className="small">Already in the tracker, joining this fight: {campaign.tracker.combatants.map((c) => c.name).join(", ")}.</p>}
         {pickedHeroes.length > 0 && (
@@ -335,8 +346,12 @@ export function EncountersTab({ onStarted, onMonsters }: { onStarted: () => void
       <button type="button" className="primary" onClick={() => void create()}>
         + New encounter
       </button>
+      <h2 className="play-group-head">
+        <span className="section-title">Your encounters</span>
+        <span className="section-note">{campaign.encounters.length}</span>
+      </h2>
       {campaign.encounters.length === 0 && <p className="small">No encounters yet. The builder uses the GMG's Monster Budget: the total of the heroes' levels.</p>}
-      <ul className="rows">
+      <ul className="rows card-list encounter-cards">
         {campaign.encounters.map((e) => {
           const entries = e.monsters.flatMap((x) => {
             const m = campaign.monsters.find((y) => y.id === x.monsterId);
