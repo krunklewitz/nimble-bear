@@ -14,6 +14,7 @@ export interface OwlbearManifest {
   homepage_url: string;
   icon: string;
   action: { title: string; icon: string; popover: string; width: number; height: number };
+  background_url: string;
   permissions: { name: "clipboard-write" | "clipboard-read"; reason: string }[];
 }
 
@@ -37,6 +38,8 @@ export function buildManifest(siteUrl: string, version: string): OwlbearManifest
       width: 520,
       height: 780,
     },
+    // Shows other players' rolls as notifications, even with the window closed (rollNotices.ts).
+    background_url: `${base}background.html?v=${version}`,
     permissions: [
       { name: "clipboard-write", reason: "Copy your character file to the clipboard as a backup." },
       { name: "clipboard-read", reason: "Paste a character file to load it." },
