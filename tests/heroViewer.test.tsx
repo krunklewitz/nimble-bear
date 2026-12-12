@@ -61,8 +61,8 @@ describe("GM hero viewer", () => {
     fireEvent.click(within(v).getByRole("button", { name: /^Always on \d+$/ }));
     expect(within(v).getByRole("region", { name: "Always on" })).toBeTruthy();
     expect(within(v).queryByRole("combobox", { name: "Add a condition" })).toBeNull();
-    fireEvent.click(within(v).getByRole("tab", { name: "Abilities" }));
-    expect(within(v).getByText("Features")).toBeTruthy();
+    fireEvent.click(within(v).getByRole("tab", { name: "Reference" }));
+    expect(within(v).getByRole("region", { name: /^Class Features/ })).toBeTruthy();
     fireEvent.click(within(v).getByRole("tab", { name: "Skills" }));
     expect(within(v).getByText("Stats & saves")).toBeTruthy();
     fireEvent.click(within(v).getByRole("tab", { name: "Gear" }));

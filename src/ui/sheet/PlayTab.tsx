@@ -8,7 +8,6 @@ import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCount
 import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type CombatReference, type Reaction } from "../../rules/play";
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
-import { RevealedCreatures } from "../RevealedCreatures";
 import type { RollTarget } from "../RollDialog";
 import type { TabProps } from "./shared";
 import { useConfirm } from "../Confirm";
@@ -666,7 +665,6 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
 
   return (
     <div className="play-tab">
-      {!readOnly && <RevealedCreatures />}
       {readOnly && combat.active && (
         <p className="small">
           Round {combat.round} · {offTurn ? "others' turns" : "their turn"} · {combat.actions} action{combat.actions === 1 ? "" : "s"} left

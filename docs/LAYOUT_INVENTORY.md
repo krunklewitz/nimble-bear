@@ -1428,3 +1428,12 @@ in the running app and adds the user's and players' own complaints, which come f
 - Removed on purpose: "Attack ↓" and "Cast ↓" (scroll shortcuts); "Attack ✓" is now "Attacked ✓ · the next is rushed"
   on the Attacks heading. Folding and remembering the Play tab's sections (the chips replace it).
 - Added: Assess/Grapple menus close on Escape or a tap outside; a key under the cards.
+
+## v0.9.45, slice 2: sheet header, Reference tab, Creatures card
+- Header: "←" → "← Menu"; "↶" → "↶ Undo"; "● Unsaved" / "✓ Saved" → "Save file ● not saved" / "Save file ✓ saved"
+  (opens the same Saving panel); "🛡 N" → "Defense N". The name has its own line.
+- Tab "Abilities" → "Reference". The "Features" fold and the per-source folds → plain headings; rows still open.
+  The Languages line → a "Languages" heading.
+- Added: a "You have a choice to make" banner on the other tabs when a pick is open.
+- Removed on purpose (user decision 2026-12-12): the players' "Creatures" card on the Play tab, and the GM tools
+  sending the reveal board to the room.

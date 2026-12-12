@@ -13,7 +13,7 @@ import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
 import { RollDialog, type RollTarget } from "./RollDialog";
-import { AbilitiesTab, SkillsTab } from "./sheet/AbilitiesTab";
+import { AbilitiesTab, SkillsTab, unansweredChoices } from "./sheet/AbilitiesTab";
 import { PlayTab } from "./sheet/PlayTab";
 import { GearTab } from "./sheet/GearTab";
 import { RollsTab } from "./sheet/RollsTab";
@@ -21,12 +21,13 @@ import { HpPanel } from "./sheet/HpPanel";
 import { HeroTab, RestPanel } from "./sheet/HeroTab";
 import { WoundsPanel } from "./sheet/WoundsPanel";
 
-// Lab sheet v2 (approved 2026-12-10): Play, Abilities, Skills, Gear, Hero.
+// Lab sheet v2 (approved 2026-12-10): Play, Abilities, Skills, Gear, Hero. Sheet v3 (layout A): Abilities is "Reference".
 type Tab = "play" | "abilities" | "skills" | "gear" | "rolls" | "hero";
 const TABS: { id: Tab; label: string }[] = [
   // "Play" since sheet v3 (layout A): it also holds always-on and out-of-combat options.
   { id: "play", label: "Play" },
-  { id: "abilities", label: "Abilities" },
+  // Reading only: everything with a button is on Play. The id stays, so the remembered tab still opens.
+  { id: "abilities", label: "Reference" },
   { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },
   // Simple dice and the roll log (Lab, user request 2026-12-11).
@@ -195,23 +196,31 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
       {/* Sticky header (Lab sheet v2, approved 2026-12-10): name and one line about the hero; HP bar, actions and End
           turn; chips for Defense, Wounds, resources and conditions with a hint; then the tabs. */}
       <header className="sticky-bar sheet-head">
-        <div className="bar-row">
-          <button type="button" className="link back" onClick={onBack} aria-label="Back to characters">
-            ←
+        {/* Sheet v3 (layout A): every header button says what it does. */}
+        <div className="bar-row head-buttons">
+          <button type="button" className="head-btn back" onClick={onBack} aria-label="Back to the main menu">
+            ← Menu
           </button>
-          <h1 id="sheet-title" className="bar-title hero-name">
-            {character.name}
-          </h1>
-          <button type="button" className="icon-btn" disabled={!undo} onClick={() => library.undo(id)} title={undo ? `Undo: ${undo}` : "Nothing to undo"} aria-label={undo ? `Undo: ${undo}` : "Nothing to undo"}>
-            ↶
+          <span className="head-gap" />
+          <button type="button" className="head-btn" disabled={!undo} onClick={() => library.undo(id)} title={undo ? `Undo: ${undo}` : "Nothing to undo"} aria-label={undo ? `Undo: ${undo}` : "Nothing to undo"}>
+            ↶ Undo
           </button>
-          <button type="button" className={`save-pill ${unsaved ? "pending" : "pass"}`} onClick={() => setPanel(panel === "save" ? "none" : "save")} aria-expanded={panel === "save"}>
-            {unsaved ? "● Unsaved" : "✓ Saved"}
+          <button
+            type="button"
+            className={`head-btn save-btn ${unsaved ? "pending" : "pass"}`}
+            onClick={() => setPanel(panel === "save" ? "none" : "save")}
+            aria-expanded={panel === "save"}
+            title={unsaved ? "Changes since your last file save are only in this browser" : "Your character file is up to date"}
+          >
+            Save file <span className="save-state">{unsaved ? "● not saved" : "✓ saved"}</span>
           </button>
-          <button type="button" className="mini rest-btn" onClick={() => setPanel("rest")}>
+          <button type="button" className="head-btn rest-btn" onClick={() => setPanel("rest")}>
             ⛺ Rest
           </button>
         </div>
+        <h1 id="sheet-title" className="bar-title hero-name">
+          {character.name}
+        </h1>
         <p className="hero-line small">
           {[sheet.ancestry?.name, `${sheet.cls.name} ${sheet.level}`, `Speed ${sheet.speed}`, `Hit Dice ${sheet.hitDice.remaining}/${sheet.hitDice.max} ${sheet.hitDice.die}`].filter(Boolean).join(" · ")}
         </p>
@@ -263,7 +272,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
 
         <div className="bar-row chips">
           <span className="chip stat-chip" title={`Defense: ${sheet.defense.parts.map((p) => `${p.label} ${p.value}`).join(", ")}`} aria-label={`Defense ${sheet.defense.value}`}>
-            🛡 {sheet.defense.value}
+            <span className="chip-label">Defense</span> {sheet.defense.value}
           </span>
           <button type="button" className="chip stat-chip" onClick={() => setPanel("wounds")} aria-label={`Wounds ${sheet.wounds.current} of ${sheet.wounds.max}. Change Wounds`}>
             <span className="chip-label">Wounds</span> <span className={sheet.wounds.current > 0 ? "warn" : ""}>{sheet.wounds.current}/{sheet.wounds.max}</span>
@@ -321,6 +330,15 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
           {w}
         </p>
       ))}
+
+      {tab !== "abilities" && unansweredChoices(sheet).length > 0 && (
+        <p className="banner attention-banner">
+          You have {unansweredChoices(sheet).length === 1 ? "a choice" : `${unansweredChoices(sheet).length} choices`} to make.{" "}
+          <button type="button" className="link" onClick={() => setTab("abilities")}>
+            Choose on the Reference tab
+          </button>
+        </p>
+      )}
 
       <div className="tab-body">
         {tab === "play" && <PlayTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}

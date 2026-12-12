@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { boardKey, buildReveals } from "../../app/reveals";
+import { useEffect, useRef, useState } from "react";
 import { overlaysFor, overlaysKey } from "../../app/tokenOverlays";
 import { reloadToVersion } from "../../platform/updates";
 import { usePlatform } from "../PlatformContext";
@@ -33,46 +32,13 @@ export function GmHome({ version, onBack }: { version: string; onBack: () => voi
 }
 
 /**
- * Keeps the players' view of the fight (reveals) in step with the tracker: every change (the
- * round included) is sent half a second later. A change still waiting when the GM tools close
- * (the Owlbear popover is shut) is sent right away, and a failed send is tried again.
+ * The players' "Creatures" card was retired in Lab v0.9.45 (user decision 2026-12-12): its tick boxes went in
+ * v0.8.10, so nothing new could reach it. Nothing is sent any more; a board left in the room by an older version
+ * is cleared once when the GM tools open.
  */
 function useRevealSync() {
-  const book = useCampaign();
   const { platform } = usePlatform();
-  const sent = useRef<string | null>(null);
-  const pending = useRef<{ key: string; board: ReturnType<typeof buildReveals> } | null>(null);
-  const [retry, setRetry] = useState(0);
-  const campaign = book.get();
-
-  const send = useCallback(() => {
-    const p = pending.current;
-    if (!p) return;
-    pending.current = null;
-    sent.current = p.key;
-    void platform.publishReveals(p.board).catch(() => {
-      sent.current = null;
-      setTimeout(() => setRetry((n) => n + 1), 3000);
-    });
-  }, [platform]);
-
-  const blocked = book.newerVersion !== null;
-  useEffect(() => {
-    // A campaign from a newer version isn't loaded here: leave the players' view alone.
-    if (blocked) return;
-    const board = buildReveals(campaign, new Date().toISOString());
-    const key = boardKey(board);
-    if (key === sent.current) {
-      pending.current = null;
-      return;
-    }
-    pending.current = { key, board };
-    const t = setTimeout(send, 500);
-    return () => clearTimeout(t);
-  }, [campaign, send, retry, blocked]);
-
-  // Closing the GM tools: send what is still waiting.
-  useEffect(() => () => send(), [send]);
+  useEffect(() => void platform.publishReveals(null).catch(() => undefined), [platform]);
 }
 
 /**

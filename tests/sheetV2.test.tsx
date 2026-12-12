@@ -77,11 +77,24 @@ describe("the sheet v2 layout", () => {
 
   it("has six tabs (Rolls added 2026-12-11), a line about the hero, and Rest in the header", async () => {
     await open(false);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Play", "Abilities", "Skills", "Gear", "Rolls", "Hero"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Play", "Reference", "Skills", "Gear", "Rolls", "Hero"]);
     expect(screen.getByText(/Zephyr \d+ · Speed \d+ · Hit Dice/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "⛺ Rest" }));
     const rest = screen.getByRole("dialog", { name: "Rest" });
     expect(within(rest).getByRole("button", { name: "Safe Rest" })).toBeTruthy();
+  });
+
+  it("the header buttons say what they do, and Defense is labelled (sheet v3, layout A)", async () => {
+    await open(false);
+    expect(screen.getByRole("button", { name: "Back to the main menu" }).textContent).toBe("← Menu");
+    expect(screen.getByRole("button", { name: "Nothing to undo" }).textContent).toBe("↶ Undo");
+    const save = screen.getByRole("button", { name: /^Save file/ });
+    expect(save.textContent).toMatch(/not saved|saved/);
+    fireEvent.click(save);
+    expect(screen.getByRole("button", { name: "Save character file" })).toBeTruthy();
+    expect(screen.getByLabelText(/^Defense \d+$/).textContent).toMatch(/^Defense \d+$/);
+    // The players' Creatures card is retired (Lab v0.9.45).
+    expect(screen.queryByRole("region", { name: "Creatures the GM has shown" })).toBeNull();
   });
 
   it("action circles beside the HP bar spend and give back actions, with End turn", async () => {

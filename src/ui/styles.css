@@ -580,3 +580,18 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .play-key { margin: 14px 0 0; padding-top: 6px; border-top: 1px dashed rgba(127, 127, 127, 0.45); line-height: 1.9; }
 .readonly-sheet .card-buttons .reaction { display: inline-block; }
 @media (max-width: 420px) { .option-cards { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sheet v3 layout A, slice 2: a header whose buttons say what they do; the Reference tab. */
+.sheet-head .head-buttons { margin-bottom: 4px; }
+.head-gap { flex: 1; }
+.head-btn { font-size: 0.82rem; padding: 3px 9px; border-radius: 8px; white-space: nowrap; }
+.head-btn.back { border-color: transparent; background: none; padding-left: 2px; color: var(--primary); font-weight: 700; }
+.head-btn.save-btn { font-weight: 700; }
+.head-btn .save-state { font-weight: 400; margin-left: 3px; }
+.head-btn.save-btn.pending { border-color: var(--pending); }
+.head-btn.save-btn.pending .save-state { color: var(--pending); }
+.head-btn.save-btn.pass .save-state { color: var(--pass); }
+.sheet-head .hero-name { margin: 0 0 1px; }
+.attention-banner { border: 1px solid var(--pending); border-radius: 8px; padding: 5px 9px; margin: 6px 0; }
+.reference-list { margin: 2px 0 0; }
+.reference-list .row-meta { font-size: 0.78rem; color: var(--text-2); }

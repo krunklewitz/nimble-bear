@@ -110,9 +110,9 @@ describe("App", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Undo: Take 5 damage/ }));
     expect(hpButton(17, 17)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "● Unsaved" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save file ● not saved" }));
     fireEvent.click(screen.getByRole("button", { name: "Save character file" }));
-    expect(await screen.findByRole("button", { name: "✓ Saved" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Save file ✓ saved" })).toBeTruthy();
   });
 
   it("adjusts Wounds by hand from the top bar", async () => {
@@ -129,7 +129,7 @@ describe("App", () => {
   it("labels feature groups by where they come from", async () => {
     await createGrace();
     await screen.findByRole("heading", { name: /^Grace/ });
-    fireEvent.click(screen.getByRole("tab", { name: "Abilities" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Reference" }));
     expect(screen.getByText("Class Features (Shepherd)")).toBeTruthy();
     expect(screen.getByText("Ancestry (Human)")).toBeTruthy();
     expect(screen.getByText("Background (Wild One)")).toBeTruthy();

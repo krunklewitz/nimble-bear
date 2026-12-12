@@ -17,7 +17,7 @@ import { GearTab } from "../sheet/GearTab";
 type Tab = "play" | "abilities" | "skills" | "gear";
 const TABS: { id: Tab; label: string }[] = [
   { id: "play", label: "Combat" },
-  { id: "abilities", label: "Abilities" },
+  { id: "abilities", label: "Reference" },
   { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },
 ];

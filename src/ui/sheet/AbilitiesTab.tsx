@@ -2,16 +2,19 @@ import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
 import { ChoicePicker, SourceTag, signed } from "../common";
 import { isBookkeeping } from "../../rules/combat";
-import { picksNeeded, type ActiveFeature } from "../../rules/derive";
+import { picksNeeded, type ActiveFeature, type Sheet } from "../../rules/derive";
 import { SheetSection } from "./SheetSection";
 import type { TabProps } from "./shared";
 
+/** Choices the player still has to make on the sheet (a level's picks left open). */
+export const unansweredChoices = (sheet: Sheet) => sheet.choices.filter((c) => c.selected.length < picksNeeded(c) && c.choice.from.kind !== "save" && typeof c.where === "number");
+
 /**
- * Abilities: choices to make, then every feature as a reference, by where it came from. Anything with a button
- * (class actions, reactions, out-of-combat abilities) is used from the Play tab (Lab sheet v3, layout A).
+ * Reference (the "Abilities" tab until sheet v3, layout A): choices still to make, then everything the hero has,
+ * by where it came from, to read. Anything with a button is used from the Play tab.
  */
 export function AbilitiesTab({ sheet, character, update, readOnly = false }: TabProps) {
-  const unanswered = sheet.choices.filter((c) => c.selected.length < picksNeeded(c) && c.choice.from.kind !== "save" && typeof c.where === "number");
+  const unanswered = unansweredChoices(sheet);
   // A reference of what the hero can do: leave out what the leveler already did (stat increases, picks, spell tiers).
   const listed = (f: ActiveFeature) => !f.replacedBy && !((f.source === "class" || f.source === "subclass") && isBookkeeping(f.def));
   const groups = [
@@ -23,7 +26,7 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
     { src: "boon" as const, title: "Boons" },
   ];
   return (
-    <div>
+    <div className="reference-tab">
       {!readOnly && unanswered.length > 0 && (
         <section className="card attention">
           <h2 className="section-title">Choices to make</h2>
@@ -44,26 +47,23 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
         </section>
       )}
 
-      <SheetSection id="features" title="Features">
-      <p className="small">Everything your hero has, by where it came from. To use something, find it on the Play tab.</p>
+      <p className="small">Everything your hero has, by where it came from. Tap a name to read it. To use something, find it on the Play tab.</p>
       {groups.map(({ src, title }) => {
         const list = sheet.features.filter((f) => f.source === src && listed(f));
         if (!list.length) return null;
         return (
-          <details key={src} className="spell-group" open={src === "class"}>
-            <summary>
-              <span>{title}</span>
-              <span className="row-meta">
-                {list.length} feature{list.length === 1 ? "" : "s"}
-              </span>
-            </summary>
-            <ul className="rows">
+          <section key={src} className="play-group" aria-label={title}>
+            <h2 className="play-group-head">
+              <span className="section-title">{title}</span>
+              <span className="section-note">{list.length}</span>
+            </h2>
+            <ul className="rows reference-list">
               {list.map((f) => (
                 <li key={f.def.id} className="row-item">
                   <details>
                     <summary>
                       <span className="row-name">{f.def.name}</span>
-                      <span className="row-meta">{f.level ? `Lv ${f.level}` : ""}</span>
+                      <span className="row-meta">{f.level ? `Level ${f.level}` : ""}</span>
                     </summary>
                     <p className="small feature-text">{f.def.text}</p>
                     <SourceTag source={f.def.source} />
@@ -71,16 +71,19 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
                 </li>
               ))}
             </ul>
-          </details>
+          </section>
         );
       })}
 
-      </SheetSection>
-
-      <p className="small">
-        Languages: {sheet.languages.map((l) => getContent().core.languages.find((x) => x.id === l)?.name ?? l).join(", ")}
-        {character.build.languages.length < sheet.extraLanguageSlots ? ` · you can learn ${sheet.extraLanguageSlots - character.build.languages.length} more` : ""}
-      </p>
+      <section className="play-group" aria-label="Languages">
+        <h2 className="play-group-head">
+          <span className="section-title">Languages</span>
+        </h2>
+        <p className="small">
+          {sheet.languages.map((l) => getContent().core.languages.find((x) => x.id === l)?.name ?? l).join(", ")}
+          {character.build.languages.length < sheet.extraLanguageSlots ? ` · you can learn ${sheet.extraLanguageSlots - character.build.languages.length} more` : ""}
+        </p>
+      </section>
     </div>
   );
 }

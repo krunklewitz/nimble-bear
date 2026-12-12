@@ -1,4 +1,6 @@
 // Monster reveals: the player-safe view of the fight, built only from what the GM ticked.
+// Since Lab v0.9.45 the board is no longer sent to players (the Creatures card was retired); what remains in use
+// is publicNameOf, which names monsters in public rolls.
 // Nothing else about a monster (HP numbers, hidden abilities, notes) leaves the GM's device.
 // No React.
 import type { RevealBoard } from "../platform/types";

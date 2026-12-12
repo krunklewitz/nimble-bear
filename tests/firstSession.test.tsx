@@ -37,10 +37,15 @@ afterEach(cleanup);
 
 describe("no design notes on players' sheets", () => {
   for (const cls of CLASSES) {
-    it(`${cls}: Play, Abilities and Skills tabs never say "by hand"`, async () => {
+    it(`${cls}: Play, Reference and Skills tabs never say "by hand"`, async () => {
       await openHero(cls);
       expect(document.body.textContent).not.toMatch(/by hand|✋/i);
-      for (const tab of ["Abilities", "Skills"]) {
+      // Every group on Play (sheet v3, layout A), then the other tabs.
+      for (const chip of [/^Reactions \d+$/, /^Always on \d+$/, /^Out of combat \d+$/]) {
+        fireEvent.click(screen.getByRole("button", { name: chip }));
+        expect(document.body.textContent).not.toMatch(/by hand|✋/i);
+      }
+      for (const tab of ["Reference", "Skills"]) {
         fireEvent.click(screen.getByRole("tab", { name: tab }));
         expect(document.body.textContent).not.toMatch(/by hand|✋/i);
       }
