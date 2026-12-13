@@ -38,12 +38,12 @@ describe("the name players know a monster by", () => {
 describe("rolls and who sees what", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 
   async function gmRolls(c: Combatant) {
-    localStorage.setItem("nimble-bear-lab:monster-roll-privacy", "public");
+    localStorage.setItem("nimble-bear:monster-roll-privacy", "public");
     const store = createMemoryStore();
     await store.putSetting("campaign", JSON.stringify(campaignWith([c])));
     const sent: RollMessage[] = [];

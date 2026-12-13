@@ -5,4 +5,4 @@
 //               v1.2.3; no dice in the window and no roll cards.
 // This one line is the only difference in behaviour between the two versions (see CLAUDE.md "Two versions").
 export type DiceRoller = "built-in" | "dice-plus";
-export const DICE_ROLLER: DiceRoller = "built-in";
+export const DICE_ROLLER: DiceRoller = "dice-plus";

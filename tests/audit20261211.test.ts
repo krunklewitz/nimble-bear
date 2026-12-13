@@ -84,9 +84,9 @@ describe("taking back a reaction gives back only what it took", () => {
 describe("monster roll Show to", () => {
   afterEach(() => localStorage.clear());
   it("falls back to the choice v0.8.x remembered", () => {
-    localStorage.setItem("nimble-bear-lab:gm-roll-privacy", "public");
+    localStorage.setItem("nimble-bear:gm-roll-privacy", "public");
     expect(monsterPrivacy()).toBe("public");
-    localStorage.setItem("nimble-bear-lab:monster-roll-privacy", "gm");
+    localStorage.setItem("nimble-bear:monster-roll-privacy", "gm");
     expect(monsterPrivacy()).toBe("gm");
   });
 });
