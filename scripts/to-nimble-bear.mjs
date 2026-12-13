@@ -1,9 +1,11 @@
-// Turns a Lab checkout into Nimble Bear with Dice+ (CLAUDE.md "Two versions"): main's names, storage and Owlbear
-// keys, no Lab badge, DICE_ROLLER "dice-plus". Run from the repo root on a branch cut from lab. Arg: the version.
+// Turns a Lab checkout into Nimble Bear (CLAUDE.md "Two versions"): main's names, storage and Owlbear keys, no Lab
+// badge. Run from the repo root on a branch cut from lab. Args: the version, then optionally "dice-plus" to build
+// the Dice+ variant (default: the built-in dice and roll cards, as Nimble Bear v1.3.0).
 import fs from "node:fs";
 import path from "node:path";
 const version = process.argv[2];
-if (!/^\d+\.\d+\.\d+$/.test(version || "")) throw new Error("usage: node to-nimble-bear.mjs 1.3.0");
+const dice = process.argv[3] || "built-in";
+if (!/^\d+\.\d+\.\d+$/.test(version || "") || !["built-in", "dice-plus"].includes(dice)) throw new Error("usage: node to-nimble-bear.mjs 1.3.0 [dice-plus]");
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -40,7 +42,7 @@ edit("manifest.config.ts", [
 edit("src/ui/App.tsx", [
   [`          <span className="lab-badge" title="Nimble Bear Lab: test version with UI experiments. It keeps its own saved data, separate from Nimble Bear.">Lab</span>{" "}\n`, ``],
 ]);
-edit("src/platform/variant.ts", [[`export const DICE_ROLLER: DiceRoller = "built-in";`, `export const DICE_ROLLER: DiceRoller = "dice-plus";`]]);
+if (dice === "dice-plus") edit("src/platform/variant.ts", [[`export const DICE_ROLLER: DiceRoller = "built-in";`, `export const DICE_ROLLER: DiceRoller = "dice-plus";`]]);
 let pk = fs.readFileSync("package.json", "utf8");
 pk = pk.replace(/"version": "[^"]+"/, `"version": "${version}"`);
 fs.writeFileSync("package.json", pk);
