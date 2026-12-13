@@ -1,9 +1,9 @@
 // Turns a Lab checkout into Nimble Bear with Dice+ (CLAUDE.md "Two versions"): main's names, storage and Owlbear
 // keys, no Lab badge, DICE_ROLLER "dice-plus". Run from the repo root on a branch cut from lab. Arg: the version.
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
 const version = process.argv[2];
-if (!/^\d+\.\d+\.\d+$/.test(version || "")) throw new Error("usage: node to-nimble-bear.cjs 1.3.0");
+if (!/^\d+\.\d+\.\d+$/.test(version || "")) throw new Error("usage: node to-nimble-bear.mjs 1.3.0");
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
