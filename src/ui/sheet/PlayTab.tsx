@@ -406,6 +406,11 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             )}
             {actionsPill(a.actions)}
             {a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}
+            {/* Limited roll bonuses of the feature that gives this attack (inventory audit 2026-12-13). */}
+            {(from?.options ?? []).map((o) => {
+              const l = optionUses(sheet, o, character.play.uses, offTurn);
+              return l ? <UsesNote key={o.id} used={l.used} max={l.max} label={o.label} /> : null;
+            })}
             {refs.map((r) => (
               <Pill key={r.pool} title={`Open the card to read your ${r.title}`}>
                 {r.features.length} {r.title}
@@ -432,8 +437,9 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         )}
         <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
         {refs.map((r) => (
-          <ReferenceBox key={r.pool} r={r} />
+          <ReferenceBox key={r.pool} r={r} sheet={sheet} onRoll={onRoll} />
         ))}
+        {from && <SourceTag source={from.feature.def.source} />}
       </OptionCard>
     );
   };
@@ -676,7 +682,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             {references
               .filter((r) => !attacks.some((a) => a.id === r.under))
               .map((r) => (
-                <ReferenceBox key={r.pool} r={r} />
+                <ReferenceBox key={r.pool} r={r} sheet={sheet} onRoll={onRoll} />
               ))}
           </PlayGroup>
           {featuresAt("turn").length > 0 && (
@@ -765,7 +771,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
       {when === "always" && (
         <>
           <PlayGroup title="Always on" note={String(featuresAt("always").length)}>
-            <p className="small">Nothing to press: these change your other rolls and options.</p>
+            <p className="small">These change your other rolls and options. Some have a Use button to count their uses.</p>
             {featuresAt("always").length === 0 && <p className="small">Nothing yet.</p>}
             <ul className="option-cards">
               {featuresAt("always")
@@ -859,7 +865,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         <>
           <PlayGroup title="Out of combat" note={String(offCombat.length)}>
             <p className="small">For between fights: rests, travel, talking and skill checks.</p>
-            {offCombat.length === 0 && spellsCount("out") === 0 && <p className="small">Nothing yet. Everything your hero has is listed on the Abilities tab.</p>}
+            {offCombat.length === 0 && spellsCount("out") === 0 && <p className="small">Nothing yet. Everything your hero has is listed on the Reference tab.</p>}
             <ul className="option-cards">
               {offCombat.map(({ feature: f, actions }) => (
                 <OptionCard
@@ -899,7 +905,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
 }
 
 /** Options used with an attack (Hexbinder Afflictions), with the rule that governs them. */
-function ReferenceBox({ r }: { r: CombatReference }) {
+function ReferenceBox({ r, sheet, onRoll }: { r: CombatReference; sheet: Sheet; onRoll: (t: RollTarget) => void }) {
   return (
     <div className="reference-box" role="group" aria-label={r.title}>
       <p className="small subhead">
@@ -912,6 +918,17 @@ function ReferenceBox({ r }: { r: CombatReference }) {
         {r.features.map((f) => (
           <li key={f.def.id}>
             <span className="row-name">{f.def.name}</span> <span className="reference-text">{f.def.text}</span>
+            {/* An option with its own ability (Hexbinder's Doomed, 1/encounter) keeps its counter and button (audit 2026-12-13). */}
+            {sheet.actions
+              .filter((a) => a.sourceId === f.def.id && a.kind !== "passive")
+              .map((a) => (
+                <span key={a.id} className="reference-use">
+                  {a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}
+                  <button type="button" className="roll-btn" title={a.text} aria-label={`${a.roll ? "Roll" : "Use"} ${a.name}`} onClick={() => onRoll(rollTargetFor(a))}>
+                    {a.roll ? "Roll" : "Use"}
+                  </button>
+                </span>
+              ))}
           </li>
         ))}
       </ul>

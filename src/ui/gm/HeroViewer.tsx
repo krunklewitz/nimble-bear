@@ -16,7 +16,7 @@ import { GearTab } from "../sheet/GearTab";
 // The same tabs as the hero's own sheet (Lab sheet v2), without Hero (notes and backups are the player's).
 type Tab = "play" | "abilities" | "skills" | "gear";
 const TABS: { id: Tab; label: string }[] = [
-  { id: "play", label: "Combat" },
+  { id: "play", label: "Play" },
   { id: "abilities", label: "Reference" },
   { id: "skills", label: "Skills" },
   { id: "gear", label: "Gear" },

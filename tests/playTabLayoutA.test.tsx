@@ -56,7 +56,23 @@ describe("when an option is used (rules/playGroups)", () => {
         }
       }
     }
-  });
+    // Derives 24 heroes: allow for a busy machine (it sat right at the 5 s default).
+  }, 30000);
+
+  it("a reaction is under Reactions even when it's only a use counter (audit 2026-12-13: Pocket Sand was under Always on)", () => {
+    let counters = 0;
+    for (const cls of CLASSES) {
+      for (const hero of heroes(cls, 2, 20)) {
+        for (const x of playFeatures(derive(getContent(), hero))) {
+          const acts = x.single ? [x.single] : x.actions;
+          if (!acts.some((act) => act.kind === "reaction")) continue;
+          expect(featureWhens(x), x.feature.def.name).toContain("reaction");
+          if (acts.every((act) => !act.roll && !act.actions)) counters++;
+        }
+      }
+    }
+    expect(counters).toBeGreaterThan(0);
+  }, 30000);
 });
 
 describe("the Play tab, layout A", () => {
@@ -114,6 +130,34 @@ describe("the Play tab, layout A", () => {
     for (const a of afflictions) expect(within(box).getByText(a)).toBeTruthy();
     expect(within(box).getByText(/Afflict 1 creature at a time/)).toBeTruthy();
   });
+
+  it("an Affliction with its own ability keeps its Use button and counter on Hex's card (audit 2026-12-13: Doomed)", () => {
+    const content = getContent();
+    const hero = heroes("class.hexbinder", 8, 20).find((h) => derive(content, h).actions.some((act) => act.id === "action.hexbinder.afflictions.doomed"));
+    if (!hero) throw new Error("no Hexbinder with Doomed");
+    const sheet = derive(content, hero);
+    const onRoll = vi.fn<(t: RollTarget) => void>();
+    render(
+      <PlatformProvider platform={createMockPlatform()}>
+        <div className="sheet">
+          <PlayTab sheet={sheet} character={hero} update={() => undefined} onRoll={onRoll} readOnly={false} />
+        </div>
+      </PlatformProvider>,
+    );
+    const box = screen.getByRole("group", { name: "Afflictions" });
+    const row = within(box).getByText("Doomed").closest("li") as HTMLElement;
+    expect(row.textContent).toMatch(/Uses \(0\/\d+\)/);
+    fireEvent.click(within(row).getByRole("button", { name: "Use Doomed" }));
+    expect(onRoll).toHaveBeenCalledTimes(1);
+    // Every ability the hero has is somewhere on the Play tab: none is left without a button.
+    const labels = new Set<string>();
+    for (const c of [/^My turn \d+$/, /^Reactions \d+$/, /^Always on \d+$/, /^Out of combat \d+$/]) {
+      fireEvent.click(chip(c));
+      for (const e of document.querySelectorAll(".play-tab .option-card, .play-tab .reference-rows li")) labels.add(e.textContent ?? "");
+    }
+    const all = [...labels].join("\n");
+    for (const act of sheet.actions.filter((x) => x.kind !== "passive")) expect(all, act.name).toContain(act.name);
+  }, 30000);
 
   it("Reactions: the four heroic reactions and spells cast while Defending; they aren't under My turn", () => {
     const { sheet } = open();

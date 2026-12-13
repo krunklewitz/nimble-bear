@@ -2,7 +2,7 @@
 // total, and they land (on the rolled numbers) after a short tumble. Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { createMockPlatform } from "../src/platform/mock";
+import { createMockDiceTray, createMockPlatform } from "../src/platform/mock";
 import { createMemoryStore } from "../src/platform/storage/memory";
 import type { RollMessage } from "../src/platform/types";
 import { newCampaign, type Combatant, type Monster } from "../src/rules/persistence/campaign";
@@ -59,12 +59,25 @@ describe("dice in the roll window", () => {
   });
 
   it("lands on the rolled numbers", () => {
-    const { container } = render(<DiceRoll dice={[{ sides: 20, value: 17 }, { sides: 4, value: 1 }]} />);
+    const { container } = render(
+      <PlatformProvider platform={createMockPlatform()}>
+        <DiceRoll dice={[{ sides: 20, value: 17 }, { sides: 4, value: 1 }]} />
+      </PlatformProvider>,
+    );
     act(() => {
       /* first frame */
     });
     return expect
       .poll(() => [...container.querySelectorAll(".dice-roll.landed .face")].map((e) => e.textContent), { timeout: TUMBLE_MS * 4 })
       .toEqual(["17", "1"]);
+  });
+
+  it("draws no dice in the window in a build that throws them in a tray on the map (Dice+ version, 2026-12-13)", () => {
+    const { container } = render(
+      <PlatformProvider platform={createMockPlatform({ diceTray: createMockDiceTray(0) })}>
+        <DiceRoll dice={[{ sides: 20, value: 17 }]} />
+      </PlatformProvider>,
+    );
+    expect(container.querySelector(".dice-roll, .dice-3d")).toBeNull();
   });
 });

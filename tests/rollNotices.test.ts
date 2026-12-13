@@ -65,7 +65,9 @@ describe("roll notifications", () => {
   });
 
   it("the manifest loads the background script", () => {
-    expect(buildManifest(PROD_SITE_URL, "1.2.3").background_url).toBe(`${PROD_SITE_URL}background.html?v=1.2.3`);
+    expect(buildManifest(PROD_SITE_URL, "1.2.3", "built-in").background_url).toBe(`${PROD_SITE_URL}background.html?v=1.2.3`);
+    // The Dice+ build has no background script: the dice on the map are the announcement (user request 2026-12-13).
+    expect("background_url" in buildManifest(PROD_SITE_URL, "1.2.3", "dice-plus")).toBe(false);
   });
 });
 

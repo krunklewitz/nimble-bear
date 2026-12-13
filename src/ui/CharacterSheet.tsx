@@ -173,8 +173,8 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
   if (!sheet.cls) {
     return (
       <section className="screen">
-        <button type="button" className="link" onClick={onBack}>
-          ← Characters
+        <button type="button" className="head-btn back" aria-label="Back to the main menu" onClick={onBack}>
+          ← Menu
         </button>
         <h1>{character.name}</h1>
         <p className="card">This is a test character from before classes existed (Phase 2), so there's no sheet to show. Make a new hero from the character list.</p>

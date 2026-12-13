@@ -9,6 +9,8 @@
 // Player and room metadata can be written by any player in the room, so everything read from it
 // (and every broadcast) goes through the checks in validate.ts: bad entries and fields are dropped.
 import OBR, { isImage, type Item, type Player, type Theme } from "@owlbear-rodeo/sdk";
+import { createDicePlusTray } from "./dicePlus";
+import { DICE_ROLLER } from "./variant";
 import { parsePart, Reassembler, splitText } from "./chunks";
 import { syncTokenOverlays } from "./tokenOverlays";
 import { viewToFind } from "./viewportMath";
@@ -63,9 +65,9 @@ export const HERO_REQUEST_CHANNEL = "com.krunklewitz.nimble-bear-lab/hero-reques
 
 export function createOwlbearPlatform(): Platform {
   let role: Role = "PLAYER";
-  // Lab (user request 2026-12-11): rolls stay in Nimble Bear's own window, with its own dice, instead of being thrown
-  // in the Dice+ tray on the map. dicePlus.ts is kept (and tested) in case Dice+ comes back.
-  const diceTray = null;
+  // Built-in dice (user request 2026-12-11): rolls stay in Nimble Bear's own window, with its own dice. Dice+ build
+  // (user request 2026-12-13): rolls are thrown in the Dice+ tray on the map. See variant.ts.
+  const diceTray = DICE_ROLLER === "dice-plus" ? createDicePlusTray() : null;
   const parts = new Reassembler();
   return {
     diceTray,

@@ -35,13 +35,14 @@ const pressable = (x: CombatFeature): SheetAction[] => (x.single ? [x.single] : 
 
 /**
  * Where a combat feature is listed. One with a reaction is under Reactions, one with other actions under My turn
- * (both, if it has both); one with nothing to press is Always on.
+ * (both, if it has both); one with nothing to press is Always on. A reaction that is only a use counter (The
+ * Cheat's Pocket Sand: 1/encounter, no roll or cost) is still a reaction (audit 2026-12-13).
  */
 export function featureWhens(x: CombatFeature): PlayWhen[] {
   const acts = pressable(x);
   const out: PlayWhen[] = [];
   if (acts.some((a) => a.kind !== "reaction")) out.push("turn");
-  if (acts.some((a) => a.kind === "reaction")) out.push("reaction");
+  if ((x.single ? [x.single] : x.actions).some((a) => a.kind === "reaction")) out.push("reaction");
   return out.length ? out : ["always"];
 }
 

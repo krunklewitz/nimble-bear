@@ -2,11 +2,11 @@
 // and the roll log, which players otherwise only had at the bottom of the Hero tab.
 import { useState } from "react";
 import { addDie, readSimpleDice, SIMPLE_DIE_SIZES, simpleRoll, simpleRollMessage } from "../../app/simpleRoll";
-import { cryptoRng } from "../../platform/random";
 import type { RollMessage } from "../../platform/types";
 import type { Character } from "../../rules/persistence/character";
 import { announce, rollAnnouncement } from "../announce";
 import { DiceRoll, shownDice, type ShownDie } from "../DiceRoll";
+import { DiceTraySwitch, useDiceTray } from "../DiceTray";
 import { useLibrary } from "../LibraryContext";
 import { usePlatform } from "../PlatformContext";
 import { RollLogView } from "../RollDialog";
@@ -23,6 +23,7 @@ export function RollsTab({ character }: { character: Character }) {
   const { platform } = usePlatform();
   const { library } = useLibrary();
   const log = useRollLog();
+  const tray = useDiceTray();
   const [text, setText] = useState("1d20");
   // Every roll starts shown to everyone, as in the roll window (first session, v0.8.6).
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>("public");
@@ -31,7 +32,8 @@ export function RollsTab({ character }: { character: Character }) {
 
   const roll = async () => {
     if ("error" in read) return;
-    const r = simpleRoll(read.spec, cryptoRng);
+    const spec = read.spec;
+    const r = await tray.roll((rng) => simpleRoll(spec, rng), privacy, text.trim());
     const m = simpleRollMessage(library.newId(), character.name, await platform.getPlayerName().catch(() => "Player"), r, privacy, new Date().toISOString());
     log.add(m);
     void platform.sendRoll(m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
@@ -77,6 +79,7 @@ export function RollsTab({ character }: { character: Character }) {
             Roll {"error" in read ? "" : text.trim()}
           </button>
         </div>
+        <DiceTraySwitch tray={tray} />
         {"error" in read && text.trim() !== "" && <p className="small warn">{read.error}</p>}
         {PRIVACY_NOTE[privacy] && <p className="small warn">{PRIVACY_NOTE[privacy]}</p>}
         {result && (

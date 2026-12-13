@@ -3,6 +3,8 @@
 // numbers come from the app's dice (Web Crypto) before anything moves.
 import { useEffect, useRef, useState } from "react";
 import type { RolledDie } from "../rules/dice";
+import { DICE_ROLLER } from "../platform/variant";
+import { usePlatform } from "./PlatformContext";
 
 export interface ShownDie {
   sides: number;
@@ -36,10 +38,18 @@ function canDraw3d(): boolean {
 }
 const load3d = () => import("./dice3d");
 // Fetch the 3D dice a moment after the app opens, so the first roll doesn't wait for them.
-if (canDraw3d()) setTimeout(() => void load3d().catch(() => undefined), 1500);
+if (DICE_ROLLER === "built-in" && canDraw3d()) setTimeout(() => void load3d().catch(() => undefined), 1500);
 
-/** The roll's dice: 3D where the browser can draw them, else flat ones. Mount a new one for each roll. */
+/**
+ * The roll's dice: 3D where the browser can draw them, else flat ones. Mount a new one for each roll. Nothing in a
+ * build that throws its dice in a tray on the map (Dice+): there the window shows the total only, as before.
+ */
 export function DiceRoll({ dice }: { dice: ShownDie[] }) {
+  const { platform } = usePlatform();
+  return platform.diceTray ? null : <WindowDice dice={dice} />;
+}
+
+function WindowDice({ dice }: { dice: ShownDie[] }) {
   const [flat, setFlat] = useState(() => !canDraw3d());
   if (dice.length === 0) return null;
   if (flat) return <FlatDice dice={dice} />;

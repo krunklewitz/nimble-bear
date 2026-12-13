@@ -1479,3 +1479,24 @@ in the running app and adds the user's and players' own complaints, which come f
   disadvantage on DEX"; badge "Key" → "Key Stat"; + "Step N of 8" line.
 - Level up: the "Confirm level N" button moved to a bottom bar beside a second "Cancel".
 - Snapshots, About, Storage check: "← Back" link → the header's "← Back" button.
+
+## Audit, 2026-12-13 (v0.9.51): the inventory against the code
+Result: of the ~910 items, none lost a control or a handler. Found and fixed: the Use button and counter of an
+Affliction with its own ability (Doomed), the source tag and limited roll bonuses of a feature that only gives an
+attack (Hex), two stale labels ("Abilities tab", the hero viewer's "Combat" tab).
+
+Moves and changes the log above left out:
+- Play: counter-only reactions (Pocket Sand, Escape Plan, Play the Odds, That's Not What Happened, Spitecurse,
+  Bind Malady) are under Reactions (v0.9.44–0.9.50 had them under Always on).
+- Play: a spell's mana badge shows the cost after Diminution; the per-row "cantrip" / "utility" / "T n" labels
+  are the tier headings; "Mana · Highest tier · schools" is on the My turn Spells heading only.
+- Play: Situations and the wound note are their own "Situations" group under Always on (they left Conditions);
+  "From ancestry & background" is a subheading under Always on only; empty states "No attacks yet." / "Nothing yet.".
+- Reference: every source group is open (before, only Class); "Lv N" → "Level N"; + an intro line.
+- Gear: + "Nothing carried yet.", a tap hint, "You carry N."; "ready/worn" → "Ready/Worn".
+- Skills: + "· key" on Key Stats.
+- GM header: the saved / not saved button is hidden while a campaign from a newer version is blocked.
+- Party: "+N temp" → "+N temp HP". Tracker: "No fight running." is a heading. Encounters: "← All encounters"
+  is a button.
+- Still there on purpose: the monster editor form (New monster / Edit monster). Only the experimental builder
+  wizard was removed (v0.9.43).
