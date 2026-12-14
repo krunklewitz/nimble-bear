@@ -12,7 +12,7 @@ import OBR, { buildShape, buildText, isShape, isText, type Item } from "@owlbear
 import { layout, type TextBox } from "./overlayLayout";
 import type { TokenOverlay } from "./types";
 
-export const OVERLAY_KEY = "com.krunklewitz.nimble-bear-lab/overlay";
+export const OVERLAY_KEY = "com.krunklewitz.nimble-bear/overlay";
 // Stacking order within the layer. The builder's default zIndex is the current time, so both
 // parts set theirs: the coloured fill must sit above the dark back (v0.8.4 got this wrong).
 const BACK_Z = 0;

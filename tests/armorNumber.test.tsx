@@ -80,7 +80,7 @@ describe("armor as a number (rules)", () => {
 describe("armor as a number (screens)", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 
