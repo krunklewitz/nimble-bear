@@ -21,11 +21,25 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "settings", label: "Settings" },
 ];
 
-export function GmHome({ version, onBack }: { version: string; onBack: () => void }) {
+/** A character sheet to jump to from the GM tools (user request 2026-12-14: running an NPC hero in a fight). */
+export interface SheetLink {
+  id: string;
+  name: string;
+}
+
+interface Props {
+  version: string;
+  onBack: () => void;
+  /** The heroes on this computer, the one last opened first. The GM tools stay as they are while a sheet is open. */
+  sheets?: SheetLink[];
+  onOpenSheet?: (id: string) => void;
+}
+
+export function GmHome({ version, onBack, sheets = [], onOpenSheet }: Props) {
   return (
     <CampaignProvider version={version}>
       <RoomProvider>
-        <GmTabs onBack={onBack} />
+        <GmTabs onBack={onBack} sheets={sheets} onOpenSheet={onOpenSheet} />
       </RoomProvider>
     </CampaignProvider>
   );
@@ -67,7 +81,8 @@ function useTokenOverlaySync() {
   }, [key, blocked, platform]);
 }
 
-function GmTabs({ onBack }: { onBack: () => void }) {
+function GmTabs({ onBack, sheets, onOpenSheet }: { onBack: () => void; sheets: SheetLink[]; onOpenSheet: ((id: string) => void) | undefined }) {
+  const lastHero = sheets[0];
   const book = useCampaign();
   useRevealSync();
   useTokenOverlaySync();
@@ -81,6 +96,21 @@ function GmTabs({ onBack }: { onBack: () => void }) {
         <button type="button" className="head-btn back" onClick={onBack} aria-label="Back to the main menu">
           ← Menu
         </button>
+        {onOpenSheet && lastHero && (
+          <button type="button" className="head-btn switch-btn" onClick={() => onOpenSheet(lastHero.id)} aria-label={`Open ${lastHero.name}'s sheet`} title={`Open ${lastHero.name}'s character sheet. The GM tools stay as they are.`}>
+            ⇄ <span className="switch-name">{lastHero.name}</span>
+          </button>
+        )}
+        {onOpenSheet && sheets.length > 1 && (
+          <select className="head-btn switch-pick" aria-label="Open another character sheet" value="" onChange={(e) => e.target.value && onOpenSheet(e.target.value)}>
+            <option value="">Other…</option>
+            {sheets.slice(1).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        )}
         <span className="head-gap" />
         <button type="button" className="head-btn" disabled={!undo} title={undo ? `Undo: ${undo}` : "Nothing to undo"} aria-label={undo ? `Undo: ${undo}` : "Nothing to undo"} onClick={() => void book.undoLast()}>
           ↶ Undo

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isUnsaved, type ImportPlan } from "../app/library";
 import { About } from "./About";
 import { CharacterList } from "./CharacterList";
@@ -14,7 +14,7 @@ import { Snapshots } from "./Snapshots";
 import { StorageCheck } from "./StorageCheck";
 import { UpdateBanner } from "./UpdateBanner";
 import { Welcome } from "./Welcome";
-import { GmHome } from "./gm/GmHome";
+import { GmHome, type SheetLink } from "./gm/GmHome";
 
 type Screen =
   | { name: "welcome" }
@@ -51,6 +51,29 @@ export function App({ version }: { version: string }) {
   const { library, memoryOnly } = useLibrary();
   const home = (): Screen => (library.activeId ? { name: "sheet", id: library.activeId } : { name: "list" });
   const [screen, setScreen] = useState<Screen>(() => (welcomeSeen() ? home() : { name: "welcome" }));
+  // Quick switch between a sheet and the GM tools (user request 2026-12-14: running an NPC hero in a fight meant
+  // Menu → character → Menu → GM tools every time). Each stays alive, hidden, while the other is in front, so the
+  // open monster, the tab and what was typed are still there on the way back. Going to the menu ends that.
+  const [gmAlive, setGmAlive] = useState(false);
+  const [lastSheet, setLastSheet] = useState<string | null>(() => library.activeId);
+  const isGm = role === "GM" || platform.host === "standalone";
+  // Each of the two remembers how far down it was scrolled.
+  const scrolls = useRef<Record<string, number>>({});
+  const front = screen.name === "sheet" || screen.name === "gm" ? screen.name : "";
+  // The listener reads which one is in front from a ref: the scroll event caused by the switch itself arrives
+  // before React swaps listeners, and must not be written down for the one just left.
+  const frontRef = useRef(front);
+  useLayoutEffect(() => {
+    frontRef.current = front;
+    if (front) (document.scrollingElement ?? document.documentElement).scrollTop = scrolls.current[front] ?? 0;
+  }, [front]);
+  useEffect(() => {
+    const note = () => {
+      if (frontRef.current) scrolls.current[frontRef.current] = (document.scrollingElement ?? document.documentElement).scrollTop;
+    };
+    window.addEventListener("scroll", note, { passive: true });
+    return () => window.removeEventListener("scroll", note);
+  }, []);
 
   // Badge on the Owlbear icon while the open character has unsaved changes.
   const active = library.activeId ? library.get(library.activeId) : undefined;
@@ -64,12 +87,28 @@ export function App({ version }: { version: string }) {
   const importText = async (text: string) => setScreen({ name: "import", plan: await library.prepareImport(text) });
   const openSheet = (id: string) => {
     void library.setActive(id);
+    setLastSheet(id);
     setScreen({ name: "sheet", id });
   };
   const toList = () => {
     void library.setActive(null);
+    setGmAlive(false);
+    scrolls.current = {};
     setScreen({ name: "list" });
   };
+  const openGm = () => {
+    setGmAlive(true);
+    setScreen({ name: "gm" });
+  };
+  // Shown, or kept alive behind the other one.
+  const sheetId = screen.name === "sheet" ? screen.id : screen.name === "gm" && lastSheet && library.activeId === lastSheet ? lastSheet : null;
+  const gmMounted = screen.name === "gm" || (gmAlive && isGm && screen.name === "sheet");
+  const sheetLinks: SheetLink[] = library
+    .list()
+    .flatMap((e) => (e.status === "ok" ? [{ id: e.id, name: e.character.name }] : []))
+    .sort((a, b) => Number(b.id === lastSheet) - Number(a.id === lastSheet));
+  // Only offer "back to <hero>" for a hero opened this session; others are in the list beside it.
+  const links = sheetLinks[0]?.id === lastSheet ? sheetLinks : [];
 
   return (
     <RollProvider>
@@ -104,16 +143,20 @@ export function App({ version }: { version: string }) {
             onCreate={() => setScreen({ name: "create" })}
             onImportText={(t) => void importText(t)}
             onRecover={() => setScreen({ name: "snapshots", back: { name: "list" } })}
-            onGm={role === "GM" || platform.host === "standalone" ? () => setScreen({ name: "gm" }) : undefined}
+            onGm={isGm ? openGm : undefined}
           />
         )}
-        {screen.name === "sheet" && (
-          <CharacterSheet
-            id={screen.id}
-            onBack={toList}
-            onSnapshots={(id) => setScreen({ name: "snapshots", characterId: id, back: screen })}
-            onLevelUp={(id) => setScreen({ name: "levelup", id })}
-          />
+        {sheetId && (
+          <div hidden={screen.name !== "sheet"}>
+            <CharacterSheet
+              key={sheetId}
+              id={sheetId}
+              onBack={toList}
+              onGm={isGm ? openGm : undefined}
+              onSnapshots={(id) => setScreen({ name: "snapshots", characterId: id, back: { name: "sheet", id } })}
+              onLevelUp={(id) => setScreen({ name: "levelup", id })}
+            />
+          </div>
         )}
         {screen.name === "create" && <CreationWizard onDone={openSheet} onCancel={() => setScreen({ name: "list" })} />}
         {screen.name === "levelup" && (
@@ -131,7 +174,11 @@ export function App({ version }: { version: string }) {
         )}
         {screen.name === "about" && <About version={version} onBack={() => setScreen(home())} onCheck={() => setScreen({ name: "check" })} />}
         {screen.name === "check" && <StorageCheck onBack={() => setScreen({ name: "about" })} />}
-        {screen.name === "gm" && <GmHome version={version} onBack={() => setScreen({ name: "list" })} />}
+        {gmMounted && (
+          <div hidden={screen.name !== "gm"}>
+            <GmHome version={version} onBack={toList} sheets={links} onOpenSheet={openSheet} />
+          </div>
+        )}
       </main>
       {screen.name !== "welcome" && (
         <footer>

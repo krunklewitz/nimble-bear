@@ -7,7 +7,7 @@ import { levelUpPlan } from "../rules/build";
 import { derive } from "../rules/derive";
 import type { Character } from "../rules/persistence/character";
 import { fingerprint } from "../rules/persistence/canonical";
-import { conditionLabel, endTurn, isOffTurn, setResource, startTurn } from "../rules/play";
+import { conditionLabel, endTurn, isOffTurn, setHitDiceRemaining, setResource, startTurn } from "../rules/play";
 import { copyText, downloadTextFile } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
@@ -48,11 +48,13 @@ const loadTab = (id: string): Tab => {
 interface Props {
   id: string;
   onBack: () => void;
+  /** GM only: jumps to the GM tools and keeps this sheet as it is, to come back to (user request 2026-12-14). */
+  onGm?: (() => void) | undefined;
   onSnapshots: (id: string) => void;
   onLevelUp: (id: string) => void;
 }
 
-export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
+export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Props) {
   const { library } = useLibrary();
   const { platform } = usePlatform();
   const content = getContent();
@@ -201,6 +203,11 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
           <button type="button" className="head-btn back" onClick={onBack} aria-label="Back to the main menu">
             ← Menu
           </button>
+          {onGm && (
+            <button type="button" className="head-btn switch-btn" onClick={onGm} title="Go to the GM tools. This sheet stays as it is.">
+              ⇄ GM tools
+            </button>
+          )}
           <span className="head-gap" />
           <button type="button" className="head-btn" disabled={!undo} onClick={() => library.undo(id)} title={undo ? `Undo: ${undo}` : "Nothing to undo"} aria-label={undo ? `Undo: ${undo}` : "Nothing to undo"}>
             ↶ Undo
@@ -222,7 +229,7 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
           {character.name}
         </h1>
         <p className="hero-line small">
-          {[sheet.ancestry?.name, `${sheet.cls.name} ${sheet.level}`, `Speed ${sheet.speed}`, `Hit Dice ${sheet.hitDice.remaining}/${sheet.hitDice.max} ${sheet.hitDice.die}`].filter(Boolean).join(" · ")}
+          {[sheet.ancestry?.name, `${sheet.cls.name} ${sheet.level}`, `Speed ${sheet.speed}`, `Hit Dice ${sheet.hitDice.die}`].filter(Boolean).join(" · ")}
         </p>
 
         <div className="bar-row vitals-row">
@@ -277,6 +284,16 @@ export function CharacterSheet({ id, onBack, onSnapshots, onLevelUp }: Props) {
           <button type="button" className="chip stat-chip" onClick={() => setPanel("wounds")} aria-label={`Wounds ${sheet.wounds.current} of ${sheet.wounds.max}. Change Wounds`}>
             <span className="chip-label">Wounds</span> <span className={sheet.wounds.current > 0 ? "warn" : ""}>{sheet.wounds.current}/{sheet.wounds.max}</span>
           </button>
+          {/* Hit Dice by hand (user request 2026-12-14: some abilities spend them in combat). */}
+          <span className="chip resource-chip hit-dice-chip">
+            <button type="button" aria-label="Spend 1 Hit Die" disabled={sheet.hitDice.remaining <= 0} onClick={() => update("Hit Dice −1", (d) => setHitDiceRemaining(d, sheet, sheet.hitDice.remaining - 1))}>
+              −
+            </button>
+            <span className="chip-label">Hit Dice</span> {sheet.hitDice.remaining}/{sheet.hitDice.max}
+            <button type="button" aria-label="Add 1 Hit Die" disabled={sheet.hitDice.remaining >= sheet.hitDice.max} onClick={() => update("Hit Dice +1", (d) => setHitDiceRemaining(d, sheet, sheet.hitDice.remaining + 1))}>
+              +
+            </button>
+          </span>
           {sheet.resources.map((r) => (
             <span key={r.def.id} className="chip resource-chip">
               <button type="button" aria-label={`Spend 1 ${r.def.name}`} onClick={() => update(`${r.def.name} −1`, (d) => setResource(d, sheet, r.def.id, r.current - 1))}>

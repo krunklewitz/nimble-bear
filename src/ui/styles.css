@@ -714,3 +714,8 @@ fieldset.choice.scheme-picker { border: none; padding: 0; margin: 0; }
 .reference-use { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
 .quick-actions { position: relative; }
 .quick-actions > .quick-menu { position: static; }
+
+/* v0.9.52 (user requests 2026-12-14): Hit Dice chip with − and +; quick switch between a sheet and the GM tools. */
+.sheet-head .hit-dice-chip button:disabled { opacity: 0.35; cursor: default; }
+.head-buttons .switch-btn { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head-buttons .switch-pick { max-width: 4.6rem; padding-left: 4px; padding-right: 0; }

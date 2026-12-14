@@ -365,6 +365,12 @@ export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { m
 }
 
 /** Sets a resource's current value (manual control), clamped to 0..max. */
+/** Sets the Hit Dice left by hand (0 to the max), for abilities that spend or return them outside a rest. */
+export function setHitDiceRemaining(draft: Character, sheet: Sheet, remaining: number) {
+  const left = Math.max(0, Math.min(sheet.hitDice.max, Math.floor(remaining)));
+  draft.play.hitDiceSpent = sheet.hitDice.max - left;
+}
+
 export function setResource(draft: Character, sheet: Sheet, id: string, value: number) {
   const r = sheet.resources.find((x) => x.def.id === id);
   if (!r) return;
