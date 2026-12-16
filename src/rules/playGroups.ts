@@ -41,8 +41,11 @@ const pressable = (x: CombatFeature): SheetAction[] => (x.single ? [x.single] : 
 export function featureWhens(x: CombatFeature): PlayWhen[] {
   const acts = pressable(x);
   const out: PlayWhen[] = [];
-  if (acts.some((a) => a.kind !== "reaction")) out.push("turn");
-  if ((x.single ? [x.single] : x.actions).some((a) => a.kind === "reaction")) out.push("reaction");
+  const all = x.single ? [x.single] : x.actions;
+  const reaction = all.some((a) => a.kind === "reaction");
+  // A free ability beside a reaction (the companion's Keen Eyes) is for your turn, even if its button only counts uses.
+  if (acts.some((a) => a.kind !== "reaction") || (reaction && all.some((a) => a.kind === "free"))) out.push("turn");
+  if (reaction) out.push("reaction");
   // Nothing to press, but you choose it and pay for it while attacking (Hunter's shots, Zealot): that's on your turn.
   if (!out.length && x.options.some((o) => o.mode === "toggle" && (o.spend ?? o.extraActions) !== undefined)) return ["turn"];
   return out.length ? out : ["always"];

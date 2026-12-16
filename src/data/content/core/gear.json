@@ -453,5 +453,18 @@
       "status": "verified",
       "note": "Only named in Zephyr starting gear; no stats given."
     }
+  },
+  {
+    "id": "gear.rations-meat",
+    "name": "Rations (meat)",
+    "text": "Part of the Berserker’s starting gear.",
+    "source": {
+      "file": "Berserker3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 3,
+      "printedPage": 4,
+      "status": "verified",
+      "note": "Named in the Berserker's starting gear; not in the Core gear list, so no price or rules. Added by GM ruling 2026-12-15 (RQ-058)."
+    }
   }
 ]

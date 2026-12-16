@@ -39,7 +39,7 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
       <PlayGroup title="Level" note={`level ${sheet.level}`}>
         <div className="row">
           <button type="button" className="primary" disabled={!canLevelUp} onClick={onLevelUp}>
-            Level up to {sheet.level + 1}
+            {canLevelUp ? `Level up to ${sheet.level + 1}` : "Highest level reached"}
           </button>
           <button
             type="button"

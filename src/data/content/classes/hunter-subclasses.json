@@ -834,8 +834,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 11,
-          "status": "unverified",
-          "note": "Open question RQ-062."
+          "status": "verified",
+          "note": "GM ruling 2026-12-15, RQ-062."
         }
       }
     ],
@@ -1167,14 +1167,14 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "The companion’s abilities are on the Play tab. Halving damage, free movement and moving your token are by hand.",
+        "manualNote": "The companion’s abilities are on the Play tab. When its Protect Me! hits your Quarry, tap + for the charge. Halving damage, free movement and moving your token are by hand.",
         "source": {
           "file": "Hunter3.0.pdf",
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 13,
-          "status": "unverified",
-          "note": "Open question RQ-061."
+          "status": "verified",
+          "note": "GM ruling 2026-12-15, RQ-061."
         }
       }
     ],

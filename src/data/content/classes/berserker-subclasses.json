@@ -110,6 +110,11 @@
               "name": "Titan’s Fury",
               "kind": "free",
               "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "countsAs": "action.berserker.rage",
               "gainDice": {
                 "resource": "resource.berserker.fury-dice",
                 "amount": "var.furyPerRage"
@@ -119,7 +124,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Tap it after you miss or are crit.",
+        "manualNote": "Tap it after you miss or are crit. It counts as that turn’s Rage.",
         "modifies": [
           "feature.berserker.rage"
         ],
@@ -128,8 +133,8 @@
           "version": "3.0",
           "pdfPage": 5,
           "printedPage": 8,
-          "status": "unverified",
-          "note": "Open question RQ-059."
+          "status": "verified",
+          "note": "GM ruling 2026-12-15, RQ-059."
         }
       },
       {
@@ -695,8 +700,9 @@
               "actions": 0,
               "limit": {
                 "uses": "1",
-                "per": "encounter"
+                "per": "turn"
               },
+              "countsAs": "action.berserker.rage",
               "gainDice": {
                 "resource": "resource.berserker.fury-dice",
                 "amount": "var.furyPerRage"
@@ -711,7 +717,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Tap it after you roll Initiative. Overflowing Fury now has Reach 4.",
+        "manualNote": "Tap it after you roll Initiative. It counts as that turn’s Rage. Overflowing Fury now has Reach 4.",
         "modifies": [
           "feature.berserker.rage",
           "feature.berserker.burning-rage.overflowing-fury"
@@ -721,8 +727,8 @@
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 11,
-          "status": "unverified",
-          "note": "Open question RQ-059."
+          "status": "verified",
+          "note": "GM ruling 2026-12-15, RQ-059."
         }
       },
       {
@@ -1039,8 +1045,8 @@
           "version": "3.0",
           "pdfPage": 7,
           "printedPage": 13,
-          "status": "unverified",
-          "note": "Open question RQ-060."
+          "status": "verified",
+          "note": "GM ruling 2026-12-15, RQ-060."
         }
       },
       {

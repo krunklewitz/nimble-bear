@@ -93,7 +93,7 @@ describe("the sheet v2 layout", () => {
   it("the Hero tab: level, notes, table rules and backups under plain headings, nothing lost", async () => {
     await open(false);
     fireEvent.click(screen.getByRole("tab", { name: "Hero" }));
-    expect(within(screen.getByRole("region", { name: "Level" })).getByRole("button", { name: /^Level up to \d+$/ })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Level" })).getByRole("button", { name: /^Highest level reached$/ })).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Level" })).getByRole("button", { name: "Undo last level" })).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Notes" })).getByRole("textbox", { name: "Notes" })).toBeTruthy();
     const rules = screen.getByRole("region", { name: "Table rules & adjustments" });

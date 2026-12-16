@@ -168,6 +168,22 @@ describe("Berserker", () => {
     expect(w.costs.extraActions).toBe(1);
   });
 
+  it("a free Rage uses that turn's Rage (GM ruling, RQ-059), and comes back next turn", () => {
+    const h = at("berserker", 11, "mountainheart");
+    const free = "action.berserker.mountainheart.titans-fury";
+    startCombat(h, derive(content, h), content.core, 15, 12);
+    startTurn(h, derive(content, h));
+    payUse(h, derive(content, h), action(derive(content, h), free));
+    expect(action(derive(content, h), RAGE).limit?.used).toBe(1);
+    expect(checkUse(h, derive(content, h), action(derive(content, h), RAGE)).problems.join()).toContain("Already used");
+    startTurn(h, derive(content, h));
+    expect(action(derive(content, h), free).limit?.used).toBe(0);
+  });
+
+  it("starts with Battleaxe, Rations (meat) and Rope", () => {
+    expect(at("berserker", 1).play.inventory.map((i) => i.itemId)).toEqual(expect.arrayContaining(["weapon.battleaxe", "gear.rations-meat", "gear.rope"]));
+  });
+
   it("Enduring Rage: 2 actions while Dying", () => {
     expect(derive(content, at("berserker", 3)).actionsWhileDying).toBe(1);
     expect(derive(content, at("berserker", 4)).actionsWhileDying).toBe(2);

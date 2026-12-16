@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { attackTags, describe, optionsFor, performRoll, rollCosts, toMessage, type OptionView, type RollKind, type RollOutcome, type RollRequest } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
@@ -75,10 +75,13 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const spendAny = target.action?.spendAny;
   const spendFrom = spendAny ? sheet.resources.find((r) => r.def.id === spendAny.resource) : undefined;
 
-  const options = useMemo(
-    () => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: target.group, action: target.action?.id, tags: attackTags(target.action, target.group) }, character.play.uses, offTurn),
-    [sheet, target, character.play.uses, offTurn],
-  );
+  // A thrown melee weapon counts as Ranged (Core 3.2 PDF 18, p.34 "Thrown"): bonuses for melee or ranged attacks change with it.
+  const [thrown, setThrown] = useState(false);
+  const group = thrown ? "ranged" : target.group;
+  const optionsAs = (g: string | undefined) => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: g, action: target.action?.id, tags: attackTags(target.action, g) }, character.play.uses, offTurn);
+  const options = optionsAs(group);
+  const ids = (list: OptionView[]) => list.map((v) => v.option.id).join();
+  const canThrow = target.action?.kind === "weapon" && target.action.range?.includes("thrown") === true && (ids(optionsAs("melee")) !== ids(optionsAs("ranged")) || options.some((v) => v.option.gain));
   const costed = target.action && (target.action.actions !== undefined || target.manaCost !== undefined || target.action.manaCost !== undefined || target.action.resourceCost || target.action.limit);
   // Nothing to roll (Windstep, Twist the Blade…): just pay the cost.
   const useOnly = target.kind === "plain" && !target.action?.roll && !spendAny;
@@ -124,7 +127,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
           if (spendFrom?.pool) setPoolFaces(d, sheet, spendAny.resource, spendFrom.pool.faces.filter((_, i) => !picked.includes(i)));
           else spendResource(d, sheet, spendAny.resource, amount);
         }
-        const costs = rollCosts(sheet, req, out, target.group);
+        const costs = rollCosts(sheet, req, out, group);
         spendActions(d, costs.extraActions);
         for (const s of costs.spend) spendResource(d, sheet, s.resource, s.amount);
         for (const g of costs.gain) gainResource(d, sheet, g.resource, g.amount);
@@ -237,6 +240,12 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               <label className="row">
                 <span>Set the Primary Die to</span>
                 <input type="number" min={1} max={primarySides} value={primaryValue} onChange={(e) => setPrimaryValue(Math.min(primarySides, Math.max(1, Number(e.target.value) || 1)))} aria-label="Set the Primary Die to" style={{ width: "4em" }} />
+              </label>
+            )}
+            {canThrow && (
+              <label className="row option">
+                <input type="checkbox" checked={thrown} onChange={() => setThrown((t) => !t)} />
+                <strong>Thrown: counts as Ranged</strong>
               </label>
             )}
             {primarySides && (

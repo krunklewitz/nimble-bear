@@ -97,6 +97,8 @@ export const ActionDef = z
     range: Formula.optional(),
     aoe: z.boolean().optional(),
     limit: Limit.optional(),
+    /** Its uses are counted with this other action's (a free Rage is that turn's Rage, GM ruling 2026-12-15, RQ-059). */
+    countsAs: Id.optional(),
     /** Rolls this many of a set-aside dice pool's dice into the pool (Rage: Fury Dice; Radiant Judgment). `ifEmpty`: only when you have none. */
     gainDice: z.object({ resource: Id, amount: Formula, ifEmpty: z.boolean().optional() }).strict().optional(),
     /** Needs this much of a resource without spending it (Muscle Mage "Req. 3 Fury Dice"). */

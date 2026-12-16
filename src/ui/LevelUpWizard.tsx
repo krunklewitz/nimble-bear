@@ -23,9 +23,45 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
   const [done, setDone] = useState<number | null>(null);
   const tray = useDiceTray();
   if (!character) return <p className="screen">Character not found.</p>;
+
+  // Before the plan: at level 20 there is no next level to plan, and the save reminder must still show.
+  if (done !== null) {
+    return (
+      <section className="screen">
+        <h1>Level {done}!</h1>
+        <p>Save your character file now, so this level is safe on any computer.</p>
+        <div className="row">
+          <button
+            type="button"
+            className="primary"
+            onClick={() =>
+              void library.saveToFile(id).then(({ fileName, text }) => {
+                downloadTextFile(fileName, text);
+                onDone();
+              })
+            }
+          >
+            Save character file
+          </button>
+          <button type="button" onClick={onDone}>
+            Later
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   const sheet = derive(content, character);
   const plan = levelUpPlan(content, character, sheet);
-  if (!plan) return <p className="screen">This hero can't level up further yet.</p>;
+  if (!plan)
+    return (
+      <section className="screen">
+        <p>This hero can't level up further yet.</p>
+        <button type="button" onClick={onDone}>
+          Back to the sheet
+        </button>
+      </section>
+    );
 
   const average = plan.average;
   const open = levelChoices(content, character, plan, choices);
@@ -56,32 +92,6 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
     library.update(id, (d) => applyLevelUp(content, d, plan, input), `Level up to ${plan.level}`);
     setDone(plan.level);
   };
-
-  if (done !== null) {
-    return (
-      <section className="screen">
-        <h1>Level {done}!</h1>
-        <p>Save your character file now, so this level is safe on any computer.</p>
-        <div className="row">
-          <button
-            type="button"
-            className="primary"
-            onClick={() =>
-              void library.saveToFile(id).then(({ fileName, text }) => {
-                downloadTextFile(fileName, text);
-                onDone();
-              })
-            }
-          >
-            Save character file
-          </button>
-          <button type="button" onClick={onDone}>
-            Later
-          </button>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="screen wizard" aria-labelledby="lvl-title">

@@ -24,6 +24,10 @@
       "qty": 1
     },
     {
+      "id": "gear.rations-meat",
+      "qty": 1
+    },
+    {
       "id": "gear.rope",
       "qty": 1
     }
@@ -223,8 +227,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 4,
-        "status": "unverified",
-        "note": "Open question RQ-056."
+        "status": "verified",
+        "note": "GM ruling 2026-12-15, RQ-056."
       }
     },
     {
@@ -352,8 +356,8 @@
         "version": "3.0",
         "pdfPage": 3,
         "printedPage": 4,
-        "status": "unverified",
-        "note": "Open question RQ-056."
+        "status": "verified",
+        "note": "GM ruling 2026-12-15, RQ-056."
       }
     },
     {
@@ -377,6 +381,7 @@
               "uses": "1",
               "per": "turn"
             },
+            "countsAs": "action.berserker.rage",
             "gainDice": {
               "resource": "resource.berserker.fury-dice",
               "amount": "var.furyPerRage"
@@ -1331,6 +1336,11 @@
               "name": "MORE BLOOD! (you dropped to 0 HP)",
               "kind": "reaction",
               "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "countsAs": "action.berserker.rage",
               "gainDice": {
                 "resource": "resource.berserker.fury-dice",
                 "amount": "var.furyPerRage"
@@ -1340,7 +1350,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Enter the damage first (dropping to 0 HP clears your dice), then tap the one that happened.",
+        "manualNote": "Enter the damage first (dropping to 0 HP clears your dice), then tap the one that happened. The free Rage is that turn’s Rage.",
         "modifies": [
           "feature.berserker.rage"
         ],
@@ -1349,8 +1359,8 @@
           "version": "3.0",
           "pdfPage": 4,
           "printedPage": 7,
-          "status": "unverified",
-          "note": "Open question RQ-059."
+          "status": "verified",
+          "note": "GM ruling 2026-12-15, RQ-059."
         }
       },
       {
@@ -1521,7 +1531,6 @@
     "version": "3.0",
     "pdfPage": 3,
     "printedPage": 4,
-    "status": "verified",
-    "note": "Rations (meat) aren’t in the Core gear list, so they are named in the text but not added to the pack (RQ-058)."
+    "status": "verified"
   }
 }

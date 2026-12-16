@@ -53,8 +53,7 @@
     "judgmentCount": "2",
     "judgmentExtra": "0",
     "judgmentTotal": "0",
-    "judgmentHeld": "0",
-    "zealotMax": "1"
+    "judgmentHeld": "0"
   },
   "levels": {
     "1": [
@@ -316,7 +315,7 @@
               "on": "hit"
             },
             "perUnit": {
-              "max": "var.zealotMax"
+              "max": "1+min(1,max(0,LVL-3))+min(1,max(0,LVL-5))+min(1,max(0,LVL-7))+min(1,max(0,LVL-9))+min(1,max(0,LVL-12))+min(1,max(0,LVL-16))"
             }
           }
         }
@@ -493,11 +492,6 @@
             "radiant"
           ],
           "maxTier": 2
-        },
-        {
-          "type": "setVar",
-          "var": "zealotMax",
-          "value": "2"
         }
       ],
       "automation": "full",
@@ -624,11 +618,6 @@
             "radiant"
           ],
           "maxTier": 3
-        },
-        {
-          "type": "setVar",
-          "var": "zealotMax",
-          "value": "3"
         }
       ],
       "automation": "full",
@@ -724,11 +713,6 @@
             "radiant"
           ],
           "maxTier": 4
-        },
-        {
-          "type": "setVar",
-          "var": "zealotMax",
-          "value": "4"
         }
       ],
       "automation": "full",
@@ -863,11 +847,6 @@
             "radiant"
           ],
           "maxTier": 5
-        },
-        {
-          "type": "setVar",
-          "var": "zealotMax",
-          "value": "5"
         }
       ],
       "automation": "full",
@@ -1036,11 +1015,6 @@
             "radiant"
           ],
           "maxTier": 6
-        },
-        {
-          "type": "setVar",
-          "var": "zealotMax",
-          "value": "6"
         }
       ],
       "automation": "full",
@@ -1239,11 +1213,6 @@
             "radiant"
           ],
           "maxTier": 7
-        },
-        {
-          "type": "setVar",
-          "var": "zealotMax",
-          "value": "7"
         }
       ],
       "automation": "full",

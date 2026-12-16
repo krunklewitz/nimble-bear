@@ -13,7 +13,7 @@ type Trigger = ResourceDefT["recover"][number]["on"];
 export const OFF_TURN = "combat:offTurn";
 export const isOffTurn = (c: Character): boolean => c.play.combat.active && c.play.flags[OFF_TURN] === true;
 
-type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost" | "gainDice" | "needs">;
+type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost" | "gainDice" | "needs" | "countsAs">;
 
 /** Any ability or spell that can harm an enemy is an attack (Core p.14; Glossary p.56). */
 export const isAttack = (a: Pick<SheetAction, "kind" | "roll">): boolean =>
@@ -371,7 +371,10 @@ export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { m
     }
   }
   const offTurn = isOffTurn(draft);
-  if (action.limit && !(offTurn && action.limit.per === "turn")) draft.play.uses[action.id] = (draft.play.uses[action.id] ?? 0) + 1;
+  if (action.limit && !(offTurn && action.limit.per === "turn")) {
+    const counted = action.countsAs ?? action.id;
+    draft.play.uses[counted] = (draft.play.uses[counted] ?? 0) + 1;
+  }
   if (isAttack(action) && c.active && !offTurn) {
     const who = opts.creature ?? "hero";
     c.attacks[who] = (c.attacks[who] ?? 0) + 1;

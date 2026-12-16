@@ -86,7 +86,7 @@ describe("manual override: nothing blocks a player", () => {
           try {
             payUse(d, sheet, a, { creature: t.creature });
             if (Object.values(d.play.resources).some((r) => r.current < 0) || d.play.combat.actions < 0) problems.push(`${a.name}: went below 0`);
-            if (a.limit && (d.play.uses[a.id] ?? 0) <= 9) problems.push(`${a.name}: use not counted past the max`);
+            if (a.limit && (d.play.uses[a.countsAs ?? a.id] ?? 0) <= 9) problems.push(`${a.name}: use not counted past the max`);
           } catch (e) {
             problems.push(`${a.name}: paying failed: ${(e as Error).message}`);
           }

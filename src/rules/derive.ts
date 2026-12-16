@@ -64,6 +64,8 @@ export interface SheetAction {
   consumes?: string | undefined;
   /** Your own Hit Dice it spends (Life Bloom). */
   hitDiceCost?: number | undefined;
+  /** Its uses are counted with this action's (a free Rage is that turn's Rage). */
+  countsAs?: string | undefined;
   /** Rolls dice into a set-aside pool (Rage, Radiant Judgment). */
   gainDice?: { resource: string; amount: number; ifEmpty: boolean } | undefined;
   /** Needs this much of a resource, without spending it. */
@@ -702,7 +704,7 @@ export function derive(content: Content, c: Character): Sheet {
       /* unreadable formula: no button */
     }
   }
-  const limitOf = (id: string, l: ActionDefT["limit"]) => (l ? { max: Math.max(0, evalIn(limitChanges.get(id) ?? l.uses)), per: l.per, used: c.play.uses[id] ?? 0 } : undefined);
+  const limitOf = (id: string, l: ActionDefT["limit"], counted = id) => (l ? { max: Math.max(0, evalIn(limitChanges.get(id) ?? l.uses)), per: l.per, used: c.play.uses[counted] ?? 0 } : undefined);
   for (const f of features) {
     for (const e of effectsOf(f)) {
       if (e.type !== "grant") continue;
@@ -738,7 +740,8 @@ export function derive(content: Content, c: Character): Sheet {
         roll,
         manaCost: a.cost?.mana !== undefined ? evalIn(a.cost.mana) : undefined,
         resourceCost: a.cost?.resource ? { id: a.cost.resource.id, amount: evalIn(a.cost.resource.amount) } : undefined,
-        limit: limitOf(a.id, a.limit),
+        limit: limitOf(a.id, a.limit, a.countsAs),
+        ...(a.countsAs ? { countsAs: a.countsAs } : {}),
         reach: a.reach,
         range: a.range,
         text: a.text,
