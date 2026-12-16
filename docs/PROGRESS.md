@@ -1,5 +1,7 @@
 # Progress
 
+## Nimble Bear v1.4.0 (2026-12-16; main, published at the user's say-so): Lab v0.9.54 with main's names and keys: the Oathsworn, Berserker and Hunter classes, the Thrown checkbox, and the level 20 fix. No save format change.
+
 ## Nimble Bear v1.3.1 (2026-12-14; main, published at the user's say-so): Lab v0.9.52 with main's names and keys: Hit Dice − and + in the sheet header, and the GM's quick switch between a sheet and the GM tools. No save format change.
 
 ## Nimble Bear v1.3.0 (2026-12-13; main, published at the user's say-so): Lab v0.9.51 with main's name, storage and Owlbear keys, and DICE_ROLLER "built-in" (src/platform/variant.ts), the user's choice over Dice+: the audited layout redesign (v0.9.44–0.9.51) with dice rolled in the window and roll cards over the map (background script in the manifest); Dice+ is no longer used. No save format change. Made by scripts/to-nimble-bear.mjs from a branch cut from lab; `node scripts/to-nimble-bear.mjs <version> dice-plus` builds the Dice+ variant instead (tested 2026-12-13, never published).
