@@ -15,7 +15,7 @@ describe("level 20", () => {
   afterEach(cleanup);
   it("the last level-up ends on the save reminder, then the sheet", async () => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
     const hero = heroes("class.hunter", 1, 19)[0];
     if (!hero?.build.stats) throw new Error("no hero");
     // Room under the +5 cap for every stat the helper raised.

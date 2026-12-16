@@ -46,7 +46,7 @@ const toggle = (d: HTMLDetailsElement) => {
 describe("folding sections in an opened tracker row", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 
@@ -72,7 +72,7 @@ describe("folding sections in an opened tracker row", () => {
   it("a folded section stays folded, also after the tracker is opened again", async () => {
     await openRow();
     toggle(section("Test Brute conditions"));
-    expect(localStorage.getItem("nimble-bear-lab:fight-open:conditions")).toBe("closed");
+    expect(localStorage.getItem("nimble-bear:fight-open:conditions")).toBe("closed");
     cleanup();
     await openRow();
     expect(section("Test Brute conditions").open).toBe(false);
