@@ -145,10 +145,16 @@ export function rollSwitches(sheet: Sheet, area: RollArea, uses: Record<string, 
   return sheet.rollOptions.flatMap((o) => found.get(o.id) ?? []);
 }
 
-/** A bonus's name on its switch: the part before its explanation, unless two would read the same. */
+/** A bonus's name on its switch: the part before its explanation. Two that would read the same keep theirs, less the words
+ *  they all end with ("vs your Quarry"), so the strip stays short. */
 export function switchName(v: OptionView, all: OptionView[]): string {
   const short = (x: OptionView) => x.option.label.split(/: | \(/)[0] ?? x.option.label;
-  return all.some((o) => o !== v && short(o) === short(v)) ? v.option.label : short(v);
+  const same = all.filter((o) => short(o) === short(v)).map((o) => o.option.label.split(" "));
+  if (same.length < 2) return short(v);
+  const words = v.option.label.split(" ");
+  let end = 0;
+  while (end < words.length - 1 && same.every((w) => w.length > end + 1 && w[w.length - 1 - end] === words[words.length - 1 - end])) end += 1;
+  return words.slice(0, words.length - end).join(" ");
 }
 
 export interface RollRequest {

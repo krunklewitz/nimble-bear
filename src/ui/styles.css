@@ -725,16 +725,19 @@ fieldset.choice.scheme-picker { border: none; padding: 0; margin: 0; }
 .set-die { min-width: 2.2rem; padding: 5px 8px; font-weight: 700; border-radius: 7px; background: var(--paper); border: 1px solid var(--text-2); }
 .set-die.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 .readonly-sheet .set-dice .quick-btn { display: none; }
-/* One-tap rolls (Lab, user request 2026-12-16): what the next roll uses, above the cards. */
-.roll-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0 4px; }
-.roll-bar-title { font-weight: 700; }
+/* One-tap rolls (Lab, user request 2026-12-16): what the next roll uses, in the sticky header under the tabs. */
+.roll-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--text-2) 35%, transparent); }
+.name-row { display: flex; align-items: center; gap: 8px; }
+.head-btn.roll-mode { font-weight: 700; }
+.head-btn.roll-mode.on { border-color: var(--primary); color: var(--primary); }
+.roll-bar-title { font-weight: 700; font-size: 0.85rem; }
+.roll-bar .roll-switch { padding: 2px 8px; font-size: 0.8rem; }
 .roll-bar .adv-stepper { margin-right: 4px; }
 .roll-switch-wrap { display: inline-flex; align-items: center; gap: 4px; }
 .roll-switch { border: 1px solid var(--text-2); background: var(--paper); color: var(--text); border-radius: 16px; padding: 3px 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 .roll-switch:hover { border-color: var(--primary); }
 .roll-switch.on { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast, #fff); }
 .roll-switch.empty:not(.on) { opacity: 0.6; }
-.roll-switch.options { margin-left: auto; border-style: dashed; }
 .roll-sheet-buttons { display: inline-flex; gap: 6px; }
 /* Low, so it covers little of the sheet: dice on the left, the total and what went into it on the right. */
 .roll-sheet .roll-result:has(.dice-3d, .dice-roll) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 12px; align-items: start; }

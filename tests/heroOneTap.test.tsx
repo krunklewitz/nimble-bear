@@ -1,5 +1,5 @@
 // One-tap rolls for heroes (user request 2026-12-16): Roll rolls at once, the result goes away by itself, advantage and
-// bonuses are switched on beforehand, and the full window opens only on Options or when there is something to answer.
+// bonuses are switched on beforehand, and the full window opens only with Dialog Box Rolls or when there is something to answer.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { rollSwitches, switchName } from "../src/app/rolls";
@@ -109,6 +109,41 @@ describe("one-tap hero rolls", () => {
     expect(sent[0]?.detail.join(" ")).toMatch(/Advantage \+1 Applied: Hunter’s Mark: advantage vs your Quarry d\d+: \S+ \S+ \S+/); // 1 die and 2 extra
     await waitFor(() => expect(within(bar).getByLabelText("your rolls: Normal")).toBeTruthy());
     expect(adv().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("the button says how rolls work, and stays until tapped again: Dialog Box Rolls opens the window every time and removes Next roll", async () => {
+    const sent = await open(hero("class.hunter"));
+    const strip = () => screen.queryByRole("group", { name: "Next roll" });
+    expect(strip()?.closest("header")).toBeTruthy(); // in the sticky banner
+    fireEvent.click(screen.getByRole("button", { name: "More advantage for your" }));
+    fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
+    expect(strip()).toBeNull();
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(firstAttack());
+      const dialog = screen.getByRole("dialog");
+      expect(sent).toHaveLength(i);
+      fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+      await waitFor(() => expect(sent).toHaveLength(i + 1));
+      expect(sent[i]?.detail.join(" ")).not.toMatch(/Advantage \+1/); // the hidden strip isn't used
+      fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+    }
+    // Leaving the sheet keeps it.
+    fireEvent.click(screen.getByRole("button", { name: "Back to the main menu" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Vex/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dialog Box Rolls" }));
+    expect(screen.getByRole("button", { name: "1-Click Rolls" })).toBeTruthy();
+    expect(strip()).toBeTruthy();
+    fireEvent.click(firstAttack());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(sent).toHaveLength(3));
+  });
+
+  it("Next roll is in the banner on Play and Skills, and nowhere else", async () => {
+    await open(hero("class.hunter"));
+    for (const [tab, there] of [["Skills", true], ["Gear", false], ["Reference", false], ["Rolls", false], ["Hero", false], ["Play", true]] as const) {
+      fireEvent.click(screen.getByRole("tab", { name: tab }));
+      expect(!!screen.queryByRole("group", { name: "Next roll" })?.closest("header"), tab).toBe(there);
+    }
   });
 
   it("Lay on Hands still asks how much to spend", async () => {

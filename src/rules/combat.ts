@@ -118,11 +118,11 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
     for (const o of options) {
       const situation = typeof o.when === "object" ? o.when.situation : "";
       if ((o.change === "addDice" || o.change === "add") && /\bcrit/i.test(situation)) how.push(`${o.label}: added automatically when you crit`);
-      else if (o.autoOnCrit) how.push(`${o.label}: switch it on in Next roll before you attack; on a hit it's added. Added automatically on a crit`);
+      else if (o.autoOnCrit) how.push(`${o.label}: switch it on in Next roll (or the dialog box) before you attack; on a hit it's added. Added automatically on a crit`);
       else if (o.change === "critRange") how.push(`${o.label}: applied automatically`);
       else if (o.mode === "auto" && !o.when) how.push(`${o.label}: applied automatically`);
       else if (o.withOptions) continue;
-      else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"].includes(o.change)) how.push(`${o.label}: switch it on in Next roll${situation ? ` (${situation})` : ""}`);
+      else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"].includes(o.change)) how.push(`${o.label}: switch it on in Next roll or the dialog box${situation ? ` (${situation})` : ""}`);
       // Anything else isn't noted: players read the feature's own text (user request, v0.8.6:
       // "Apply by hand" read like a rules term).
     }

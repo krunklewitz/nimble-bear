@@ -12,7 +12,8 @@ import { copyText, downloadTextFile } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
-import { HeroRolls, WithRoll } from "./HeroRolls";
+import type { RollArea } from "../app/rolls";
+import { HeroRolls, RollBar, RollModeButton, WithRoll } from "./HeroRolls";
 import { AbilitiesTab, SkillsTab, unansweredChoices } from "./sheet/AbilitiesTab";
 import { PlayTab } from "./sheet/PlayTab";
 import { GearTab } from "./sheet/GearTab";
@@ -34,6 +35,9 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "rolls", label: "Rolls" },
   { id: "hero", label: "Hero" },
 ];
+/** What each tab rolls, for the "Next roll" strip in the header. */
+const ROLL_AREAS: Partial<Record<Tab, RollArea[]>> = { play: ["attack"], skills: ["save", "check"] };
+const NO_AREAS: RollArea[] = [];
 const TAB_KEY = "nimble-bear-lab:sheet-tab";
 // Remembered per hero, so a new hero opens on Play.
 const loadTab = (id: string): Tab => {
@@ -193,6 +197,7 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
   const hint = !combat.active ? "" : offTurn ? "Others' turns" : combat.actions === 0 ? "No actions left: End turn" : `${combat.actions} action${combat.actions === 1 ? "" : "s"} left`;
 
   return (
+    <HeroRolls character={character} sheet={sheet} areas={ROLL_AREAS[tab] ?? NO_AREAS}>
     <section className="sheet" aria-labelledby="sheet-title">
       {/* Sticky header (Lab sheet v2, approved 2026-12-10): name and one line about the hero; HP bar, actions and End
           turn; chips for Defense, Wounds, resources and conditions with a hint; then the tabs. */}
@@ -224,9 +229,12 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
             ⛺ Rest
           </button>
         </div>
-        <h1 id="sheet-title" className="bar-title hero-name">
-          {character.name}
-        </h1>
+        <div className="name-row">
+          <h1 id="sheet-title" className="bar-title hero-name">
+            {character.name}
+          </h1>
+          <RollModeButton />
+        </div>
         <p className="hero-line small">
           {[sheet.ancestry?.name, `${sheet.cls.name} ${sheet.level}`, `Speed ${sheet.speed}`, `Hit Dice ${sheet.hitDice.die}`].filter(Boolean).join(" · ")}
         </p>
@@ -344,6 +352,8 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
             </button>
           ))}
         </nav>
+        {/* Under the tabs, so it stays in reach while the cards scroll and the tabs don't move (user request 2026-12-16). */}
+        <RollBar character={character} sheet={sheet} />
       </header>
 
       {library.storageError && <p className="banner error">Couldn't save to this browser: {library.storageError}. Save your character file now.</p>}
@@ -362,7 +372,6 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
         </p>
       )}
 
-      <HeroRolls character={character} sheet={sheet}>
         <WithRoll>
           {(onRoll) => (
       <div className="tab-body">
@@ -395,12 +404,12 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
       </div>
           )}
         </WithRoll>
-      </HeroRolls>
 
       {panel === "wounds" && <WoundsPanel sheet={sheet} update={update} onClose={() => setPanel("none")} />}
       {panel === "rest" && <RestPanel sheet={sheet} character={character} update={update} onClose={() => setPanel("none")} />}
       {panel === "hp" && <HpPanel sheet={sheet} character={character} update={update} onClose={() => setPanel("none")} />}
       {deleteDialog}
     </section>
+    </HeroRolls>
   );
 }

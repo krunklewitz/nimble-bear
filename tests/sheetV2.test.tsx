@@ -134,8 +134,8 @@ describe("the sheet v2 layout", () => {
     await open(true);
     fireEvent.click(screen.getByRole("button", { name: /^Move \d+$/ }));
     expect(actionsLeft()).toBe("2 actions left");
-    // With Options, the window opens first; cancelling it costs nothing (audit 2026-12-11).
-    fireEvent.click(screen.getByRole("button", { name: "Options…" }));
+    // With Dialog Box Rolls, the window opens first; cancelling it costs nothing (audit 2026-12-11).
+    fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
     fireEvent.click(screen.getByRole("button", { name: "Assess ▾" }));
     const menu = screen.getByRole("menu", { name: "Assess" });
     fireEvent.click(within(menu).getByRole("menuitemradio", { name: /Create an Opening/ }));
@@ -149,7 +149,13 @@ describe("the sheet v2 layout", () => {
     fireEvent.click(within(again).getByRole("menuitemradio", { name: /Create an Opening/ }));
     expect(within(again).getByRole("button", { name: /^Might/ }).textContent).not.toContain("✓");
     fireEvent.click(within(again).getByRole("button", { name: /^Might/ }));
-    // Without it, one tap rolls and pays.
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    // With 1-Click Rolls, one tap rolls and pays.
+    fireEvent.click(screen.getByRole("button", { name: "Dialog Box Rolls" }));
+    fireEvent.click(screen.getByRole("button", { name: "Assess ▾" }));
+    const third = screen.getByRole("menu", { name: "Assess" });
+    fireEvent.click(within(third).getByRole("menuitemradio", { name: /Create an Opening/ }));
+    fireEvent.click(within(third).getByRole("button", { name: /^Might/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
     await within(await screen.findByRole("region", { name: "Roll result" })).findByText(/Assess: Create an Opening/, { selector: "strong" });
     await waitFor(() => expect(actionsLeft()).toBe("1 actions left"));
