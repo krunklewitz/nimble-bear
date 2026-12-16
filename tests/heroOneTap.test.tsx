@@ -1,0 +1,139 @@
+// One-tap rolls for heroes (user request 2026-12-16): Roll rolls at once, the result goes away by itself, advantage and
+// bonuses are switched on beforehand, and the full window opens only on Options or when there is something to answer.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { rollSwitches, switchName } from "../src/app/rolls";
+import { getContent } from "../src/data/content";
+import { createMockPlatform } from "../src/platform/mock";
+import { createMemoryStore } from "../src/platform/storage/memory";
+import type { RollMessage } from "../src/platform/types";
+import { derive } from "../src/rules/derive";
+import type { Character } from "../src/rules/persistence/character";
+import { emptyMeta } from "../src/rules/persistence/loadDecision";
+import { CURRENT_SCHEMA_VERSION } from "../src/rules/persistence/migrations";
+import { App } from "../src/ui/App";
+import { LibraryProvider } from "../src/ui/LibraryContext";
+import { PlatformProvider } from "../src/ui/PlatformContext";
+import { RESULT_MS } from "../src/ui/useAutoDismiss";
+import { CLASSES, heroes } from "./helpers/heroes";
+
+const hero = (cls: string, level = 1): Character => {
+  const h = heroes(cls, 1, level)[0];
+  if (!h) throw new Error("no hero");
+  const c = structuredClone({ ...h, id: "h1", name: "Vex" });
+  c.play.combat = { active: true, round: 1, actions: 3, attacks: {}, reactionsUsed: [] };
+  return c;
+};
+
+async function open(c: Character) {
+  const store = createMemoryStore();
+  await store.putCharacter({ id: c.id, schemaVersion: CURRENT_SCHEMA_VERSION, character: c, meta: emptyMeta() });
+  const platform = createMockPlatform();
+  const sent: RollMessage[] = [];
+  platform.sendRoll = async (m: RollMessage) => void sent.push(m);
+  render(
+    <PlatformProvider platform={platform}>
+      <LibraryProvider version="0.9.9" store={store}>
+        <App version="0.9.9" />
+      </LibraryProvider>
+    </PlatformProvider>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: /Vex/ }));
+  await screen.findByRole("tab", { name: "Play" });
+  return sent;
+}
+const firstAttack = () => {
+  const b = within(document.getElementById("sheet-attacks")?.closest("section") ?? document.body).getAllByRole("button", { name: "Roll" })[0];
+  if (!b) throw new Error("no attack");
+  return b;
+};
+const actionsLeft = () => screen.getByRole("group", { name: /actions left/ }).getAttribute("aria-label");
+const result = () => screen.queryByRole("region", { name: "Roll result" });
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+});
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+});
+
+describe("one-tap hero rolls", () => {
+  it("Roll rolls at once, shown to everyone, and pays; a double-click is one attack; Undo gives the action back", async () => {
+    const sent = await open(hero("class.hunter"));
+    fireEvent.click(firstAttack());
+    fireEvent.click(firstAttack());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.privacy).toBe("public");
+    await waitFor(() => expect(actionsLeft()).toBe("2 actions left"));
+    fireEvent.click(await screen.findByRole("button", { name: "↶ Undo", hidden: false, description: /already seen/ }));
+    expect(actionsLeft()).toBe("3 actions left");
+    expect(result()).toBeNull();
+    expect(sent).toHaveLength(1);
+  });
+
+  it("the result goes away by itself", async () => {
+    await open(hero("class.hunter"));
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    fireEvent.click(firstAttack());
+    await waitFor(() => expect(result()?.querySelector(".total")).toBeTruthy());
+    act(() => void vi.advanceTimersByTime(RESULT_MS - 500));
+    expect(result()).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(result()).toBeNull();
+  });
+
+  it("a tap on the result clears it away, so the button under it can be used; its Undo still works", async () => {
+    await open(hero("class.hunter"));
+    fireEvent.click(firstAttack());
+    await waitFor(() => expect(result()?.querySelector(".total")).toBeTruthy());
+    fireEvent.pointerDown(screen.getByRole("button", { name: "↶ Undo", description: /already seen/ }));
+    expect(result()).toBeTruthy();
+    fireEvent.pointerDown(result()?.querySelector(".total") as Element);
+    expect(result()).toBeNull();
+  });
+
+  it("advantage goes back to 0 after the roll; Hunter's Mark stays on and its two choices exclude each other", async () => {
+    const sent = await open(hero("class.hunter"));
+    const bar = screen.getByRole("group", { name: "Next roll" });
+    fireEvent.click(within(bar).getByRole("button", { name: "More advantage for your" }));
+    const adv = () => within(bar).getByRole("button", { name: /Hunter’s Mark: advantage/ });
+    const dmg = () => within(bar).getByRole("button", { name: /Hunter’s Mark: \+LVL/ });
+    fireEvent.click(dmg());
+    fireEvent.click(adv());
+    expect(dmg().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(firstAttack());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.detail.join(" ")).toMatch(/Advantage \+1 Applied: Hunter’s Mark: advantage vs your Quarry d\d+: \S+ \S+ \S+/); // 1 die and 2 extra
+    await waitFor(() => expect(within(bar).getByLabelText("your rolls: Normal")).toBeTruthy());
+    expect(adv().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("Lay on Hands still asks how much to spend", async () => {
+    await open(hero("class.oathsworn"));
+    const card = screen.getAllByText("Lay on Hands").map((e) => e.closest("li")).find((li) => li?.querySelector(".roll-btn"));
+    fireEvent.click(card?.querySelector(".roll-btn") as HTMLElement);
+    expect(within(await screen.findByRole("dialog")).getByRole("spinbutton", { name: "Points to spend" })).toBeTruthy();
+  });
+});
+
+describe("the bonuses offered beside Next roll", () => {
+  it.each(CLASSES)("%s: every tickable attack, check and save bonus is on a strip, and no two names read the same", (who) => {
+    for (const c of heroes(who)) {
+      const sheet = derive(getContent(), c);
+      for (const areas of [["attack"], ["check", "save"]] as const) {
+        const views = areas.flatMap((a) => rollSwitches(sheet, a, {}));
+        const names = views.map((v) => switchName(v, views));
+        expect(new Set(names).size, `${who}: ${names.join(" | ")}`).toBe(new Set(views.map((v) => v.option.id)).size);
+      }
+      const offered = new Set((["attack", "check", "save"] as const).flatMap((a) => rollSwitches(sheet, a, {}).map((v) => v.option.id)));
+      const spells = new Set(sheet.spells.known.filter((k) => k.def.roll && !k.aboveTier).map((k) => k.def.id));
+      const usable = (o: (typeof sheet.rollOptions)[number]) => !o.action || [o.action].flat().some((id) => spells.has(id) || sheet.actions.some((a) => a.id === id && a.roll));
+      // "reroll" and the like are choices after the roll: shown with the result.
+      const missing = sheet.rollOptions.filter((o) => o.mode === "toggle" && !["reroll", "maximize", "critRange", "missRange"].includes(o.change) && ["attack", "damage", "check", "save"].includes(o.on) && usable(o) && !offered.has(o.id));
+      expect(missing.map((o) => o.label), who).toEqual([]);
+    }
+  });
+});

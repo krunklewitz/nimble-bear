@@ -20,7 +20,7 @@ describe("combat features (Class Abilities)", () => {
     const names = cf.map((x) => x.feature.def.name);
     expect(names).toEqual(expect.arrayContaining(["Sneak Attack", "Vicious Opportunist", "Wily"]));
     expect(cf.find((x) => x.feature.def.name === "Sneak Attack")?.how[0]).toMatch(/automatically when you crit/);
-    expect(cf.find((x) => x.feature.def.name === "Vicious Opportunist")?.how[0]).toMatch(/roll window/);
+    expect(cf.find((x) => x.feature.def.name === "Vicious Opportunist")?.how[0]).toMatch(/switch it on in Next roll/);
   });
 
   it("includes the Shepherd's Lifebinding Spirit with Mend as a usable action and Harm as an attack", () => {

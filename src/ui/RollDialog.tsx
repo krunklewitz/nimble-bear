@@ -1,16 +1,12 @@
 import { useState } from "react";
-import { attackTags, describe, optionsFor, performRoll, rollCosts, toMessage, type OptionView, type RollKind, type RollOutcome, type RollRequest } from "../app/rolls";
+import { describe, toggleOption, type OptionView, type RollKind } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
-import { checkUse, gainResource, isOffTurn, payUse, setPoolFaces, spendActions, spendResource, startCombat } from "../rules/play";
-import { getContent } from "../data/content";
 import type { RollMessage } from "../platform/types";
 import { signed, UsesNote } from "./common";
-import { useLibrary } from "./LibraryContext";
-import { usePlatform } from "./PlatformContext";
-import { announce, rollAnnouncement } from "./announce";
 import { DiceRoll, shownDice } from "./DiceRoll";
-import { DiceTraySwitch, useDiceTray } from "./DiceTray";
+import { DiceTraySwitch } from "./DiceTray";
+import { rollSetup, useHeroRoller, type HeroRollDone } from "./heroRoller";
 import { useRollLog } from "./RollContext";
 
 export interface RollTarget {
@@ -51,104 +47,81 @@ export function costText(sheet: Sheet, a: SheetAction, mana?: number): string {
   return parts.join(" · ");
 }
 
-export function RollDialog({ target, character, sheet, onClose }: { target: RollTarget; character: Character; sheet: Sheet; onClose: () => void }) {
-  const { library } = useLibrary();
-  const { platform } = usePlatform();
-  const log = useRollLog();
-  const offTurn = isOffTurn(character);
-  const check = target.action ? checkUse(character, sheet, target.action, { mana: target.manaCost, creature: target.creature }) : { ok: true, problems: [], rushed: 0 };
-  const [advantage, setAdvantage] = useState((target.baseAdvantage ?? 0) - check.rushed);
-  const [toggles, setToggles] = useState<string[]>([]);
+/** What a roll came to: the dice, the total, what was added, and the rerolls the player may still make. */
+export function RollOutcomeView({ done }: { done: HeroRollDone }) {
+  const { out, req } = done;
+  const shown = describe(out, req);
+  // Choices made after seeing the roll (rerolls), shown with the result instead of before it.
+  const reminders = req.options.filter((v) => v.how === "reminder");
+  return (
+    <div className="roll-result">
+      <DiceRoll dice={shownDice(out.kind === "plain" ? out.dice : out.result.dice)} />
+      <p className={`total pop ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
+        {shown.total}
+        {shown.miss ? " · miss" : shown.crit ? (out.kind === "d20" ? " · natural 20" : " · crit!") : ""}
+      </p>
+      <ul className="small">
+        {shown.detail.map((d) => (
+          <li key={d}>{d}</li>
+        ))}
+      </ul>
+      {reminders.length > 0 && (
+        <p className="small">
+          Not included in this roll:{" "}
+          {reminders.map((v, i) => (
+            <span key={v.option.id}>
+              {i > 0 && ", "}
+              {v.option.label}
+              {v.max !== null && <UsesNote used={v.used} max={v.max} />}
+            </span>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Choices already made on the sheet, carried into the window. */
+export interface RollStart {
+  advantage: number;
+  toggles: string[];
+  units: Record<string, number>;
+  thrown: boolean;
+}
+
+/** The full roll window, for what the one-tap roll doesn't ask: the Primary Die, who sees it, what to spend. */
+export function RollDialog({ target, character, sheet, start, onRolled, onClose }: { target: RollTarget; character: Character; sheet: Sheet; start?: RollStart | undefined; onRolled?: (() => void) | undefined; onClose: () => void }) {
+  const [thrown, setThrown] = useState(start?.thrown ?? false);
+  const { options, canThrow, check, ownAdvantage, spendAny, spendFrom, useOnly, primarySides } = rollSetup(sheet, character, target, thrown);
+  const roller = useHeroRoller(character, sheet);
+  const { tray } = roller;
+  const [advantage, setAdvantage] = useState(ownAdvantage + (start?.advantage ?? 0));
+  const [toggles, setToggles] = useState<string[]>(start?.toggles ?? []);
   // Every roll starts shown to everyone. "Show to" used to be remembered, so one hidden roll hid
   // all of a player's later rolls from the GM without them noticing (first session, v0.8.6).
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>("public");
-  const [outcome, setOutcome] = useState<RollOutcome | null>(null);
-  const [request, setRequest] = useState<RollRequest | null>(null);
-  const primarySides = target.kind === "attack" && target.action?.roll && !target.action.roll.dice.groups[0]?.tens ? target.action.roll.dice.groups[0]?.sides : undefined;
+  const [done, setDone] = useState<HeroRollDone | null>(null);
   const [primaryValue, setPrimaryValue] = useState(primarySides ?? 1);
   const [primaryAdjust, setPrimaryAdjust] = useState(0);
   const [rolling, setRolling] = useState(false);
-  const tray = useDiceTray();
-  const [units, setUnits] = useState<Record<string, number>>({});
+  const [units, setUnits] = useState<Record<string, number>>(start?.units ?? {});
   const [amount, setAmount] = useState(1);
   const [picked, setPicked] = useState<number[]>([]);
-  const spendAny = target.action?.spendAny;
-  const spendFrom = spendAny ? sheet.resources.find((r) => r.def.id === spendAny.resource) : undefined;
 
-  // A thrown melee weapon counts as Ranged (Core 3.2 PDF 18, p.34 "Thrown"): bonuses for melee or ranged attacks change with it.
-  const [thrown, setThrown] = useState(false);
-  const group = thrown ? "ranged" : target.group;
-  const optionsAs = (g: string | undefined) => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: g, action: target.action?.id, tags: attackTags(target.action, g) }, character.play.uses, offTurn);
-  const options = optionsAs(group);
-  const ids = (list: OptionView[]) => list.map((v) => v.option.id).join();
-  const canThrow = target.action?.kind === "weapon" && target.action.range?.includes("thrown") === true && (ids(optionsAs("melee")) !== ids(optionsAs("ranged")) || options.some((v) => v.option.gain));
-  const costed = target.action && (target.action.actions !== undefined || target.manaCost !== undefined || target.action.manaCost !== undefined || target.action.resourceCost || target.action.limit);
-  // Nothing to roll (Windstep, Twist the Blade…): just pay the cost.
-  const useOnly = target.kind === "plain" && !target.action?.roll && !spendAny;
-
-  /** Ticks an option on or off, keeping to "one of these" groups (Hunter's Mark: advantage OR damage). */
-  const toggle = (v: OptionView) =>
-    setToggles((t) => {
-      if (t.includes(v.option.id)) return t.filter((x) => x !== v.option.id);
-      const ex = v.exclusive;
-      if (!ex) return [...t, v.option.id];
-      const same = t.filter((id) => options.some((o) => o.option.id === id && o.exclusive?.group === ex.group));
-      const drop = new Set(same.slice(0, Math.max(0, same.length - ex.max + 1)));
-      return [...t.filter((id) => !drop.has(id)), v.option.id];
-    });
-
+  const toggle = (v: OptionView) => setToggles((t) => toggleOption(t, v, options));
   const use = () => {
-    if (target.action && costed) library.update(character.id, (d) => payUse(d, sheet, target.action as SheetAction, { mana: target.manaCost, creature: target.creature }), target.label);
+    roller.use(target);
     onClose();
   };
-
-  const share = async (req: RollRequest, out: RollOutcome) => {
-    const m = toMessage(library.newId(), character.name, await platform.getPlayerName().catch(() => "Player"), req, out, privacy, new Date().toISOString());
-    log.add(m);
-    void platform.sendRoll(m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
-    announce(rollAnnouncement(m));
-  };
-
   const roll = async () => {
-    const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage, rushed: 0, toggles, options, units, amount, dicePicked: picked, ...(primarySides ? { primaryValue, primaryAdjust } : {}) };
     setRolling(true);
-    const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy, `${character.name}: ${target.label}`).finally(() => setRolling(false));
-    setRequest(req);
-    setOutcome(out);
-    // Pay costs and mark limited options used, as one undoable change.
-    const inCombat = character.play.combat.active;
-    library.update(
-      character.id,
-      (d) => {
-        if (target.action && costed) payUse(d, sheet, target.action, { mana: target.manaCost, creature: target.creature });
-        target.pay?.(d);
-        if (out.kind === "plain" && out.pool) setPoolFaces(d, sheet, out.pool.resource, out.pool.faces);
-        if (spendAny) {
-          if (spendFrom?.pool) setPoolFaces(d, sheet, spendAny.resource, spendFrom.pool.faces.filter((_, i) => !picked.includes(i)));
-          else spendResource(d, sheet, spendAny.resource, amount);
-        }
-        const costs = rollCosts(sheet, req, out, group);
-        spendActions(d, costs.extraActions);
-        for (const s of costs.spend) spendResource(d, sheet, s.resource, s.amount);
-        for (const g of costs.gain) gainResource(d, sheet, g.resource, g.amount);
-        for (const v of options) {
-          // Only what actually applied is used up (a crit for Sneak Attack, a hit for Vicious Opportunist…).
-          const used = out.appliedIds.includes(v.option.id);
-          const freeOffTurn = offTurn && v.option.limit?.per === "turn";
-          // Out of combat there are no turns, so 1/turn and 1/round limits don't apply.
-          const noTurns = !inCombat && (v.option.limit?.per === "turn" || v.option.limit?.per === "round");
-          if (used && !freeOffTurn && !noTurns && v.max !== null) d.play.uses[v.option.id] = (d.play.uses[v.option.id] ?? 0) + 1;
-        }
-        if (target.kind === "initiative" && out.kind === "d20") startCombat(d, sheet, getContent().core, out.floorTo ?? out.result.total, out.result.natural);
-      },
-      target.label,
-    );
-    await share(req, out);
+    try {
+      setDone(await roller.roll(target, { advantage, toggles, units, thrown, privacy, primaryValue, primaryAdjust, amount, picked }));
+      onRolled?.();
+    } finally {
+      setRolling(false);
+    }
   };
-
-  const shown = outcome && request ? describe(outcome, request) : null;
-  // Choices made after seeing the roll (rerolls), shown with the result instead of before it.
-  const reminders = options.filter((v) => v.how === "reminder");
 
   return (
     <div className="dialog-backdrop" role="presentation" onClick={onClose}>
@@ -169,9 +142,9 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
           </div>
         )}
 
-        {!shown && check.problems.length > 0 && (target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
+        {!done && check.problems.length > 0 && (target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
 
-        {!shown && spendAny && spendFrom && (
+        {!done && spendAny && spendFrom && (
           <>
             {spendFrom.pool ? (
               <div className="row set-dice" role="group" aria-label={`${spendFrom.def.name} to spend`}>
@@ -193,7 +166,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
           </>
         )}
 
-        {!shown && !useOnly && (
+        {!done && !useOnly && (
           <>
             {!spendAny && !target.action?.gainDice && (
             <div className="row">
@@ -282,34 +255,13 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
           </>
         )}
 
-        {shown && (
-          <div className="roll-result">
-            {outcome && <DiceRoll dice={shownDice(outcome.kind === "plain" ? outcome.dice : outcome.result.dice)} />}
-            <p className={`total pop ${shown.crit ? "crit" : ""} ${shown.miss ? "miss" : ""}`}>
-              {shown.total}
-              {shown.miss ? " · miss" : shown.crit ? (outcome?.kind === "d20" ? " · natural 20" : " · crit!") : ""}
-            </p>
-            <ul className="small">
-              {shown.detail.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-            {reminders.length > 0 && (
-              <p className="small">
-                Not included in this roll:{" "}
-                {reminders.map((v, i) => (
-                  <span key={v.option.id}>
-                    {i > 0 && ", "}
-                    {v.option.label}
-                    {v.max !== null && <UsesNote used={v.used} max={v.max} />}
-                  </span>
-                ))}
-              </p>
-            )}
+        {done && (
+          <>
+            <RollOutcomeView done={done} />
             <button type="button" className="primary" onClick={onClose}>
               Done
             </button>
-          </div>
+          </>
         )}
       </div>
     </div>

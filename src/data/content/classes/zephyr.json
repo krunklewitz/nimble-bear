@@ -1291,6 +1291,7 @@
               "on": "attack",
               "change": "advantage",
               "mode": "toggle",
+              "stays": true,
               "when": {
                 "situation": "Attacking the creature you are Riding"
               }

@@ -1,8 +1,8 @@
 // Roll buttons for dice in monster ability text, and the dialog that rolls them.
-// Lab Phase D (2026-12-10, DESIGN.md §12): in the tracker one tap rolls at once (one attack, the monster's
-// advantage stepper, the remembered "Show to"), and the result slides up from the bottom (RollSheetHost);
-// Options opens the dialog. The Monsters tab (planning) keeps the dialog.
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+// Lab Phase D (2026-12-10, DESIGN.md §12): one tap rolls at once (one attack, the monster's advantage stepper), and the
+// result slides up from the bottom (RollSheetHost) and goes away by itself; Options opens the dialog. The Monsters tab
+// does the same since 2026-12-16 (user request).
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { describeMinionRoll, describeMonsterRoll, rollMinions, rollMonster, splitDice, withBloodied, type BloodiedDice, type DiceMention, type MonsterRollInput, type MonsterRollOne } from "../../rules/monsterRolls";
 import type { RollMessage } from "../../platform/types";
@@ -14,6 +14,7 @@ import { DiceRoll, shownDice, type ShownDie } from "../DiceRoll";
 import { DiceTraySwitch, MONSTER_DICE_KEY, useDiceTray } from "../DiceTray";
 import { monsterPrivacy } from "../prefs";
 import { useRollLog } from "../RollContext";
+import { useAutoDismiss } from "../useAutoDismiss";
 
 /** Monster rolls start as GM only every time (Lab, user request 2026-12-10); no longer remembered. */
 
@@ -98,7 +99,7 @@ function useMonsterRoller() {
   return { roll, tray };
 }
 
-/** In the tracker: one tap rolls (RollSheetHost). Absent (the Monsters tab): a tap opens the dialog. */
+/** One tap rolls (RollSheetHost). */
 const RollSheetContext = createContext<((target: Target, advantage: number) => void) | null>(null);
 /** The open monster's advantage stepper: + advantage, − disadvantage (Core p.13, cumulative). */
 export const FightAdvantageContext = createContext(0);
@@ -111,12 +112,19 @@ interface Sheet {
   n: number;
 }
 
-/** Holds the roll result sheet for the tracker; dice buttons inside it roll with one tap. */
+/** Holds the roll result sheet for the tracker and the Monsters tab; dice buttons inside it roll with one tap. */
 export function RollSheetHost({ children }: { children: ReactNode }) {
   const { roll } = useMonsterRoller();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>(monsterPrivacy);
   const [options, setOptions] = useState<{ target: Target; advantage: number } | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  // Closing puts Show to back to the default (audit 2026-12-11), however it closes.
+  const close = () => {
+    setSheet(null);
+    setPrivacy(monsterPrivacy());
+  };
+  useAutoDismiss(ref, sheet?.shown ? sheet.n : null, close);
   const run = useCallback(
     (target: Target, advantage: number) => {
       // One tap is one attack, even for "Slice (3×)": each can miss or crit on its own (decided 2026-12-09).
@@ -135,7 +143,7 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
       {children}
       {sheet &&
         createPortal(
-          <section className="roll-sheet" role="region" aria-label="Roll result">
+          <section ref={ref} className="roll-sheet" role="region" aria-label="Roll result">
             <div className="roll-sheet-head">
               <strong>
                 {sheet.target.who}: {labelOf(sheet.target)}
@@ -144,10 +152,7 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
                 type="button"
                 className="mini"
                 aria-label="Close the roll"
-                onClick={() => {
-                  setSheet(null);
-                  setPrivacy(monsterPrivacy());
-                }}
+                onClick={close}
               >
                 ✕
               </button>
@@ -182,10 +187,7 @@ export function RollSheetHost({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => {
                   setOptions({ target: sheet.target, advantage: sheet.advantage });
-                  setSheet(null);
-                  // Closing the sheet puts Show to back to the default, as ✕ does (audit 2026-12-11): otherwise the
-                  // next one-tap roll would go out with the old choice while the dialog showed the default.
-                  setPrivacy(monsterPrivacy());
+                  close();
                 }}
               >
                 Options

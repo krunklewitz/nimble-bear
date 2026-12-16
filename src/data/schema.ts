@@ -190,6 +190,8 @@ export const RollOptionDef = z
     scope: z.string().optional(),
     when: Predicate.optional(),
     mode: z.enum(["auto", "toggle"]),
+    /** Once switched on it stays on for the next rolls (Hunter's Mark: the same Quarry); others switch off after the roll that used them. */
+    stays: z.boolean().optional(),
     limit: Limit.optional(),
     /** setPrimary: usable when the attack hits (default) or when it misses (Feinting Attack). */
     primaryOn: z.enum(["hit", "miss"]).optional(),

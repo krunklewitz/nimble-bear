@@ -1,3 +1,4 @@
+import { RollBar } from "../HeroRolls";
 import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
 import { ChoicePicker, SourceTag, signed } from "../common";
@@ -89,7 +90,7 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
 }
 
 /** Skills: stats and saves, the hero's other numbers, then skills; a tap rolls (Lab sheet v2; plain headings since v3). */
-export function SkillsTab({ sheet, onRoll, readOnly = false }: TabProps) {
+export function SkillsTab({ sheet, character, onRoll, readOnly = false }: TabProps) {
   const facts: [string, string][] = [
     ["Speed", String(sheet.speed)],
     ["Initiative", signed(sheet.initiative.mod)],
@@ -99,6 +100,7 @@ export function SkillsTab({ sheet, onRoll, readOnly = false }: TabProps) {
   ];
   return (
     <div className="skills-tab">
+      {!readOnly && <RollBar character={character} sheet={sheet} areas={["save", "check"]} />}
       <PlayGroup title="Stats & saves" note={readOnly ? undefined : "tap one to roll its save"}>
         <div className="stat-grid">
           {STAT_IDS.map((s) => {

@@ -1,9 +1,9 @@
 // Lab Phase D (DESIGN.md §12, approved 2026-12-05): in the tracker a monster's dice button rolls with one tap (no
 // dialog), one attack per tap even for a repeated attack (decided 2026-12-09), using the advantage stepper on the
-// Actions heading; the result slides up from the bottom with Roll again and Options. The Monsters tab keeps the dialog.
+// Actions heading; the result slides up from the bottom with Roll again and Options, and goes away by itself. The Monsters tab does the same since 2026-12-16 (user request).
 // Made-up monsters only.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMockPlatform } from "../src/platform/mock";
 import { createMemoryStore } from "../src/platform/storage/memory";
 import type { DiceTray, RollMessage } from "../src/platform/types";
@@ -151,19 +151,41 @@ describe("one-tap monster rolls in the tracker", () => {
   });
 });
 
-describe("the Monsters tab (planning) keeps the dialog", () => {
+describe("the Monsters tab rolls with one tap too (user request 2026-12-16)", () => {
   beforeEach(() => {
     localStorage.clear();
     localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
   });
   afterEach(cleanup);
 
-  it("a dice button opens the roll dialog, without a ×3", async () => {
-    await open("Monsters");
+  it("a dice button rolls one attack at once, with the Adv/Dis dial; Options still opens the dialog", async () => {
+    const sent = await open("Monsters");
+    fireEvent.click(await screen.findByRole("button", { name: "More advantage for Test Brute" }));
     const chop = await screen.findByRole("button", { name: /Roll 1d8\+1 for Chop/ });
-    expect(chop.textContent).not.toContain("×3");
+    expect(chop.textContent).toContain("×3");
     fireEvent.click(chop);
+    const sheet = await screen.findByRole("region", { name: "Roll result" });
+    await within(sheet).findByText("Advantage 1");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toMatchObject({ privacy: "gm" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Options" }));
     expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("the result goes away with a tap elsewhere, and Show to goes back to GM only", async () => {
+    const sent = await open("Monsters");
+    fireEvent.click(await screen.findByRole("button", { name: /Roll 2d6 for Stomp/ }));
+    const sheet = await screen.findByRole("region", { name: "Roll result" });
+    await expect.poll(() => sent.length).toBe(1);
+    await waitFor(() => expect((within(sheet).getByRole("button", { name: "Roll again" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.pointerDown(within(sheet).getByRole("combobox", { name: "Show to" }));
+    expect(screen.getByRole("region", { name: "Roll result" })).toBeTruthy();
+    fireEvent.change(within(sheet).getByRole("combobox", { name: "Show to" }), { target: { value: "public" } });
+    fireEvent.pointerDown(document.body);
     expect(screen.queryByRole("region", { name: "Roll result" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Roll 2d6 for Stomp/ }));
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]?.privacy).toBe("gm");
   });
 });

@@ -1,3 +1,4 @@
+import { RollBar } from "../HeroRolls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
@@ -663,6 +664,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
       )}
       {/* Not form buttons: the GM's read-only view disables the sheet's form controls, and these only change what's shown. */}
       <DicePools sheet={sheet} update={update} onRoll={onRoll} />
+      {!readOnly && <RollBar character={character} sheet={sheet} areas={["attack"]} />}
       <div className="play-when" role="toolbar" aria-label="Show options for">
         {PLAY_WHENS.map((w) => (
           <span

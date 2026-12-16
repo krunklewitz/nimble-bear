@@ -1,3 +1,4 @@
+import { attackGroup } from "../../app/rolls";
 import type { SheetAction } from "../../rules/derive";
 import type { RollTarget } from "../RollDialog";
 
@@ -8,7 +9,7 @@ export function rollTargetFor(a: SheetAction): RollTarget {
     kind: a.roll?.kind === "heal" ? "heal" : a.roll && (a.roll.kind === "damage" || a.roll.kind === "aoe") ? "attack" : "plain",
     label: a.name,
     action: a,
-    group: a.kind === "weapon" ? (a.range && !a.range.includes("thrown") ? "ranged" : "melee") : undefined,
+    group: attackGroup(a),
     creature: a.creature ?? "hero",
   };
 }

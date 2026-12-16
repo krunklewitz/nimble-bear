@@ -18,6 +18,7 @@ import { useRoom } from "../RoomContext";
 import { useCampaign } from "./CampaignContext";
 import { publicNameOf } from "../../app/reveals";
 import { ARMOR_LABEL, MonsterDetails } from "./MonstersTab";
+import { AdvStepper } from "../AdvStepper";
 import { FightAdvantageContext, RollSheetHost } from "./MonsterRoll";
 import { FightSection } from "./FightSection";
 import type { Armor } from "../../rules/persistence/campaign";
@@ -156,11 +157,6 @@ function ArmorBox({ c, onChange }: { c: Combatant; onChange: (v: number) => void
   );
 }
 
-const MAX_ADVANTAGE = 6;
-const advantageLabel = (a: number) => (a === 0 ? "Normal" : a > 0 ? `Adv ${a}` : `Dis ${-a}`);
-/** The stepper's number (Lab, user request 2026-12-10): 0, +2 for Advantage 2, −1 for Disadvantage 1. */
-const advantageNumber = (a: number) => (a === 0 ? "0" : a > 0 ? `+${a}` : `−${-a}`);
-
 function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { c: Combatant; first: boolean; last: boolean; hero: HeroSummary | undefined; known: KnownHero | undefined; onSheet: (id: string) => void; open: boolean; onOpen: (open: boolean) => void }) {
   const book = useCampaign();
   const room = useRoom();
@@ -176,12 +172,6 @@ function CombatantRow({ c, first, last, hero, known, onSheet, open, onOpen }: { 
   const [conditionX, setConditionX] = useState("1");
   /** Advantage for this monster's rolls, set before tapping a dice button (Core p.13: it stacks). */
   const [advantage, setAdvantage] = useState(0);
-  // The stepper sits on the Actions heading: a tap there changes advantage without folding the section.
-  const stepAdvantage = (e: MouseEvent, by: number) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setAdvantage((a) => Math.max(-MAX_ADVANTAGE, Math.min(MAX_ADVANTAGE, a + by)));
-  };
   // One Damage box: one number per attack ("12+7", armor off each; "18!" ignores armor), or a negative number heals.
   const typed = amount.replace(/[−–]/g, "-").trim();
   const hits = parseHits(typed);
@@ -330,19 +320,8 @@ lastStand ? "LAST STAND" : bloodied ? "BLOODIED" : "", c.legendary && !c.defeate
                 extra={
                   // Minions "ignore dis/advantage" (GMG 3.0 PDF 4, printed 6), so they have no dial (user request 2026-12-11).
                   c.minion ? undefined : (
-                  // Advantage for the next taps (Lab Phase D), labelled Adv/Dis: −2 … 0 … +2. Only attack and d66-style rolls use it.
-                  <span className={`adv-stepper ${advantage > 0 ? "adv" : advantage < 0 ? "dis" : ""}`}>
-                    <span className="adv-label" aria-hidden="true">
-                      Adv/Dis
-                    </span>
-                    <button type="button" className="mini" aria-label={`Less advantage for ${c.name}`} disabled={advantage <= -MAX_ADVANTAGE} onClick={(e) => stepAdvantage(e, -1)}>
-                      −
-                    </button>
-                    <strong aria-live="polite" aria-label={`${c.name} rolls: ${advantageLabel(advantage)}`}>{advantageNumber(advantage)}</strong>
-                    <button type="button" className="mini" aria-label={`More advantage for ${c.name}`} disabled={advantage >= MAX_ADVANTAGE} onClick={(e) => stepAdvantage(e, 1)}>
-                      +
-                    </button>
-                  </span>
+                  // Advantage for the next taps (Lab Phase D). Only attack and d66-style rolls use it.
+                  <AdvStepper name={c.name} value={advantage} onChange={setAdvantage} />
                   )
                 }
               >

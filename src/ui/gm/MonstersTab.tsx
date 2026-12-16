@@ -5,7 +5,8 @@ import { abilityLines, bloodiedDice, ownRollRules, withoutMinionMark, type Abili
 import { FightSection } from "./FightSection";
 import { bookOf } from "../../rules/monsters";
 import { useOlderCopies } from "./useOlderCopies";
-import { AbilityText } from "./MonsterRoll";
+import { AdvStepper } from "../AdvStepper";
+import { AbilityText, FightAdvantageContext, RollSheetHost } from "./MonsterRoll";
 import { useConfirm } from "../Confirm";
 import { useCampaign } from "./CampaignContext";
 
@@ -44,6 +45,18 @@ export function MonsterDetails({ m, who, shownAs, phase }: { m: Monster; who?: s
         </p>
       ))}
     </div>
+  );
+}
+
+/** A monster's actions in the library: one tap rolls, with the same Adv/Dis dial as in the tracker. */
+function LibraryActions({ m }: { m: Monster }) {
+  const [advantage, setAdvantage] = useState(0);
+  return (
+    <FightSection id="library-actions" title="Actions" label={`${m.name} actions`} extra={m.minion ? undefined : <AdvStepper name={m.name} value={advantage} onChange={setAdvantage} />}>
+      <FightAdvantageContext.Provider value={advantage}>
+        <MonsterDetails m={m} />
+      </FightAdvantageContext.Provider>
+    </FightSection>
   );
 }
 
@@ -345,6 +358,7 @@ export function MonstersTab() {
 
   const shown = searchMonsters(monsters, filter, bookFilter);
   return (
+    <RollSheetHost>
     <div className="tab-body">
       <p className="small">Monsters stay on this device and in your campaign file. Nimble Bear doesn't include any: add your own, or load a monster file you made.</p>
       <div className="row">
@@ -406,9 +420,7 @@ export function MonstersTab() {
                   {m.source ? ` · ${m.source}` : ""}
                 </span>
               </summary>
-              <FightSection id="library-actions" title="Actions" label={`${m.name} actions`}>
-                <MonsterDetails m={m} />
-              </FightSection>
+              <LibraryActions m={m} />
               {m.notes && (
                 <FightSection id="library-notes" title="Notes and tactics" label={`${m.name} notes and tactics`}>
                   <p className="small feature-text">{m.notes}</p>
@@ -447,5 +459,6 @@ export function MonstersTab() {
         </button>
       )}
     </div>
+    </RollSheetHost>
   );
 }

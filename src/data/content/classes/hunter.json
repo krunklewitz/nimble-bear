@@ -154,6 +154,7 @@
               "max": "var.markOptions"
             },
             "mode": "toggle",
+            "stays": true,
             "when": {
               "situation": "Attacking your Quarry"
             },
@@ -186,6 +187,7 @@
               "max": "var.markOptions"
             },
             "mode": "toggle",
+            "stays": true,
             "when": {
               "situation": "Attacking your Quarry"
             },
@@ -590,7 +592,8 @@
             "change": "setDice",
             "value": "2d4+DEX",
             "action": "attack.weapon.longbow",
-            "mode": "toggle"
+            "mode": "toggle",
+            "stays": true
           }
         },
         {
@@ -602,7 +605,8 @@
             "change": "setDice",
             "value": "2d8+DEX",
             "action": "attack.weapon.crossbow",
-            "mode": "toggle"
+            "mode": "toggle",
+            "stays": true
           }
         }
       ],

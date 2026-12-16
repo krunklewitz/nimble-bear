@@ -12,7 +12,7 @@ import { copyText, downloadTextFile } from "../platform/files";
 import { timeAgo } from "./format";
 import { useLibrary } from "./LibraryContext";
 import { usePlatform } from "./PlatformContext";
-import { RollDialog, type RollTarget } from "./RollDialog";
+import { HeroRolls, WithRoll } from "./HeroRolls";
 import { AbilitiesTab, SkillsTab, unansweredChoices } from "./sheet/AbilitiesTab";
 import { PlayTab } from "./sheet/PlayTab";
 import { GearTab } from "./sheet/GearTab";
@@ -59,7 +59,6 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
   const { platform } = usePlatform();
   const content = getContent();
   const [tab, setTabState] = useState<Tab>(() => loadTab(id));
-  const [roll, setRoll] = useState<RollTarget | null>(null);
   const [panel, setPanel] = useState<"none" | "hp" | "wounds" | "rest" | "save" | "ended" | "delete">("none");
   const [message, setMessage] = useState("");
   const entry = library.get(id);
@@ -363,11 +362,14 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
         </p>
       )}
 
+      <HeroRolls character={character} sheet={sheet}>
+        <WithRoll>
+          {(onRoll) => (
       <div className="tab-body">
-        {tab === "play" && <PlayTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
-        {tab === "abilities" && <AbilitiesTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
-        {tab === "skills" && <SkillsTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
-        {tab === "gear" && <GearTab sheet={sheet} character={character} update={update} onRoll={setRoll} />}
+        {tab === "play" && <PlayTab sheet={sheet} character={character} update={update} onRoll={onRoll} />}
+        {tab === "abilities" && <AbilitiesTab sheet={sheet} character={character} update={update} onRoll={onRoll} />}
+        {tab === "skills" && <SkillsTab sheet={sheet} character={character} update={update} onRoll={onRoll} />}
+        {tab === "gear" && <GearTab sheet={sheet} character={character} update={update} onRoll={onRoll} />}
         {tab === "rolls" && <RollsTab character={character} />}
         {tab === "hero" && (
           <HeroTab
@@ -391,12 +393,14 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
           />
         )}
       </div>
+          )}
+        </WithRoll>
+      </HeroRolls>
 
       {panel === "wounds" && <WoundsPanel sheet={sheet} update={update} onClose={() => setPanel("none")} />}
       {panel === "rest" && <RestPanel sheet={sheet} character={character} update={update} onClose={() => setPanel("none")} />}
       {panel === "hp" && <HpPanel sheet={sheet} character={character} update={update} onClose={() => setPanel("none")} />}
       {deleteDialog}
-      {roll && <RollDialog target={roll} character={character} sheet={sheet} onClose={() => setRoll(null)} />}
     </section>
   );
 }
