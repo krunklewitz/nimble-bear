@@ -1,0 +1,821 @@
+[
+  {
+    "id": "subclass.oathsworn.vengeance",
+    "classId": "class.oathsworn",
+    "name": "Oath of Vengeance",
+    "tagline": "Empower your Judgement Dice and strike down your enemies with explosive retribution.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.oathsworn.vengeance.aura-of-zeal"
+      ],
+      "7": [
+        "feature.oathsworn.vengeance.avenger"
+      ],
+      "11": [
+        "feature.oathsworn.vengeance.unerring-judgment"
+      ],
+      "15": [
+        "feature.oathsworn.vengeance.maximum-judgment"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.oathsworn.vengeance.aura-of-zeal",
+        "name": "Aura of Zeal",
+        "text": "Whenever you roll Judgment Dice, roll 1 more. Gain an aura with a Reach of 4. Your Radiant Judgment also triggers when an ally within your aura is attacked while you have no Judgment Dice.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "judgmentCount",
+            "value": "var.judgmentCount+1"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The extra die is rolled for you. Also tap Radiant Judgment when an ally in your aura is attacked.",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.vengeance.avenger",
+        "name": "Avenger",
+        "text": "Whenever you or an ally within your aura gain any Wounds, change up to that many Judgment Dice to their max. Then, move up to half your Speed for free.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tap the dice at the top of the Play tab, then Change to max.",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.vengeance.unerring-judgment",
+        "name": "Unerring Judgment",
+        "text": "Increase your Primary Die rolls on melee attacks by 1 whenever you have Judgment Dice.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.oathsworn.unerring-judgment",
+              "label": "Unerring Judgment: Primary Die +1",
+              "on": "attack",
+              "change": "adjustPrimary",
+              "value": "1",
+              "scope": "melee",
+              "mode": "auto",
+              "needs": {
+                "resource": "resource.oathsworn.judgment-dice"
+              }
+            }
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.vengeance.maximum-judgment",
+        "name": "Maximum Judgment",
+        "text": "Whenever you are attacked, set a Judgment Die to its max.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tap a die at the top of the Play tab, then Change to max.",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Oathsworn3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 8,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.oathsworn.refuge",
+    "classId": "class.oathsworn",
+    "name": "Oath of Refuge",
+    "tagline": "Raise your shield to protect your allies, and interpose with greater strength and purpose.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.oathsworn.refuge.aura-of-refuge"
+      ],
+      "7": [
+        "feature.oathsworn.refuge.face-me-foul-creature"
+      ],
+      "11": [
+        "feature.oathsworn.refuge.glorious-reprieve"
+      ],
+      "15": [
+        "feature.oathsworn.refuge.divine-grace"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.oathsworn.refuge.aura-of-refuge",
+        "name": "Aura of Refuge",
+        "text": "Your shields gain +WIL Defense and count as your spellcasting focus. Gain an aura with a Reach of 4; you can Interpose for an ally anywhere within your aura.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "defense",
+            "op": "add",
+            "value": "WIL",
+            "when": "self.shield"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "+WIL is added to your Defense while a shield is equipped.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.refuge.face-me-foul-creature",
+        "name": "Face Me, Foul Creature!",
+        "text": "When you Interpose, the attacking enemy is also Taunted by you until the end of their next turn.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM the attacker is Taunted.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.refuge.glorious-reprieve",
+        "name": "Glorious Reprieve",
+        "text": "You and allies in your aura do not lose actions from Dying. (1/round) You or an ally in your aura can ignore 1 Wound gained while Dying.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "dyingActions",
+            "value": "3"
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.glorious-reprieve",
+              "name": "Glorious Reprieve",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) You or an ally in your aura can ignore 1 Wound gained while Dying."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "You keep 3 actions while Dying. Take the ignored Wound off by hand.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.refuge.divine-grace",
+        "name": "Divine Grace",
+        "text": "You are resistant to all damage while Interposing.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Halve the damage yourself.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Oathsworn3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 9,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.oathsworn.valor",
+    "classId": "class.oathsworn",
+    "name": "Oath of Valor",
+    "tagline": "The Valorsworn is a knight with a selfless heart, courageous hand, and an unyielding will in the face of danger.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.oathsworn.valor.aura-of-valor"
+      ],
+      "7": [
+        "feature.oathsworn.valor.exemplar-of-courage"
+      ],
+      "11": [
+        "feature.oathsworn.valor.balm-for-the-downcast"
+      ],
+      "15": [
+        "feature.oathsworn.valor.no-greater-love"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.oathsworn.valor.aura-of-valor",
+        "name": "Aura of Valor",
+        "text": "You are immune to Frightened; gain an aura with a Reach of 4, allies in this area are as well. When you Interpose, the protected creature gains advantage on their next roll this encounter.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the protected ally to add advantage to their next roll.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.valor.exemplar-of-courage",
+        "name": "Exemplar of Courage",
+        "text": "Whenever you survive an attack, grant an ally in your aura advantage on their next roll. When you Interpose for a Dying creature, grant them 1 additional action.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell your ally what they gain.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.valor.balm-for-the-downcast",
+        "name": "Balm for the Downcast",
+        "text": "When using Lay on Hands, you may choose another creature within your aura to be healed the same amount.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "A 2nd creature in your aura heals the same amount.",
+        "modifies": [
+          "action.oathsworn.lay-on-hands"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.valor.no-greater-love",
+        "name": "No Greater Love...",
+        "text": "When you Interpose while Dying, you suffer 1 fewer Wound and all allies in your Aura gain 1 action.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Take 1 Wound off by hand and tell your allies to add an action.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Oathsworn3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 10,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.oathsworn.roaring-thunder",
+    "classId": "class.oathsworn",
+    "name": "Oath of Roaring Thunder",
+    "tagline": "With the power of thunder smash your foes across the battlefield, and with the swiftness of lightning you dash after them to strike them dead.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.oathsworn.roaring-thunder.aura-of-gales"
+      ],
+      "7": [
+        "feature.oathsworn.roaring-thunder.thunderous-strike"
+      ],
+      "11": [
+        "feature.oathsworn.roaring-thunder.thunderous-judgment"
+      ],
+      "15": [
+        "feature.oathsworn.roaring-thunder.stormstrike"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.oathsworn.roaring-thunder.aura-of-gales",
+        "name": "Aura of Gales",
+        "text": "Gain an aura with a Reach of 4. Allies can move freely within your aura.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Allies in your aura move freely.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.roaring-thunder.thunderous-strike",
+        "name": "Thunderous Strike",
+        "text": "When you use Zealot, you can first teleport WIL spaces for each mana spent. If your target is a Medium or smaller creature, knock them Prone as well.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Move your token and tell the GM the target is Prone.",
+        "modifies": [
+          "feature.oathsworn.zealot"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.roaring-thunder.thunderous-judgment",
+        "name": "Thunderous Judgment",
+        "text": "(1 Mana, Reach 12) Exchange places with an ally outside your aura that is being attacked (this counts as Interposing).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.thunderous-judgment",
+              "name": "Thunderous Judgment",
+              "kind": "reaction",
+              "actions": 0,
+              "reach": "12",
+              "cost": {
+                "mana": "1"
+              },
+              "text": "(1 Mana, Reach 12) Exchange places with an ally outside your aura that is being attacked (this counts as Interposing)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "It uses up this round’s Interpose: take Interpose too.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.roaring-thunder.stormstrike",
+        "name": "Stormstrike",
+        "text": "(1/encounter) Action: Exchange places with a willing creature within Reach 12, then deal lightning damage to enemies within your aura equal to a roll of your Judgment Dice.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.stormstrike",
+              "name": "Stormstrike",
+              "kind": "attack",
+              "actions": 1,
+              "aoe": true,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "3d20",
+                "damageType": "lightning",
+                "noCrit": true
+              },
+              "text": "(1/encounter) Action: Exchange places with a willing creature within Reach 12, then deal lightning damage to enemies within your aura equal to a roll of your Judgment Dice."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "With Reliable Justice, roll 1 more d20 and drop the lowest yourself.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "unverified",
+          "note": "Open question RQ-057. At level 15 and up an Oathsworn of this Oath always rolls 3d20 Judgment Dice (d20s from level 10, 1 more from level 14). Built as a fresh roll that doesn't use up dice you have set aside (RQ-057)."
+        }
+      }
+    ],
+    "source": {
+      "file": "Oathsworn3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 11,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.oathsworn.oathbreaker",
+    "classId": "class.oathsworn",
+    "name": "Oathbreaker",
+    "tagline": "Fallen, seeking redemption.",
+    "storyBased": true,
+    "levels": {
+      "3": [
+        "feature.oathsworn.oathbreaker.dark-benediction",
+        "feature.oathsworn.oathbreaker.paragon-of-power",
+        "feature.oathsworn.oathbreaker.aura-of-suffering",
+        "feature.oathsworn.oathbreaker.we-all-suffer",
+        "feature.oathsworn.oathbreaker.bring-me-your-pain",
+        "feature.oathsworn.oathbreaker.blood-magic"
+      ],
+      "7": [
+        "feature.oathsworn.oathbreaker.torment"
+      ],
+      "11": [
+        "feature.oathsworn.oathbreaker.exploit"
+      ],
+      "15": [
+        "feature.oathsworn.oathbreaker.bloody-terror"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.oathsworn.oathbreaker.dark-benediction",
+        "name": "Dark Benediction",
+        "text": "You lose access to the following Radiant spells: True Strike, Heal, and Warding Bond; and gain access to the following Necrotic spells: Entice, Shadow Trap, and Dread Visage. Whenever you can choose a Utility Spell, you may choose a Radiant or Necrotic one.",
+        "effects": [
+          {
+            "type": "spells",
+            "remove": [
+              "spell.radiant.true-strike",
+              "spell.radiant.heal",
+              "spell.radiant.warding-bond"
+            ],
+            "extra": [
+              "spell.necrotic.entice",
+              "spell.necrotic.shadow-trap",
+              "spell.necrotic.dread-visage"
+            ],
+            "alsoUtility": "necrotic"
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.paragon-of-power",
+        "name": "Paragon of Power",
+        "text": "(Replaces Paragon of Virtue) Advantage on Might checks when intimidating others.",
+        "effects": [
+          {
+            "type": "replace",
+            "features": [
+              "feature.oathsworn.paragon-of-virtue"
+            ]
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.oathsworn.paragon-of-power",
+              "label": "Paragon of Power: intimidating",
+              "on": "check",
+              "change": "advantage",
+              "scope": "might",
+              "mode": "toggle",
+              "when": {
+                "situation": "Intimidating others with Might"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it when you roll Might to intimidate.",
+        "combat": false,
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.aura-of-suffering",
+        "name": "Aura of Suffering",
+        "text": "You gain an aura with a Reach of 4 and can Interpose for an ally anywhere within your aura; however, your Radiant Judgment ability no longer triggers when attacked. Instead, it triggers whenever you could Interpose but don’t.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tap Radiant Judgment when you could Interpose but don’t, not when you’re attacked.",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment",
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.we-all-suffer",
+        "name": "We All Suffer",
+        "text": "Gain +2 max Wounds. When an ally within your aura would gain any Wounds or fail a save, you may suffer the effect instead and trigger your Radiant Judgment ability.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "maxWounds",
+            "op": "add",
+            "value": "2"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The +2 max Wounds are on the sheet. When you take an ally’s Wounds or failed save, add them by hand and tap Radiant Judgment.",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.bring-me-your-pain",
+        "name": "Bring Me Your Pain",
+        "text": "Reaction (when a willing ally within your aura would drop to 0 HP): Switch HP with them (if your current HP is higher than their max HP, they gain temp HP equal to the difference), dropping to 0 HP and gaining the Wound instead.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.bring-me-your-pain",
+              "name": "Bring Me Your Pain",
+              "kind": "reaction",
+              "text": "Reaction (when a willing ally within your aura would drop to 0 HP): Switch HP with them (if your current HP is higher than their max HP, they gain temp HP equal to the difference), dropping to 0 HP and gaining the Wound instead."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell your ally your current HP, then take enough damage to drop to 0.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.blood-magic",
+        "name": "Blood Magic",
+        "text": "You can use Entice on yourself.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Entice can target you.",
+        "modifies": [
+          "spell.necrotic.entice"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.torment",
+        "name": "Torment",
+        "text": "Your Lay on Hands heals you for twice as much, and others for half as much. When you deal damage, you can expend healing power from your Lay on Hands pool to increase the damage dealt by an amount equal to the points spent (ignoring Armor).",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.oathsworn.torment",
+              "label": "Torment: +1 damage per Lay on Hands point",
+              "on": "damage",
+              "change": "add",
+              "value": "1",
+              "mode": "toggle",
+              "spend": {
+                "resource": "resource.oathsworn.lay-on-hands",
+                "amount": "1",
+                "on": "hit"
+              },
+              "perUnit": {
+                "max": "5*LVL"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Lay on Hands shows the points you spend: double them for yourself, halve them for others. Torment’s extra damage ignores Armor.",
+        "modifies": [
+          "action.oathsworn.lay-on-hands"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.exploit",
+        "name": "Exploit",
+        "text": "Reaction (whenever an ally within your aura Defends): You may expend your Judgment Dice to force an enemy within your aura to Interpose (a creature cannot Interpose against its own attack).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.exploit",
+              "name": "Exploit",
+              "kind": "reaction",
+              "cost": {
+                "resource": {
+                  "id": "resource.oathsworn.judgment-dice",
+                  "amount": "max(1,var.judgmentHeld)"
+                }
+              },
+              "text": "Reaction (whenever an ally within your aura Defends): You may expend your Judgment Dice to force an enemy within your aura to Interpose (a creature cannot Interpose against its own attack)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM which enemy Interposes.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.oathbreaker.bloody-terror",
+        "name": "Bloody Terror",
+        "text": "Attacks against you gain disadvantage for each Wound you have (max 3).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM: 1 disadvantage for each Wound you have, at most 3.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Oathsworn3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 13,
+      "status": "verified"
+    }
+  }
+]

@@ -1,0 +1,1189 @@
+[
+  {
+    "id": "subclass.hunter.shadowpath",
+    "classId": "class.hunter",
+    "name": "Keeper of the Shadowpath",
+    "tagline": "Stalk your prey from the shadows, and take down your foes with precision and speed.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.hunter.shadowpath.ambusher",
+        "feature.hunter.shadowpath.skilled-tracker",
+        "feature.hunter.shadowpath.skilled-navigator"
+      ],
+      "7": [
+        "feature.hunter.shadowpath.primal-predator"
+      ],
+      "11": [
+        "feature.hunter.shadowpath.dread-hunter"
+      ],
+      "15": [
+        "feature.hunter.shadowpath.apex-predator"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.hunter.shadowpath.ambusher",
+        "name": "Ambusher",
+        "text": "Whenever you roll Initiative, use Hunter’s Mark for free. Gain advantage on the first attack you make each encounter.",
+        "effects": [
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "Ambusher: use Hunter’s Mark for free when you roll Initiative."
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.shadowpath.ambusher",
+              "label": "Ambusher: first attack this encounter",
+              "on": "attack",
+              "change": "advantage",
+              "mode": "toggle",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "when": {
+                "situation": "First attack you make this encounter"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM who your Quarry is when you roll Initiative; tick Ambusher on your first attack.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.shadowpath.skilled-tracker",
+        "name": "Skilled Tracker",
+        "text": "You have advantage on skill checks to track creatures.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.shadowpath.skilled-tracker",
+              "label": "Skilled Tracker",
+              "on": "check",
+              "change": "advantage",
+              "mode": "toggle",
+              "when": {
+                "situation": "Tracking creatures"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it when you track a creature.",
+        "combat": false,
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.shadowpath.skilled-navigator",
+        "name": "Skilled Navigator",
+        "text": "You cannot become lost by nonmagical means.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Remind the GM.",
+        "combat": false,
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.shadowpath.primal-predator",
+        "name": "Primal Predator",
+        "text": "(1/encounter) Your weapon attacks ignore Cover and Armor this turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.shadowpath.primal-predator",
+              "name": "Primal Predator",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Your weapon attacks ignore Cover and Armor this turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM your attacks ignore Cover and Armor this turn.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.shadowpath.dread-hunter",
+        "name": "Dread Hunter",
+        "text": "Choose both Hunter’s Mark options when attacking your Quarry.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "markOptions",
+            "value": "2"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.shadowpath.apex-predator",
+        "name": "Apex Predator",
+        "text": "You may use your Primal Predator ability twice each encounter. Gain 1 Thrill of the Hunt charge when you roll Initiative.",
+        "effects": [
+          {
+            "type": "limitChange",
+            "target": "action.hunter.shadowpath.primal-predator",
+            "uses": "2"
+          },
+          {
+            "type": "resourceChange",
+            "resource": "resource.hunter.thrill-of-the-hunt",
+            "addRecover": [
+              {
+                "on": "initiative",
+                "amount": "1"
+              }
+            ]
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.hunter.shadowpath.primal-predator",
+          "feature.hunter.thrill-of-the-hunt"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Hunter3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 8,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.hunter.wild-heart",
+    "classId": "class.hunter",
+    "name": "Keeper of the Wild Heart",
+    "tagline": "A resourceful survivalist, you can endure far more adversity than most any other adventurer.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.hunter.wild-heart.impressive-form",
+        "feature.hunter.wild-heart.high-ground"
+      ],
+      "7": [
+        "feature.hunter.wild-heart.resourceful-herbalist",
+        "feature.hunter.wild-heart.healing-salve"
+      ],
+      "11": [
+        "feature.hunter.wild-heart.im-over-here"
+      ],
+      "15": [
+        "feature.hunter.wild-heart.unparalleled-survivalist"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.hunter.wild-heart.impressive-form",
+        "name": "Impressive Form",
+        "text": "+5 max HP. Upgrade your Hit Dice to d10s.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "maxHp",
+            "op": "add",
+            "value": "5"
+          },
+          {
+            "type": "modifier",
+            "target": "hitDieSize",
+            "op": "stepDie",
+            "value": "1"
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.wild-heart.high-ground",
+        "name": "I Have the High Ground",
+        "text": "Whenever you roll Initiative or gain a Thrill of the Hunt charge, move up to half your Speed for free, ignoring Difficult Terrain.",
+        "effects": [
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "I Have the High Ground: move up to half your Speed for free, ignoring Difficult Terrain."
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Move your token whenever you gain a charge.",
+        "modifies": [
+          "feature.hunter.thrill-of-the-hunt"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.wild-heart.resourceful-herbalist",
+        "name": "Resourceful Herbalist",
+        "text": "Add your WIL to your Examination skill. Whenever you Safe Rest in a location near where plants or fungi can grow, you may spend a day collecting healing herbs to craft WIL Healing Salves.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "skill.examination",
+            "op": "add",
+            "value": "WIL"
+          },
+          {
+            "type": "resource",
+            "resource": {
+              "id": "resource.hunter.healing-salves",
+              "name": "Healing Salves",
+              "max": "WIL",
+              "recover": [],
+              "lose": [
+                "safeRest"
+              ],
+              "startsEmpty": true
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "WIL is added to Examination. After a Safe Rest where you craft salves, tap + to add them.",
+        "combat": false,
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.wild-heart.healing-salve",
+        "name": "Healing Salve",
+        "text": "(Reach 1) Action: Heal a creature WIL d8 HP (only an experienced Herbalist may administer these, and they expire whenever you Safe Rest).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.wild-heart.healing-salve",
+              "name": "Healing Salve",
+              "kind": "ability",
+              "actions": 1,
+              "reach": "1",
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.healing-salves",
+                  "amount": "1"
+                }
+              },
+              "roll": {
+                "kind": "heal",
+                "dice": "WIL d8"
+              },
+              "text": "(Reach 1) Action: Heal a creature WIL d8 HP (only an experienced Herbalist may administer these, and they expire whenever you Safe Rest)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The creature adds the HP on their own sheet.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.wild-heart.im-over-here",
+        "name": "Ha! I’m Over Here!",
+        "text": "(1/Safe Rest) If an attack would cause you to drop to 0 HP, you instead move up to your Speed away and take no damage.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.wild-heart.im-over-here",
+              "name": "Ha! I’m Over Here!",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) If an attack would cause you to drop to 0 HP, you instead move up to your Speed away and take no damage."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Don’t enter the damage.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.wild-heart.unparalleled-survivalist",
+        "name": "Unparalleled Survivalist",
+        "text": "Gain +WIL Defense. When you attack, you may first move half your Speed for free.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "defense",
+            "op": "add",
+            "value": "WIL"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The Defense is on the sheet; the free movement is yours to take.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Hunter3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 9,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.hunter.pack",
+    "classId": "class.hunter",
+    "name": "Keeper of the Pack",
+    "tagline": "Even the fiercest of prey is weak in isolation, while the pack has strength in numbers. Lead from the front, finish the hunt.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.hunter.pack.marked-for-death",
+        "feature.hunter.pack.lead-the-hunt"
+      ],
+      "7": [
+        "feature.hunter.pack.the-lions-share",
+        "feature.hunter.pack.fearsome-alpha"
+      ],
+      "11": [
+        "feature.hunter.pack.frenzied-pack"
+      ],
+      "15": [
+        "feature.hunter.pack.ferocious-takedown"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.hunter.pack.marked-for-death",
+        "name": "Marked for Death",
+        "text": "(1/encounter) When you hit your Quarry in melee, the next WIL attacks against it are made with advantage 2.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.pack.marked-for-death",
+              "name": "Marked for Death",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) When you hit your Quarry in melee, the next WIL attacks against it are made with advantage 2."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Count the attacks by hand. For yours, set Advantage 2 in the roll window.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.pack.lead-the-hunt",
+        "name": "Lead the Hunt",
+        "text": "Nearby allies can add your WIL to their Stealth roll.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell your allies your WIL.",
+        "combat": false,
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.pack.the-lions-share",
+        "name": "The Lion’s Share",
+        "text": "Whenever your Quarry dies, gain 3xWIL temp HP.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.pack.the-lions-share",
+              "name": "The Lion’s Share",
+              "kind": "free",
+              "actions": 0,
+              "roll": {
+                "kind": "flat",
+                "dice": "3*WIL"
+              },
+              "text": "Whenever your Quarry dies, gain 3xWIL temp HP."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Set the temp HP by tapping your HP.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.pack.fearsome-alpha",
+        "name": "Fearsome Alpha",
+        "text": "Your Quarry has disadvantage on melee attacks against you.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.pack.frenzied-pack",
+        "name": "Frenzied Pack",
+        "text": "Allies within Reach 2 gain the benefits of your Hunter’s Mark in melee.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Those allies add advantage or your LVL to their melee damage themselves.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.pack.ferocious-takedown",
+        "name": "Ferocious Takedown",
+        "text": "When you kill your Quarry with Final Takedown, regain a use of Marked for Death.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Give back the Marked for Death use by hand.",
+        "modifies": [
+          "feature.hunter.final-takedown",
+          "feature.hunter.pack.marked-for-death"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Hunter3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 10,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.hunter.traps",
+    "classId": "class.hunter",
+    "name": "Keeper of Traps",
+    "tagline": "Daring trappers like carrying bits and baubles to attract attention. They often include some sort of charm for protection like the tuft of a fox tail, an old superstition.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.hunter.traps.hunters-lure",
+        "feature.hunter.traps.blinding-trap",
+        "feature.hunter.traps.skilled-trapmaker"
+      ],
+      "7": [
+        "feature.hunter.traps.prolific-trapper",
+        "feature.hunter.traps.critter-trap"
+      ],
+      "11": [
+        "feature.hunter.traps.bait-and-switch"
+      ],
+      "15": [
+        "feature.hunter.traps.trap-master"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.hunter.traps.hunters-lure",
+        "name": "Hunter’s Lure",
+        "text": "Whenever you use Hunter’s Mark, you may gain KEY temp HP and Taunt your Quarry until you lose these temp HP.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Set the temp HP by tapping your HP, and tell the GM your Quarry is Taunted.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.traps.blinding-trap",
+        "name": "Blinding Trap",
+        "text": "Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Target is Blind until the end of their next turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.traps.blinding-trap",
+              "name": "Blinding Trap",
+              "kind": "reaction",
+              "actions": 1,
+              "text": "Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Target is Blind until the end of their next turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM the target is Blind.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.traps.skilled-trapmaker",
+        "name": "Skilled Trapmaker",
+        "text": "You have advantage on skill checks relating to traps.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.traps.skilled-trapmaker",
+              "label": "Skilled Trapmaker",
+              "on": "check",
+              "change": "advantage",
+              "mode": "toggle",
+              "when": {
+                "situation": "Skill checks relating to traps"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it when it applies.",
+        "combat": false,
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.traps.prolific-trapper",
+        "name": "Prolific Trapper",
+        "text": "Whenever you Safe Rest in a location where feral critters live nearby, you may spend a day capturing critters to make WIL Critter Traps.",
+        "effects": [
+          {
+            "type": "resource",
+            "resource": {
+              "id": "resource.hunter.critter-traps",
+              "name": "Critter Traps",
+              "max": "WIL",
+              "recover": [],
+              "lose": [
+                "safeRest"
+              ],
+              "startsEmpty": true
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "After a Safe Rest where you capture critters, tap + to add them.",
+        "combat": false,
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.traps.critter-trap",
+        "name": "Critter Trap",
+        "text": "Free Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Loose a critter to attack the enemy for WIL d6 damage. You must release all captured critters whenever you Safe Rest.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.traps.critter-trap",
+              "name": "Critter Trap",
+              "kind": "reaction",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.critter-traps",
+                  "amount": "1"
+                }
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "WIL d6"
+              },
+              "text": "Free Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Loose a critter to attack the enemy for WIL d6 damage."
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.traps.bait-and-switch",
+        "name": "Bait and Switch",
+        "text": "You and your allies gain +2 Reach on Interposing vs Taunted attackers. (1/encounter) You can use Decoy for free while Prone.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.traps.bait-and-switch",
+              "name": "Bait and Switch",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) You can use Decoy for free while Prone."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The extra Reach is yours and your allies’ to apply.",
+        "modifies": [
+          "reaction.interpose",
+          "feature.hunter.toth.decoy"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.traps.trap-master",
+        "name": "Trap Master",
+        "text": "Whenever you use a Trap, add LVL damage to it. One of your Traps can be used an additional time each encounter.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.traps.trap-master",
+              "label": "Trap Master",
+              "on": "damage",
+              "change": "add",
+              "value": "LVL",
+              "action": "action.hunter.traps.critter-trap",
+              "mode": "auto"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "LVL is added to Critter Traps. Your other Traps now deal LVL damage: tell the GM. Track the one extra use by hand.",
+        "modifies": [
+          "feature.hunter.traps.blinding-trap",
+          "feature.hunter.traps.critter-trap",
+          "feature.hunter.toth.grease-trap",
+          "feature.hunter.toth.snare-trap"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "unverified",
+          "note": "Open question RQ-062."
+        }
+      }
+    ],
+    "source": {
+      "file": "Hunter3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 11,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.hunter.beastmaster",
+    "classId": "class.hunter",
+    "name": "Beastmaster",
+    "tagline": "Together, unstoppable.",
+    "storyBased": true,
+    "levels": {
+      "3": [
+        "feature.hunter.beastmaster.beastmaster"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.hunter.beastmaster.beastmaster",
+        "name": "Beastmaster",
+        "text": "Choose a Small, Medium, or Large animal as your companion. Instead of your first 2 Thrill of the Hunt (TotH) abilities, you can select Go for the Throat! and Protect Me! to use with your companion (your companion’s attacks count as your own for gaining TotH charges).\nNo Stats or Actions to Track! Your companion’s HP and movement are abstracted; it knows where it is most needed without being told--whether defending you or attacking your Quarry. It is smart enough, and you are caring enough, to make sure it is never put in mortal danger.\nExtra Abilities? At the GM’s discretion, your companion can also do anything the base animal can do: fly, sniff out scents, be used as a mount, etc. Even more complex actions like Grapple or Help may be doable if it makes sense (you’ll need to spend 1 action to command it though--it won’t do it on its own).",
+        "effects": [
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.hunter.beastmaster.companion",
+              "prompt": "Choose a Small, Medium, or Large animal as your companion.",
+              "count": 1,
+              "from": {
+                "kind": "options",
+                "options": [
+                  {
+                    "id": "choice.hunter.beastmaster.small",
+                    "label": "Small Companion (Cat, Bat, Hawk, Raccoon, Rooster, Ferret, etc.)",
+                    "effects": [
+                      {
+                        "type": "grant",
+                        "action": {
+                          "id": "action.hunter.beastmaster.small-keen-eyes",
+                          "name": "Keen Eyes",
+                          "kind": "free",
+                          "actions": 0,
+                          "creature": "companion",
+                          "limit": {
+                            "uses": "1+min(1,max(0,LVL-6))+min(1,max(0,LVL-10))",
+                            "per": "encounter"
+                          },
+                          "text": "Mark a target for free. (1/encounter; Lvl 7: 2/encounter; Lvl 11: 3/encounter)"
+                        }
+                      },
+                      {
+                        "type": "choice",
+                        "choice": {
+                          "id": "choice.hunter.beastmaster.small-abilities",
+                          "prompt": "Instead of your first 2 Thrill of the Hunt abilities, you can select Go for the Throat! and Protect Me!",
+                          "count": 1,
+                          "from": {
+                            "kind": "options",
+                            "options": [
+                              {
+                                "id": "choice.hunter.beastmaster.small-abilities.companion",
+                                "label": "Protect Me! and Go for the Throat!",
+                                "effects": [
+                                  {
+                                    "type": "replace",
+                                    "features": [
+                                      "feature.hunter.thrill-of-the-hunt-abilities"
+                                    ],
+                                    "picks": true
+                                  },
+                                  {
+                                    "type": "grant",
+                                    "action": {
+                                      "id": "action.hunter.beastmaster.small-protect-me",
+                                      "name": "Protect Me!",
+                                      "kind": "reaction",
+                                      "actions": 0,
+                                      "creature": "companion",
+                                      "limit": {
+                                        "uses": "1+min(1,max(0,LVL-6))",
+                                        "per": "encounter"
+                                      },
+                                      "text": "(1/encounter) When you Defend, the attack misses. Move half your Speed. Level 7: 2/encounter."
+                                    }
+                                  },
+                                  {
+                                    "type": "grant",
+                                    "action": {
+                                      "id": "action.hunter.beastmaster.small-go-for-the-throat",
+                                      "name": "Go for the Throat!",
+                                      "kind": "attack",
+                                      "actions": 0,
+                                      "creature": "companion",
+                                      "cost": {
+                                        "resource": {
+                                          "id": "resource.hunter.thrill-of-the-hunt",
+                                          "amount": "1"
+                                        }
+                                      },
+                                      "limit": {
+                                        "uses": "1+min(1,max(0,LVL-10))+min(1,max(0,LVL-14))",
+                                        "per": "encounter"
+                                      },
+                                      "roll": {
+                                        "kind": "damage",
+                                        "dice": "1d4+LVL",
+                                        "ignoresArmor": true,
+                                        "cantMiss": true
+                                      },
+                                      "text": "0 Actions, 1 TotH charge (1/encounter) Attack your Quarry for 1d4+LVL damage (ignoring armor). Lvl 11: 2/encounter. Lvl 15: 3/encounter."
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "choice.hunter.beastmaster.small-abilities.keep",
+                                "label": "Keep my first 2 Thrill of the Hunt abilities"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "choice.hunter.beastmaster.medium",
+                    "label": "Medium Companion (Wolf, Boar, Panther, Vulture, Giant Spider, etc.)",
+                    "effects": [
+                      {
+                        "type": "rollOption",
+                        "option": {
+                          "id": "roll.hunter.beastmaster.ferocious",
+                          "label": "Ferocious: +LVL if you crit your Quarry",
+                          "on": "damage",
+                          "change": "add",
+                          "value": "LVL",
+                          "mode": "toggle",
+                          "when": {
+                            "situation": "You crit your Quarry"
+                          }
+                        }
+                      },
+                      {
+                        "type": "hook",
+                        "on": "manual",
+                        "text": "Ferocious. Whenever you crit your Quarry, deal +LVL damage (ignoring armor) and move up to 2 spaces for free. (Lvl 7: 4 spaces; Lvl 15: 6 spaces)"
+                      },
+                      {
+                        "type": "choice",
+                        "choice": {
+                          "id": "choice.hunter.beastmaster.medium-abilities",
+                          "prompt": "Instead of your first 2 Thrill of the Hunt abilities, you can select Go for the Throat! and Protect Me!",
+                          "count": 1,
+                          "from": {
+                            "kind": "options",
+                            "options": [
+                              {
+                                "id": "choice.hunter.beastmaster.medium-abilities.companion",
+                                "label": "Protect Me! and Go for the Throat!",
+                                "effects": [
+                                  {
+                                    "type": "replace",
+                                    "features": [
+                                      "feature.hunter.thrill-of-the-hunt-abilities"
+                                    ],
+                                    "picks": true
+                                  },
+                                  {
+                                    "type": "grant",
+                                    "action": {
+                                      "id": "action.hunter.beastmaster.medium-protect-me",
+                                      "name": "Protect Me!",
+                                      "kind": "reaction",
+                                      "actions": 0,
+                                      "creature": "companion",
+                                      "limit": {
+                                        "uses": "1",
+                                        "per": "encounter"
+                                      },
+                                      "roll": {
+                                        "kind": "damage",
+                                        "dice": "1d8+LVL",
+                                        "cantMiss": true
+                                      },
+                                      "text": "(1/encounter) When you Defend, first attack that creature for 1d8+LVL damage."
+                                    }
+                                  },
+                                  {
+                                    "type": "grant",
+                                    "action": {
+                                      "id": "action.hunter.beastmaster.medium-go-for-the-throat",
+                                      "name": "Go for the Throat!",
+                                      "kind": "attack",
+                                      "actions": 1,
+                                      "creature": "companion",
+                                      "cost": {
+                                        "resource": {
+                                          "id": "resource.hunter.thrill-of-the-hunt",
+                                          "amount": "1"
+                                        }
+                                      },
+                                      "limit": {
+                                        "uses": "1+min(1,max(0,LVL-10))",
+                                        "per": "encounter"
+                                      },
+                                      "roll": {
+                                        "kind": "damage",
+                                        "dice": "1d8+3*LVL",
+                                        "ignoresArmor": true,
+                                        "cantMiss": true
+                                      },
+                                      "text": "1 Action, 1 TotH charge (1/encounter) Attack your Quarry for 1d8+(3×LVL) damage (ignoring Armor). Lvl 11: 2/encounter."
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "choice.hunter.beastmaster.medium-abilities.keep",
+                                "label": "Keep my first 2 Thrill of the Hunt abilities"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "choice.hunter.beastmaster.large",
+                    "label": "Large Companion (Lion, Owlbear, Elk, Giant Scorpion, Drake, etc.)",
+                    "effects": [
+                      {
+                        "type": "grant",
+                        "action": {
+                          "id": "action.hunter.beastmaster.large-alpha-protector",
+                          "name": "Alpha Protector",
+                          "kind": "reaction",
+                          "actions": 0,
+                          "creature": "companion",
+                          "limit": {
+                            "uses": "1",
+                            "per": "round"
+                          },
+                          "text": "Damage from the first attack against you each round is halved."
+                        }
+                      },
+                      {
+                        "type": "choice",
+                        "choice": {
+                          "id": "choice.hunter.beastmaster.large-abilities",
+                          "prompt": "Instead of your first 2 Thrill of the Hunt abilities, you can select Go for the Throat! and Protect Me!",
+                          "count": 1,
+                          "from": {
+                            "kind": "options",
+                            "options": [
+                              {
+                                "id": "choice.hunter.beastmaster.large-abilities.companion",
+                                "label": "Protect Me! and Go for the Throat!",
+                                "effects": [
+                                  {
+                                    "type": "replace",
+                                    "features": [
+                                      "feature.hunter.thrill-of-the-hunt-abilities"
+                                    ],
+                                    "picks": true
+                                  },
+                                  {
+                                    "type": "grant",
+                                    "action": {
+                                      "id": "action.hunter.beastmaster.large-protect-me",
+                                      "name": "Protect Me!",
+                                      "kind": "reaction",
+                                      "actions": 0,
+                                      "creature": "companion",
+                                      "limit": {
+                                        "uses": "1+min(1,max(0,LVL-14))",
+                                        "per": "encounter"
+                                      },
+                                      "text": "(1/encounter) After you gain a Wound, your companion can whisk you away to safety up to 12 spaces. Level 7: You are whisked away before gaining the Wound. Level 15: 2/encounter."
+                                    }
+                                  },
+                                  {
+                                    "type": "grant",
+                                    "action": {
+                                      "id": "action.hunter.beastmaster.large-go-for-the-throat",
+                                      "name": "Go for the Throat!",
+                                      "kind": "attack",
+                                      "actions": 2,
+                                      "creature": "companion",
+                                      "cost": {
+                                        "resource": {
+                                          "id": "resource.hunter.thrill-of-the-hunt",
+                                          "amount": "1"
+                                        }
+                                      },
+                                      "limit": {
+                                        "uses": "1+min(1,max(0,LVL-10))",
+                                        "per": "encounter"
+                                      },
+                                      "roll": {
+                                        "kind": "damage",
+                                        "dice": "1d12+4*LVL",
+                                        "ignoresArmor": true,
+                                        "cantMiss": true
+                                      },
+                                      "text": "2 Actions, 1 TotH charge (1/encounter) Attack your Quarry for 1d12+(4×LVL) damage (ignoring Armor). If that creature dies, you may deal half as much to another creature within Reach 4. Level 11: 2/encounter."
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "choice.hunter.beastmaster.large-abilities.keep",
+                                "label": "Keep my first 2 Thrill of the Hunt abilities"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The companion’s abilities are on the Play tab. Halving damage, free movement and moving your token are by hand.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "unverified",
+          "note": "Open question RQ-061."
+        }
+      }
+    ],
+    "source": {
+      "file": "Hunter3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 13,
+      "status": "verified"
+    }
+  }
+]

@@ -100,12 +100,15 @@ export function upgradesFor(sheet: Sheet, id: string): ActiveFeature[] {
   return out;
 }
 
+/** An ability or bonus that comes from a pick inside the feature (Beastmaster: the companion you chose). */
+const givesByPick = (sheet: Sheet, id: string) => sheet.actions.some((a) => a.sourceId === id) || sheet.rollOptions.some((o) => o.sourceId === id);
+
 export function combatFeatures(sheet: Sheet): CombatFeature[] {
   const out: CombatFeature[] = [];
   for (const f of activeFeatures(sheet)) {
     const effects = f.def.effects;
     const textOnly = effects.every((e) => e.type === "text");
-    const combat = effects.some((e) => isCombatEffect(e, sheet)) || (textOnly && COMBAT_TEXT.test(f.def.text) && !NOT_COMBAT_TEXT.test(f.def.text.trim()));
+    const combat = effects.some((e) => isCombatEffect(e, sheet)) || givesByPick(sheet, f.def.id) || (textOnly && COMBAT_TEXT.test(f.def.text) && !NOT_COMBAT_TEXT.test(f.def.text.trim()));
     if (!combat) continue;
     const granted = sheet.actions.filter((a) => a.sourceId === f.def.id);
     const options = sheet.rollOptions.filter((o) => o.sourceId === f.def.id);
@@ -118,7 +121,8 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
       else if (o.autoOnCrit) how.push(`${o.label}: switch on in the roll window on a hit; added automatically on a crit`);
       else if (o.change === "critRange") how.push(`${o.label}: applied automatically`);
       else if (o.mode === "auto" && !o.when) how.push(`${o.label}: applied automatically`);
-      else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary"].includes(o.change)) how.push(`${o.label}: switch on in the roll window${situation ? ` (${situation})` : ""}`);
+      else if (o.withOptions) continue;
+      else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"].includes(o.change)) how.push(`${o.label}: switch on in the roll window${situation ? ` (${situation})` : ""}`);
       // Anything else isn't noted: players read the feature's own text (user request, v0.8.6:
       // "Apply by hand" read like a rules term).
     }

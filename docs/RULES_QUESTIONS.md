@@ -13,7 +13,7 @@ Nimble's blog (2 Nov 2026) says the updated books are in final playtest, with fi
 
 ### RQ-002 · Eight core classes are missing
 **Decision (2026-11-26):** creation offers only The Cheat, Hexbinder, Shepherd and Zephyr. More classes later, by adding their PDFs and data.
-Core p.18–19 (PDF 10) lists 11 core classes. Only The Cheat, Shepherd and Zephyr are present, plus Hexbinder (an expansion hero). Missing: Berserker, Commander, Hunter, Mage, Oathsworn, Shadowmancer, Songweaver, Stormshifter.
+Core p.18–19 (PDF 10) lists 11 core classes. Only The Cheat, Shepherd and Zephyr are present, plus Hexbinder (an expansion hero). Missing: Berserker, Commander, Hunter, Mage, Oathsworn, Shadowmancer, Songweaver, Stormshifter. (Update 2026-12-15: Commander, Mage, Oathsworn, Berserker and Hunter 3.0 were added since. Still missing: Shadowmancer, Songweaver, Stormshifter.)
 **Ask:** Do you own the Core Heroes (and any other expansion heroes)? Phase 4 "all remaining classes" can only cover classes whose files are in `reference/`.
 
 ### RQ-003 · Required attribution wording differs
@@ -150,6 +150,27 @@ Mage 3.0 PDF 5 (printed 9): "Your Elemental Wards gain +WIL effectiveness and +I
 
 ### RQ-055 · Mage Elemental Mastery (2) and (3): only schools you still know?
 Mage 3.0 PDF 3 (printed 5): "Learn the Utility Spells from a 2nd spell school you know" (level 6; a 3rd at 14). An Invoker of Flame, Frost or Surges knows only one school after level 3. As built, the picks offer Fire, Ice and Lightning, so a Flame Mage can take Ice utility spells. Readings: (a) any of the three elements (as built); (b) only schools the Mage still knows, so a dedicated Invoker gets nothing more. Status: resolved. GM ruling 2026-12-11: reading (b), only schools the Mage still knows. A dedicated Invoker who already has its element's Utility Spells has nothing to pick, and isn't asked to. Found in the Mage audit, 2026-12-11.
+
+### RQ-056 · Berserker: are you still Raging with no Fury Dice left?
+Berserker 3.0 PDF 3 (printed 4): dice "are lost when your Rage ends", and Rage ends "If you leave combat, drop to 0 HP, or go 1 round without attacking or Raging." Spending your last die (That all you got?!, Bloodlust) isn't on that list. Readings: (a) still Raging, so Intensifying Fury rolls a die next turn (as built: the button always works); (b) no dice means no Rage. Status: open. Found when adding the Berserker 2026-12-15.
+
+### RQ-057 · Oathsworn Stormstrike: "a roll of your Judgment Dice"
+Oathsworn 3.0 PDF 6 (printed 11): "deal lightning damage to enemies within your aura equal to a roll of your Judgment Dice." Readings: (a) a fresh roll (3d20 at level 15), and dice you have set aside stay (as built); (b) it uses up the dice you have set aside. Status: open. Found when adding the Oathsworn 2026-12-15.
+
+### RQ-058 · Berserker starting gear: Rations (meat)
+Berserker 3.0 PDF 3 (printed 4) lists "Battleaxe, Rations (meat), Rope (50 ft.)". Core 3.2's gear list has no Rations (only inside Camping Supplies). Built: named in the starting gear text, not added to the pack. Should it be added as an item, and does it take a slot? Status: open. Found when adding the Berserker 2026-12-15.
+
+### RQ-059 · Berserker: do free Rages count as your 1/turn Rage?
+Berserker 3.0 FAQ (PDF 8, printed 14): after Enduring Rage "You cannot Rage again on a turn you've triggered this ability since Rage is limited to 1/turn." Titan's Fury (PDF 5), MORE BLOOD! (PDF 4) and Hot Headed (PDF 6) also say "Rage for free" with no such note. Readings: (a) they use that turn's Rage too; (b) they're extra. Built: each is its own button and none uses up another; the sheet doesn't stop either reading. Status: open. Found when adding the Berserker 2026-12-15.
+
+### RQ-060 · Muscle Mage: are Fury Dice added once or twice to Muscle Spells?
+Berserker 3.0 PDF 7 (printed 13): Power Word: Clobber deals "1d10+STR+Fury Dice (FD) damage", and Rage (PDF 3) already adds Fury Dice to "every STR attack you make". Readings: (a) once; the spell is only spelling it out (as built, for every Muscle Spell); (b) twice. Status: open. Found when adding the Berserker 2026-12-15.
+
+### RQ-061 · Beastmaster: taking the companion's abilities
+Hunter 3.0 PDF 7 (printed 13): "Instead of your first 2 Thrill of the Hunt (TotH) abilities, you can select Go for the Throat! and Protect Me!" Questions: (1) both or neither (as built), or may you swap just one? (2) The first 2 are picked at level 2 and the subclass comes at level 3: can you swap then (as built: yes)? (3) Protect Me! prints no charge cost while Go for the Throat! prints 1; built: Protect Me! is free. (4) TotH abilities "cannot miss"; built: the companion's attacks can't miss either. Status: open. Found when adding the Hunter 2026-12-15.
+
+### RQ-062 · Keeper of Traps Trap Master: traps that deal no damage
+Hunter 3.0 PDF 6 (printed 11): "Whenever you use a Trap, add LVL damage to it." Only Critter Trap deals damage. Readings: (a) Blinding, Grease and Snare Traps now deal LVL damage (as built, in the note); (b) only traps that already deal damage get it. Status: open. Found when adding the Hunter 2026-12-15.
 
 ### RQ-037 · Commander: does Coordinated Strike cost an action?
 Commander 3.0 PDF 3 (printed 4): "Coordinated Strike! (1/encounter) You and an ally within Reach 6 both immediately make a weapon/Unarmed Strike or cast a cantrip for free." No action cost is printed. Bulwark's Juggernaut (PDF 5, printed 9) says "you can spend an additional action" when you use it, which suggests it costs 1. Readings: (a) 1 action, the attacks are free; (b) no action at all. Planned: (a). Status: resolved. GM ruling 2026-12-10: Coordinated Strike costs 1 action (as planned).

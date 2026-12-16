@@ -719,3 +719,9 @@ fieldset.choice.scheme-picker { border: none; padding: 0; margin: 0; }
 .sheet-head .hit-dice-chip button:disabled { opacity: 0.35; cursor: default; }
 .head-buttons .switch-btn { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head-buttons .switch-pick { max-width: 4.6rem; padding-left: 4px; padding-right: 0; }
+
+/* Set-aside dice (Fury Dice, Judgment Dice): the dice are tapped to pick them. */
+.set-dice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.set-die { min-width: 2.2rem; padding: 5px 8px; font-weight: 700; border-radius: 7px; background: var(--paper); border: 1px solid var(--text-2); }
+.set-die.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.readonly-sheet .set-dice .quick-btn { display: none; }

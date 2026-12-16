@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { varNumber } from "../../rules/derive";
 import { applyDamage, heal, setTempHp } from "../../rules/play";
 import { useConfirm } from "../Confirm";
 import type { TabProps } from "./shared";
@@ -81,7 +82,7 @@ export function HpPanel({ sheet, character, update, onClose }: Omit<TabProps, "o
         {sheet.dying && (
           <label className="option compact">
             <input type="checkbox" checked={crit} onChange={(e) => setCrit(e.target.checked)} />
-            <span>That hit was a crit (3 Wounds while Dying instead of 2)</span>
+            <span>That hit was a crit ({3 - varNumber(sheet, "fewerDyingWounds")} Wounds while Dying instead of {2 - varNumber(sheet, "fewerDyingWounds")})</span>
           </label>
         )}
         <div className="hp-actions">

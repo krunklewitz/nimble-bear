@@ -3,7 +3,7 @@
 import type { RollOptionDefT } from "../data/schema";
 import { resolveAttack, rollAttackDice, rollD20, rollPlain, type AttackInput, type AttackResult, type D20Result, type FlatPart, type PrimarySet, type RolledDie, type Rng } from "../rules/dice";
 import type { Sheet, SheetAction } from "../rules/derive";
-import { expandVars } from "../rules/derive";
+import { expandVars, keepHighest } from "../rules/derive";
 import { diceText, toDice, type DiceSpec } from "../rules/formula";
 import type { RollMessage } from "../platform/types";
 
@@ -19,6 +19,22 @@ export interface OptionView {
   critAuto: boolean;
   used: number;
   max: number | null;
+  /** What it spends, and how much of that is left (Zealot: mana; Thrill of the Hunt shots: charges). */
+  spends?: { name: string; left: number } | undefined;
+  /** The most times the player may pay for it (Zealot: the highest tier unlocked); absent when it's simply on or off. */
+  maxUnits?: number | undefined;
+  /** At most this many options of the group on one roll. */
+  exclusive?: { group: string; max: number } | undefined;
+}
+
+/** What a roll is, for options that only go with some attacks: a weapon, a Reach attack, one that adds STR. */
+export function attackTags(a: SheetAction | undefined, group: string | undefined): string[] {
+  if (!a) return [];
+  const tags: string[] = [];
+  if (a.kind === "weapon") tags.push("weapon");
+  if (group === "melee" || (a.reach !== undefined && a.range === undefined)) tags.push("reach");
+  if (a.roll?.formula.includes("STR")) tags.push("str");
+  return tags;
 }
 
 const CRIT_SITUATION = /\bcrit/i;
@@ -43,29 +59,43 @@ export function optionUses(sheet: Sheet, o: RollOptionDefT, uses: Record<string,
 export function optionsFor(
   sheet: Sheet,
   kind: RollKind,
-  scope: { skill?: string | undefined; stat?: string | undefined; group?: string | undefined; action?: string | undefined },
+  scope: { skill?: string | undefined; stat?: string | undefined; group?: string | undefined; action?: string | undefined; tags?: string[] | undefined },
   uses: Record<string, number>,
   offTurn = false,
 ): OptionView[] {
   const on = kind === "attack" ? ["attack", "damage", "any"] : kind === "heal" ? ["heal", "any"] : kind === "plain" ? ["any"] : [kind, "any"];
   return sheet.rollOptions
     .filter((o) => on.includes(o.on))
-    .filter((o) => !o.scope || o.scope === scope.skill || o.scope === scope.stat || o.scope === scope.group)
+    .filter((o) => !o.scope || o.scope === scope.skill || o.scope === scope.stat || o.scope === scope.group || scope.tags?.includes(o.scope) === true)
     .filter((o) => !o.action || (scope.action !== undefined && [o.action].flat().includes(scope.action)))
     // A condition the sheet thinks is false (not at full HP, not Dying) doesn't hide the bonus: the
     // tracker can be wrong, so it's offered unticked and the player can tick it.
     .map((o) => {
       const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
-      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange"].includes(o.change);
+      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"].includes(o.change);
+      // Judgment Dice add their damage only while you have some (Unending Judgment: only while you have none).
+      const held = o.needs ? (sheet.resources.find((r) => r.def.id === o.needs?.resource)?.current ?? 0) : 0;
+      const ready = !o.needs || (o.needs.empty ? held === 0 : held > 0);
       const fixed = conditionHolds(sheet, o.when) === true;
       const lim = optionUses(sheet, o, uses, offTurn);
       const max = lim ? lim.max : null;
       const used = lim ? lim.used : 0;
       // Used up: never blocked (the tracker can be wrong), but no longer applied by itself; the player ticks it.
       const spent = max !== null && used >= max;
-      const autoHow: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit || fixed) ? "auto" : "toggle";
+      const autoHow: OptionView["how"] = !automatic ? "reminder" : o.mode === "auto" && (!o.when || onCrit || fixed) && ready && !o.perUnit ? "auto" : "toggle";
       const how: OptionView["how"] = spent && autoHow === "auto" ? "toggle" : autoHow;
-      return { option: o, how, onCrit, critAuto: o.autoOnCrit === true && !spent, used, max };
+      const pays = o.spend ? sheet.resources.find((r) => r.def.id === o.spend?.resource) : undefined;
+      return {
+        option: o,
+        how,
+        onCrit,
+        critAuto: o.autoOnCrit === true && !spent,
+        used,
+        max,
+        ...(pays ? { spends: { name: pays.def.name, left: pays.current } } : {}),
+        ...(o.perUnit ? { maxUnits: Math.max(1, flatValue(sheet, o.perUnit.max)) } : {}),
+        ...(o.exclusive ? { exclusive: { group: o.exclusive.group, max: o.exclusive.max ? flatValue(sheet, o.exclusive.max) : 1 } } : {}),
+      };
     });
 }
 
@@ -89,12 +119,28 @@ export interface RollRequest {
   primaryValue?: number | undefined;
   /** Attacks: added to the Primary Die after rolling (Sunder Armor +2, a Futuresight Die…). */
   primaryAdjust?: number | undefined;
+  /** Options paid for more than once (Zealot: mana), by option id. Default 1. */
+  units?: Record<string, number> | undefined;
+  /** "Spend any amount" (Lay on Hands): how much. */
+  amount?: number | undefined;
+  /** "Spend any dice" (That all you got?!): which set-aside dice, by position. */
+  dicePicked?: number[] | undefined;
 }
 
 export type RollOutcome =
   | { kind: "attack"; input: AttackInput; rolled: RolledDie[]; result: AttackResult; appliedOptions: string[]; appliedIds: string[] }
   | { kind: "d20"; result: D20Result; appliedOptions: string[]; appliedIds: string[]; floorTo: number | undefined }
-  | { kind: "plain"; dice: RolledDie[]; total: number; formula: string; flat: FlatPart[]; appliedOptions: string[]; appliedIds: string[] };
+  | { kind: "plain"; dice: RolledDie[]; total: number; formula: string; flat: FlatPart[]; appliedOptions: string[]; appliedIds: string[]; pool?: PoolRoll };
+
+/** Dice just rolled into a set-aside pool. */
+export interface PoolRoll {
+  resource: string;
+  name: string;
+  /** Every die in the pool afterwards. */
+  faces: number[];
+  /** Dice over the pool's max, left out (Burning Rage: 5 fire damage for each). */
+  discarded: number;
+}
 
 /** A roll option's number: a variable, a number, or a formula like "2*INT" (dice-free). */
 function flatValue(sheet: Sheet, value: string | undefined): number {
@@ -111,6 +157,7 @@ function flatValue(sheet: Sheet, value: string | undefined): number {
 
 function applies(view: OptionView, toggles: string[]): boolean {
   if (view.how === "reminder") return false;
+  if (view.option.withOptions?.some((id) => !toggles.includes(id))) return false;
   return view.how === "auto" || toggles.includes(view.option.id);
 }
 
@@ -118,16 +165,27 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
   const active = req.options.filter((v) => applies(v, req.toggles));
   const applied = active.map((v) => v.option.label);
   let adv = req.advantage - req.rushed;
+  const unitsOf = (v: OptionView) => (v.option.perUnit ? Math.max(1, Math.floor(req.units?.[v.option.id] ?? 1)) : 1);
   for (const v of active) {
     if (v.option.change === "advantage") adv += 1;
     if (v.option.change === "disadvantage") adv -= 1;
   }
   // Flat adds: always, or only on a crit (Cunning Strike; Hex's +LVL when not picked on a hit).
-  const addOf = (v: OptionView) => ({ label: v.option.label, value: flatValue(sheet, v.option.value) });
+  const addOf = (v: OptionView) => ({ label: v.option.label, value: flatValue(sheet, v.option.value) * unitsOf(v) });
   const adds = req.options.filter((v) => v.option.change === "add" && v.option.value && v.how !== "reminder");
   const flat = adds.filter((v) => active.includes(v) && !v.onCrit).map(addOf);
   const critFlat = adds.filter((v) => (active.includes(v) && v.onCrit) || (v.critAuto && !active.includes(v))).map(addOf);
   const ids = (list: OptionView[]) => list.map((v) => v.option.id);
+
+  if (req.action?.gainDice) return gainDiceRoll(sheet, req, req.action.gainDice, rng);
+  if (req.action?.spendAny) {
+    const { per, addFaces, resource } = req.action.spendAny;
+    const pool = sheet.resources.find((r) => r.def.id === resource)?.pool;
+    const faces = pool ? (req.dicePicked ?? []).map((i) => pool.faces[i] ?? 0) : [];
+    const n = pool ? faces.length : Math.max(0, Math.floor(req.amount ?? 0));
+    const parts: FlatPart[] = [{ label: `${n} spent × ${per}`, value: n * per }, ...(addFaces && faces.length ? [{ label: `Dice ${faces.join(" + ")}`, value: addFaces * faces.reduce((a, b) => a + b, 0) }] : [])];
+    return { kind: "plain", dice: [], total: Math.max(0, parts.reduce((s, f) => s + f.value, 0)), formula: `${n} spent`, flat: parts, appliedOptions: applied, appliedIds: ids(active) };
+  }
 
   if ((req.kind === "attack" || req.kind === "heal") && req.action?.roll) {
     const r = req.action.roll;
@@ -138,26 +196,44 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
     const bonus = active
       .filter((v) => v.option.change === "addDice" && v.option.value)
       .map((v) => ({ label: v.option.label, spec: toDice(expandVars(v.option.value as string, sheet.vars), sheet.scope), onCrit: v.onCrit, ...(v.option.onlyWith ? { onlyIfSet: v.option.onlyWith } : {}) }));
-    const maxPrimary = r.dice.groups[0]?.sides ?? 1;
-    const primarySet: PrimarySet[] = active
-      .filter((v) => v.option.change === "setPrimary")
-      .map((v) => ({ id: v.option.id, label: v.option.label, value: req.primaryValue ?? maxPrimary, on: v.option.primaryOn ?? "hit" }));
+    // New dice (Versatile Bowmaster), then more of them (Pinning Shot: 3 times the dice).
+    const setTo = active.find((v) => v.option.change === "setDice" && v.option.value)?.option.value;
+    const base = setTo ? toDice(expandVars(setTo, sheet.vars), sheet.scope) : r.dice;
+    const times = active.filter((v) => v.option.change === "multiplyDice").reduce((n, v) => n * flatValue(sheet, v.option.value), 1);
+    const dice: DiceSpec = times === 1 ? base : { ...base, groups: base.groups.map((g) => ({ ...g, count: g.count * times })) };
+    const area = active.some((v) => v.option.aoe);
+    const adjust = (req.primaryAdjust ?? 0) + active.filter((v) => v.option.change === "adjustPrimary").reduce((n, v) => n + flatValue(sheet, v.option.value), 0);
+    const maxPrimary = dice.groups[0]?.sides ?? 1;
+    const primarySet: PrimarySet[] = [
+      ...active.filter((v) => v.option.change === "autoCrit").map((v): PrimarySet => ({ id: v.option.id, label: v.option.label, value: maxPrimary, on: "any" })),
+      ...active
+        .filter((v) => v.option.change === "setPrimary")
+        .map((v): PrimarySet => ({ id: v.option.id, label: v.option.label, value: req.primaryValue ?? maxPrimary, on: v.option.primaryOn ?? "hit" })),
+    ];
+    const instead = active.find((v) => v.option.change === "critInstead");
     const critOnOne = active.some((v) => v.option.change === "critRange" && v.option.value === "1");
     const input: AttackInput = {
-      dice: r.dice,
+      dice,
       advantage: adv,
-      canMiss: r.canMiss,
-      canCrit: r.canCrit,
+      canMiss: r.canMiss && !area && !active.some((v) => v.option.cantMiss),
+      canCrit: r.canCrit && !area,
       vicious: r.vicious,
       bonus,
       flat,
       ...(critFlat.length ? { critFlat } : {}),
       ...(critOnOne ? { critOnOne } : {}),
-      ...(req.primaryAdjust ? { primaryAdjust: req.primaryAdjust } : {}),
+      ...(instead ? { critInstead: addOf(instead) } : {}),
+      ...(adjust ? { primaryAdjust: adjust } : {}),
       primarySet,
     };
     const rolled = rollAttackDice(input, rng);
     const result = resolveAttack(rolled, input, rng);
+    // "Attack them for double damage" (Sharpshooter): the whole total.
+    for (const v of active.filter((x) => x.option.change === "multiplyDamage" && !result.miss)) {
+      const more = result.total * (flatValue(sheet, v.option.value) - 1);
+      result.flat.push({ label: v.option.label, value: more });
+      result.total += more;
+    }
     // Count only what actually applied: on-crit options on a crit, a set-the-Primary-Die ability
     // when it was used, options tied to it likewise, and crit-auto toggles on a crit.
     const used = req.options.filter((v) => {
@@ -187,6 +263,59 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng): RollOutco
   // A floor only counts as used when it raised the total.
   const usedD20 = active.filter((v) => v.option.change !== "floor" || raised !== undefined);
   return { kind: "d20", result, appliedOptions: usedD20.map((v) => v.option.label), appliedIds: ids(usedD20), floorTo: raised };
+}
+
+/** Rolls dice into a set-aside pool: drop the lowest of any extra ones, raise low rolls, then keep the highest up to the max. */
+function gainDiceRoll(sheet: Sheet, req: RollRequest, gain: NonNullable<SheetAction["gainDice"]>, rng: Rng): RollOutcome {
+  const res = sheet.resources.find((r) => r.def.id === gain.resource);
+  const pool = res?.pool ?? { faces: [], sides: 6, min: 1, dropLowest: 0 };
+  const { dice } = rollPlain({ groups: [{ count: gain.amount + pool.dropLowest, sides: pool.sides, tens: false }], flat: 0 }, rng);
+  const left = [...dice].sort((a, b) => a.value - b.value).slice(0, pool.dropLowest);
+  for (const d of dice) if (left.includes(d)) d.kept = false;
+  const kept = dice.filter((d) => d.kept).map((d) => d.value);
+  const fresh = kept.map((v) => Math.max(v, pool.min));
+  const all = [...(gain.ifEmpty ? [] : pool.faces), ...fresh];
+  const faces = keepHighest(all, res?.max ?? all.length);
+  const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+  const raised = sum(fresh) - sum(kept);
+  return {
+    kind: "plain",
+    dice,
+    total: sum(fresh),
+    formula: req.action?.roll?.formula ?? "",
+    flat: raised ? [{ label: `Dice under ${pool.min} count as ${pool.min}`, value: raised }] : [],
+    appliedOptions: [],
+    appliedIds: [],
+    pool: { resource: gain.resource, name: res?.def.name ?? gain.resource, faces, discarded: all.length - faces.length },
+  };
+}
+
+export interface RollCosts {
+  spend: { resource: string; amount: number | "all" }[];
+  gain: { resource: string; amount: number }[];
+  extraActions: number;
+}
+
+/** What the options on this roll cost and give, now that it's rolled (a missed attack still uses up Judgment Dice; Zealot's mana is only spent on a hit). */
+export function rollCosts(sheet: Sheet, req: RollRequest, out: RollOutcome, group?: string): RollCosts {
+  const costs: RollCosts = { spend: [], gain: [], extraActions: 0 };
+  if (out.kind !== "attack") return costs;
+  const has = (id: string) => sheet.resources.some((r) => r.def.id === id);
+  const active = req.options.filter((v) => applies(v, req.toggles));
+  for (const v of active) {
+    costs.extraActions += v.option.extraActions ?? 0;
+    const s = v.option.spend;
+    if (!s || !has(s.resource) || (s.on === "hit" && out.result.miss)) continue;
+    const units = v.option.perUnit ? Math.max(1, Math.floor(req.units?.[v.option.id] ?? 1)) : 1;
+    costs.spend.push({ resource: s.resource, amount: s.amount === "all" ? "all" : flatValue(sheet, s.amount) * units });
+  }
+  for (const g of active.flatMap((v) => v.option.gain ?? [])) {
+    const happened = !out.result.miss && (g.on === "hit" || out.result.crit);
+    // "Abilities that spend charges cannot generate new ones" (Hunter 3.0 PDF 4); two options about one Quarry give one charge.
+    if (!happened || g.scope !== group || !has(g.resource) || costs.spend.some((s) => s.resource === g.resource) || costs.gain.some((x) => x.resource === g.resource)) continue;
+    costs.gain.push({ resource: g.resource, amount: flatValue(sheet, g.amount) });
+  }
+  return costs;
 }
 
 function evalFloor(formula: string, sheet: Sheet): number {
@@ -232,8 +361,13 @@ export function describe(outcome: RollOutcome, req: RollRequest): { summary: str
     const note = r.autoSuccess ? " (natural 20)" : r.autoFail ? " (natural 1)" : "";
     return { summary: `d20${(req.modifier ?? 0) >= 0 ? "+" : ""}${req.modifier ?? 0} → ${total}${note}`, detail, total, crit: r.autoSuccess, miss: r.autoFail };
   }
-  detail.push(`Dice: ${outcome.dice.map(dieText).join(" ")}`);
+  if (outcome.dice.length) detail.push(`Dice: ${outcome.dice.map(dieText).join(" ")}`);
   for (const f of outcome.flat) detail.push(`${f.label}: ${f.value >= 0 ? "+" : ""}${f.value}`);
+  if (outcome.pool) {
+    const { name, faces, discarded } = outcome.pool;
+    if (discarded) detail.push(`Over your max: the highest are kept, ${discarded} discarded`);
+    detail.push(`${name} now: ${faces.join(" ")} (total ${faces.reduce((a, b) => a + b, 0)})`);
+  }
   return { summary: `${outcome.formula} → ${outcome.total}`, detail, total: outcome.total, crit: false, miss: false };
 }
 

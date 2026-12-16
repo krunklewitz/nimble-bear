@@ -9,7 +9,9 @@ import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, condi
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
 import type { RollTarget } from "../RollDialog";
+import { DicePools } from "./DicePools";
 import { Pill, PlayGroup } from "./parts";
+import { rollTargetFor } from "./rollTarget";
 import type { TabProps } from "./shared";
 import { useConfirm } from "../Confirm";
 
@@ -38,16 +40,7 @@ const DIMINUTIONS: { id: Diminution; label: string; text: string; applies: (spel
   { id: "weak", label: "Weak", text: "Roll with disadvantage", applies: (sp) => !!sp.roll },
 ];
 
-export function rollTargetFor(a: SheetAction): RollTarget {
-  return {
-    // Damage and area rolls are attacks; table rolls like Low Blow's 1d4 are plain dice.
-    kind: a.roll?.kind === "heal" ? "heal" : a.roll && (a.roll.kind === "damage" || a.roll.kind === "aoe") ? "attack" : "plain",
-    label: a.name,
-    action: a,
-    group: a.kind === "weapon" ? (a.range && !a.range.includes("thrown") ? "ranged" : "melee") : undefined,
-    creature: a.sourceId === "feature.shepherd.my-buddy" ? "companion" : "hero",
-  };
-}
+export { rollTargetFor };
 
 /** Joins the non-empty bits of a row's summary with " · ". */
 const metaLine = (parts: string[]) => parts.filter(Boolean).join(" · ");
@@ -110,6 +103,18 @@ export function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: 
 
 /** "1 action", "2 actions", or "free" for 0; nothing when it has no action cost. */
 const actionsText = (n: number) => (n === 0 ? "free" : `${n} action${n === 1 ? "" : "s"}`);
+/** What an ability spends or needs besides actions and mana: "1 Thrill of the Hunt", "Needs 3 Fury Dice". */
+const costPill = (sheet: Sheet, a: SheetAction) => {
+  const name = (id: string) => sheet.resources.find((r) => r.def.id === id)?.def.name ?? id;
+  return (
+    <>
+      {a.resourceCost && a.resourceCost.amount > 0 && (
+        <Pill title="What it spends">{sheet.resources.some((r) => r.pool && r.def.id === a.resourceCost?.id) && a.resourceCost.amount > 1 ? "All your" : a.resourceCost.amount} {name(a.resourceCost.id)}</Pill>
+      )}
+      {a.needs && a.needs.amount > 0 && <Pill title="You need this many; they aren't spent">Needs {a.needs.amount} {name(a.needs.resource)}</Pill>}
+    </>
+  );
+};
 const actionsPill = (n: number | undefined) => (n === undefined ? null : <Pill title="What it costs on your turn">{actionsText(n)}</Pill>);
 const resourceText = (r: CombatFeature["resources"][number]) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max);
 
@@ -312,7 +317,11 @@ function TurnBasics({ sheet, character, update, onRoll }: TabProps) {
               End combat
             </button>
           </div>
-          {sheet.dying && <p className="small">Dying: max 1 action.</p>}
+          {sheet.dying && (
+            <p className="small">
+              Dying: max {sheet.actionsWhileDying} action{sheet.actionsWhileDying === 1 ? "" : "s"}.
+            </p>
+          )}
         </>
       )}
     </PlayGroup>
@@ -335,12 +344,15 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
   // Hexbinder Diminution (Hexbinder 3.0 PDF 3, printed 4): -1 mana per condition picked.
   const [dim, setDim] = useState<Record<string, Diminution[]>>({});
   const hasDiminution = sheet.features.some((f) => f.def.id === "feature.hexbinder.diminution" && !f.replacedBy);
-  const attacks = sheet.actions.filter((a) => a.kind !== "passive" && isAttack(a));
+  const allAttacks = sheet.actions.filter((a) => a.kind !== "passive" && isAttack(a));
+  // Attacks made as a reaction (Beastmaster's Protect Me!, Critter Trap) are listed under Reactions.
+  const attacks = allAttacks.filter((a) => a.kind !== "reaction");
+  const reactionAttacks = allAttacks.filter((a) => a.kind === "reaction");
   const attacked = Object.values(combat.attacks).reduce((a, b) => a + b, 0) > 0;
   const features = playFeatures(sheet);
   const references = combatReferences(sheet);
   const offCombat = outOfCombatFeatures(sheet);
-  const counts = playCounts(sheet, attacks.length, REACTIONS.length);
+  const counts = playCounts(sheet, attacks.length, REACTIONS.length + reactionAttacks.length);
   // Never blocked: the tracker can be wrong, so a used reaction can still be taken; tapping it again takes it back.
   const react = (name: Reaction) => (combat.reactionsUsed.includes(name) ? update(`Take back ${name}`, (d) => unspendReaction(d, sheet, name)) : update(name, (d) => spendReaction(d, sheet, name)));
   const spellAction = (id: string): SheetAction | null => {
@@ -375,7 +387,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
     const actions = s.def.actions !== undefined ? s.def.actions + (picks.includes("slow") ? 1 : 0) : undefined;
     // A spell's own limit (Frogify 1/encounter) is counted like an ability's.
     const limit = s.def.limit ? { max: Number(s.def.limit.uses) || 1, per: s.def.limit.per, used: character.play.uses[s.def.id] ?? 0 } : undefined;
-    return { id: s.def.id, name: s.def.name, kind: "spell", actions, manaCost: cost, roll, limit, hitDiceCost: s.def.hitDiceCost, text: s.def.text, sourceId: s.def.id };
+    return { id: s.def.id, name: s.def.name, kind: "spell", actions, manaCost: cost, roll, limit, hitDiceCost: s.def.hitDiceCost, reach: s.def.reach, range: s.def.range, text: s.def.text, sourceId: s.def.id };
   };
 
   const attackCard = (a: SheetAction) => {
@@ -405,6 +417,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
               </Pill>
             )}
             {actionsPill(a.actions)}
+            {costPill(sheet, a)}
             {a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}
             {/* Limited roll bonuses of the feature that gives this attack (inventory audit 2026-12-13). */}
             {(from?.options ?? []).map((o) => {
@@ -582,12 +595,13 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         summary={one ? one.text : x.feature.def.text}
         pills={
           <>
-            {one?.roll && (
+            {one?.roll && !one.spendAny && (
               <Pill kind="dice" title="What you roll">
                 {diceText(one.roll.dice)}
               </Pill>
             )}
             {one && actionsPill(one.actions)}
+            {one && !x.resources.some((r) => r.def.id === one.resourceCost?.id) && costPill(sheet, one)}
             {x.resources.map((r) => (
               <Pill key={r.def.id}>{resourceText(r)}</Pill>
             ))}
@@ -598,7 +612,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           shown.length > 0
             ? shown.map((a) => (
                 <button key={a.id} type="button" className="roll-btn" title={a.text} onClick={() => onRoll(rollTargetFor(a))}>
-                  {shown.length > 1 ? a.name : a.roll ? "Roll" : "Use"}
+                  {shown.length > 1 ? a.name : a.roll && !a.spendAny ? "Roll" : "Use"}
                 </button>
               ))
             : undefined
@@ -648,6 +662,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         </p>
       )}
       {/* Not form buttons: the GM's read-only view disables the sheet's form controls, and these only change what's shown. */}
+      <DicePools sheet={sheet} update={update} onRoll={onRoll} />
       <div className="play-when" role="toolbar" aria-label="Show options for">
         {PLAY_WHENS.map((w) => (
           <span
@@ -755,6 +770,11 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
               })}
             </ul>
           </PlayGroup>
+          {reactionAttacks.length > 0 && (
+            <PlayGroup title="Attacks as a reaction" note={String(reactionAttacks.length)}>
+              <ul className="option-cards">{reactionAttacks.map(attackCard)}</ul>
+            </PlayGroup>
+          )}
           {featuresAt("reaction").length > 0 && (
             <PlayGroup title="Class reactions" note={String(featuresAt("reaction").length)}>
               <ul className="option-cards">{featuresAt("reaction").map(featureCard)}</ul>

@@ -232,7 +232,7 @@ export function undoLastLevel(content: Content, draft: Character): boolean {
   draft.play.hp = Math.min(draft.play.hp, after.hp.max);
   for (const r of after.resources) {
     const cur = draft.play.resources[r.def.id];
-    if (cur && !r.def.uncapped) draft.play.resources[r.def.id] = { current: Math.min(cur.current, r.max) };
+    if (cur && !r.def.uncapped && !r.pool) draft.play.resources[r.def.id] = { current: Math.min(cur.current, r.max) };
   }
   return true;
 }

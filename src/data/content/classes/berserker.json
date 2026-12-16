@@ -1,0 +1,1527 @@
+{
+  "id": "class.berserker",
+  "name": "Berserker",
+  "keyStats": [
+    "STR",
+    "DEX"
+  ],
+  "secondaryStats": [
+    "INT",
+    "WIL"
+  ],
+  "hitDie": "d12",
+  "startingHp": 20,
+  "saves": {
+    "advantaged": "STR",
+    "disadvantaged": "INT"
+  },
+  "armorText": "None",
+  "weaponsText": "all STR weapons",
+  "startingGearText": "Battleaxe, Rations (meat), Rope (50 ft.)",
+  "startingGear": [
+    {
+      "id": "weapon.battleaxe",
+      "qty": 1
+    },
+    {
+      "id": "gear.rope",
+      "qty": 1
+    }
+  ],
+  "proficiency": {
+    "armor": [],
+    "shields": false,
+    "weapons": [
+      "str"
+    ]
+  },
+  "vars": {
+    "furyDie": "1d4",
+    "furySize": "0",
+    "furyPerRage": "1",
+    "furyMin": "1",
+    "furyTotal": "0",
+    "furyHeld": "0",
+    "furyResilience": "0",
+    "muscleDiscount": "0"
+  },
+  "levels": {
+    "1": [
+      "feature.berserker.rage",
+      "feature.berserker.that-all-you-got"
+    ],
+    "2": [
+      "feature.berserker.intensifying-fury",
+      "feature.berserker.one-with-the-ancients"
+    ],
+    "3": [
+      "feature.berserker.subclass",
+      "feature.berserker.bloodlust"
+    ],
+    "4": [
+      "feature.berserker.enduring-rage",
+      "feature.berserker.key-stat-increase-4",
+      "feature.berserker.savage-arsenal"
+    ],
+    "5": [
+      "feature.berserker.rage-2",
+      "feature.berserker.secondary-stat-increase-5"
+    ],
+    "6": [
+      "feature.berserker.savage-arsenal-2",
+      "feature.berserker.intensifying-fury-2"
+    ],
+    "7": [
+      "feature.berserker.subclass-7"
+    ],
+    "8": [
+      "feature.berserker.savage-arsenal-3",
+      "feature.berserker.key-stat-increase-8"
+    ],
+    "9": [
+      "feature.berserker.intensifying-fury-3",
+      "feature.berserker.secondary-stat-increase-9"
+    ],
+    "10": [
+      "feature.berserker.savage-arsenal-4"
+    ],
+    "11": [
+      "feature.berserker.subclass-11"
+    ],
+    "12": [
+      "feature.berserker.savage-arsenal-5",
+      "feature.berserker.key-stat-increase-12"
+    ],
+    "13": [
+      "feature.berserker.intensifying-fury-4",
+      "feature.berserker.secondary-stat-increase-13"
+    ],
+    "14": [
+      "feature.berserker.savage-arsenal-6"
+    ],
+    "15": [
+      "feature.berserker.subclass-15"
+    ],
+    "16": [
+      "feature.berserker.savage-arsenal-7",
+      "feature.berserker.key-stat-increase-16"
+    ],
+    "17": [
+      "feature.berserker.intensifying-fury-5",
+      "feature.berserker.secondary-stat-increase-17"
+    ],
+    "18": [
+      "feature.berserker.deep-rage"
+    ],
+    "19": [
+      "feature.berserker.epic-boon"
+    ],
+    "20": [
+      "feature.berserker.boundless-rage"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature.berserker.rage",
+      "name": "Rage",
+      "text": "(1/turn) Action: Roll a Fury Die (1d4) and set it aside. Add it to every STR attack you make. You can have a max of KEY Fury Dice; they are lost when your Rage ends.\nYour Rage Ends... If you leave combat, drop to 0 HP, or go 1 round without attacking or Raging.\nYes! You can Rage and gain another Fury Die even if you are already Raging. If you are already at your max, roll as normal and decide which ones to keep.",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.berserker.fury-dice",
+            "name": "Fury Dice",
+            "max": "KEY",
+            "recover": [],
+            "lose": [
+              "combatEnd",
+              "droppedToZero"
+            ],
+            "startsEmpty": true,
+            "dice": {
+              "die": "var.furyDie",
+              "rolled": "gained",
+              "min": "var.furyMin",
+              "totalVar": "furyTotal",
+              "countVar": "furyHeld"
+            }
+          }
+        },
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.berserker.rage",
+            "name": "Rage",
+            "kind": "ability",
+            "actions": 1,
+            "limit": {
+              "uses": "1",
+              "per": "turn"
+            },
+            "gainDice": {
+              "resource": "resource.berserker.fury-dice",
+              "amount": "var.furyPerRage"
+            },
+            "text": "(1/turn) Action: Roll your Fury Dice and set them aside. Add them to every STR attack you make."
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.berserker.fury-dice",
+            "label": "Fury Dice",
+            "on": "damage",
+            "change": "add",
+            "value": "var.furyTotal",
+            "scope": "str",
+            "mode": "auto",
+            "needs": {
+              "resource": "resource.berserker.fury-dice"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Your dice are added to every STR attack by themselves, and the highest are kept when you’re over your max. They clear when combat ends or you drop to 0 HP. If you go 1 round without attacking or Raging, tap Discard all.",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: Fury Dice are not expended by attacks."
+      }
+    },
+    {
+      "id": "feature.berserker.that-all-you-got",
+      "name": "That all you got?!",
+      "text": "When you are attacked, you may expend 1 or more Fury Dice to reduce the damage taken by STR+DEX for each die spent.",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.berserker.that-all-you-got",
+            "name": "That all you got?!",
+            "kind": "reaction",
+            "actions": 0,
+            "spendAny": {
+              "resource": "resource.berserker.fury-dice",
+              "per": "STR+DEX",
+              "addFaces": "var.furyResilience"
+            },
+            "text": "When you are attacked, you may expend 1 or more Fury Dice to reduce the damage taken by STR+DEX for each die spent."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Pick the dice; take the result off the damage before you enter it.",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "unverified",
+        "note": "Open question RQ-056."
+      }
+    },
+    {
+      "id": "feature.berserker.intensifying-fury",
+      "name": "Intensifying Fury",
+      "text": "If you are Raging at the start of your turn, roll 1 Fury Die for free.",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.berserker.intensifying-fury",
+            "name": "Intensifying Fury",
+            "kind": "free",
+            "actions": 0,
+            "limit": {
+              "uses": "1",
+              "per": "turn"
+            },
+            "gainDice": {
+              "resource": "resource.berserker.fury-dice",
+              "amount": "1"
+            },
+            "text": "If you are Raging at the start of your turn, roll 1 Fury Die for free."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tap it at the start of your turn if you’re Raging.",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: you can still Rage 1/turn as well."
+      }
+    },
+    {
+      "id": "feature.berserker.one-with-the-ancients",
+      "name": "One with the Ancients",
+      "text": "(1/Safe Rest) When faced with a decision about which direction or course of action to take, you can call upon your ancestors to guide you toward the most dangerous or challenging path.",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.berserker.one-with-the-ancients",
+            "name": "One with the Ancients",
+            "kind": "ability",
+            "actions": 0,
+            "limit": {
+              "uses": "1",
+              "per": "safeRest"
+            },
+            "text": "(1/Safe Rest) When faced with a decision about which direction or course of action to take, you can call upon your ancestors to guide you toward the most dangerous or challenging path."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Ask the GM which path that is.",
+      "combat": false,
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.subclass",
+      "name": "Subclass",
+      "text": "Choose a Berserker subclass.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.subclass",
+            "prompt": "Choose a Berserker subclass.",
+            "count": 1,
+            "from": {
+              "kind": "subclass"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.bloodlust",
+      "name": "Bloodlust",
+      "text": "Expend 1 or more Fury Dice on your turn, move DEX spaces per die spent for free.",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.berserker.bloodlust",
+            "name": "Bloodlust",
+            "kind": "free",
+            "actions": 0,
+            "spendAny": {
+              "resource": "resource.berserker.fury-dice",
+              "per": "DEX"
+            },
+            "text": "Expend 1 or more Fury Dice on your turn, move DEX spaces per die spent for free."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Pick the dice; the result is how many spaces you can move.",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "unverified",
+        "note": "Open question RQ-056."
+      }
+    },
+    {
+      "id": "feature.berserker.enduring-rage",
+      "name": "Enduring Rage",
+      "text": "While Dying, you Rage automatically for free at the beginning of your turn, have a max of 2 actions instead of 1, and ignore the STR saves to make attacks.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "dyingActions",
+          "value": "2"
+        },
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.berserker.enduring-rage",
+            "name": "Enduring Rage",
+            "kind": "free",
+            "actions": 0,
+            "limit": {
+              "uses": "1",
+              "per": "turn"
+            },
+            "gainDice": {
+              "resource": "resource.berserker.fury-dice",
+              "amount": "var.furyPerRage"
+            },
+            "text": "While Dying, you Rage automatically for free at the beginning of your turn."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tap it at the start of your turn while Dying. It counts as your 1/turn Rage, so don’t Rage again that turn. You don’t roll STR saves to attack while Dying.",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: uses the 1/turn Rage; stacks with Intensifying Fury."
+      }
+    },
+    {
+      "id": "feature.berserker.key-stat-increase-4",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.key-stat-4",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal",
+      "name": "Savage Arsenal",
+      "text": "Choose 1 ability from the Savage Arsenal.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal",
+            "prompt": "Choose 1 ability from the Savage Arsenal.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.rage-2",
+      "name": "Rage (2)",
+      "text": "Whenever you Rage, gain 2 Fury Dice instead.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "furyPerRage",
+          "value": "2"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.secondary-stat-increase-5",
+      "name": "Secondary Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.secondary-stat-5",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal-2",
+      "name": "Savage Arsenal (2)",
+      "text": "Choose a 2nd Savage Arsenal ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal-2",
+            "prompt": "Choose a 2nd Savage Arsenal ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.intensifying-fury-2",
+      "name": "Intensifying Fury (2)",
+      "text": "Your Fury Dice are now d6s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "furyDie",
+          "value": "1d6"
+        },
+        {
+          "type": "setVar",
+          "var": "furySize",
+          "value": "1"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.subclass-7",
+      "name": "Subclass",
+      "text": "Gain your Berserker subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal-3",
+      "name": "Savage Arsenal (3)",
+      "text": "Choose a 3rd Savage Arsenal ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal-3",
+            "prompt": "Choose a 3rd Savage Arsenal ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.key-stat-increase-8",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.key-stat-8",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.intensifying-fury-3",
+      "name": "Intensifying Fury (3)",
+      "text": "Your Fury Dice are now d8s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "furyDie",
+          "value": "1d8"
+        },
+        {
+          "type": "setVar",
+          "var": "furySize",
+          "value": "2"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.secondary-stat-increase-9",
+      "name": "Secondary Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.secondary-stat-9",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal-4",
+      "name": "Savage Arsenal (4)",
+      "text": "Choose a 4th Savage Arsenal ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal-4",
+            "prompt": "Choose a 4th Savage Arsenal ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.subclass-11",
+      "name": "Subclass",
+      "text": "Gain your Berserker subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal-5",
+      "name": "Savage Arsenal (5)",
+      "text": "Choose a 5th Savage Arsenal ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal-5",
+            "prompt": "Choose a 5th Savage Arsenal ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.key-stat-increase-12",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.key-stat-12",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.intensifying-fury-4",
+      "name": "Intensifying Fury (4)",
+      "text": "Your Fury Dice are now d10s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "furyDie",
+          "value": "1d10"
+        },
+        {
+          "type": "setVar",
+          "var": "furySize",
+          "value": "3"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.secondary-stat-increase-13",
+      "name": "Secondary Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.secondary-stat-13",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal-6",
+      "name": "Savage Arsenal (6)",
+      "text": "Choose a 6th Savage Arsenal ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal-6",
+            "prompt": "Choose a 6th Savage Arsenal ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.subclass-15",
+      "name": "Subclass",
+      "text": "Gain your Berserker subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.savage-arsenal-7",
+      "name": "Savage Arsenal (7)",
+      "text": "Choose a 7th Savage Arsenal ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.savage-arsenal-7",
+            "prompt": "Choose a 7th Savage Arsenal ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "berserker.savage-arsenal"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.key-stat-increase-16",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or DEX.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.key-stat-16",
+            "prompt": "+1 STR or DEX.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.intensifying-fury-5",
+      "name": "Intensifying Fury (5)",
+      "text": "Your Fury Dice are now d12s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "furyDie",
+          "value": "1d12"
+        },
+        {
+          "type": "setVar",
+          "var": "furySize",
+          "value": "4"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.secondary-stat-increase-17",
+      "name": "Secondary Stat Increase",
+      "text": "+1 INT or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.secondary-stat-17",
+            "prompt": "+1 INT or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.deep-rage",
+      "name": "DEEP RAGE",
+      "text": "Dropping to 0 HP does not cause your Rage to end.",
+      "effects": [
+        {
+          "type": "resourceChange",
+          "resource": "resource.berserker.fury-dice",
+          "removeLose": [
+            "droppedToZero"
+          ]
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.epic-boon",
+      "name": "Epic Boon",
+      "text": "Choose an Epic Boon (see pg. 75 of the GM’s Guide).",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.epic-boon",
+            "prompt": "Choose an Epic Boon.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "boons.epic"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.berserker.boundless-rage",
+      "name": "BOUNDLESS RAGE",
+      "text": "+1 to any 2 of your stats. Anytime you roll less than 5 on a Fury Die, change it to 5 instead.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.berserker.capstone-stats",
+            "prompt": "+1 to any 2 of your stats.",
+            "count": 2,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX",
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        },
+        {
+          "type": "setVar",
+          "var": "furyMin",
+          "value": "5"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.berserker.rage"
+      ],
+      "source": {
+        "file": "Berserker3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    }
+  ],
+  "subclassLevels": [
+    3,
+    7,
+    11,
+    15
+  ],
+  "optionPools": {
+    "berserker.savage-arsenal": [
+      {
+        "id": "feature.berserker.savage-arsenal.death-blow",
+        "name": "Death Blow",
+        "text": "Whenever you crit, you may double the damage from your Fury Dice (instead of rolling any additional dice).",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.death-blow",
+              "label": "Death Blow: on a crit, Fury Dice damage again, no extra dice",
+              "on": "damage",
+              "change": "critInstead",
+              "value": "var.furyTotal",
+              "scope": "str",
+              "mode": "toggle"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it before you roll; it only matters if you crit.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.deathless-rage",
+        "name": "Deathless Rage",
+        "text": "(1/turn) While Dying, you may suffer 1 Wound to gain 1 action and 1 Fury Die.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.deathless-rage",
+              "name": "Deathless Rage",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "gainDice": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "1"
+              },
+              "text": "(1/turn) While Dying, you may suffer 1 Wound to gain 1 action and 1 Fury Die."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "It rolls the die. Add the Wound and the action by hand.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.dismantle",
+        "name": "Dismantle",
+        "text": "After you roll an attack, expend any number of Fury Dice, increase your Primary Die by 1 for each.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "By hand, after the roll: add 1 damage for each die you spend (a Primary Die of 1 becomes a hit, and reaching its max is a crit), then spend those dice at the top of the Play tab.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.eager-for-battle",
+        "name": "Eager for Battle",
+        "text": "Gain advantage on Initiative. Move 2×DEX spaces for free on your first turn each encounter.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.eager-for-battle",
+              "label": "Eager for Battle",
+              "on": "initiative",
+              "change": "advantage",
+              "mode": "auto"
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.eager-for-battle",
+              "name": "Eager for Battle",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "roll": {
+                "kind": "flat",
+                "dice": "2*DEX"
+              },
+              "text": "Move 2×DEX spaces for free on your first turn each encounter."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The advantage is automatic. Tap it on your first turn for the spaces you can move.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.into-the-fray",
+        "name": "Into the Fray",
+        "text": "(1 Action) Leap up to 2×DEX spaces toward an enemy. If you land within your weapon’s Reach of at least 2 enemies, make an attack against 1 of them for free.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.into-the-fray",
+              "name": "Into the Fray",
+              "kind": "ability",
+              "actions": 1,
+              "text": "Leap up to 2×DEX spaces toward an enemy. If you land within your weapon’s Reach of at least 2 enemies, make an attack against 1 of them for free."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Add the free attack’s action back after you roll it.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.mighty-endurance",
+        "name": "Mighty Endurance",
+        "text": "You can now survive an additional 4 Wounds before death.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "maxWounds",
+            "op": "add",
+            "value": "4"
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.more-blood",
+        "name": "MORE BLOOD!",
+        "text": "Whenever an enemy crits you, gain 1 Fury Die. Whenever you drop to 0 HP, Rage for free.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.more-blood-crit",
+              "name": "MORE BLOOD! (an enemy crit you)",
+              "kind": "reaction",
+              "actions": 0,
+              "gainDice": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "1"
+              },
+              "text": "Whenever an enemy crits you, gain 1 Fury Die."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.more-blood-rage",
+              "name": "MORE BLOOD! (you dropped to 0 HP)",
+              "kind": "reaction",
+              "actions": 0,
+              "gainDice": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "var.furyPerRage"
+              },
+              "text": "Whenever you drop to 0 HP, Rage for free."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Enter the damage first (dropping to 0 HP clears your dice), then tap the one that happened.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "unverified",
+          "note": "Open question RQ-059."
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.rampage",
+        "name": "Rampage",
+        "text": "(1/turn) After you land a hit, you may treat your next attack this turn as if you rolled that same amount instead of rolling again.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.rampage",
+              "name": "Rampage",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) After you land a hit, you may treat your next attack this turn as if you rolled that same amount instead of rolling again."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM the same damage again and spend the attack’s action by hand.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.swift-fury",
+        "name": "Swift Fury",
+        "text": "Whenever you gain a Fury Die, move up to DEX spaces for free, ignoring Difficult Terrain.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Move your token whenever you gain a Fury Die.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.thunderous-steps",
+        "name": "Thunderous Steps",
+        "text": "After moving at least 4 spaces while Raging, you may deal STR bludgeoning damage to all adjacent creatures where you stop.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.thunderous-steps",
+              "name": "Thunderous Steps",
+              "kind": "free",
+              "actions": 0,
+              "roll": {
+                "kind": "flat",
+                "dice": "STR",
+                "damageType": "bludgeoning"
+              },
+              "text": "After moving at least 4 spaces while Raging, you may deal STR bludgeoning damage to all adjacent creatures where you stop."
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.unstoppable-force",
+        "name": "Unstoppable Force",
+        "text": "While Dying, taking damage causes 1 Wound (instead of 2) and crits inflict 2 Wounds (instead of 3).",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "fewerDyingWounds",
+            "value": "1"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.whirlwind",
+        "name": "Whirlwind",
+        "text": "(2 Actions) AoE. Attack ALL targets within your melee weapon’s Reach.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.whirlwind",
+              "label": "Whirlwind: 2 actions, all targets in Reach (AoE: no miss, no crit)",
+              "on": "attack",
+              "change": "add",
+              "scope": "melee",
+              "mode": "toggle",
+              "aoe": true,
+              "extraActions": 1
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in the roll window of a melee weapon attack: it costs 2 actions in all.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.savage-arsenal.youre-next",
+        "name": "You’re Next!",
+        "text": "(1 Action) While Raging, you can make a Might skill check to demoralize an enemy within Reach 12 (DC: their current HP). On a success, they immediately flee the battle.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.youre-next",
+              "name": "You’re Next!",
+              "kind": "ability",
+              "actions": 1,
+              "text": "While Raging, you can make a Might skill check to demoralize an enemy within Reach 12 (DC: their current HP). On a success, they immediately flee the battle."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Roll Might on the sheet; the GM compares it with the enemy’s HP.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      }
+    ]
+  },
+  "retrainText": "Wrath & Ruin. Whenever you perform a notable act of destruction or feat of strength during a Safe Rest, you may choose different Berserker options available to you.",
+  "source": {
+    "file": "Berserker3.0.pdf",
+    "version": "3.0",
+    "pdfPage": 3,
+    "printedPage": 4,
+    "status": "verified",
+    "note": "Rations (meat) aren’t in the Core gear list, so they are named in the text but not added to the pack (RQ-058)."
+  }
+}

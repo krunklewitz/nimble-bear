@@ -4,7 +4,7 @@
 // actions, Rushed Attacks, reactions p.14–15; Field and Safe Rests p.16–17.
 import type { CoreRulesDefT, ResourceDefT } from "../data/schema";
 import { initiativeActions, rollPlain, type Rng } from "./dice";
-import type { ActiveFeature, Sheet, SheetAction } from "./derive";
+import { keepHighest, varNumber, type ActiveFeature, type Sheet, type SheetAction } from "./derive";
 import type { Character } from "./persistence/character";
 
 type Trigger = ResourceDefT["recover"][number]["on"];
@@ -13,18 +13,20 @@ type Trigger = ResourceDefT["recover"][number]["on"];
 export const OFF_TURN = "combat:offTurn";
 export const isOffTurn = (c: Character): boolean => c.play.combat.active && c.play.flags[OFF_TURN] === true;
 
-type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost">;
+type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost" | "gainDice" | "needs">;
 
 /** Any ability or spell that can harm an enemy is an attack (Core p.14; Glossary p.56). */
 export const isAttack = (a: Pick<SheetAction, "kind" | "roll">): boolean =>
   a.kind === "weapon" || a.kind === "attack" || a.roll?.kind === "damage" || a.roll?.kind === "aoe";
 
-function recover(draft: Character, sheet: Sheet, on: Trigger) {
+/** `times`: how many Wounds were gained, for rules that count each one. */
+function recover(draft: Character, sheet: Sheet, on: Trigger, times = 1) {
   for (const r of sheet.resources) {
     for (const rule of r.def.recover) {
-      if (rule.on !== on) continue;
+      // Set-aside dice are rolled from their buttons, never added here.
+      if (rule.on !== on || r.pool) continue;
       const cur = draft.play.resources[r.def.id]?.current ?? r.max;
-      const add = rule.amount === "all" ? r.max : Number(rule.amount);
+      const add = rule.amount === "all" ? r.max : Number(rule.amount) * (rule.each ? times : 1);
       if (r.def.regainsIntoMana) {
         // Into the mana pool, up to its max; this counter remembers how much of the pool it is (RQ-049).
         if (!sheet.mana) continue;
@@ -83,7 +85,8 @@ export function applyDamage(draft: Character, sheet: Sheet, amount: number, opts
   result.tempAbsorbed = fromTemp;
   const rest = dmg - fromTemp;
   if (wasDying) {
-    if (rest > 0) result.woundsGained = opts.crit ? 3 : 2;
+    // Berserker Unstoppable Force: 1 fewer.
+    if (rest > 0) result.woundsGained = Math.max(0, (opts.crit ? 3 : 2) - varNumber(sheet, "fewerDyingWounds"));
   } else if (rest > 0) {
     const before = draft.play.hp;
     draft.play.hp = Math.max(0, before - rest);
@@ -98,7 +101,8 @@ export function applyDamage(draft: Character, sheet: Sheet, amount: number, opts
   if (draft.play.hp <= 0 && draft.play.combat.active) draft.play.combat.actions = Math.min(draft.play.combat.actions, sheet.actionsWhileDying);
   result.died = draft.play.wounds >= sheet.wounds.max;
   if (rest > 0) lose(draft, sheet, "damageTaken");
-  if (result.woundsGained > 0) recover(draft, sheet, "woundGained");
+  if (result.droppedToZero) lose(draft, sheet, "droppedToZero");
+  if (result.woundsGained > 0) recover(draft, sheet, "woundGained", result.woundsGained);
   return result;
 }
 
@@ -109,7 +113,7 @@ export function applyDamage(draft: Character, sheet: Sheet, amount: number, opts
 export function adjustWounds(draft: Character, sheet: Sheet, delta: number): { wounds: number; died: boolean } {
   const before = draft.play.wounds;
   draft.play.wounds = Math.max(0, Math.min(sheet.wounds.max, before + Math.trunc(delta)));
-  if (draft.play.wounds > before) recover(draft, sheet, "woundGained");
+  if (draft.play.wounds > before) recover(draft, sheet, "woundGained", draft.play.wounds - before);
   return { wounds: draft.play.wounds, died: draft.play.wounds >= sheet.wounds.max };
 }
 
@@ -201,6 +205,7 @@ export function startTurn(draft: Character, sheet: Sheet) {
   draft.play.combat.round += 1;
   draft.play.combat.attacks = {};
   resetUses(draft, sheet, ["turn"]);
+  recover(draft, sheet, "turnStart");
 }
 
 export const REACTIONS = ["Defend", "Interpose", "Opportunity Attack", "Help"] as const;
@@ -208,6 +213,8 @@ export type Reaction = (typeof REACTIONS)[number];
 
 /** Reactions cost 1 action, each 1/round (p.15); Defending in armor you aren't proficient with costs 1 more (p.32). */
 export function reactionCost(sheet: Sheet, name: Reaction): number {
+  // Oathsworn "My Life, for My Friends": Interpose for free.
+  if (name === "Interpose" && varNumber(sheet, "freeInterpose") > 0) return 0;
   return name === "Defend" && !sheet.defense.armorProficient ? 2 : 1;
 }
 
@@ -314,6 +321,14 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
     const have = res ? (draft.play.resources[res.def.id]?.current ?? res.max) : 0;
     if (action.resourceCost.amount > have) problems.push(`Needs ${action.resourceCost.amount} ${res?.def.name ?? action.resourceCost.id}, you have ${have}.`);
   }
+  if (action.needs) {
+    const res = sheet.resources.find((r) => r.def.id === action.needs?.resource);
+    if (action.needs.amount > (res?.current ?? 0)) problems.push(`Needs ${action.needs.amount} ${res?.def.name ?? action.needs.resource}, you have ${res?.current ?? 0}.`);
+  }
+  if (action.gainDice?.ifEmpty) {
+    const res = sheet.resources.find((r) => r.def.id === action.gainDice?.resource);
+    if (res && res.current > 0) problems.push(`Only when you have no ${res.def.name}: rolling replaces the ones you have.`);
+  }
   if (action.hitDiceCost && sheet.hitDice.remaining < action.hitDiceCost) problems.push(`Needs ${action.hitDiceCost} Hit Die, you have ${sheet.hitDice.remaining}.`);
   if (action.consumes && !draft.play.inventory.some((i) => i.itemId === action.consumes && i.qty > 0)) problems.push("You don't have one left.");
   const offTurn = isOffTurn(draft);
@@ -344,8 +359,7 @@ export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { m
     }
   }
   if (action.resourceCost) {
-    const res = sheet.resources.find((r) => r.def.id === action.resourceCost?.id);
-    if (res) draft.play.resources[res.def.id] = { current: Math.max(0, (draft.play.resources[res.def.id]?.current ?? res.max) - action.resourceCost.amount) };
+    spendResource(draft, sheet, action.resourceCost.id, action.resourceCost.amount);
   }
   if (action.hitDiceCost) draft.play.hitDiceSpent = Math.min(sheet.hitDice.max, draft.play.hitDiceSpent + action.hitDiceCost);
   if (action.consumes) {
@@ -364,16 +378,49 @@ export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { m
   }
 }
 
-/** Sets a resource's current value (manual control), clamped to 0..max. */
 /** Sets the Hit Dice left by hand (0 to the max), for abilities that spend or return them outside a rest. */
 export function setHitDiceRemaining(draft: Character, sheet: Sheet, remaining: number) {
   const left = Math.max(0, Math.min(sheet.hitDice.max, Math.floor(remaining)));
   draft.play.hitDiceSpent = sheet.hitDice.max - left;
 }
 
+/** Set-aside dice: replaces the dice in the pool (the highest are kept when there are more than its max). */
+export function setPoolFaces(draft: Character, sheet: Sheet, id: string, faces: number[]) {
+  const r = sheet.resources.find((x) => x.def.id === id);
+  if (!r?.pool) return;
+  const kept = keepHighest(faces, r.max);
+  draft.play.resources[id] = { current: kept.length, faces: kept };
+}
+
+/** Spends a resource, never below 0. From a dice pool the lowest dice go first. */
+export function spendResource(draft: Character, sheet: Sheet, id: string, amount: number | "all") {
+  const r = sheet.resources.find((x) => x.def.id === id);
+  if (!r) return;
+  if (r.pool) {
+    const faces = draft.play.resources[id]?.faces ?? [];
+    setPoolFaces(draft, sheet, id, amount === "all" ? [] : keepHighest(faces, faces.length - amount));
+    return;
+  }
+  const have = draft.play.resources[id]?.current ?? (r.def.startsEmpty ? 0 : r.max);
+  draft.play.resources[id] = { current: amount === "all" ? 0 : Math.max(0, have - amount) };
+}
+
+/** Gains a counted resource (a Thrill of the Hunt charge), up to its max. */
+export function gainResource(draft: Character, sheet: Sheet, id: string, amount: number) {
+  const r = sheet.resources.find((x) => x.def.id === id);
+  if (!r || r.pool) return;
+  setResource(draft, sheet, id, (draft.play.resources[id]?.current ?? (r.def.startsEmpty ? 0 : r.max)) + amount);
+}
+
+/** Sets a resource's current value (manual control), clamped to 0..max. */
 export function setResource(draft: Character, sheet: Sheet, id: string, value: number) {
   const r = sheet.resources.find((x) => x.def.id === id);
   if (!r) return;
+  if (r.pool) {
+    // Dice can be taken away by number, but only a roll adds one.
+    setPoolFaces(draft, sheet, id, keepHighest(draft.play.resources[id]?.faces ?? [], Math.max(0, Math.floor(value))));
+    return;
+  }
   draft.play.resources[id] = { current: Math.max(0, r.def.uncapped ? Math.floor(value) : Math.min(r.max, Math.floor(value))) };
 }
 

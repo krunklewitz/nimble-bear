@@ -1,0 +1,1727 @@
+{
+  "id": "class.oathsworn",
+  "name": "Oathsworn",
+  "keyStats": [
+    "STR",
+    "WIL"
+  ],
+  "secondaryStats": [
+    "DEX",
+    "INT"
+  ],
+  "hitDie": "d10",
+  "startingHp": 17,
+  "saves": {
+    "advantaged": "STR",
+    "disadvantaged": "DEX"
+  },
+  "armorText": "All Armor",
+  "weaponsText": "Melee STR Weapons",
+  "startingGearText": "Mace, Rusty Mail, Wooden Buckler, Manacles",
+  "startingGear": [
+    {
+      "id": "weapon.club-mace",
+      "qty": 1
+    },
+    {
+      "id": "armor.rusty-mail",
+      "qty": 1
+    },
+    {
+      "id": "shield.wooden-buckler",
+      "qty": 1
+    },
+    {
+      "id": "gear.manacles",
+      "qty": 1
+    }
+  ],
+  "proficiency": {
+    "armor": [
+      "cloth",
+      "leather",
+      "mail",
+      "plate"
+    ],
+    "shields": true,
+    "weapons": [
+      "melee+str"
+    ]
+  },
+  "vars": {
+    "judgmentDie": "1d6",
+    "judgmentCount": "2",
+    "judgmentExtra": "0",
+    "judgmentTotal": "0",
+    "judgmentHeld": "0",
+    "zealotMax": "1"
+  },
+  "levels": {
+    "1": [
+      "feature.oathsworn.radiant-judgment",
+      "feature.oathsworn.lay-on-hands"
+    ],
+    "2": [
+      "feature.oathsworn.mana-and-radiant-spellcasting",
+      "feature.oathsworn.zealot",
+      "feature.oathsworn.paragon-of-virtue"
+    ],
+    "3": [
+      "feature.oathsworn.subclass",
+      "feature.oathsworn.radiant-judgment-2",
+      "feature.oathsworn.sacred-decree"
+    ],
+    "4": [
+      "feature.oathsworn.my-life-for-my-friends",
+      "feature.oathsworn.tier-2-spells",
+      "feature.oathsworn.key-stat-increase-4"
+    ],
+    "5": [
+      "feature.oathsworn.radiant-judgment-3",
+      "feature.oathsworn.upgraded-cantrips-5",
+      "feature.oathsworn.secondary-stat-increase-5"
+    ],
+    "6": [
+      "feature.oathsworn.tier-3-spells",
+      "feature.oathsworn.sacred-decree-2"
+    ],
+    "7": [
+      "feature.oathsworn.subclass-7",
+      "feature.oathsworn.master-of-radiance"
+    ],
+    "8": [
+      "feature.oathsworn.tier-4-spells",
+      "feature.oathsworn.radiant-judgment-4",
+      "feature.oathsworn.key-stat-increase-8"
+    ],
+    "9": [
+      "feature.oathsworn.sacred-decree-3",
+      "feature.oathsworn.secondary-stat-increase-9"
+    ],
+    "10": [
+      "feature.oathsworn.tier-5-spells",
+      "feature.oathsworn.upgraded-cantrips-10",
+      "feature.oathsworn.radiant-judgment-5"
+    ],
+    "11": [
+      "feature.oathsworn.subclass-11",
+      "feature.oathsworn.master-of-radiance-2"
+    ],
+    "12": [
+      "feature.oathsworn.sacred-decree-4",
+      "feature.oathsworn.key-stat-increase-12"
+    ],
+    "13": [
+      "feature.oathsworn.tier-6-spells",
+      "feature.oathsworn.secondary-stat-increase-13"
+    ],
+    "14": [
+      "feature.oathsworn.sacred-decree-5",
+      "feature.oathsworn.radiant-judgment-6"
+    ],
+    "15": [
+      "feature.oathsworn.subclass-15",
+      "feature.oathsworn.upgraded-cantrips-15"
+    ],
+    "16": [
+      "feature.oathsworn.sacred-decree-6",
+      "feature.oathsworn.key-stat-increase-16"
+    ],
+    "17": [
+      "feature.oathsworn.tier-7-spells",
+      "feature.oathsworn.secondary-stat-increase-17"
+    ],
+    "18": [
+      "feature.oathsworn.unending-judgment"
+    ],
+    "19": [
+      "feature.oathsworn.epic-boon"
+    ],
+    "20": [
+      "feature.oathsworn.glorious-paragon",
+      "feature.oathsworn.upgraded-cantrips-20"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature.oathsworn.radiant-judgment",
+      "name": "Radiant Judgment",
+      "text": "Whenever an enemy attacks you, roll and set aside 2d6 Judgment Dice (if you currently have none). They are expended on your next Reach attack this encounter, dealing their total as extra radiant damage (they are lost on a miss).",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.oathsworn.judgment-dice",
+            "name": "Judgment Dice",
+            "max": "var.judgmentCount",
+            "recover": [],
+            "lose": [
+              "combatEnd"
+            ],
+            "startsEmpty": true,
+            "dice": {
+              "die": "var.judgmentDie",
+              "rolled": "gained",
+              "dropLowest": "var.judgmentExtra",
+              "totalVar": "judgmentTotal",
+              "countVar": "judgmentHeld"
+            }
+          }
+        },
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.oathsworn.radiant-judgment",
+            "name": "Radiant Judgment",
+            "kind": "reaction",
+            "actions": 0,
+            "gainDice": {
+              "resource": "resource.oathsworn.judgment-dice",
+              "amount": "var.judgmentCount",
+              "ifEmpty": true
+            },
+            "text": "Whenever an enemy attacks you, roll and set aside your Judgment Dice (if you currently have none)."
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.oathsworn.judgment-dice",
+            "label": "Judgment Dice (radiant, used up even on a miss)",
+            "on": "damage",
+            "change": "add",
+            "value": "var.judgmentTotal",
+            "scope": "reach",
+            "mode": "auto",
+            "needs": {
+              "resource": "resource.oathsworn.judgment-dice"
+            },
+            "spend": {
+              "resource": "resource.oathsworn.judgment-dice",
+              "amount": "all"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tap Radiant Judgment when an enemy attacks you, even if it misses or you Interposed. Your next Reach attack (melee weapon or Reach spell) adds the dice and uses them up, hit or miss.",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: used up on a miss; usable on Reach spells; gained when you Interpose and when the attack misses or is fully mitigated; they don't crit or explode; they expire at the end of combat."
+      }
+    },
+    {
+      "id": "feature.oathsworn.lay-on-hands",
+      "name": "Lay on Hands",
+      "text": "Gain a magical pool of healing power. This pool’s maximum is always equal to 5×LVL and recharges on a Safe Rest. Action: Touch a target and spend any amount of remaining healing power to restore that many HP.",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.oathsworn.lay-on-hands",
+            "name": "Lay on Hands",
+            "max": "5*LVL",
+            "recover": [
+              {
+                "on": "safeRest",
+                "amount": "all"
+              }
+            ]
+          }
+        },
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.oathsworn.lay-on-hands",
+            "name": "Lay on Hands",
+            "kind": "ability",
+            "actions": 1,
+            "spendAny": {
+              "resource": "resource.oathsworn.lay-on-hands",
+              "per": "1"
+            },
+            "text": "Action: Touch a target and spend any amount of remaining healing power to restore that many HP."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "The target adds the HP on their own sheet (or tap your HP if it’s you).",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.mana-and-radiant-spellcasting",
+      "name": "Mana and Radiant Spellcasting",
+      "text": "You know Radiant cantrips and tier 1 spells, and gain a mana pool. Your mana pool is equal to WIL+LVL and recharges on a Safe Rest.",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.mana",
+            "name": "Mana",
+            "max": "WIL+LVL",
+            "recover": [
+              {
+                "on": "safeRest",
+                "amount": "all"
+              }
+            ]
+          }
+        },
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "cantrips": true,
+          "maxTier": 1
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.zealot",
+      "name": "Zealot",
+      "text": "Whenever you hit with a melee weapon, you may spend mana to deal +5 damage for each mana spent (up to the spell tier you’ve unlocked).",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.oathsworn.zealot",
+            "label": "Zealot: +5 damage per mana",
+            "on": "damage",
+            "change": "add",
+            "value": "5",
+            "scope": "melee",
+            "mode": "toggle",
+            "spend": {
+              "resource": "resource.mana",
+              "amount": "1",
+              "on": "hit"
+            },
+            "perUnit": {
+              "max": "var.zealotMax"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tick it in the roll window and say how much mana. Nothing is spent if you miss.",
+      "modifies": [
+        "feature.oathsworn.mana-and-radiant-spellcasting"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.paragon-of-virtue",
+      "name": "Paragon of Virtue",
+      "text": "Advantage on Influence checks to convince someone when you are forthrightly telling the truth, disadvantage when misleading.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.oathsworn.paragon-of-virtue",
+            "label": "Paragon of Virtue: telling the truth",
+            "on": "check",
+            "change": "advantage",
+            "scope": "influence",
+            "mode": "toggle",
+            "when": {
+              "situation": "Convincing someone while forthrightly telling the truth"
+            }
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.oathsworn.paragon-of-virtue-misleading",
+            "label": "Paragon of Virtue: misleading",
+            "on": "check",
+            "change": "disadvantage",
+            "scope": "influence",
+            "mode": "toggle",
+            "when": {
+              "situation": "Convincing someone while misleading them"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tick the one that applies when you roll Influence.",
+      "combat": false,
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.subclass",
+      "name": "Subclass",
+      "text": "Commit yourself to an Oath and gain its benefits.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.subclass",
+            "prompt": "Commit yourself to an Oath and gain its benefits.",
+            "count": 1,
+            "from": {
+              "kind": "subclass"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.radiant-judgment-2",
+      "name": "Radiant Judgment (2)",
+      "text": "Your Judgment Dice are d8s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "judgmentDie",
+          "value": "1d8"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.oathsworn.radiant-judgment"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.sacred-decree",
+      "name": "Sacred Decree",
+      "text": "Learn 1 Sacred Decree.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.sacred-decree",
+            "prompt": "Learn 1 Sacred Decree.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "oathsworn.sacred-decrees"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.my-life-for-my-friends",
+      "name": "My Life, for My Friends",
+      "text": "You can Interpose for free.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "freeInterpose",
+          "value": "1"
+        },
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "reaction.interpose"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: still 1/round even if free."
+      }
+    },
+    {
+      "id": "feature.oathsworn.tier-2-spells",
+      "name": "Tier 2 Spells",
+      "text": "You may now cast spells up to tier 2.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "maxTier": 2
+        },
+        {
+          "type": "setVar",
+          "var": "zealotMax",
+          "value": "2"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.key-stat-increase-4",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.key-stat-4",
+            "prompt": "+1 STR or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.radiant-judgment-3",
+      "name": "Radiant Judgment (3)",
+      "text": "Your Judgment Dice are d10s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "judgmentDie",
+          "value": "1d10"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.oathsworn.radiant-judgment"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.upgraded-cantrips-5",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically. Other improvements (Range, Reach) apply by hand.",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.secondary-stat-increase-5",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.secondary-stat-5",
+            "prompt": "+1 DEX or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.tier-3-spells",
+      "name": "Tier 3 Spells",
+      "text": "You may now cast spells up to tier 3.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "maxTier": 3
+        },
+        {
+          "type": "setVar",
+          "var": "zealotMax",
+          "value": "3"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.sacred-decree-2",
+      "name": "Sacred Decree (2)",
+      "text": "Learn a 2nd Sacred Decree.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.sacred-decree-2",
+            "prompt": "Learn a 2nd Sacred Decree.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "oathsworn.sacred-decrees"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.subclass-7",
+      "name": "Subclass",
+      "text": "Gain your Oathsworn subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.master-of-radiance",
+      "name": "Master of Radiance",
+      "text": "Choose 1 Radiant Utility Spell.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.master-of-radiance",
+            "prompt": "Choose 1 Radiant Utility Spell.",
+            "count": 1,
+            "from": {
+              "kind": "spell",
+              "school": "radiant",
+              "tier": "utility"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.tier-4-spells",
+      "name": "Tier 4 Spells",
+      "text": "You may now cast spells up to tier 4.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "maxTier": 4
+        },
+        {
+          "type": "setVar",
+          "var": "zealotMax",
+          "value": "4"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.radiant-judgment-4",
+      "name": "Radiant Judgment (4)",
+      "text": "Your Judgment Dice are d12s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "judgmentDie",
+          "value": "1d12"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.oathsworn.radiant-judgment"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.key-stat-increase-8",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.key-stat-8",
+            "prompt": "+1 STR or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.sacred-decree-3",
+      "name": "Sacred Decree (3)",
+      "text": "Learn a 3rd Sacred Decree.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.sacred-decree-3",
+            "prompt": "Learn a 3rd Sacred Decree.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "oathsworn.sacred-decrees"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.secondary-stat-increase-9",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.secondary-stat-9",
+            "prompt": "+1 DEX or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.tier-5-spells",
+      "name": "Tier 5 Spells",
+      "text": "You may now cast spells up to tier 5.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "maxTier": 5
+        },
+        {
+          "type": "setVar",
+          "var": "zealotMax",
+          "value": "5"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.upgraded-cantrips-10",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically. Other improvements (Range, Reach) apply by hand.",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.radiant-judgment-5",
+      "name": "Radiant Judgment (5)",
+      "text": "Your Judgment Dice are d20s.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "judgmentDie",
+          "value": "1d20"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.oathsworn.radiant-judgment"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.subclass-11",
+      "name": "Subclass",
+      "text": "Gain your Oathsworn subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.master-of-radiance-2",
+      "name": "Master of Radiance (2)",
+      "text": "Choose a 2nd Radiant Utility Spell.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.master-of-radiance-2",
+            "prompt": "Choose a 2nd Radiant Utility Spell.",
+            "count": 1,
+            "from": {
+              "kind": "spell",
+              "school": "radiant",
+              "tier": "utility"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.sacred-decree-4",
+      "name": "Sacred Decree (4)",
+      "text": "Learn a 4th Sacred Decree.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.sacred-decree-4",
+            "prompt": "Learn a 4th Sacred Decree.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "oathsworn.sacred-decrees"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.key-stat-increase-12",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.key-stat-12",
+            "prompt": "+1 STR or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.tier-6-spells",
+      "name": "Tier 6 Spells",
+      "text": "You may now cast spells up to tier 6.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "maxTier": 6
+        },
+        {
+          "type": "setVar",
+          "var": "zealotMax",
+          "value": "6"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.secondary-stat-increase-13",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.secondary-stat-13",
+            "prompt": "+1 DEX or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.sacred-decree-5",
+      "name": "Sacred Decree (5)",
+      "text": "Learn a 5th Sacred Decree.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.sacred-decree-5",
+            "prompt": "Learn a 5th Sacred Decree.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "oathsworn.sacred-decrees"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.radiant-judgment-6",
+      "name": "Radiant Judgment (6)",
+      "text": "Whenever you roll Judgment Dice, roll 1 more.",
+      "effects": [
+        {
+          "type": "setVar",
+          "var": "judgmentCount",
+          "value": "var.judgmentCount+1"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.oathsworn.radiant-judgment"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.subclass-15",
+      "name": "Subclass",
+      "text": "Gain your Oathsworn subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.upgraded-cantrips-15",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically. Other improvements (Range, Reach) apply by hand.",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.sacred-decree-6",
+      "name": "Sacred Decree (6)",
+      "text": "Learn a 6th Sacred Decree.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.sacred-decree-6",
+            "prompt": "Learn a 6th Sacred Decree.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "oathsworn.sacred-decrees"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.key-stat-increase-16",
+      "name": "Key Stat Increase",
+      "text": "+1 STR or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.key-stat-16",
+            "prompt": "+1 STR or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.tier-7-spells",
+      "name": "Tier 7 Spells",
+      "text": "You may now cast spells up to tier 7.",
+      "effects": [
+        {
+          "type": "spells",
+          "schools": [
+            "radiant"
+          ],
+          "maxTier": 7
+        },
+        {
+          "type": "setVar",
+          "var": "zealotMax",
+          "value": "7"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.secondary-stat-increase-17",
+      "name": "Secondary Stat Increase",
+      "text": "+1 DEX or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.secondary-stat-17",
+            "prompt": "+1 DEX or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.unending-judgment",
+      "name": "Unending Judgment",
+      "text": "+5 damage to melee attacks while you have no Judgment Dice.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.oathsworn.unending-judgment",
+            "label": "Unending Judgment: no Judgment Dice",
+            "on": "damage",
+            "change": "add",
+            "value": "5",
+            "scope": "melee",
+            "mode": "auto",
+            "needs": {
+              "resource": "resource.oathsworn.judgment-dice",
+              "empty": true
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.oathsworn.radiant-judgment"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.epic-boon",
+      "name": "Epic Boon",
+      "text": "Choose an Epic Boon (see pg. 75 of the GM’s Guide).",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.epic-boon",
+            "prompt": "Choose an Epic Boon.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "boons.epic"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.glorious-paragon",
+      "name": "Glorious Paragon",
+      "text": "+1 to any 2 of your stats. Defend for free whenever you Interpose.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.oathsworn.capstone-stats",
+            "prompt": "+1 to any 2 of your stats.",
+            "count": 2,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX",
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        },
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "When you Interpose, take Defend too and add its action back.",
+      "modifies": [
+        "reaction.interpose",
+        "reaction.defend"
+      ],
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.oathsworn.upgraded-cantrips-20",
+      "name": "Upgraded Cantrips",
+      "text": "Your cantrips grow stronger.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Damage bonuses from each cantrip’s High Levels line are added to its roll automatically. Other improvements (Range, Reach) apply by hand.",
+      "source": {
+        "file": "Oathsworn3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    }
+  ],
+  "subclassLevels": [
+    3,
+    7,
+    11,
+    15
+  ],
+  "optionPools": {
+    "oathsworn.sacred-decrees": [
+      {
+        "id": "feature.oathsworn.sacred-decrees.blinding-aura",
+        "name": "Blinding Aura",
+        "text": "1 Action. (1/Safe Rest) Enemies in your aura are Blind until the end of their next turn.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.blinding-aura",
+              "name": "Blinding Aura",
+              "kind": "ability",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) Enemies in your aura are Blind until the end of their next turn."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM which enemies are in your aura.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.courage",
+        "name": "Courage!",
+        "text": "0 Actions. (1/encounter) When you or an ally in your aura would drop to 0 HP, set their HP to 1 instead.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.courage",
+              "name": "Courage!",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) When you or an ally in your aura would drop to 0 HP, set their HP to 1 instead."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Set the HP to 1 by hand instead of marking the drop to 0.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.explosive-judgment",
+        "name": "Explosive Judgment",
+        "text": "2 Actions. (1/encounter) Expend your Judgment Dice, deal that much radiant damage to all enemies within Reach 2.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.explosive-judgment",
+              "name": "Explosive Judgment",
+              "kind": "attack",
+              "actions": 2,
+              "aoe": true,
+              "cost": {
+                "resource": {
+                  "id": "resource.oathsworn.judgment-dice",
+                  "amount": "max(1,var.judgmentHeld)"
+                }
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "var.judgmentTotal",
+                "damageType": "radiant",
+                "noCrit": true
+              },
+              "text": "(1/encounter) Expend your Judgment Dice, deal that much radiant damage to all enemies within Reach 2."
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified",
+          "note": "The dice are the ones already set aside, so the damage is their total."
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.improved-aura",
+        "name": "Improved Aura",
+        "text": "Passive. +2 aura Reach.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Your aura’s Reach is 2 more than your Oath says.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.radiant-aura",
+        "name": "Radiant Aura",
+        "text": "1 Action. (WIL/Safe Rest) End any single harmful condition or effect on yourself or another willing creature within your aura (ending “Dying” grants 1 HP, ending “Dazed” grants 1 action, etc.).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.radiant-aura",
+              "name": "Radiant Aura",
+              "kind": "ability",
+              "actions": 1,
+              "limit": {
+                "uses": "WIL",
+                "per": "safeRest"
+              },
+              "text": "(WIL/Safe Rest) End any single harmful condition or effect on yourself or another willing creature within your aura (ending “Dying” grants 1 HP, ending “Dazed” grants 1 action, etc.)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Remove the condition by hand.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.reliable-justice",
+        "name": "Reliable Justice",
+        "text": "Passive. Whenever you roll Judgment Dice, roll with advantage (roll one extra and drop the lowest).",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "judgmentExtra",
+            "value": "1"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.oathsworn.radiant-judgment"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.shining-mandate",
+        "name": "Shining Mandate",
+        "text": "Passive. (1/round) When you are attacked while you already have Judgment Dice, an ally within your aura gains a Judgment Die (roll a new one, they add it to their next attack). Gain advantage on checks to see through illusions.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.shining-mandate",
+              "name": "Shining Mandate",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "roll": {
+                "kind": "other",
+                "dice": "var.judgmentDie"
+              },
+              "text": "(1/round) When you are attacked while you already have Judgment Dice, an ally within your aura gains a Judgment Die (roll a new one, they add it to their next attack)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Roll the die here; your ally adds it to their next attack. Add advantage yourself on checks to see through illusions.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.stand-fast-friends",
+        "name": "Stand Fast, Friends!",
+        "text": "Passive. Whenever you roll Initiative, grant allies temp HP equal to your STR+WIL. You and allies within your aura have advantage against fear and effects that would move or knock Prone.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.oathsworn.stand-fast-friends",
+              "name": "Stand Fast, Friends!",
+              "kind": "free",
+              "actions": 0,
+              "roll": {
+                "kind": "flat",
+                "dice": "STR+WIL"
+              },
+              "text": "Whenever you roll Initiative, grant allies temp HP equal to your STR+WIL."
+            }
+          },
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "Stand Fast, Friends!: when you roll Initiative, grant allies STR+WIL temp HP."
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tap it when you roll Initiative to tell the table the temp HP. Add advantage by hand against fear and being moved or knocked Prone.",
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.unstoppable-protector",
+        "name": "Unstoppable Protector",
+        "text": "Passive. Gain +2 Speed. Nothing can stop you from Interposing for an ally within your aura. If you Interpose for a noncombatant NPC, you may Interpose again this round.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "speed",
+            "op": "add",
+            "value": "2"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The +2 Speed is on the sheet; the Interpose rules are yours to apply.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.oathsworn.sacred-decrees.well-armored",
+        "name": "Well Armored",
+        "text": "Passive. Whenever you Interpose, gain STR temp HP.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Set the temp HP by tapping your HP.",
+        "modifies": [
+          "reaction.interpose"
+        ],
+        "source": {
+          "file": "Oathsworn3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      }
+    ]
+  },
+  "retrainText": "Serve Selflessly. Whenever you perform a notable selfless act during a Safe Rest, you may choose different Oathsworn options available to you.",
+  "source": {
+    "file": "Oathsworn3.0.pdf",
+    "version": "3.0",
+    "pdfPage": 3,
+    "printedPage": 4,
+    "status": "verified",
+    "note": "Level placement checked against the page image: Radiant Judgment (2) and Sacred Decree are level 3."
+  }
+}

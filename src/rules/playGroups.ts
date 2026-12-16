@@ -43,6 +43,8 @@ export function featureWhens(x: CombatFeature): PlayWhen[] {
   const out: PlayWhen[] = [];
   if (acts.some((a) => a.kind !== "reaction")) out.push("turn");
   if ((x.single ? [x.single] : x.actions).some((a) => a.kind === "reaction")) out.push("reaction");
+  // Nothing to press, but you choose it and pay for it while attacking (Hunter's shots, Zealot): that's on your turn.
+  if (!out.length && x.options.some((o) => o.mode === "toggle" && (o.spend ?? o.extraActions) !== undefined)) return ["turn"];
   return out.length ? out : ["always"];
 }
 

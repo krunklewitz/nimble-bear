@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { describe, optionsFor, performRoll, toMessage, type RollKind, type RollOutcome, type RollRequest } from "../app/rolls";
+import { attackTags, describe, optionsFor, performRoll, rollCosts, toMessage, type OptionView, type RollKind, type RollOutcome, type RollRequest } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
-import { checkUse, isOffTurn, payUse, startCombat } from "../rules/play";
+import { checkUse, gainResource, isOffTurn, payUse, setPoolFaces, spendActions, spendResource, startCombat } from "../rules/play";
 import { getContent } from "../data/content";
 import type { RollMessage } from "../platform/types";
 import { signed, UsesNote } from "./common";
@@ -69,14 +69,30 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const [primaryAdjust, setPrimaryAdjust] = useState(0);
   const [rolling, setRolling] = useState(false);
   const tray = useDiceTray();
+  const [units, setUnits] = useState<Record<string, number>>({});
+  const [amount, setAmount] = useState(1);
+  const [picked, setPicked] = useState<number[]>([]);
+  const spendAny = target.action?.spendAny;
+  const spendFrom = spendAny ? sheet.resources.find((r) => r.def.id === spendAny.resource) : undefined;
 
   const options = useMemo(
-    () => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: target.group, action: target.action?.id }, character.play.uses, offTurn),
+    () => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: target.group, action: target.action?.id, tags: attackTags(target.action, target.group) }, character.play.uses, offTurn),
     [sheet, target, character.play.uses, offTurn],
   );
   const costed = target.action && (target.action.actions !== undefined || target.manaCost !== undefined || target.action.manaCost !== undefined || target.action.resourceCost || target.action.limit);
   // Nothing to roll (Windstep, Twist the Blade…): just pay the cost.
-  const useOnly = target.kind === "plain" && !target.action?.roll;
+  const useOnly = target.kind === "plain" && !target.action?.roll && !spendAny;
+
+  /** Ticks an option on or off, keeping to "one of these" groups (Hunter's Mark: advantage OR damage). */
+  const toggle = (v: OptionView) =>
+    setToggles((t) => {
+      if (t.includes(v.option.id)) return t.filter((x) => x !== v.option.id);
+      const ex = v.exclusive;
+      if (!ex) return [...t, v.option.id];
+      const same = t.filter((id) => options.some((o) => o.option.id === id && o.exclusive?.group === ex.group));
+      const drop = new Set(same.slice(0, Math.max(0, same.length - ex.max + 1)));
+      return [...t.filter((id) => !drop.has(id)), v.option.id];
+    });
 
   const use = () => {
     if (target.action && costed) library.update(character.id, (d) => payUse(d, sheet, target.action as SheetAction, { mana: target.manaCost, creature: target.creature }), target.label);
@@ -91,7 +107,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   };
 
   const roll = async () => {
-    const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage, rushed: 0, toggles, options, ...(primarySides ? { primaryValue, primaryAdjust } : {}) };
+    const req: RollRequest = { kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat, advantage, rushed: 0, toggles, options, units, amount, dicePicked: picked, ...(primarySides ? { primaryValue, primaryAdjust } : {}) };
     setRolling(true);
     const out = await tray.roll((rng) => performRoll(sheet, req, rng), privacy, `${character.name}: ${target.label}`).finally(() => setRolling(false));
     setRequest(req);
@@ -103,6 +119,15 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
       (d) => {
         if (target.action && costed) payUse(d, sheet, target.action, { mana: target.manaCost, creature: target.creature });
         target.pay?.(d);
+        if (out.kind === "plain" && out.pool) setPoolFaces(d, sheet, out.pool.resource, out.pool.faces);
+        if (spendAny) {
+          if (spendFrom?.pool) setPoolFaces(d, sheet, spendAny.resource, spendFrom.pool.faces.filter((_, i) => !picked.includes(i)));
+          else spendResource(d, sheet, spendAny.resource, amount);
+        }
+        const costs = rollCosts(sheet, req, out, target.group);
+        spendActions(d, costs.extraActions);
+        for (const s of costs.spend) spendResource(d, sheet, s.resource, s.amount);
+        for (const g of costs.gain) gainResource(d, sheet, g.resource, g.amount);
         for (const v of options) {
           // Only what actually applied is used up (a crit for Sneak Attack, a hit for Vicious Opportunist…).
           const used = out.appliedIds.includes(v.option.id);
@@ -141,8 +166,33 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
           </div>
         )}
 
+        {!shown && check.problems.length > 0 && (target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
+
+        {!shown && spendAny && spendFrom && (
+          <>
+            {spendFrom.pool ? (
+              <div className="row set-dice" role="group" aria-label={`${spendFrom.def.name} to spend`}>
+                <span>Spend</span>
+                {spendFrom.pool.faces.length === 0 && <span className="small">You have no {spendFrom.def.name}.</span>}
+                {spendFrom.pool.faces.map((f, i) => (
+                  <button key={i} type="button" className={`set-die${picked.includes(i) ? " on" : ""}`} aria-pressed={picked.includes(i)} aria-label={`Die showing ${f}`} onClick={() => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}>
+                    {f}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <label className="row">
+                <span>Points to spend ({spendFrom.current} left)</span>
+                <input type="number" min={1} max={spendFrom.current} value={amount} onChange={(e) => setAmount(Math.max(0, Math.floor(Number(e.target.value)) || 0))} aria-label="Points to spend" style={{ width: "5em" }} />
+              </label>
+            )}
+            {!spendFrom.pool && amount > spendFrom.current && <p className="small warn">You only have {spendFrom.current} left.</p>}
+          </>
+        )}
+
         {!shown && !useOnly && (
           <>
+            {!spendAny && !target.action?.gainDice && (
             <div className="row">
               <span>Advantage</span>
               <button type="button" aria-label="Less advantage" onClick={() => setAdvantage((a) => a - 1)}>
@@ -153,16 +203,33 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 +
               </button>
             </div>
-            {options.filter((v) => v.how !== "reminder").map((v) => {
+            )}
+            {options.filter((v) => v.how !== "reminder" && !v.option.withOptions?.some((id) => !toggles.includes(id))).map((v) => {
               return (
                 <label key={v.option.id} className="option compact">
                   {v.how === "toggle" ? (
-                    <input type="checkbox" checked={toggles.includes(v.option.id)} onChange={() => setToggles((t) => (t.includes(v.option.id) ? t.filter((x) => x !== v.option.id) : [...t, v.option.id]))} />
+                    <input type="checkbox" checked={toggles.includes(v.option.id)} onChange={() => toggle(v)} />
                   ) : (
                     <span className="badge pass">{v.onCrit ? "on crit" : "auto"}</span>
                   )}
                   <strong>{v.option.label}</strong>
                   {v.max !== null && <UsesNote used={v.used} max={v.max} />}
+                  {v.spends && v.how === "toggle" && (
+                    <span className={`small${v.spends.left <= 0 ? " warn" : ""}`}>
+                      {v.spends.name}: {v.spends.left} left
+                    </span>
+                  )}
+                  {v.maxUnits !== undefined && toggles.includes(v.option.id) && (
+                    <input
+                      type="number"
+                      className="small-input"
+                      min={1}
+                      max={v.maxUnits}
+                      value={units[v.option.id] ?? 1}
+                      aria-label={`${v.option.label}: how much to spend`}
+                      onChange={(e) => setUnits((u) => ({ ...u, [v.option.id]: Math.min(v.maxUnits ?? 1, Math.max(1, Math.floor(Number(e.target.value)) || 1)) }))}
+                    />
+                  )}
                 </label>
               );
             })}
@@ -185,8 +252,8 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
               </div>
             )}
             <div className="row">
-              <button type="button" className="primary" disabled={rolling} onClick={() => void roll()}>
-                {rolling ? "Rolling…" : "Roll"}
+              <button type="button" className="primary" disabled={rolling || (spendAny !== undefined && (spendFrom?.pool ? picked.length === 0 : amount <= 0))} onClick={() => void roll()}>
+                {rolling ? "Rolling…" : spendAny ? "Spend" : "Roll"}
               </button>
               <button type="button" onClick={onClose}>
                 Cancel

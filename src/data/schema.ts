@@ -38,6 +38,8 @@ export const Trigger = z.enum([
   "turnEnd",
   "roundEnd",
   "damageTaken",
+  /** HP drops to 0 (Berserker: "Your Rage Ends… If you … drop to 0 HP"). */
+  "droppedToZero",
   "woundGained",
   "healedToMax",
   "levelUp",
@@ -53,7 +55,7 @@ export const Limit = z.object({ uses: Formula, per: Per }).strict();
  * Anything about targets or the battlefield is a toggle the player flips ("situation").
  */
 export const Predicate = z.union([
-  z.enum(["self.unarmored", "self.dying", "self.bloodied", "self.fullHp", "self.noShield", "self.wieldingBlade"]),
+  z.enum(["self.unarmored", "self.dying", "self.bloodied", "self.fullHp", "self.noShield", "self.shield", "self.wieldingBlade"]),
   z.object({ situation: z.string().min(1) }).strict(),
 ]);
 
@@ -73,6 +75,8 @@ export const RollDef = z
     noCrit: z.boolean().optional(),
     /** Rolls 1 additional die on crit (Vicious). */
     vicious: z.boolean().optional(),
+    /** Never misses (Hunter: "each Thrill of the Hunt ability … cannot miss"). */
+    cantMiss: z.boolean().optional(),
     /** Saving throw targets make, if any. */
     save: z.object({ stat: Stat, half: z.boolean().optional() }).strict().optional(),
   })
@@ -93,6 +97,15 @@ export const ActionDef = z
     range: Formula.optional(),
     aoe: z.boolean().optional(),
     limit: Limit.optional(),
+    /** Rolls this many of a set-aside dice pool's dice into the pool (Rage: Fury Dice; Radiant Judgment). `ifEmpty`: only when you have none. */
+    gainDice: z.object({ resource: Id, amount: Formula, ifEmpty: z.boolean().optional() }).strict().optional(),
+    /** Needs this much of a resource without spending it (Muscle Mage "Req. 3 Fury Dice"). */
+    needs: z.object({ resource: Id, amount: Formula }).strict().optional(),
+    /**
+     * Spend any amount of a resource: the result is `per` for each point or die spent (Lay on Hands: 1 HP a point). For a dice
+     * pool the player picks the dice; `addFaces` times their values is added (Mountainheart's Stone's Resilience).
+     */
+    spendAny: z.object({ resource: Id, per: Formula, addFaces: Formula.optional() }).strict().optional(),
     /** Verbatim rules text. */
     text: z.string(),
   })
@@ -103,7 +116,7 @@ export const ResourceDef = z
     id: Id,
     name: z.string(),
     max: Formula,
-    recover: z.array(z.object({ on: Trigger, amount: z.union([Formula, z.literal("all")]) }).strict()),
+    recover: z.array(z.object({ on: Trigger, amount: z.union([Formula, z.literal("all")]), /** Once for every Wound gained, not once a hit. */ each: z.boolean().optional() }).strict()),
     /** Triggers that empty it (e.g. Momentum: damageTaken, combatEnd). */
     lose: z.array(Trigger).optional(),
     /** `max` is what you gain, not a cap: extra gains can go above it (Zephyr Bursts of Speed + Reactive Force). */
@@ -115,8 +128,24 @@ export const ResourceDef = z
      * when it's lost (Mage Elemental Surge, GM ruling 2026-12-11, RQ-049). Spells spend it first.
      */
     regainsIntoMana: z.boolean().optional(),
-    /** Dice-pool resources: the die, and whether it's rolled when gained or when spent. */
-    dice: z.object({ die: Formula, rolled: z.enum(["gained", "spent"]) }).strict().optional(),
+    /** A variable holding how much you have now (Wild Instinct: "Costs 0 TotH charges if you have none"). */
+    currentVar: z.string().regex(/^[a-zA-Z]+$/).optional(),
+    /**
+     * Dice-pool resources: the die, and whether it's rolled when gained or when spent. Dice rolled when gained are set aside with
+     * their values (Fury Dice, Judgment Dice). `min`: lower rolls count as this (Boundless Rage). `dropLowest`: roll this many
+     * extra and drop the lowest (Reliable Justice). `totalVar`/`countVar`: variables holding the dice's sum and number.
+     */
+    dice: z
+      .object({
+        die: Formula,
+        rolled: z.enum(["gained", "spent"]),
+        min: Formula.optional(),
+        dropLowest: Formula.optional(),
+        totalVar: z.string().regex(/^[a-zA-Z]+$/).optional(),
+        countVar: z.string().regex(/^[a-zA-Z]+$/).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -150,9 +179,12 @@ export const RollOptionDef = z
     id: Id,
     label: z.string(),
     on: z.enum(["attack", "damage", "check", "save", "initiative", "heal", "any"]),
-    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize"]),
+    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"]),
     value: Formula.optional(),
-    /** Narrows `on`, e.g. a skill id, a stat, "melee", "thrown". */
+    /**
+     * Narrows `on`, e.g. a skill id, a stat, "melee", "ranged"; or "weapon" (weapon attacks and Unarmed Strikes), "reach" (melee
+     * weapons and Reach spells), "str" (attacks that add STR).
+     */
     scope: z.string().optional(),
     when: Predicate.optional(),
     mode: z.enum(["auto", "toggle"]),
@@ -165,6 +197,24 @@ export const RollOptionDef = z
     autoOnCrit: z.boolean().optional(),
     /** Applies only when this set-the-Primary-Die option was used on the roll (Tenacious Fighter's damage). */
     onlyWith: Id.optional(),
+    /** Applies by itself only while you have some of this resource (Judgment Dice), or with `empty`, only while you have none. */
+    needs: z.object({ resource: Id, empty: z.boolean().optional() }).strict().optional(),
+    /** What using it on a roll spends; `on: "hit"`: nothing on a miss (Zealot). */
+    spend: z.object({ resource: Id, amount: z.union([z.literal("all"), Formula]), on: z.literal("hit").optional() }).strict().optional(),
+    /** The player picks how many times to pay `spend` (up to `max`); `value` counts that many times (Zealot: +5 per mana). */
+    perUnit: z.object({ max: Formula }).strict().optional(),
+    /** What the roll gains you: Thrill of the Hunt charges on a melee hit or a ranged crit. Never when an option on the roll spends the same resource. */
+    gain: z.array(z.object({ resource: Id, amount: Formula, on: z.enum(["hit", "crit"]), scope: z.enum(["melee", "ranged"]) }).strict()).optional(),
+    /** The attack can't miss. */
+    cantMiss: z.boolean().optional(),
+    /** The attack becomes an area: it can't miss or crit (Core Rules 3.2 PDF 6, printed 10). */
+    aoe: z.boolean().optional(),
+    /** Actions the attack costs on top of its own (Pinning Shot: 3 in all). */
+    extraActions: z.number().int().min(1).optional(),
+    /** Options of one group: at most `max` (default 1) on a roll. */
+    exclusive: z.object({ group: Id, max: Formula.optional() }).strict().optional(),
+    /** Only offered while these options are on (Final Takedown's doubled Hunter's Mark damage). */
+    withOptions: z.array(Id).optional(),
   })
   .strict();
 
@@ -175,14 +225,14 @@ type EffectT =
   | { type: "grant"; action: z.infer<typeof ActionDef> }
   | { type: "resource"; resource: z.infer<typeof ResourceDef> }
   | { type: "choice"; choice: z.infer<typeof ChoiceDef> }
-  | { type: "spells"; schools?: string[] | undefined; list?: string | undefined; maxTier?: number | undefined; cantrips?: boolean | undefined; extra?: string[] | undefined; utility?: "all" | undefined; replaceSchool?: { from: string; to: string } | undefined; knowsSchool?: string | undefined }
+  | { type: "spells"; schools?: string[] | undefined; list?: string | undefined; maxTier?: number | undefined; cantrips?: boolean | undefined; extra?: string[] | undefined; utility?: "all" | undefined; replaceSchool?: { from: string; to: string } | undefined; knowsSchool?: string | undefined; remove?: string[] | undefined; alsoUtility?: string | undefined }
   | { type: "rollOption"; option: z.infer<typeof RollOptionDef> }
-  | { type: "replace"; features: string[]; with?: string[] | undefined }
+  | { type: "replace"; features: string[]; with?: string[] | undefined; picks?: boolean | undefined }
   | { type: "replacePool"; from: string; to: string; except?: string[] | undefined }
   | { type: "grantOptions"; pool: string; ids: string[] }
-  | { type: "resourceChange"; resource: string; removeLose?: z.infer<typeof Trigger>[] | undefined; addRecover?: { on: z.infer<typeof Trigger>; amount: string }[] | undefined }
+  | { type: "resourceChange"; resource: string; removeLose?: z.infer<typeof Trigger>[] | undefined; addRecover?: { on: z.infer<typeof Trigger>; amount: string; each?: boolean | undefined }[] | undefined }
   | { type: "limitChange"; target: string; uses: string }
-  | { type: "proficiency"; armor?: string[] | undefined; shields?: boolean | undefined; weapons?: string[] | undefined; languages?: string[] | undefined; languagesNeedInt?: boolean | undefined; unarmedCrit?: boolean | undefined }
+  | { type: "proficiency"; armor?: string[] | undefined; shields?: boolean | undefined; weapons?: string[] | undefined; languages?: string[] | undefined; languagesNeedInt?: boolean | undefined; unarmedCrit?: boolean | undefined; loseWeapons?: boolean | undefined }
   | { type: "hook"; on: z.infer<typeof Trigger>; text: string; handler?: string | undefined }
   | { type: "handler"; name: string }
   | { type: "text" };
@@ -207,10 +257,15 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
         replaceSchool: z.object({ from: Id, to: Id }).strict().optional(),
         /** A school that counts as one you know for picks, without giving its spells (Mage At Any Cost: Necrotic). */
         knowsSchool: Id.optional(),
+        /** Spells you lose access to (Oathbreaker: True Strike, Heal, Warding Bond). */
+        remove: z.array(Id).optional(),
+        /** Utility Spell picks offer this school too (Oathbreaker: "a Radiant or Necrotic one"). */
+        alsoUtility: Id.optional(),
       })
       .strict(),
     z.object({ type: z.literal("rollOption"), option: RollOptionDef }).strict(),
-    z.object({ type: z.literal("replace"), features: z.array(Id).min(1), with: z.array(Id).optional() }).strict(),
+    /** `picks`: the options picked through those features go too (Beastmaster's first 2 Thrill of the Hunt abilities). */
+    z.object({ type: z.literal("replace"), features: z.array(Id).min(1), with: z.array(Id).optional(), picks: z.boolean().optional() }).strict(),
     /** Choices from pool `from` offer pool `to` instead (Honorseeker: Honorable Gambits for Underhanded Abilities); `except` lists choice ids left alone. */
     z.object({ type: z.literal("replacePool"), from: Id, to: Id, except: z.array(Id).optional() }).strict(),
     /** Options a feature grants outright ("You know the Withered and Frenzied Afflictions"); they're then hidden from later picks. */
@@ -221,7 +276,7 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
       resource: Id,
       removeLose: z.array(Trigger).optional(),
       /** Extra ways to regain it (Reactive Force: +1 Burst when you gain a Wound). */
-      addRecover: z.array(z.object({ on: Trigger, amount: z.union([z.literal("all"), Formula]) }).strict()).optional(),
+      addRecover: z.array(z.object({ on: Trigger, amount: z.union([z.literal("all"), Formula]), each: z.boolean().optional() }).strict()).optional(),
     }).strict(),
     /** Changes another action's or roll option's uses (Volatile Toxins: Noxious Cloud 2/encounter). */
     z.object({ type: z.literal("limitChange"), target: Id, uses: Formula }).strict(),
@@ -235,6 +290,8 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
         /** The languages apply only if INT isn't negative (ancestries, Core 3.2 PDF 12–14). */
         languagesNeedInt: z.boolean().optional(),
         unarmedCrit: z.boolean().optional(),
+        /** You lose your class's weapon proficiencies (Muscle Mage). */
+        loseWeapons: z.boolean().optional(),
       })
       .strict(),
     z.object({ type: z.literal("hook"), on: Trigger, text: z.string(), handler: z.string().optional() }).strict(),

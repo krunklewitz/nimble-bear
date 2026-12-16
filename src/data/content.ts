@@ -22,6 +22,12 @@ import commander from "./content/classes/commander.json";
 import commanderSubclasses from "./content/classes/commander-subclasses.json";
 import mage from "./content/classes/mage.json";
 import mageSubclasses from "./content/classes/mage-subclasses.json";
+import berserker from "./content/classes/berserker.json";
+import berserkerSubclasses from "./content/classes/berserker-subclasses.json";
+import hunter from "./content/classes/hunter.json";
+import hunterSubclasses from "./content/classes/hunter-subclasses.json";
+import oathsworn from "./content/classes/oathsworn.json";
+import oathswornSubclasses from "./content/classes/oathsworn-subclasses.json";
 import fireSpells from "./content/spells/fire.json";
 import iceSpells from "./content/spells/ice.json";
 import lightningSpells from "./content/spells/lightning.json";
@@ -139,8 +145,8 @@ export function getContent(): Content {
     gear,
     equipmentRules,
     boons,
-    classes: [cheat, commander, hexbinder, mage, shepherd, zephyr],
-    subclasses: [cheatSubclasses, commanderSubclasses, hexbinderSubclasses, mageSubclasses, shepherdSubclasses, zephyrSubclasses],
+    classes: [berserker, cheat, commander, hexbinder, hunter, mage, oathsworn, shepherd, zephyr],
+    subclasses: [berserkerSubclasses, cheatSubclasses, commanderSubclasses, hexbinderSubclasses, hunterSubclasses, mageSubclasses, oathswornSubclasses, shepherdSubclasses, zephyrSubclasses],
     spells: [radiantSpells, necroticSpells, fireSpells, iceSpells, lightningSpells, windSpells, hexbinderSpells, shepherdSpells],
   });
   return cached;

@@ -1,0 +1,1183 @@
+[
+  {
+    "id": "subclass.berserker.mountainheart",
+    "classId": "class.berserker",
+    "name": "Path of the Mountainheart",
+    "tagline": "Withstand terrible blows and overwhelming damage. Shrug off death and disease that would crumple the mightiest armies.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.berserker.mountainheart.stones-resilience",
+        "feature.berserker.mountainheart.mountainous-tenacity"
+      ],
+      "7": [
+        "feature.berserker.mountainheart.unbreakable"
+      ],
+      "11": [
+        "feature.berserker.mountainheart.titans-fury"
+      ],
+      "15": [
+        "feature.berserker.mountainheart.mountains-endurance"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.berserker.mountainheart.stones-resilience",
+        "name": "Stone’s Resilience",
+        "text": "Whenever you expend Fury Dice to reduce incoming damage, add the value of the die to the amount reduced.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "furyResilience",
+            "value": "1"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.berserker.that-all-you-got"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.mountainheart.mountainous-tenacity",
+        "name": "Mountainous Tenacity",
+        "text": "Whenever you expend Hit Dice to recover HP, for every 10 HP you would recover, you may heal 1 Wound instead.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Take the Wounds off by hand, and don’t add that HP.",
+        "combat": false,
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.mountainheart.unbreakable",
+        "name": "Unbreakable",
+        "text": "(1/encounter) While Raging, if you would suffer your last Wound or other negative condition of your choice, you don’t.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.mountainheart.unbreakable",
+              "name": "Unbreakable",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) While Raging, if you would suffer your last Wound or other negative condition of your choice, you don’t."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Leave the Wound or condition off. If you negate Dying, set your HP to 1.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified",
+          "note": "FAQ, PDF 8, printed 14: any condition; negating Dying drops you to 1 HP instead."
+        }
+      },
+      {
+        "id": "feature.berserker.mountainheart.titans-fury",
+        "name": "Titan’s Fury",
+        "text": "After you miss an attack or are crit by an enemy, Rage for free.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.mountainheart.titans-fury",
+              "name": "Titan’s Fury",
+              "kind": "free",
+              "actions": 0,
+              "gainDice": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "var.furyPerRage"
+              },
+              "text": "After you miss an attack or are crit by an enemy, Rage for free."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tap it after you miss or are crit.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "unverified",
+          "note": "Open question RQ-059."
+        }
+      },
+      {
+        "id": "feature.berserker.mountainheart.mountains-endurance",
+        "name": "Mountain’s Endurance",
+        "text": "While Dying, if an attack against you would be a crit, the attack is rerolled instead (when-crit abilities, such as Titan’s Fury, still trigger).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM to reroll the crit.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Berserker3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 8,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.berserker.red-mist",
+    "classId": "class.berserker",
+    "name": "Path of the Red Mist",
+    "tagline": "Lean into your offensive fury and leave nothing remaining of your enemies but a lingering crimson mist.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.berserker.red-mist.blood-frenzy",
+        "feature.berserker.red-mist.savage-awareness"
+      ],
+      "7": [
+        "feature.berserker.red-mist.unstoppable-brutality"
+      ],
+      "11": [
+        "feature.berserker.red-mist.opportunistic-frenzy"
+      ],
+      "15": [
+        "feature.berserker.red-mist.onslaught"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.berserker.red-mist.blood-frenzy",
+        "name": "Blood Frenzy",
+        "text": "(1/turn) While Raging, whenever you crit or kill an enemy, gain 1 Fury Die or change 1 Fury Die to the max.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.red-mist.blood-frenzy",
+              "name": "Blood Frenzy",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "gainDice": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "1"
+              },
+              "text": "(1/turn) While Raging, whenever you crit or kill an enemy, gain 1 Fury Die or change 1 Fury Die to the max."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tap it to gain a die. To max one instead, tap the die at the top of the Play tab.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.red-mist.savage-awareness",
+        "name": "Savage Awareness",
+        "text": "Advantage on Perception checks to notice or track down blood. Blindsight 2 while Raging: you ignore the Blind condition and can see through darkness and Invisibility within that Range.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.red-mist.savage-awareness",
+              "label": "Savage Awareness: blood",
+              "on": "check",
+              "change": "advantage",
+              "scope": "perception",
+              "mode": "toggle",
+              "when": {
+                "situation": "Noticing or tracking down blood"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it when you roll Perception for blood. Blindsight is yours to remember.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.red-mist.unstoppable-brutality",
+        "name": "Unstoppable Brutality",
+        "text": "While Raging, you may gain 1 Wound to reroll any attack or save, ignoring disadvantage.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Add the Wound by hand and roll again without the disadvantage.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.red-mist.opportunistic-frenzy",
+        "name": "Opportunistic Frenzy",
+        "text": "While Raging, you can make Opportunity Attacks without disadvantage, and you may make them whenever an enemy enters your melee weapon’s Reach.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Take the disadvantage off in the roll window.",
+        "modifies": [
+          "reaction.opportunity-attack"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.red-mist.onslaught",
+        "name": "Onslaught",
+        "text": "While Raging, gain +2 Speed. (1/round) You may move for free.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "speed",
+            "op": "add",
+            "value": "2",
+            "when": {
+              "situation": "Raging"
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.red-mist.onslaught",
+              "name": "Onslaught",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) You may move for free."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Switch on Raging for the +2 Speed.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Berserker3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 9,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.berserker.titans-grip",
+    "classId": "class.berserker",
+    "name": "Path of the Titan’s Grip",
+    "tagline": "Beat goblin chieftains with their own lackeys, piledrive bandits, and hurl enemies across the battlefield.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.berserker.titans-grip.titans-grip",
+        "feature.berserker.titans-grip.living-weapon"
+      ],
+      "7": [
+        "feature.berserker.titans-grip.meat-shield"
+      ],
+      "11": [
+        "feature.berserker.titans-grip.wrathful-grip"
+      ],
+      "15": [
+        "feature.berserker.titans-grip.sickening-blow",
+        "feature.berserker.titans-grip.catch"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.berserker.titans-grip.titans-grip",
+        "name": "Titan’s Grip",
+        "text": "Gain proficiency with Unarmed Strikes and they gain: On hit: Grappled (vs Medium or smaller creatures).",
+        "effects": [
+          {
+            "type": "proficiency",
+            "unarmedCrit": true
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM the target is Grappled.",
+        "modifies": [
+          "attack.weapon.unarmed-strike"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.titans-grip.living-weapon",
+        "name": "Living Weapon",
+        "text": "While Raging, living Grappled creatures can be used as improvised weapons: Tiny 1d4+STR Light, Thrown 6; Small 1d6+STR, Thrown 4; Medium 1d10+STR (2-handed). Living Weapons suffer as much damage as they deal.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.titans-grip.living-weapon-tiny",
+              "name": "Living Weapon (Tiny)",
+              "kind": "attack",
+              "actions": 1,
+              "roll": {
+                "kind": "damage",
+                "dice": "1d4+STR"
+              },
+              "text": "While Raging, a living Grappled creature used as an improvised weapon: Tiny 1d4+STR Light, Thrown 6. It suffers as much damage as it deals."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.titans-grip.living-weapon-small",
+              "name": "Living Weapon (Small)",
+              "kind": "attack",
+              "actions": 1,
+              "roll": {
+                "kind": "damage",
+                "dice": "1d6+STR"
+              },
+              "text": "While Raging, a living Grappled creature used as an improvised weapon: Small 1d6+STR, Thrown 4. It suffers as much damage as it deals."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.titans-grip.living-weapon-medium",
+              "name": "Living Weapon (Medium)",
+              "kind": "attack",
+              "actions": 1,
+              "roll": {
+                "kind": "damage",
+                "dice": "1d10+STR"
+              },
+              "text": "While Raging, a living Grappled creature used as an improvised weapon: Medium 1d10+STR (2-handed). It suffers as much damage as it deals."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The creature you swing takes the same damage.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.titans-grip.meat-shield",
+        "name": "Meat Shield",
+        "text": "While Grappling a creature, you have Cover from attacks by other creatures. Attacks that miss you strike a creature you have Grappled.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM while you’re Grappling someone.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.titans-grip.wrathful-grip",
+        "name": "Wrathful Grip",
+        "text": "Your Unarmed Strikes are now 1d6+STR. You may expend a Fury Die to force a creature to reroll a save to escape your Grapple.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.titans-grip.wrathful-grip",
+              "label": "Wrathful Grip: 1d6+STR",
+              "on": "damage",
+              "change": "setDice",
+              "value": "1d6+STR",
+              "action": "attack.weapon.unarmed-strike",
+              "mode": "auto"
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.titans-grip.wrathful-grip",
+              "name": "Wrathful Grip",
+              "kind": "reaction",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.berserker.fury-dice",
+                  "amount": "1"
+                }
+              },
+              "text": "You may expend a Fury Die to force a creature to reroll a save to escape your Grapple."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "The button spends your lowest die. To spend another one, tap it at the top of the Play tab.",
+        "modifies": [
+          "attack.weapon.unarmed-strike"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.titans-grip.sickening-blow",
+        "name": "Sickening Blow",
+        "text": "Whenever you crit an enemy with an improvised weapon, add one maximized Primary Die to the total.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.titans-grip.sickening-blow-tiny",
+              "label": "Sickening Blow: 1 maximized Primary Die",
+              "on": "damage",
+              "change": "add",
+              "value": "4",
+              "action": "action.berserker.titans-grip.living-weapon-tiny",
+              "mode": "auto",
+              "when": {
+                "situation": "You crit with an improvised weapon"
+              }
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.titans-grip.sickening-blow-small",
+              "label": "Sickening Blow: 1 maximized Primary Die",
+              "on": "damage",
+              "change": "add",
+              "value": "6",
+              "action": "action.berserker.titans-grip.living-weapon-small",
+              "mode": "auto",
+              "when": {
+                "situation": "You crit with an improvised weapon"
+              }
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.titans-grip.sickening-blow-medium",
+              "label": "Sickening Blow: 1 maximized Primary Die",
+              "on": "damage",
+              "change": "add",
+              "value": "10",
+              "action": "action.berserker.titans-grip.living-weapon-medium",
+              "mode": "auto",
+              "when": {
+                "situation": "You crit with an improvised weapon"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Added to your Living Weapon crits. For another improvised weapon, add its die’s max yourself.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.titans-grip.catch",
+        "name": "Catch!",
+        "text": "Your improvised weapons gain +4 Thrown.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tiny Living Weapons are Thrown 10, Small Thrown 8.",
+        "modifies": [
+          "feature.berserker.titans-grip.living-weapon"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Berserker3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 10,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.berserker.burning-rage",
+    "classId": "class.berserker",
+    "name": "Path of the Burning Rage",
+    "tagline": "All will burn as your anger fuels the flames of battle, immolating all in its path in fiery destruction.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.berserker.burning-rage.stoke-the-flames",
+        "feature.berserker.burning-rage.overflowing-fury"
+      ],
+      "7": [
+        "feature.berserker.burning-rage.hot-headed"
+      ],
+      "11": [
+        "feature.berserker.burning-rage.explosion"
+      ],
+      "15": [
+        "feature.berserker.burning-rage.pyromania"
+      ],
+      "20": [
+        "feature.berserker.burning-rage.boundless-flames"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.berserker.burning-rage.stoke-the-flames",
+        "name": "Stoke the Flames",
+        "text": "Whenever your Fury Die size would increase, instead roll 1 additional Fury Die when you Rage.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "furyDie",
+            "value": "1d4"
+          },
+          {
+            "type": "setVar",
+            "var": "furyPerRage",
+            "value": "var.furyPerRage+var.furySize"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.burning-rage.overflowing-fury",
+        "name": "Overflowing Fury",
+        "text": "(Reach 2) For each Fury Die you discard over your max, deal 5 fire damage to a creature within Reach, they gain Smoldering.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "The roll says how many dice were discarded: 5 fire damage for each.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.burning-rage.hot-headed",
+        "name": "Hot Headed",
+        "text": "Rage for free when you roll Initiative. +2 to Overflowing Fury’s Reach.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.burning-rage.hot-headed",
+              "name": "Hot Headed",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "gainDice": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "var.furyPerRage"
+              },
+              "text": "Rage for free when you roll Initiative."
+            }
+          },
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "Hot Headed: Rage for free when you roll Initiative."
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tap it after you roll Initiative. Overflowing Fury now has Reach 4.",
+        "modifies": [
+          "feature.berserker.rage",
+          "feature.berserker.burning-rage.overflowing-fury"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "unverified",
+          "note": "Open question RQ-059."
+        }
+      },
+      {
+        "id": "feature.berserker.burning-rage.explosion",
+        "name": "EXPLOSION!",
+        "text": "When you attack a Smoldering creature, you may deal the same amount of damage to ALL other creatures adjacent to your target OR you can ignore armor of Smoldering creatures; ending the condition.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM which one you choose and that Smoldering ends.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.burning-rage.pyromania",
+        "name": "Pyromania",
+        "text": "Treat each of your Fury Dice as if they were always 5s.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "furyMin",
+            "value": "5"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.burning-rage.boundless-flames",
+        "name": "BOUNDLESS FLAMES",
+        "text": "(Replaces BOUNDLESS RAGE) +1 to any 2 of your stats. (1/round) When attacked, deal half your Fury Dice damage to an adjacent creature.",
+        "effects": [
+          {
+            "type": "replace",
+            "features": [
+              "feature.berserker.boundless-rage"
+            ]
+          },
+          {
+            "type": "choice",
+            "choice": {
+              "id": "choice.berserker.burning-rage.capstone-stats",
+              "prompt": "+1 to any 2 of your stats.",
+              "count": 2,
+              "from": {
+                "kind": "stat",
+                "stats": [
+                  "STR",
+                  "DEX",
+                  "INT",
+                  "WIL"
+                ],
+                "amount": 1
+              }
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.burning-rage.boundless-flames",
+              "name": "BOUNDLESS FLAMES",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "roll": {
+                "kind": "flat",
+                "dice": "half(var.furyTotal)"
+              },
+              "text": "(1/round) When attacked, deal half your Fury Dice damage to an adjacent creature."
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Berserker3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 11,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.berserker.muscle-mage",
+    "classId": "class.berserker",
+    "name": "Muscle Mage",
+    "tagline": "“Pointy-hat-man do magic. ME have pointy hat. ME DO MAGIC!” --Fleximus the Wise",
+    "storyBased": true,
+    "levels": {
+      "3": [
+        "feature.berserker.muscle-mage.muscle-magic",
+        "feature.berserker.muscle-mage.strength-of-mind"
+      ],
+      "7": [
+        "feature.berserker.muscle-mage.im-fine"
+      ],
+      "11": [
+        "feature.berserker.muscle-mage.flexpertise"
+      ],
+      "15": [
+        "feature.berserker.muscle-mage.high-flexemplar"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.berserker.muscle-mage.muscle-magic",
+        "name": "Muscle Magic",
+        "text": "Your muscles have “unlocked the secrets of the arcane” (and any fool who disputes that is about to have a bad day). You lose access to the Savage Arsenal and all weapon proficiencies but gain access to “Muscle Spells” which require you to have a certain number of Fury Dice to cast.",
+        "effects": [
+          {
+            "type": "replace",
+            "features": [
+              "feature.berserker.savage-arsenal",
+              "feature.berserker.savage-arsenal-2",
+              "feature.berserker.savage-arsenal-3",
+              "feature.berserker.savage-arsenal-4",
+              "feature.berserker.savage-arsenal-5",
+              "feature.berserker.savage-arsenal-6",
+              "feature.berserker.savage-arsenal-7"
+            ],
+            "picks": true
+          },
+          {
+            "type": "proficiency",
+            "loseWeapons": true
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.clobber",
+              "name": "Power Word: Clobber",
+              "kind": "attack",
+              "actions": 1,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,1-var.muscleDiscount)"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "1d10+STR"
+              },
+              "text": "(Req. 1 Fury Die) 1d10+STR+Fury Dice (FD) damage. On Hit: a Medium or smaller creature is Clobbered.\nClobbered. Any Medium or smaller creature that is Dazed, Grappled, Prone, or has been forcefully moved this round is also considered Clobbered this round."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.throwmaturgy",
+              "name": "Throwmaturgy",
+              "kind": "attack",
+              "actions": 2,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,1-var.muscleDiscount)"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "1d6+STR"
+              },
+              "text": "(Req. 1 Fury Die) Reach: 3/FD. Throw a Clobbered creature at another enemy; both suffer 1d6+STR+FD damage and land Prone (if Medium or smaller). OR: for 1 action throw a rock or similarly throwable object instead.\n3/FD? If you have 1 Fury Die, you can throw 3 spaces; 2 Fury Dice, 6 spaces; and so on."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.chicken",
+              "name": "Polymorph: CHICKEN!",
+              "kind": "ability",
+              "actions": 1,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,3-var.muscleDiscount)"
+              },
+              "text": "(Req. 3 Fury Dice) Reach: 3/FD. Yell “Chicken” at a creature, Frightening them until the end of their next turn (Large+ creatures: Taunted instead)."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.thunderfist",
+              "name": "Thunderfist",
+              "kind": "attack",
+              "actions": 2,
+              "aoe": true,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,3-var.muscleDiscount)"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "1d20+STR"
+              },
+              "text": "(Req. 3 Fury Dice) Reach: Cone FD, AoE. 1d20+STR+FD."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.teleport",
+              "name": "“Teleport”",
+              "kind": "ability",
+              "actions": 1,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,4-var.muscleDiscount)"
+              },
+              "roll": {
+                "kind": "flat",
+                "dice": "var.furyTotal"
+              },
+              "text": "(Req. 4 Fury Dice) Sum your Fury Dice, leap up to that many spaces."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.meat-ward",
+              "name": "Meat Ward",
+              "kind": "reaction",
+              "actions": 1,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,5-var.muscleDiscount)"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(Req. 5 Fury Dice) Reach: 1. Reaction: When attacked, move another Medium or smaller creature into your space and you move to another adjacent space.\nRemember! Each reaction is limited to 1/round."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.weaklings",
+              "name": "Powershout: WEAKLINGS!",
+              "kind": "attack",
+              "actions": 2,
+              "aoe": true,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,6-var.muscleDiscount)"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "var.furyTotal"
+              },
+              "text": "(Req. 6 Fury Dice) Reach: 6, AoE. (1/encounter) FD damage to enemies, Frightening them (Large+ enemies are Taunted instead) and attacks deal +10 damage to Armored enemies this round."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.earthquake",
+              "name": "Earthquake",
+              "kind": "attack",
+              "actions": 2,
+              "aoe": true,
+              "needs": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "max(0,7-var.muscleDiscount)"
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "roll": {
+                "kind": "damage",
+                "dice": "3d20+var.furyTotal"
+              },
+              "text": "(Req. 7 Fury Dice) (1/encounter) Leap into the air and land with seismic force up to 2× your Speed away. Creatures within Reach 3 take 3d20+FD damage and become Slowed. Clobbered creatures are knocked Prone."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Your Fury Dice are added to each spell’s damage once, and are needed but not spent. Apply Clobbered, Prone and the other effects by hand.",
+        "modifies": [
+          "feature.berserker.rage"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "unverified",
+          "note": "Open question RQ-060."
+        }
+      },
+      {
+        "id": "feature.berserker.muscle-mage.strength-of-mind",
+        "name": "STRENGTH of Mind",
+        "text": "Add your STR to INT-based skills.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "skill.arcana",
+            "op": "add",
+            "value": "STR"
+          },
+          {
+            "type": "modifier",
+            "target": "skill.examination",
+            "op": "add",
+            "value": "STR"
+          },
+          {
+            "type": "modifier",
+            "target": "skill.lore",
+            "op": "add",
+            "value": "STR"
+          }
+        ],
+        "automation": "full",
+        "combat": false,
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.muscle-mage.im-fine",
+        "name": "I’m Fine! Totally Fine!",
+        "text": "(1/Safe Rest) When you drop to 0 HP, give a number of actions out to your allies equal to the number of Fury Dice you had.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.im-fine",
+              "name": "I’m Fine! Totally Fine!",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "text": "(1/Safe Rest) When you drop to 0 HP, give a number of actions out to your allies equal to the number of Fury Dice you had."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Count your dice before you enter the damage: dropping to 0 HP clears them. Your allies add the actions themselves.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.muscle-mage.flexpertise",
+        "name": "Flexpertise",
+        "text": "Reduce the Fury Die Requirement of your Muscle Spells by 2.",
+        "effects": [
+          {
+            "type": "setVar",
+            "var": "muscleDiscount",
+            "value": "2"
+          },
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "feature.berserker.muscle-mage.muscle-magic"
+        ],
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.berserker.muscle-mage.high-flexemplar",
+        "name": "High Flexemplar",
+        "text": "Gain +4 max Wounds. “I’m Fine! Totally Fine!” is unlimited.",
+        "effects": [
+          {
+            "type": "modifier",
+            "target": "maxWounds",
+            "op": "add",
+            "value": "4"
+          },
+          {
+            "type": "replace",
+            "features": [
+              "feature.berserker.muscle-mage.im-fine"
+            ]
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.berserker.muscle-mage.im-fine-unlimited",
+              "name": "I’m Fine! Totally Fine!",
+              "kind": "reaction",
+              "actions": 0,
+              "text": "When you drop to 0 HP, give a number of actions out to your allies equal to the number of Fury Dice you had."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Count your dice before you enter the damage, if it would clear them.",
+        "source": {
+          "file": "Berserker3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 13,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Berserker3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 13,
+      "status": "verified"
+    }
+  }
+]

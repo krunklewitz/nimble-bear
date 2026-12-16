@@ -48,7 +48,8 @@ export interface PrimarySet {
   id: string;
   label: string;
   value: number;
-  on: "hit" | "miss";
+  /** "any": hit or miss, the attack is a crit (Hunter's Final Takedown: "Crit your Bloodied Quarry"). */
+  on: "hit" | "miss" | "any";
 }
 
 export interface AttackInput {
@@ -62,6 +63,8 @@ export interface AttackInput {
   flat?: FlatPart[];
   /** Flat damage added only on a crit (Cunning Strike +2×INT; Hex's +LVL when not picked). */
   critFlat?: FlatPart[];
+  /** On a crit, this is added instead of rolling any more dice (Berserker's Death Blow: Fury Dice damage again). */
+  critInstead?: FlatPart;
   /** A Primary Die of 1 crits instead of missing (Deathbringer's Touch, Shepherd 3.0). */
   critOnOne?: boolean;
   /**
@@ -150,7 +153,7 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
       if (input.primaryAdjust) primaryDie.value = clamp(primaryDie.value + input.primaryAdjust);
       // Hit or miss is decided by the die after any +/−; then a set-the-die ability may apply.
       const missed = input.canMiss && primaryDie.value === 1;
-      primarySetBy = (input.primarySet ?? []).find((p) => (p.on === "miss") === missed);
+      primarySetBy = (input.primarySet ?? []).find((p) => p.on === "any" || (p.on === "miss") === missed);
       if (primarySetBy) primaryDie.value = clamp(primarySetBy.value);
     }
   }
@@ -162,7 +165,7 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
 
   const crit = critOnOne || (input.canCrit && primaryDie !== undefined && primaryDie.value === primaryDie.sides);
   let explosions = 0;
-  if (crit && primaryDie) {
+  if (crit && primaryDie && !input.critInstead) {
     let again: number;
     do {
       again = rng(primaryDie.sides);
@@ -178,7 +181,7 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
     for (const d of expand(b.spec.groups)) dice.push({ sides: d.sides, value: rng(d.sides), role: "bonus", kept: true, label: b.label });
     if (b.spec.flat) flat.push({ label: b.label, value: b.spec.flat });
   }
-  if (crit) flat.push(...(input.critFlat ?? []));
+  if (crit) flat.push(...(input.critFlat ?? []), ...(input.critInstead ? [input.critInstead] : []));
 
   let diceTotal: number;
   if (tens) {

@@ -34,6 +34,8 @@ export interface ActiveFeature {
   replacedBy?: string;
   /** The option pool it came from (chosen or granted options, e.g. "hexbinder.afflictions"). */
   pool?: string;
+  /** The feature whose pick (or grant) gave this option. */
+  from?: string;
 }
 
 export interface PendingChoice {
@@ -62,8 +64,16 @@ export interface SheetAction {
   consumes?: string | undefined;
   /** Your own Hit Dice it spends (Life Bloom). */
   hitDiceCost?: number | undefined;
+  /** Rolls dice into a set-aside pool (Rage, Radiant Judgment). */
+  gainDice?: { resource: string; amount: number; ifEmpty: boolean } | undefined;
+  /** Needs this much of a resource, without spending it. */
+  needs?: { resource: string; amount: number } | undefined;
+  /** Spend any amount (or any dice) of a resource; see ActionDef.spendAny. */
+  spendAny?: { resource: string; per: number; addFaces: number } | undefined;
   text: string;
   sourceId: string;
+  /** Who makes it, for Rushed Attacks (default: the hero). */
+  creature?: "hero" | "companion" | undefined;
 }
 
 export interface SheetSpell {
@@ -78,6 +88,8 @@ export interface SheetResource {
   def: ResourceDefT;
   max: number;
   current: number;
+  /** Dice rolled when gained and set aside (Fury Dice, Judgment Dice): their values, and how new ones are rolled. */
+  pool?: { faces: number[]; sides: number; min: number; dropLowest: number };
 }
 
 export interface SheetToggle {
@@ -143,6 +155,12 @@ export function spellHasTier(s: { tier: number | "utility" }, tier: number | "ut
   return s.tier === (tier === "cantrip" ? 0 : tier);
 }
 
+/** The `n` highest of these set-aside dice, in the order they were rolled ("decide which ones to keep", Berserker 3.0 PDF 3). */
+export function keepHighest(faces: number[], n: number): number[] {
+  const keep = new Set(faces.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v || a.i - b.i).slice(0, Math.max(0, n)).map((x) => x.i));
+  return faces.filter((_, i) => keep.has(i));
+}
+
 const stepDie = (die: string, steps: number, ladder: string[]): string => {
   const i = ladder.indexOf(die);
   if (i < 0) return die;
@@ -151,11 +169,20 @@ const stepDie = (die: string, steps: number, ladder: string[]): string => {
 
 /** Replaces var.<name> with its (possibly dice) formula in parentheses. */
 export function expandVars(formula: string, vars: Record<string, string>): string {
-  return formula.replace(/var\.([a-zA-Z]+)/g, (_, name: string) => {
-    const v = vars[name];
-    if (v === undefined) throw new Error(`Unknown variable var.${name}`);
-    return `(${v})`;
-  });
+  let out = formula;
+  // A variable may be written in terms of another one (Burning Rage's dice per Rage), so repeat a few times.
+  for (let i = 0; i < 5 && out.includes("var."); i++)
+    out = out.replace(/var\.([a-zA-Z]+)/g, (_, name: string) => {
+      const v = vars[name];
+      if (v === undefined) throw new Error(`Unknown variable var.${name}`);
+      return `(${v})`;
+    });
+  return out;
+}
+
+/** A class variable's value on this sheet (0 when the class has none by that name). */
+export function varNumber(sheet: Pick<Sheet, "vars" | "scope">, name: string): number {
+  return sheet.vars[name] === undefined ? 0 : evalNumber(expandVars(`var.${name}`, sheet.vars), sheet.scope);
 }
 
 function nestedEffects(effects: Effect[], selections: (choiceId: string) => string[]): Effect[] {
@@ -255,7 +282,7 @@ export function derive(content: Content, c: Character): Sheet {
             continue;
           }
           const where = featureLevel.get(f.def.id);
-          features.push({ def, source: pool.startsWith("boons.") ? "boon" : "option", pool, ...(typeof where === "number" ? { level: where } : {}) });
+          features.push({ def, source: pool.startsWith("boons.") ? "boon" : "option", pool, from: f.def.id, ...(typeof where === "number" ? { level: where } : {}) });
           featureLevel.set(def.id, where ?? "ancestry");
           added = true;
         }
@@ -266,12 +293,9 @@ export function derive(content: Content, c: Character): Sheet {
 
   // Replacements (e.g. Honorseeker gives up Sneak Attack).
   for (const f of features) {
-    for (const e of f.def.effects) {
+    for (const e of nestedEffects(f.def.effects, selections)) {
       if (e.type !== "replace") continue;
-      for (const target of e.features) {
-        const hit = features.find((x) => x.def.id === target);
-        if (hit) hit.replacedBy = f.def.id;
-      }
+      for (const target of e.features) for (const x of features) if (x.def.id === target || (e.picks && x.from === target)) x.replacedBy = f.def.id;
     }
   }
 
@@ -328,6 +352,8 @@ export function derive(content: Content, c: Character): Sheet {
         return !wornArmor;
       case "self.noShield":
         return !heldShield;
+      case "self.shield":
+        return !!heldShield;
       case "self.dying":
         return c.play.hp <= 0;
       case "self.bloodied":
@@ -496,14 +522,24 @@ export function derive(content: Content, c: Character): Sheet {
       if (e.type !== "resource") continue;
       const baseMax = Math.max(0, evalIn(e.resource.max));
       const max = e.resource.id === "resource.mana" ? Math.max(0, apply("maxMana", baseMax)) : baseMax;
+      const dice = e.resource.dice;
+      // Set-aside dice: the saved values are what counts, at most `max` of them (the highest).
+      const faces = dice?.rolled === "gained" ? keepHighest(c.play.resources[e.resource.id]?.faces ?? [], max) : undefined;
       const stored = c.play.resources[e.resource.id]?.current ?? (e.resource.startsEmpty ? 0 : max);
-      const current = e.resource.uncapped ? Math.max(0, stored) : Math.min(max, stored);
+      const current = faces ? faces.length : e.resource.uncapped ? Math.max(0, stored) : Math.min(max, stored);
       // Other features may change this resource (e.g. stop it being lost on damage).
       const changes = features.flatMap((g) => effectsOf(g)).filter((x) => x.type === "resourceChange" && x.resource === e.resource.id);
       const dropped = new Set(changes.flatMap((x) => (x.type === "resourceChange" ? (x.removeLose ?? []) : [])));
       const added = changes.flatMap((x) => (x.type === "resourceChange" ? (x.addRecover ?? []) : []));
       const def = dropped.size || added.length ? { ...e.resource, lose: (e.resource.lose ?? []).filter((t) => !dropped.has(t)), recover: [...e.resource.recover, ...added] } : e.resource;
-      resources.push({ def, max: ov(`resource.${e.resource.id}`, max), current });
+      if (e.resource.currentVar) vars[e.resource.currentVar] = String(current);
+      let pool: SheetResource["pool"];
+      if (faces && dice) {
+        pool = { faces, sides: toDice(expandVars(dice.die, vars), scope).groups[0]?.sides ?? 6, min: dice.min ? evalIn(dice.min) : 1, dropLowest: dice.dropLowest ? evalIn(dice.dropLowest) : 0 };
+        if (dice.totalVar) vars[dice.totalVar] = String(faces.reduce((a, b) => a + b, 0));
+        if (dice.countVar) vars[dice.countVar] = String(faces.length);
+      }
+      resources.push({ def, max: ov(`resource.${e.resource.id}`, max), current, ...(pool ? { pool } : {}) });
     }
   }
   const mana = resources.find((r) => r.def.id === "resource.mana");
@@ -515,10 +551,14 @@ export function derive(content: Content, c: Character): Sheet {
   const replaceSchools: { from: string; to: string }[] = [];
   let allUtility = false;
   const knowsSchools = new Set<string>();
+  const removedSpells = new Set<string>();
+  const alsoUtility = new Set<string>();
   for (const f of features) {
     for (const e of effectsOf(f)) {
       if (e.type !== "spells") continue;
       if (e.knowsSchool) knowsSchools.add(e.knowsSchool);
+      for (const x of e.remove ?? []) removedSpells.add(x);
+      if (e.alsoUtility) alsoUtility.add(e.alsoUtility);
       for (const s of e.schools ?? []) schools.add(s);
       if (e.list) schools.add(e.list);
       if (e.maxTier !== undefined) maxTier = Math.max(maxTier, e.maxTier);
@@ -546,13 +586,14 @@ export function derive(content: Content, c: Character): Sheet {
     for (const r of replaceSchools) if (school === r.from) school = r.to; // RQ-011
     const tier = pc.choice.from.tier;
     pc.options = [...content.spells.values()]
-      .filter((s) => (school === undefined || s.school === school) && spellHasTier(s, tier))
+      .filter((s) => (school === undefined || s.school === school || (tier === "utility" && alsoUtility.has(s.school))) && spellHasTier(s, tier))
       .map((s) => ({ id: s.id, label: s.name }));
     // Picked utility spells, cantrips and tiered spells are all known (audit 2026-12-11: only utility ones were).
     for (const id of pc.selected) (tier === "utility" ? chosenUtility : extraSpells).add(id);
   }
   const known: SheetSpell[] = [];
   for (const s of content.spells.values()) {
+    if (removedSpells.has(s.id)) continue;
     const inSchool = schools.has(s.school);
     const tiered = typeof s.tier === "number" && s.tier <= maxTier && inSchool && !(s.tier === 0 && tieredOnlySchools.has(s.school));
     const utility = s.tier === "utility" && (chosenUtility.has(s.id) || (allUtility && inSchool));
@@ -609,12 +650,14 @@ export function derive(content: Content, c: Character): Sheet {
 
   // ---- actions ----
   const actions: SheetAction[] = [];
-  const profWeapons = new Set(cls?.proficiency.weapons ?? []);
+  const losesWeapons = features.some((f) => effectsOf(f).some((e) => e.type === "proficiency" && e.loseWeapons));
+  const profWeapons = new Set(losesWeapons ? [] : (cls?.proficiency.weapons ?? []));
   let unarmedProficient = false;
   for (const f of features) for (const e of effectsOf(f)) if (e.type === "proficiency" && e.unarmedCrit) unarmedProficient = true;
+  // "melee+str" needs both tags (Oathsworn: Melee STR Weapons).
   // "Heroes not proficient in Unarmed Strikes cannot crit" (Core p.34): only an explicit proficiency counts.
   const proficientWith = (w: { id: string; tags: string[] }) =>
-    w.id === "weapon.unarmed-strike" ? unarmedProficient : w.tags.some((t) => profWeapons.has(t));
+    w.id === "weapon.unarmed-strike" ? unarmedProficient : [...profWeapons].some((p) => p.split("+").every((t) => w.tags.includes(t)));
   // Everyone can make an Unarmed Strike (Core p.34), carried or not.
   const unarmed = content.weapons.get("weapon.unarmed-strike");
   const weaponIds = new Set(c.play.inventory.filter((i) => i.itemId && content.weapons.has(i.itemId)).map((i) => i.itemId as string));
@@ -622,7 +665,9 @@ export function derive(content: Content, c: Character): Sheet {
   for (const wid of weaponIds) {
     const w = content.weapons.get(wid);
     if (!w) continue;
-    const best = w.damage.reduce((a, b) => (evalNumber(b.replace(/^\d*d\d+/, "0"), scope) > evalNumber(a.replace(/^\d*d\d+/, "0"), scope) ? b : a));
+    // Always-on new dice for this weapon (Wrathful Grip: Unarmed Strikes are 1d6+STR).
+    const newDice = rollOptions.find((o) => o.change === "setDice" && o.mode === "auto" && !o.when && o.value && [o.action].flat().includes(`attack.${w.id}`))?.value;
+    const best = newDice ?? w.damage.reduce((a, b) => (evalNumber(b.replace(/^\d*d\d+/, "0"), scope) > evalNumber(a.replace(/^\d*d\d+/, "0"), scope) ? b : a));
     const prof = proficientWith(w);
     actions.push({
       id: `attack.${w.id}`,
@@ -674,11 +719,18 @@ export function derive(content: Content, c: Character): Sheet {
           ignoresArmor: a.roll.ignoresArmor,
           // AoE abilities don't miss or crit (Core 3.2 PDF 6, printed 10).
           canCrit: a.roll.kind === "damage" && !a.roll.noCrit && a.aoe !== true,
-          canMiss: a.roll.kind === "damage" && a.aoe !== true,
+          canMiss: a.roll.kind === "damage" && a.aoe !== true && !a.roll.cantMiss,
           vicious: a.roll.vicious === true,
         };
       }
+      const gainPool = a.gainDice ? resources.find((r) => r.def.id === a.gainDice?.resource)?.pool : undefined;
+      const gainDice = a.gainDice && gainPool ? { resource: a.gainDice.resource, amount: Math.max(0, evalIn(a.gainDice.amount)), ifEmpty: a.gainDice.ifEmpty === true } : undefined;
+      if (gainDice && gainPool)
+        roll = { kind: "other", dice: { groups: [{ count: gainDice.amount + gainPool.dropLowest, sides: gainPool.sides, tens: false }], flat: 0 }, formula: `${gainDice.amount + gainPool.dropLowest}d${gainPool.sides}`, canCrit: false, canMiss: false, vicious: false };
       actions.push({
+        ...(gainDice ? { gainDice } : {}),
+        ...(a.needs ? { needs: { resource: a.needs.resource, amount: Math.max(0, evalIn(a.needs.amount)) } } : {}),
+        ...(a.spendAny ? { spendAny: { resource: a.spendAny.resource, per: evalIn(a.spendAny.per), addFaces: a.spendAny.addFaces ? evalIn(a.spendAny.addFaces) : 0 } } : {}),
         id: a.id,
         name: a.name,
         kind: a.kind,
@@ -691,6 +743,7 @@ export function derive(content: Content, c: Character): Sheet {
         range: a.range,
         text: a.text,
         sourceId: f.def.id,
+        ...(a.creature ? { creature: a.creature } : {}),
       });
     }
   }
@@ -712,7 +765,8 @@ export function derive(content: Content, c: Character): Sheet {
     wounds: { current: c.play.wounds, max: woundsMax },
     dying: hpCurrent <= 0 && c.play.wounds < woundsMax,
     actionsPerTurn: 3 + extraActions,
-    actionsWhileDying: 1 + extraActions,
+    // Berserker Enduring Rage: "have a max of 2 actions instead of 1"; Oath of Refuge: none lost from Dying.
+    actionsWhileDying: Math.max(1 + extraActions, Number(vars.dyingActions ?? 0) || 0),
     dead: c.play.wounds >= woundsMax,
     bloodied: hpCurrent <= Math.floor(hpMax / 2),
     hitDice: { die, max: hdMax, remaining: Math.max(0, hdMax - c.play.hitDiceSpent) },

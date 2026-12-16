@@ -1,0 +1,1750 @@
+{
+  "id": "class.hunter",
+  "name": "Hunter",
+  "keyStats": [
+    "DEX",
+    "WIL"
+  ],
+  "secondaryStats": [
+    "STR",
+    "INT"
+  ],
+  "hitDie": "d8",
+  "startingHp": 13,
+  "saves": {
+    "advantaged": "DEX",
+    "disadvantaged": "INT"
+  },
+  "armorText": "Leather Armor",
+  "weaponsText": "DEX Weapons",
+  "startingGearText": "Shortbow, Cheap Hides, Dagger, Hunting Trap",
+  "startingGear": [
+    {
+      "id": "weapon.shortbow",
+      "qty": 1
+    },
+    {
+      "id": "armor.cheap-hides",
+      "qty": 1
+    },
+    {
+      "id": "weapon.dagger",
+      "qty": 1
+    },
+    {
+      "id": "gear.hunting-trap",
+      "qty": 1
+    }
+  ],
+  "proficiency": {
+    "armor": [
+      "leather"
+    ],
+    "shields": false,
+    "weapons": [
+      "dex"
+    ]
+  },
+  "vars": {
+    "markOptions": "1",
+    "huntCharges": "0"
+  },
+  "levels": {
+    "1": [
+      "feature.hunter.hunters-mark",
+      "feature.hunter.forager"
+    ],
+    "2": [
+      "feature.hunter.thrill-of-the-hunt",
+      "feature.hunter.thrill-of-the-hunt-abilities",
+      "feature.hunter.roll-and-strike"
+    ],
+    "3": [
+      "feature.hunter.subclass",
+      "feature.hunter.trackers-intuition"
+    ],
+    "4": [
+      "feature.hunter.thrill-of-the-hunt-2",
+      "feature.hunter.key-stat-increase-4",
+      "feature.hunter.explorer-of-the-wilds"
+    ],
+    "5": [
+      "feature.hunter.hunters-resolve",
+      "feature.hunter.final-takedown",
+      "feature.hunter.secondary-stat-increase-5"
+    ],
+    "6": [
+      "feature.hunter.versatile-bowmaster",
+      "feature.hunter.thrill-of-the-hunt-3"
+    ],
+    "7": [
+      "feature.hunter.subclass-7"
+    ],
+    "8": [
+      "feature.hunter.thrill-of-the-hunt-4",
+      "feature.hunter.key-stat-increase-8"
+    ],
+    "9": [
+      "feature.hunter.no-escape",
+      "feature.hunter.secondary-stat-increase-9"
+    ],
+    "10": [
+      "feature.hunter.veteran-stalker",
+      "feature.hunter.keen-eye-steady-hand"
+    ],
+    "11": [
+      "feature.hunter.subclass-11"
+    ],
+    "12": [
+      "feature.hunter.thrill-of-the-hunt-5",
+      "feature.hunter.key-stat-increase-12"
+    ],
+    "13": [
+      "feature.hunter.keen-sight",
+      "feature.hunter.secondary-stat-increase-13"
+    ],
+    "14": [
+      "feature.hunter.thrill-of-the-hunt-6"
+    ],
+    "15": [
+      "feature.hunter.subclass-15"
+    ],
+    "16": [
+      "feature.hunter.key-stat-increase-16"
+    ],
+    "17": [
+      "feature.hunter.peerless-hunter",
+      "feature.hunter.secondary-stat-increase-17"
+    ],
+    "18": [
+      "feature.hunter.wild-endurance"
+    ],
+    "19": [
+      "feature.hunter.epic-boon"
+    ],
+    "20": [
+      "feature.hunter.nemesis"
+    ]
+  },
+  "features": [
+    {
+      "id": "feature.hunter.hunters-mark",
+      "name": "Hunter’s Mark",
+      "text": "Action: A creature you can see is marked as your Quarry for 1 day (or until you mark another creature). It can’t be hidden from you, and your attacks against it gain your choice of advantage OR +LVL damage (choose before each attack).",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.hunter.hunters-mark",
+            "name": "Hunter’s Mark",
+            "kind": "ability",
+            "actions": 1,
+            "text": "Action: A creature you can see is marked as your Quarry for 1 day (or until you mark another creature). It can’t be hidden from you."
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.hunters-mark-advantage",
+            "label": "Hunter’s Mark: advantage vs your Quarry",
+            "on": "attack",
+            "change": "advantage",
+            "exclusive": {
+              "group": "hunter.quarry",
+              "max": "var.markOptions"
+            },
+            "mode": "toggle",
+            "when": {
+              "situation": "Attacking your Quarry"
+            },
+            "gain": [
+              {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1",
+                "on": "hit",
+                "scope": "melee"
+              },
+              {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1",
+                "on": "crit",
+                "scope": "ranged"
+              }
+            ]
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.hunters-mark-damage",
+            "label": "Hunter’s Mark: +LVL damage vs your Quarry",
+            "on": "damage",
+            "change": "add",
+            "value": "LVL",
+            "exclusive": {
+              "group": "hunter.quarry",
+              "max": "var.markOptions"
+            },
+            "mode": "toggle",
+            "when": {
+              "situation": "Attacking your Quarry"
+            },
+            "gain": [
+              {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1",
+                "on": "hit",
+                "scope": "melee"
+              },
+              {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1",
+                "on": "crit",
+                "scope": "ranged"
+              }
+            ]
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "When you attack your Quarry, tick one of the two in the roll window.",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.forager",
+      "name": "Forager",
+      "text": "Gain advantage on skill checks to find food and water in the wild.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.forager",
+            "label": "Forager: food and water in the wild",
+            "on": "check",
+            "change": "advantage",
+            "mode": "toggle",
+            "when": {
+              "situation": "Finding food and water in the wild"
+            }
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tick it when it applies.",
+      "combat": false,
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt",
+      "name": "Thrill of the Hunt",
+      "text": "Gain a charge to use these abilities during that encounter whenever:\n• You HIT your Quarry in melee.\n• You CRIT your Quarry at Range.\n• Your Quarry dies.\nNote: Unless otherwise noted, each Thrill of the Hunt ability costs 1 charge to use and cannot miss. Abilities that spend charges cannot generate new ones. Unused charges are lost when combat ends.",
+      "effects": [
+        {
+          "type": "resource",
+          "resource": {
+            "id": "resource.hunter.thrill-of-the-hunt",
+            "name": "Thrill of the Hunt",
+            "max": "99",
+            "uncapped": true,
+            "startsEmpty": true,
+            "recover": [],
+            "lose": [
+              "combatEnd"
+            ],
+            "currentVar": "huntCharges"
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Attacks rolled with a Hunter’s Mark option ticked gain the charge for you. When your Quarry dies, tap + next to Thrill of the Hunt.",
+      "modifies": [
+        "feature.hunter.hunters-mark"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified",
+        "note": "Second paragraph from PDF 4, printed 6. FAQ, PDF 8, printed 14: no limit to charges; a melee crit also counts as a hit; you get one when anyone kills your Quarry."
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt-abilities",
+      "name": "Thrill of the Hunt Abilities",
+      "text": "Choose 2 Thrill of the Hunt (TotH) abilities.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.thrill-of-the-hunt",
+            "prompt": "Choose 2 Thrill of the Hunt (TotH) abilities.",
+            "count": 2,
+            "from": {
+              "kind": "pool",
+              "pool": "hunter.thrill-of-the-hunt"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.roll-and-strike",
+      "name": "Roll & Strike",
+      "text": "Action: If you have no Thrill of the Hunt charges, move up to your Speed toward your Quarry. If you end adjacent to them, make a melee attack against them for free.",
+      "effects": [
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.hunter.roll-and-strike",
+            "name": "Roll & Strike",
+            "kind": "ability",
+            "actions": 1,
+            "text": "Action: If you have no Thrill of the Hunt charges, move up to your Speed toward your Quarry. If you end adjacent to them, make a melee attack against them for free."
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Add the free attack’s action back after you roll it.",
+      "modifies": [
+        "feature.hunter.hunters-mark"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.subclass",
+      "name": "Subclass",
+      "text": "Choose a Hunter subclass.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.subclass",
+            "prompt": "Choose a Hunter subclass.",
+            "count": 1,
+            "from": {
+              "kind": "subclass"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.trackers-intuition",
+      "name": "Tracker’s Intuition",
+      "text": "You can discern the events of a past encounter by studying tracks and other subtle environmental clues, accurately determining the kind and amount of creatures, their direction, key actions, and passage of time.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "Ask the GM what the tracks tell you.",
+      "combat": false,
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 4,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt-2",
+      "name": "Thrill of the Hunt (2)",
+      "text": "Choose a 3rd Thrill of the Hunt ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.thrill-of-the-hunt-2",
+            "prompt": "Choose a 3rd Thrill of the Hunt ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "hunter.thrill-of-the-hunt"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.key-stat-increase-4",
+      "name": "Key Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.key-stat-4",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.explorer-of-the-wilds",
+      "name": "Explorer of the Wilds",
+      "text": "+2 Speed; gain a climbing Speed.",
+      "effects": [
+        {
+          "type": "modifier",
+          "target": "speed",
+          "op": "add",
+          "value": "2"
+        },
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.hunters-resolve",
+      "name": "Hunter’s Resolve",
+      "text": "Whenever you have no Thrill of the Hunt charges, gain Hunter’s Resolve until the end of your turn: treat all creatures as your Quarry for the purposes of movement and melee attacks.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "With no charges, tick a Hunter’s Mark option on melee attacks against anyone.",
+      "modifies": [
+        "feature.hunter.hunters-mark"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.final-takedown",
+      "name": "Final Takedown",
+      "text": "(1 Action, 1 TotH charge) Crit your Bloodied Quarry in melee and double the damage of your Hunter’s Mark. If they survive, they crit you back.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.final-takedown",
+            "label": "Final Takedown: crit your Bloodied Quarry",
+            "on": "attack",
+            "change": "autoCrit",
+            "scope": "melee",
+            "exclusive": {
+              "group": "hunter.shot"
+            },
+            "mode": "toggle",
+            "cantMiss": true,
+            "spend": {
+              "resource": "resource.hunter.thrill-of-the-hunt",
+              "amount": "1"
+            },
+            "when": {
+              "situation": "Your Quarry is Bloodied"
+            }
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.final-takedown-mark",
+            "label": "Final Takedown: Hunter’s Mark damage doubled",
+            "on": "damage",
+            "change": "add",
+            "value": "LVL",
+            "scope": "melee",
+            "mode": "auto",
+            "withOptions": [
+              "roll.hunter.final-takedown",
+              "roll.hunter.hunters-mark-damage"
+            ]
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tick it in a melee attack’s roll window, with Hunter’s Mark: +LVL damage. If they survive, they crit you back (you can Defend).",
+      "modifies": [
+        "feature.hunter.hunters-mark"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: their crit can be Defended or Interposed against; treat it as a normal attack with the Primary Die at its max."
+      }
+    },
+    {
+      "id": "feature.hunter.secondary-stat-increase-5",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.secondary-stat-5",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.versatile-bowmaster",
+      "name": "Versatile Bowmaster",
+      "text": "Whenever you attack with a Longbow, you may roll 2d4 instead of 1d8; or with a Crossbow, 2d8 instead of 4d4.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.versatile-longbow",
+            "label": "Versatile Bowmaster: 2d4",
+            "on": "damage",
+            "change": "setDice",
+            "value": "2d4+DEX",
+            "action": "attack.weapon.longbow",
+            "mode": "toggle"
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.versatile-crossbow",
+            "label": "Versatile Bowmaster: 2d8",
+            "on": "damage",
+            "change": "setDice",
+            "value": "2d8+DEX",
+            "action": "attack.weapon.crossbow",
+            "mode": "toggle"
+          }
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Tick it in the roll window when you want the other dice.",
+      "modifies": [
+        "attack.weapon.longbow",
+        "attack.weapon.crossbow"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt-3",
+      "name": "Thrill of the Hunt (3)",
+      "text": "Choose a 4th Thrill of the Hunt ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.thrill-of-the-hunt-3",
+            "prompt": "Choose a 4th Thrill of the Hunt ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "hunter.thrill-of-the-hunt"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.subclass-7",
+      "name": "Subclass",
+      "text": "Gain your Hunter subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt-4",
+      "name": "Thrill of the Hunt (4)",
+      "text": "Choose a 5th Thrill of the Hunt ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.thrill-of-the-hunt-4",
+            "prompt": "Choose a 5th Thrill of the Hunt ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "hunter.thrill-of-the-hunt"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.key-stat-increase-8",
+      "name": "Key Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.key-stat-8",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.no-escape",
+      "name": "No Escape",
+      "text": "Whenever you see one or more allies make an Opportunity Attack, you may also make a Ranged Opportunity Attack against the same target.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "Roll your ranged weapon as an Opportunity Attack.",
+      "modifies": [
+        "reaction.opportunity-attack"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.secondary-stat-increase-9",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.secondary-stat-9",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.veteran-stalker",
+      "name": "Veteran Stalker",
+      "text": "Gain a Thrill of the Hunt charge whenever you are first Bloodied in an encounter and for every Wound you gain.",
+      "effects": [
+        {
+          "type": "resourceChange",
+          "resource": "resource.hunter.thrill-of-the-hunt",
+          "addRecover": [
+            {
+              "on": "woundGained",
+              "amount": "1",
+              "each": true
+            }
+          ]
+        }
+      ],
+      "automation": "partial",
+      "manualNote": "Wounds add a charge by themselves. Tap + when you’re first Bloodied in an encounter.",
+      "modifies": [
+        "feature.hunter.thrill-of-the-hunt"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.keen-eye-steady-hand",
+      "name": "Keen Eye, Steady Hand",
+      "text": "Add WIL to your Ranged weapon damage.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.keen-eye",
+            "label": "Keen Eye, Steady Hand",
+            "on": "damage",
+            "change": "add",
+            "value": "WIL",
+            "scope": "ranged",
+            "mode": "auto"
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.subclass-11",
+      "name": "Subclass",
+      "text": "Gain your Hunter subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt-5",
+      "name": "Thrill of the Hunt (5)",
+      "text": "Choose a 6th Thrill of the Hunt ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.thrill-of-the-hunt-5",
+            "prompt": "Choose a 6th Thrill of the Hunt ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "hunter.thrill-of-the-hunt"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.key-stat-increase-12",
+      "name": "Key Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.key-stat-12",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.keen-sight",
+      "name": "Keen Sight",
+      "text": "Advantage on Perception checks.",
+      "effects": [
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.hunter.keen-sight",
+            "label": "Keen Sight",
+            "on": "check",
+            "change": "advantage",
+            "scope": "perception",
+            "mode": "auto"
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.secondary-stat-increase-13",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.secondary-stat-13",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.thrill-of-the-hunt-6",
+      "name": "Thrill of the Hunt (6)",
+      "text": "Choose a 7th Thrill of the Hunt ability.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.thrill-of-the-hunt-6",
+            "prompt": "Choose a 7th Thrill of the Hunt ability.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "hunter.thrill-of-the-hunt"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.subclass-15",
+      "name": "Subclass",
+      "text": "Gain your Hunter subclass feature.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.key-stat-increase-16",
+      "name": "Key Stat Increase",
+      "text": "+1 DEX or WIL.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.key-stat-16",
+            "prompt": "+1 DEX or WIL.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "DEX",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.peerless-hunter",
+      "name": "Peerless Hunter",
+      "text": "You can Defend against your Quarry for free.",
+      "effects": [
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "manual",
+      "manualNote": "Add Defend’s action back when your Quarry attacked you.",
+      "modifies": [
+        "reaction.defend"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.secondary-stat-increase-17",
+      "name": "Secondary Stat Increase",
+      "text": "+1 STR or INT.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.secondary-stat-17",
+            "prompt": "+1 STR or INT.",
+            "count": 1,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "INT"
+              ],
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.wild-endurance",
+      "name": "Wild Endurance",
+      "text": "Gain 1 Thrill of the Hunt charge at the start of your turns.",
+      "effects": [
+        {
+          "type": "resourceChange",
+          "resource": "resource.hunter.thrill-of-the-hunt",
+          "addRecover": [
+            {
+              "on": "turnStart",
+              "amount": "1"
+            }
+          ]
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.hunter.thrill-of-the-hunt"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.epic-boon",
+      "name": "Epic Boon",
+      "text": "Choose an Epic Boon (see pg. 75 of the GM’s Guide).",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.epic-boon",
+            "prompt": "Choose an Epic Boon.",
+            "count": 1,
+            "from": {
+              "kind": "pool",
+              "pool": "boons.epic"
+            }
+          }
+        }
+      ],
+      "automation": "full",
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified"
+      }
+    },
+    {
+      "id": "feature.hunter.nemesis",
+      "name": "Nemesis",
+      "text": "+1 to any 2 of your stats. Your Hunter’s Mark can target any number of creatures simultaneously.",
+      "effects": [
+        {
+          "type": "choice",
+          "choice": {
+            "id": "choice.hunter.capstone-stats",
+            "prompt": "+1 to any 2 of your stats.",
+            "count": 2,
+            "from": {
+              "kind": "stat",
+              "stats": [
+                "STR",
+                "DEX",
+                "INT",
+                "WIL"
+              ],
+              "amount": 1
+            }
+          }
+        },
+        {
+          "type": "text"
+        }
+      ],
+      "automation": "full",
+      "modifies": [
+        "feature.hunter.hunters-mark"
+      ],
+      "source": {
+        "file": "Hunter3.0.pdf",
+        "version": "3.0",
+        "pdfPage": 3,
+        "printedPage": 5,
+        "status": "verified",
+        "note": "FAQ, PDF 8, printed 14: every melee hit then gives a charge."
+      }
+    }
+  ],
+  "subclassLevels": [
+    3,
+    7,
+    11,
+    15
+  ],
+  "optionPools": {
+    "hunter.thrill-of-the-hunt": [
+      {
+        "id": "feature.hunter.toth.addling-arrow",
+        "name": "Addling Arrow",
+        "text": "(1 Action) Shoot a target, the next attack they make must be against the closest other creature, chosen at random.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.addling-arrow",
+              "label": "Addling Arrow",
+              "on": "attack",
+              "change": "add",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window. Tell the GM who they must attack.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.come-get-some",
+        "name": "Come Get Some!",
+        "text": "(1 Action) Attack a target. It is Taunted by you until the end of their next turn.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.come-get-some",
+              "label": "Come Get Some!: Taunted",
+              "on": "attack",
+              "change": "add",
+              "scope": "weapon",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a weapon attack’s roll window. Tell the GM the target is Taunted.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.decoy",
+        "name": "Decoy",
+        "text": "(0 Actions) When you Defend: The attack misses instead, and you can move up to half your Speed away (where you really were all along!).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.decoy",
+              "name": "Decoy",
+              "kind": "reaction",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.thrill-of-the-hunt",
+                  "amount": "1"
+                }
+              },
+              "text": "When you Defend: The attack misses instead, and you can move up to half your Speed away (where you really were all along!)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Take Defend as well; you take no damage.",
+        "modifies": [
+          "reaction.defend"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.fleet-feet",
+        "name": "Fleet Feet",
+        "text": "(0 Actions) (1/round) Move up to your Speed for free, ignoring Difficult Terrain.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.fleet-feet",
+              "name": "Fleet Feet",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.thrill-of-the-hunt",
+                  "amount": "1"
+                }
+              },
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) Move up to your Speed for free, ignoring Difficult Terrain."
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.grease-trap",
+        "name": "Grease Trap",
+        "text": "(1 Action) (1/encounter) Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Target falls Prone, is vulnerable to the next fire damage it takes, and is treated as if it is Smoldering.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.grease-trap",
+              "name": "Grease Trap",
+              "kind": "reaction",
+              "actions": 1,
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.thrill-of-the-hunt",
+                  "amount": "1"
+                }
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Target falls Prone, is vulnerable to the next fire damage it takes, and is treated as if it is Smoldering."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM the target is Prone and Smoldering.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.hail-of-arrows",
+        "name": "Hail of Arrows",
+        "text": "(2 Actions) (Half Range) Shoot and Slow all creatures within a 3×3 area.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.hail-of-arrows",
+              "label": "Hail of Arrows: 2 actions, 3×3 area, Half Range",
+              "on": "attack",
+              "change": "add",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              },
+              "aoe": true,
+              "extraActions": 1
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window: it costs 2 actions in all, and an area can’t crit. Tell the GM who is Slowed.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 6,
+          "status": "verified",
+          "note": "FAQ, PDF 8, printed 14: it deals damage as normal; Half Range is half your weapon’s Range."
+        }
+      },
+      {
+        "id": "feature.hunter.toth.heavy-shot",
+        "name": "Heavy Shot",
+        "text": "(1 Action) (Half Range) Shoot a creature and knock them back 2 spaces.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.heavy-shot",
+              "label": "Heavy Shot: Half Range, knock back 2",
+              "on": "attack",
+              "change": "add",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.incendiary-shot",
+        "name": "Incendiary Shot",
+        "text": "(1 Action) (Half Range) Attack with a Ranged weapon, add WIL d8 fire damage.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.incendiary-shot",
+              "label": "Incendiary Shot: Half Range, +WIL d8 fire",
+              "on": "damage",
+              "change": "addDice",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              },
+              "value": "WIL d8"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.multishot",
+        "name": "Multishot",
+        "text": "(1 Action) (Half Range) Shoot your Quarry and select a 2nd target within 2 spaces of them to take the same amount of damage.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.multishot",
+              "label": "Multishot: Half Range, 2nd target takes the same",
+              "on": "attack",
+              "change": "add",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window. The 2nd target takes the same damage.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.pinning-shot",
+        "name": "Pinning Shot",
+        "text": "(3 Actions) Shoot your Quarry, rolling 3 times the normal amount of dice. They are Restrained until they can escape (DC 10+WIL).",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.pinning-shot",
+              "label": "Pinning Shot: 3 actions, 3 times the dice, Restrained",
+              "on": "damage",
+              "change": "multiplyDice",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              },
+              "value": "3",
+              "extraActions": 2
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window: it costs 3 actions in all. Tell the GM the escape DC, 10+WIL.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified",
+          "note": "FAQ, PDF 8, printed 14: roll once with 3 times the dice (Longbow 1d8 becomes 3d8)."
+        }
+      },
+      {
+        "id": "feature.hunter.toth.snare-trap",
+        "name": "Snare Trap",
+        "text": "(1 Action) (1/encounter) Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Move them back 1 space and Restrain them (escape DC 10+WIL).",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.snare-trap",
+              "name": "Snare Trap",
+              "kind": "reaction",
+              "actions": 1,
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.thrill-of-the-hunt",
+                  "amount": "1"
+                }
+              },
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Reaction (when an enemy moves adjacent to you or an ally within Reach 6): Move them back 1 space and Restrain them (escape DC 10+WIL)."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM the escape DC, 10+WIL.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.sharpshooter",
+        "name": "Sharpshooter",
+        "text": "(1 Action) If you have not moved this turn and your Quarry is beyond Reach 3, attack them for double damage.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.sharpshooter",
+              "label": "Sharpshooter: double damage",
+              "on": "damage",
+              "change": "multiplyDamage",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              },
+              "value": "2",
+              "when": {
+                "situation": "You haven’t moved this turn and your Quarry is beyond Reach 3"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.vital-shot",
+        "name": "Vital Shot",
+        "text": "(1 Action) (Half Range) Shoot your Hampered Quarry. Ignore their Armor or double your Hunter’s Mark damage bonus if they have none.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.vital-shot",
+              "label": "Vital Shot: Half Range, Hampered Quarry, ignores Armor",
+              "on": "attack",
+              "change": "add",
+              "scope": "ranged",
+              "exclusive": {
+                "group": "hunter.shot"
+              },
+              "mode": "toggle",
+              "cantMiss": true,
+              "spend": {
+                "resource": "resource.hunter.thrill-of-the-hunt",
+                "amount": "1"
+              },
+              "when": {
+                "situation": "Your Quarry is Hampered"
+              }
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hunter.vital-shot-mark",
+              "label": "Vital Shot: no Armor, so Hunter’s Mark damage doubled",
+              "on": "damage",
+              "change": "add",
+              "value": "LVL",
+              "scope": "ranged",
+              "mode": "toggle",
+              "withOptions": [
+                "roll.hunter.vital-shot",
+                "roll.hunter.hunters-mark-damage"
+              ],
+              "when": {
+                "situation": "Your Quarry has no Armor"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in a ranged attack’s roll window. If your Quarry has no Armor, also tick the doubled Hunter’s Mark damage.",
+        "modifies": [
+          "feature.hunter.hunters-mark"
+        ],
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.hunter.toth.wild-instinct",
+        "name": "Wild Instinct",
+        "text": "(0 Actions) (1/round) (Costs 0 TotH charges if you have none) Assess, with advantage.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hunter.wild-instinct",
+              "name": "Wild Instinct",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.hunter.thrill-of-the-hunt",
+                  "amount": "min(1,var.huntCharges)"
+                }
+              },
+              "limit": {
+                "uses": "1",
+                "per": "round"
+              },
+              "text": "(1/round) (Costs 0 TotH charges if you have none) Assess, with advantage."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Roll the Assess check with advantage yourself.",
+        "source": {
+          "file": "Hunter3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 4,
+          "printedPage": 7,
+          "status": "verified"
+        }
+      }
+    ]
+  },
+  "retrainText": "Remember the Wild. Whenever you spend a day in the wilderness during a Safe Rest, you may choose different Hunter options available to you.",
+  "source": {
+    "file": "Hunter3.0.pdf",
+    "version": "3.0",
+    "pdfPage": 3,
+    "printedPage": 4,
+    "status": "verified"
+  }
+}
