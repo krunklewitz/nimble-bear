@@ -494,6 +494,12 @@
                 "per": "encounter"
               },
               "text": "(1/encounter) Use Mend without spending a charge. It restores WIL d20 HP to a Dying creature.",
+              "now": [
+                {
+                  "print": "WIL d20",
+                  "as": "{action.shepherd.protection.free-mend}"
+                }
+              ],
               "creature": "companion"
             }
           },

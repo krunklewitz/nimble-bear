@@ -169,6 +169,17 @@
         "id": "feature.hexbinder.sight.soothsayer-savant",
         "name": "Soothsayer Savant",
         "text": "Whenever combat begins, roll a Futuresight Die (1d4). (Reach 4) Expend it to increase or decrease any die by that much. It expires at the end of combat if unused.",
+        "now": [
+          {
+            "print": "roll a Futuresight Die (1d4)",
+            "as": "roll Futuresight Dice ({action.hexbinder.futuresight})"
+          },
+          {
+            "print": "(Reach 4)",
+            "as": "(Reach 8)",
+            "with": "feature.hexbinder.soothsayer-2"
+          }
+        ],
         "effects": [
           {
             "type": "resource",
@@ -212,7 +223,13 @@
                 "resource": "resource.hexbinder.futuresight",
                 "amount": "var.futuresightDice"
               },
-              "text": "Whenever combat begins, roll a Futuresight Die (1d4)."
+              "text": "Whenever combat begins, roll a Futuresight Die (1d4).",
+              "now": [
+                {
+                  "print": "roll a Futuresight Die (1d4)",
+                  "as": "roll Futuresight Dice ({action.hexbinder.futuresight})"
+                }
+              ]
             }
           },
           {
@@ -488,6 +505,13 @@
         "id": "feature.hexbinder.blooms.parsley-sage",
         "name": "Parsley, Sage…",
         "text": "During a Safe Rest, you may brew a single-use Herbal Elixir. Action: drink to heal 2 Wounds (it expires when you Safe Rest if unused).",
+        "now": [
+          {
+            "print": "heal 2 Wounds",
+            "as": "heal {KEY} Wounds",
+            "with": "feature.hexbinder.blooms.rosemary-and-thyme"
+          }
+        ],
         "effects": [
           {
             "type": "text"

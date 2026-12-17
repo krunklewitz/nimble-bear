@@ -82,6 +82,13 @@ export const RollDef = z
   })
   .strict();
 
+/**
+ * A number in a verbatim text that your features change later (Galeforce Strike's 1d12, Sneak Attack's +1d6): on the Play tab
+ * `print` is shown as `as`. In `as`, {1d20} or {var.x} is worked out, {die:var.x} gives only the die ("d8"), and
+ * {action.…} is what that action rolls. `with`: only once you have this feature.
+ */
+export const NowDef = z.object({ print: z.string().min(1), as: z.string().min(1), with: Id.optional() }).strict();
+
 export const ActionDef = z
   .object({
     id: Id,
@@ -113,6 +120,7 @@ export const ActionDef = z
     wounds: z.number().int().min(1).optional(),
     /** Verbatim rules text. */
     text: z.string(),
+    now: z.array(NowDef).min(1).optional(),
   })
   .strict();
 
@@ -329,6 +337,7 @@ export const FeatureDef = z
     name: z.string(),
     /** Verbatim rules text. */
     text: z.string(),
+    now: z.array(NowDef).min(1).optional(),
     effects: z.array(Effect),
     /** full: the sheet handles it; partial: some manual steps; manual: text + manual controls only. */
     automation: z.enum(["full", "partial", "manual"]),

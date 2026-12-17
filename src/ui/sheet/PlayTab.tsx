@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import type { Character } from "../../rules/persistence/character";
+import { actionText, featureText } from "../../rules/currentText";
 import { diceText, toDice } from "../../rules/formula";
 import { isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCounts, playFeatures, spellWhen, type PlayWhen } from "../../rules/playGroups";
@@ -409,7 +410,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <UpgradedMark ups={ups} sheet={sheet} />
           </>
         }
-        summary={where + a.text}
+        summary={where + actionText(sheet, a)}
         pills={
           <>
             {a.roll && (
@@ -440,7 +441,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
       >
         <p className="small">
           {where}
-          {a.text}
+          {actionText(sheet, a)}
         </p>
         {from && from.how.length > 0 && (
           <ul className="small how">
@@ -599,7 +600,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <UpgradedMark ups={ups} sheet={sheet} />
           </>
         }
-        summary={one ? one.text : x.feature.def.text}
+        summary={one ? actionText(sheet, one) : featureText(sheet, x.feature)}
         pills={
           <>
             {one?.roll && !one.spendAny && (
@@ -618,7 +619,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         buttons={
           shown.length > 0
             ? shown.map((a) => (
-                <button key={a.id} type="button" className="roll-btn" title={a.text} onClick={() => onRoll(rollTargetFor(a))}>
+                <button key={a.id} type="button" className="roll-btn" title={actionText(sheet, a)} onClick={() => onRoll(rollTargetFor(a))}>
                   {shown.length > 1 || (a.gainDice && !one) ? a.name : a.roll && !a.spendAny ? "Roll" : "Use"}
                 </button>
               ))
@@ -629,7 +630,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           <p className="small">
             {one.reach ? `Reach ${one.reach}. ` : ""}
             {one.range ? `Range ${one.range}. ` : ""}
-            {one.text}
+            {actionText(sheet, one)}
           </p>
         ) : (
           <>
@@ -649,7 +650,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                 ))}
               </ul>
             )}
-            <p className="small feature-text">{x.feature.def.text}</p>
+            <p className="small feature-text">{featureText(sheet, x.feature)}</p>
           </>
         )}
         <Upgrades ups={ups} sheet={sheet} onRoll={onRoll} />
@@ -900,7 +901,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                 <OptionCard
                   key={f.def.id}
                   name={f.def.name}
-                  summary={f.def.text}
+                  summary={featureText(sheet, f)}
                   pills={actions.map((a) => a.limit && <UsesNote key={a.id} used={a.limit.used} max={a.limit.max} />)}
                   buttons={
                     actions.length > 0
@@ -912,7 +913,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                       : undefined
                   }
                 >
-                  <p className="small feature-text">{f.def.text}</p>
+                  <p className="small feature-text">{featureText(sheet, f)}</p>
                   <SourceTag source={f.def.source} />
                 </OptionCard>
               ))}
@@ -946,14 +947,14 @@ function ReferenceBox({ r, sheet, onRoll }: { r: CombatReference; sheet: Sheet; 
       <ul className="reference-rows">
         {r.features.map((f) => (
           <li key={f.def.id}>
-            <span className="row-name">{f.def.name}</span> <span className="reference-text">{f.def.text}</span>
+            <span className="row-name">{f.def.name}</span> <span className="reference-text">{featureText(sheet, f)}</span>
             {/* An option with its own ability (Hexbinder's Doomed, 1/encounter) keeps its counter and button (audit 2026-12-13). */}
             {sheet.actions
               .filter((a) => a.sourceId === f.def.id && a.kind !== "passive")
               .map((a) => (
                 <span key={a.id} className="reference-use">
                   {a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}
-                  <button type="button" className="roll-btn" title={a.text} aria-label={`${a.roll ? "Roll" : "Use"} ${a.name}`} onClick={() => onRoll(rollTargetFor(a))}>
+                  <button type="button" className="roll-btn" title={actionText(sheet, a)} aria-label={`${a.roll ? "Roll" : "Use"} ${a.name}`} onClick={() => onRoll(rollTargetFor(a))}>
                     {a.roll ? "Roll" : "Use"}
                   </button>
                 </span>

@@ -3130,6 +3130,12 @@
         "id": "feature.mage.surges.power-surge",
         "name": "Power Surge",
         "text": "You can store up to WIL uses of Charged at a time. After you cast a damaging spell, you may take 4 lightning damage to add 1d8 to the damage.",
+        "now": [
+          {
+            "print": "add 1d8",
+            "as": "add {var.powerSurgeDie}"
+          }
+        ],
         "effects": [
           {
             "type": "setVar",

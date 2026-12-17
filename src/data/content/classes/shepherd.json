@@ -200,6 +200,12 @@
               "ignoresArmor": true
             },
             "text": "Harm. 1 Action: It attacks for 1d8+STR radiant damage (ignoring Armor).",
+            "now": [
+              {
+                "print": "1d8+STR",
+                "as": "{action.shepherd.spirit-harm}"
+              }
+            ],
             "creature": "companion"
           }
         },
@@ -216,6 +222,12 @@
               "dice": "var.mendDice d20"
             },
             "text": "Mend. 1 Action: (WIL/Safe Rest) It restores WIL d20 HP to a Dying creature.",
+            "now": [
+              {
+                "print": "WIL d20",
+                "as": "{action.shepherd.spirit-mend}"
+              }
+            ],
             "creature": "companion",
             "cost": {
               "resource": {

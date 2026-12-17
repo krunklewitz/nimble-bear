@@ -75,7 +75,9 @@ export interface SheetAction {
   /** What using it gives, and the Wounds it costs. */
   gives?: { resource: string; amount: number } | undefined;
   wounds?: number | undefined;
+  /** Verbatim; rules/currentText fills in the numbers your features changed (`now`). */
   text: string;
+  now?: ActionDefT["now"];
   sourceId: string;
   /** Who makes it, for Rushed Attacks (default: the hero). */
   creature?: "hero" | "companion" | undefined;
@@ -761,6 +763,7 @@ export function derive(content: Content, c: Character): Sheet {
         reach: a.reach,
         range: a.range,
         text: a.text,
+        ...(a.now ? { now: a.now } : {}),
         sourceId: f.def.id,
         ...(a.creature ? { creature: a.creature } : {}),
         ...(a.gives ? { gives: { resource: a.gives.resource, amount: Math.max(0, evalIn(a.gives.amount)) } } : {}),

@@ -857,6 +857,12 @@
         "id": "feature.cheat.honorseeker.tenacious-fighter",
         "name": "Tenacious Fighter",
         "text": "(1/turn) When you HIT an enemy that has The Upper Hand you may change the Primary Die roll to whatever you like and deal +1d6 damage (this increases as your Sneak Attack dice would).",
+        "now": [
+          {
+            "print": "+1d6",
+            "as": "+{var.sneakAttack}"
+          }
+        ],
         "effects": [
           {
             "type": "rollOption",

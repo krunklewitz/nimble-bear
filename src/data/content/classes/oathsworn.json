@@ -146,6 +146,12 @@
       "id": "feature.oathsworn.radiant-judgment",
       "name": "Radiant Judgment",
       "text": "Whenever an enemy attacks you, roll and set aside 2d6 Judgment Dice (if you currently have none). They are expended on your next Reach attack this encounter, dealing their total as extra radiant damage (they are lost on a miss).",
+      "now": [
+        {
+          "print": "2d6",
+          "as": "{action.oathsworn.radiant-judgment}"
+        }
+      ],
       "effects": [
         {
           "type": "resource",

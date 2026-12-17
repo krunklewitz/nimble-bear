@@ -158,6 +158,12 @@
       "id": "feature.zephyr.momentum",
       "name": "Momentum",
       "text": "Gain 1 Momentum for every space you move. You may expend 1 Momentum to add 1 damage to any melee attack. All Momentum is lost if you take damage, or at the end of combat.",
+      "now": [
+        {
+          "print": "add 1 damage",
+          "as": "add {var.momentumDamage} damage"
+        }
+      ],
       "effects": [
         {
           "type": "resource",
@@ -210,6 +216,12 @@
       "id": "feature.zephyr.burst-of-speed",
       "name": "Burst of Speed",
       "text": "When you roll Initiative, gain DEX Bursts of Speed for this encounter. You may spend 1 Burst of Speed to use one of the following maneuvers:\n• Slipstream. Whenever you Defend: Apply your Defense to every attack against you this round OR you may first move 1 space.\n• Galeforce Strike. Roll 1d12 for an unarmed attack instead of 1d4.\n• Windstep. Move for free, ignoring enemy spaces this turn.",
+      "now": [
+        {
+          "print": "Roll 1d12",
+          "as": "Roll {var.galeforce}"
+        }
+      ],
       "effects": [
         {
           "type": "resource",
@@ -264,7 +276,13 @@
               "dice": "var.galeforce+STR",
               "damageType": "unarmed"
             },
-            "text": "Galeforce Strike. Roll 1d12 for an unarmed attack instead of 1d4."
+            "text": "Galeforce Strike. Roll 1d12 for an unarmed attack instead of 1d4.",
+            "now": [
+              {
+                "print": "Roll 1d12",
+                "as": "Roll {var.galeforce}"
+              }
+            ]
           }
         },
         {

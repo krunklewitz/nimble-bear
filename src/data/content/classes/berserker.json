@@ -129,6 +129,12 @@
       "id": "feature.berserker.rage",
       "name": "Rage",
       "text": "(1/turn) Action: Roll a Fury Die (1d4) and set it aside. Add it to every STR attack you make. You can have a max of KEY Fury Dice; they are lost when your Rage ends.\nYour Rage Ends... If you leave combat, drop to 0 HP, or go 1 round without attacking or Raging.\nYes! You can Rage and gain another Fury Die even if you are already Raging. If you are already at your max, roll as normal and decide which ones to keep.",
+      "now": [
+        {
+          "print": "Roll a Fury Die (1d4) and set it aside. Add it to",
+          "as": "Roll Fury Dice ({action.berserker.rage}) and set them aside. Add them to"
+        }
+      ],
       "effects": [
         {
           "type": "resource",

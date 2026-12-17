@@ -166,6 +166,12 @@
       "id": "feature.commander.combat-dice",
       "name": "Combat Dice",
       "text": "When you roll Initiative, gain STR Combat Dice (each a d6), they are lost when combat ends if unspent.",
+      "now": [
+        {
+          "print": "each a d6",
+          "as": "each a {die:var.combatDie}"
+        }
+      ],
       "effects": [
         {
           "type": "resource",

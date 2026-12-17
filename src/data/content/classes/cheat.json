@@ -137,6 +137,12 @@
       "id": "feature.cheat.sneak-attack",
       "name": "Sneak Attack",
       "text": "(1/turn) When you crit, deal +1d6 damage.",
+      "now": [
+        {
+          "print": "+1d6",
+          "as": "+{var.sneakAttack}"
+        }
+      ],
       "effects": [
         {
           "type": "setVar",

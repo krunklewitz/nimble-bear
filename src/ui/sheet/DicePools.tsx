@@ -2,6 +2,7 @@
 // view on your turn and on others': their values, buttons that roll more, and spending or maxing the ones you tap.
 import { useState } from "react";
 import type { Sheet, SheetResource } from "../../rules/derive";
+import { actionText } from "../../rules/currentText";
 import { setPoolFaces } from "../../rules/play";
 import { PlayGroup } from "./parts";
 import { rollTargetFor } from "./rollTarget";
@@ -68,7 +69,7 @@ function DicePool({ r, sheet, update, onRoll }: { r: SheetResource; sheet: Sheet
         {sheet.actions
           .filter((a) => a.gainDice?.resource === r.def.id)
           .map((a) => (
-            <button key={a.id} type="button" className="quick-btn" title={a.text} onClick={() => onRoll(rollTargetFor(a))}>
+            <button key={a.id} type="button" className="quick-btn" title={actionText(sheet, a)} onClick={() => onRoll(rollTargetFor(a))}>
               {a.name}
             </button>
           ))}

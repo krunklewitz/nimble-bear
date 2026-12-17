@@ -257,5 +257,5 @@ export function references(src: string): string[] {
 export function diceText(spec: DiceSpec): string {
   const dice = spec.groups.map((g) => (g.tens ? `d${g.sides}${g.sides}` : `${g.count}d${g.sides}`));
   const flat = spec.flat === 0 ? "" : spec.flat > 0 ? `+${spec.flat}` : `${spec.flat}`;
-  return (dice.join("+") || "0") + (dice.length ? flat : flat.replace(/^\+/, ""));
+  return dice.length ? dice.join("+") + flat : String(spec.flat);
 }
