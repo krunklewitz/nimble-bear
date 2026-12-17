@@ -197,13 +197,15 @@ describe("changing a roll after seeing it (audit 2026-12-17)", () => {
     const c = hero("class.zephyr", 20);
     c.play.resources["resource.zephyr.momentum"] = { current: 9 };
     const sent = await open(c);
-    for (let i = 0; i < 12; i++) {
-      fireEvent.click(firstAttack());
-      await waitFor(() => expect(sent).toHaveLength(i + 1));
-      if (!sent[i]?.miss) break;
-      fireEvent.click(await screen.findByRole("button", { name: "↶ Undo", description: /already seen/ }));
-    }
-    const n = sent.length;
+    // Every die shows 3: a hit, not a crit.
+    const random = vi.spyOn(crypto, "getRandomValues").mockImplementation((buf) => {
+      (buf as Uint32Array).fill(2);
+      return buf;
+    });
+    fireEvent.click(firstAttack());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    random.mockRestore();
+    const n = 1;
     await change();
     fireEvent.click(within(panel()).getByRole("button", { name: /^Momentum: \+damage/ }));
     fireEvent.change(within(panel()).getByRole("spinbutton", { name: /Momentum/ }), { target: { value: "4" } });

@@ -1,5 +1,5 @@
 // Audit 2026-12-17: the numbers behind the abilities that were missing or wrong: what they add, and what they cost.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { attackTags, changeRoll, costDifference, describe as describeRoll, laterOptions, optionsFor, performRoll, readExtra, rollCosts, toggleOption, type RollRequest } from "../src/app/rolls";
 import { getContent } from "../src/data/content";
 import { STAT_IDS } from "../src/data/schema";
@@ -17,10 +17,18 @@ const must = <T>(x: T | undefined | null): T => {
   if (x === undefined || x === null) throw new Error("missing");
   return x;
 };
+/** Built once for each class: leveling heroes to 20 is slow. */
+const built = new Map<string, Character[]>();
+const all = (cls: string): Character[] => {
+  const list = built.get(cls) ?? heroes(cls, 4);
+  built.set(cls, list);
+  return list;
+};
 /** A hero of this class with these roll options, resources at the numbers given. */
 function having(cls: string, options: string[], res: Record<string, number> = {}): { c: Character; s: Sheet } {
-  const c = heroes(cls, 8).find((h) => options.every((o) => derive(content, h).rollOptions.some((x) => x.id === o)));
-  if (!c) throw new Error(`no ${cls} with ${options.join()}`);
+  const found = all(cls).find((h) => options.every((o) => derive(content, h).rollOptions.some((x) => x.id === o)));
+  if (!found) throw new Error(`no ${cls} with ${options.join()}`);
+  const c = structuredClone(found);
   for (const [id, current] of Object.entries(res)) c.play.resources[id] = { current };
   return { c, s: derive(content, c) };
 }
@@ -43,6 +51,8 @@ const spell = (s: Sheet, id: string, kind = "damage"): SheetAction => {
   const def = must(content.spells.get(id));
   return { id, name: def.name, kind: "spell", text: "", sourceId: id, actions: 2, reach: def.reach, range: def.range, roll: { kind, dice: toDice(must(def.roll).dice, s.scope), formula: must(def.roll).dice, canMiss: kind === "damage", canCrit: kind === "damage", vicious: 0 } } as unknown as SheetAction;
 };
+
+vi.setConfig({ testTimeout: 30000 }); // leveling heroes to 20 is slow on a busy machine
 
 describe("Commander: Combat Dice", () => {
   const CD = "resource.commander.combat-dice";
@@ -100,7 +110,7 @@ describe("Zephyr: Momentum, Wounds and Hit Dice", () => {
     expect(rollCosts(s, r, out).spend).toEqual([{ resource: "hit-dice", amount: 2 }]);
   });
   it("Bring the Pain: 10 Momentum for 1 Wound", () => {
-    const c = must(heroes("class.zephyr", 4).find((h) => derive(content, h).actions.some((a) => a.id === "action.zephyr.pain.bring-the-pain")));
+    const c = structuredClone(must(all("class.zephyr").find((h) => derive(content, h).actions.some((a) => a.id === "action.zephyr.pain.bring-the-pain"))));
     c.play.resources[M] = { current: 2 };
     const s = derive(content, c);
     const before = c.play.wounds;
@@ -157,7 +167,7 @@ describe("Hexbinder and Mage", () => {
     expect(rollCosts(surge, q, performRoll(surge, q, () => 2)).damage).toBe(4);
   });
   it("Shatter: +20 instead of more dice on a crit, and vs Hampered any die can crit", () => {
-    const c = must(heroes("class.mage", 1)[0]);
+    const c = must(all("class.mage")[0]);
     const s = derive(content, c);
     const a = simple(spell(s, "spell.ice.shatter"), "3d6");
     const anyDie = must(content.spells.get("spell.ice.shatter")?.options?.[1]).id;

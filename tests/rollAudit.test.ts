@@ -1,5 +1,5 @@
 // Audit 2026-12-17: every ability that changes a roll can be switched on, does what it says, and costs what it costs.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { attackTags, canBeThrown, describe as describeRoll, laterOptions, optionsFor, performRoll, rollCosts, usesKey, type RollRequest } from "../src/app/rolls";
 import { getContent } from "../src/data/content";
 import { derive, type Sheet, type SheetAction } from "../src/rules/derive";
@@ -32,12 +32,20 @@ function requests(s: Sheet): (RollRequest & { group?: string })[] {
     { ...base, kind: "initiative", label: "Initiative", modifier: 2, stat: "DEX", options: optionsFor(s, "initiative", { stat: "DEX" }, {}) },
   ];
 }
+const built = new Map<string, Sheet[]>();
 function filled(cls: string): Sheet[] {
+  const list = built.get(cls) ?? build(cls);
+  built.set(cls, list);
+  return list;
+}
+function build(cls: string): Sheet[] {
   return heroes(cls as (typeof CLASSES)[number]).map((h) => {
     for (const r of derive(getContent(), h).resources) h.play.resources[r.def.id] = r.pool ? { current: 4, faces: [3, 3, 3, 3] } : { current: Math.min(r.max, 9) };
     return derive(getContent(), h);
   });
 }
+
+vi.setConfig({ testTimeout: 60000 }); // leveling heroes to 20 is slow on a busy machine
 
 describe("every ability that changes a roll", () => {
   it.each(CLASSES)("%s: each one is offered on some roll, and using it changes the roll, its cost or its name in the log", (cls) => {
@@ -67,7 +75,7 @@ describe("every ability that changes a roll", () => {
     }
     for (const id of alive) dead.delete(id);
     expect([...dead.values()]).toEqual([]);
-  }, 60000);
+  });
 
   it.each(CLASSES)("%s: what they spend, count against and go with exists on the sheet", (cls) => {
     const wrong = new Set<string>();
