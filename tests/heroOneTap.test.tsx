@@ -146,6 +146,37 @@ describe("one-tap hero rolls", () => {
     }
   });
 
+  // "gain advantage for every 2 spent" (Zephyr 3.1 PDF 3). The box said "how much to spend" but counted advantages.
+  it.each([["1-click", 4, 2], ["dialog", 4, 2], ["1-click", 5, 2], ["1-click", 2, 1]] as const)("%s: Piercing Blows with %i Momentum gives %i advantage", async (mode, typed, advantage) => {
+    const c = hero("class.zephyr", 5);
+    c.play.resources["resource.zephyr.momentum"] = { current: 10 };
+    const sent = await open(c);
+    const card = screen.getAllByText("Unarmed Strike").map((e) => e.closest("li")).find((li) => li?.querySelector(".roll-btn"));
+    const roll = () => fireEvent.click(card?.querySelector(".roll-btn") as HTMLElement);
+    const name = "Piercing Blows: advantage per 2 Momentum";
+    let box: HTMLElement;
+    if (mode === "dialog") {
+      fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
+      roll();
+      const dialog = screen.getByRole("dialog");
+      fireEvent.click(within(dialog).getByRole("checkbox", { name: /Piercing Blows/ }));
+      box = within(dialog).getByRole("spinbutton", { name: `${name}: how much to spend` });
+    } else {
+      fireEvent.click(screen.getByRole("button", { name }));
+      box = screen.getByRole("spinbutton", { name: `${name}: how much to spend` });
+    }
+    expect((box as HTMLInputElement).value).toBe("2");
+    fireEvent.change(box, { target: { value: String(typed) } });
+    expect(screen.getByText(`Momentum → ${advantage} advantage`)).toBeTruthy();
+    if (mode === "dialog") fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Roll" }));
+    else roll();
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const left = within(screen.getByRole("group", { name: "Momentum counter", hidden: true }));
+    expect(left.getByText((_t, e) => e?.className === "big-counter-value").textContent).toMatch(new RegExp(`^${10 - advantage * 2}/`));
+    // One die dropped (✗) for each advantage.
+    expect(sent[0]?.detail.join(" ").match(/✗/g)).toHaveLength(advantage);
+  });
+
   it("Lay on Hands still asks how much to spend", async () => {
     await open(hero("class.oathsworn"));
     const card = screen.getAllByText("Lay on Hands").map((e) => e.closest("li")).find((li) => li?.querySelector(".roll-btn"));

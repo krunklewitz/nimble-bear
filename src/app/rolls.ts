@@ -23,6 +23,8 @@ export interface OptionView {
   spends?: { name: string; left: number } | undefined;
   /** The most times the player may pay for it (Zealot: the highest tier unlocked); absent when it's simply on or off. */
   maxUnits?: number | undefined;
+  /** What one time costs, when it's more than 1 (Piercing Blows: 2 Momentum for each advantage). */
+  unitCost?: number | undefined;
   /** At most this many options of the group on one roll. */
   exclusive?: { group: string; max: number } | undefined;
 }
@@ -102,6 +104,7 @@ export function optionsFor(
       const how: OptionView["how"] = spent && autoHow === "auto" ? "toggle" : autoHow;
       const pool = o.spend ? sheet.resources.find((r) => r.def.id === o.spend?.resource) : undefined;
       const pays = o.spend?.resource === HIT_DICE ? { name: "Hit Dice", left: sheet.hitDice.remaining } : pool ? { name: pool.def.name, left: pool.current } : undefined;
+      const unitCost = o.perUnit && o.spend && o.spend.amount !== "all" ? flatValue(sheet, o.spend.amount) : 1;
       return {
         option: o,
         how,
@@ -111,6 +114,7 @@ export function optionsFor(
         max,
         ...(pays ? { spends: pays } : {}),
         ...(o.perUnit && !o.perUnit.sameAs ? { maxUnits: Math.max(1, flatValue(sheet, o.perUnit.max)) } : {}),
+        ...(unitCost > 1 ? { unitCost } : {}),
         ...(o.exclusive ? { exclusive: { group: o.exclusive.group, max: o.exclusive.max ? flatValue(sheet, o.exclusive.max) : 1 } } : {}),
       };
     });

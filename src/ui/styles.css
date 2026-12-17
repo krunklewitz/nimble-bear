@@ -767,4 +767,5 @@ fieldset.choice.scheme-picker { border: none; padding: 0; margin: 0; }
 .roll-change { border-top: 1px solid color-mix(in srgb, var(--text-2) 35%, transparent); margin-top: 6px; padding-top: 4px; }
 .roll-change .roll-switch { padding: 2px 8px; font-size: 0.8rem; }
 .roll-again { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.units-cost { white-space: nowrap; }
 .roll-switch-wrap .small-input { width: 3.4rem; padding: 2px 4px; font-size: 0.8rem; min-height: 0; margin-left: 4px; }

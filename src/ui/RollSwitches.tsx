@@ -1,5 +1,6 @@
 // The hero's bonuses as switches: on the Next roll strip and under "Change this roll". And the box for a bonus the sheet
 // doesn't know, like an ally's +1d12.
+import { useState } from "react";
 import { readExtra, switchName, type OptionView } from "../app/rolls";
 import { UsesNote } from "./common";
 
@@ -9,7 +10,7 @@ export function RollSwitches({ shown, all, toggles, units, onToggle, onUnits }: 
       {shown.map((v) => {
         const on = toggles.includes(v.option.id);
         const situation = typeof v.option.when === "object" ? v.option.when.situation : undefined;
-        const empty = (v.max !== null && v.used >= v.max) || (v.spends !== undefined && v.spends.left <= 0);
+        const empty = (v.max !== null && v.used >= v.max) || (v.spends !== undefined && v.spends.left < (v.unitCost ?? 1));
         return (
           <span key={v.option.id} className="roll-switch-wrap">
             <button
@@ -34,15 +35,41 @@ export function RollSwitches({ shown, all, toggles, units, onToggle, onUnits }: 
 
 /** How many times, for an option paid for or counted more than once (Momentum, size categories). */
 export function UnitsInput({ v, units, onUnits }: { v: OptionView; units: Record<string, number>; onUnits: (id: string, n: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
   const max = v.maxUnits;
   if (max === undefined) return null;
+  const n = units[v.option.id] ?? 1;
+  const cost = v.unitCost;
+  // Paid for in twos: the box is what's spent, and what that buys is said beside it. An odd number counts as the one below.
+  if (cost)
+    return (
+      <span className="units-cost">
+        <input
+          type="number"
+          className="small-input"
+          min={cost}
+          max={max * cost}
+          step={cost}
+          value={typed ?? n * cost}
+          aria-label={`${v.option.label}: how much to spend`}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            onUnits(v.option.id, Math.min(max, Math.max(1, Math.floor(Number(e.target.value) / cost) || 1)));
+          }}
+          onBlur={() => setTyped(null)}
+        />{" "}
+        <span className="small">
+          {v.spends?.name} → {v.option.change === "advantage" ? `${n} advantage` : `×${n}`}
+        </span>
+      </span>
+    );
   return (
     <input
       type="number"
       className="small-input"
       min={1}
       max={max}
-      value={units[v.option.id] ?? 1}
+      value={n}
       aria-label={`${v.option.label}: how ${v.spends ? "much to spend" : "many"}`}
       onChange={(e) => onUnits(v.option.id, Math.min(max, Math.max(1, Math.floor(Number(e.target.value)) || 1)))}
     />
