@@ -183,9 +183,17 @@ describe("the Play tab, layout A", () => {
     open();
     fireEvent.click(chip(/^Always on \d+$/));
     const always = screen.getByRole("region", { name: "Always on" });
-    expect(within(always).getByText("Soothsayer")).toBeTruthy();
+    expect(within(always).getByText("Haunted")).toBeTruthy();
     expect(within(always).queryByRole("button", { name: /^(Use|Roll|Cast)$/ })).toBeNull();
     expect(screen.getByRole("combobox", { name: "Add a condition" })).toBeTruthy();
+  });
+
+  it("Soothsayer has a button that rolls the Futuresight Dice (audit 2026-12-17: nothing filled them)", () => {
+    const { onRoll } = open();
+    // On its card, and beside the dice at the top.
+    const buttons = screen.getAllByRole("button", { name: "Roll Futuresight Dice" });
+    fireEvent.click(buttons[0] as HTMLElement);
+    expect(onRoll).toHaveBeenCalledWith(expect.objectContaining({ label: "Roll Futuresight Dice" }));
   });
 
   it("the chips' counts match what each shows", () => {
@@ -204,7 +212,7 @@ describe("the Play tab, layout A", () => {
     expect(screen.queryByRole("combobox", { name: "Add a condition" })).toBeNull();
     fireEvent.click(chip(/^Always on \d+$/));
     expect(screen.queryByRole("combobox", { name: "Add a condition" })).toBeNull();
-    expect(cardNames()).toContain("Soothsayer");
+    expect(cardNames()).toContain("Haunted");
   });
 
   it("the Abilities tab is for reading: nothing to press there", () => {

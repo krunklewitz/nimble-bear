@@ -108,6 +108,9 @@ export const ActionDef = z
      * pool the player picks the dice; `addFaces` times their values is added (Mountainheart's Stone's Resilience).
      */
     spendAny: z.object({ resource: Id, per: Formula, addFaces: Formula.optional() }).strict().optional(),
+    /** What using it gives you (Kinetic Barrage: DEX Momentum), and the Wounds it costs (Bring the Pain). */
+    gives: z.object({ resource: Id, amount: Formula }).strict().optional(),
+    wounds: z.number().int().min(1).optional(),
     /** Verbatim rules text. */
     text: z.string(),
   })
@@ -140,6 +143,8 @@ export const ResourceDef = z
     dice: z
       .object({
         die: Formula,
+        /** Die sizes larger than `die` (Soothsayer 4, Hand of Fate: "one step (e.g., d4 » d6)"). */
+        steps: Formula.optional(),
         rolled: z.enum(["gained", "spent"]),
         min: Formula.optional(),
         dropLowest: Formula.optional(),
@@ -181,7 +186,7 @@ export const RollOptionDef = z
     id: Id,
     label: z.string(),
     on: z.enum(["attack", "damage", "check", "save", "initiative", "heal", "any"]),
-    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"]),
+    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty"]),
     value: Formula.optional(),
     /**
      * Narrows `on`, e.g. a skill id, a stat, "melee", "ranged"; or "weapon" (weapon attacks and Unarmed Strikes), "reach" (melee
@@ -203,10 +208,23 @@ export const RollOptionDef = z
     onlyWith: Id.optional(),
     /** Applies by itself only while you have some of this resource (Judgment Dice), or with `empty`, only while you have none. */
     needs: z.object({ resource: Id, empty: z.boolean().optional() }).strict().optional(),
-    /** What using it on a roll spends; `on: "hit"`: nothing on a miss (Zealot). */
+    /** What using it on a roll spends; `on: "hit"`: nothing on a miss (Zealot). "hit-dice": your own Hit Dice (Infuse Strength). */
     spend: z.object({ resource: Id, amount: z.union([z.literal("all"), Formula]), on: z.literal("hit").optional() }).strict().optional(),
-    /** The player picks how many times to pay `spend` (up to `max`); `value` counts that many times (Zealot: +5 per mana). */
-    perUnit: z.object({ max: Formula }).strict().optional(),
+    /**
+     * The player picks how many times to pay `spend` (up to `max`); `value` counts that many times (Zealot: +5 per mana). With
+     * `sameAs`, as many times as that other option on the roll (Burning Palm: the Momentum spent, again).
+     */
+    perUnit: z.object({ max: Formula, sameAs: Id.optional() }).strict().optional(),
+    /** Its uses are counted with this action or option (Twist the Blade's free use), so both show the same ones. */
+    countsAs: Id.optional(),
+    /** What it does to you: Wounds gained (Cleaving Gale), damage taken (Power Surge). Once per unit. */
+    hurts: z.object({ wounds: z.number().int().min(1).optional(), damage: z.number().int().min(1).optional() }).strict().optional(),
+    /** Decided after seeing the roll: only offered under "Change this roll" (Dismantle, Mighty Soul). */
+    after: z.boolean().optional(),
+    /** Its dice are rolled with advantage: this many extra, dropping the lowest (Relentless Assault, Iron Fists). */
+    extraDice: Formula.optional(),
+    /** The roll ignores disadvantage (Embercaster). */
+    ignoresDisadvantage: z.boolean().optional(),
     /** What the roll gains you: Thrill of the Hunt charges on a melee hit or a ranged crit. Never when an option on the roll spends the same resource. */
     gain: z.array(z.object({ resource: Id, amount: Formula, on: z.enum(["hit", "crit"]), scope: z.enum(["melee", "ranged"]) }).strict()).optional(),
     /** The attack can't miss. */
@@ -435,6 +453,8 @@ export const SpellDef = z
     limit: Limit.optional(),
     /** Your own Hit Dice the spell spends (Life Bloom). */
     hitDiceCost: z.number().int().min(1).optional(),
+    /** What the spell's text changes about its own roll (Shatter, Terror), or about other rolls while it lasts (Enchant Weapon). */
+    options: z.array(z.lazy(() => RollOptionDef)).optional(),
     source: SourceRef,
   })
   .strict();

@@ -110,6 +110,11 @@
             "type": "limitChange",
             "target": "action.hexbinder.afflictions.doomed",
             "uses": "2"
+          },
+          {
+            "type": "limitChange",
+            "target": "roll.hexbinder.doomed",
+            "uses": "2"
           }
         ],
         "automation": "manual",
@@ -182,9 +187,12 @@
               ],
               "dice": {
                 "die": "1d4",
-                "rolled": "gained"
+                "rolled": "gained",
+                "steps": "var.futuresightSteps",
+                "dropLowest": "var.futuresightExtra"
               },
-              "startsEmpty": true
+              "startsEmpty": true,
+              "uncapped": true
             }
           },
           {
@@ -192,10 +200,29 @@
             "features": [
               "feature.hexbinder.soothsayer"
             ]
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.hexbinder.futuresight",
+              "name": "Roll Futuresight Dice",
+              "kind": "free",
+              "actions": 0,
+              "gainDice": {
+                "resource": "resource.hexbinder.futuresight",
+                "amount": "var.futuresightDice"
+              },
+              "text": "Whenever combat begins, roll a Futuresight Die (1d4)."
+            }
+          },
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "Soothsayer: roll your Futuresight Dice."
           }
         ],
         "automation": "partial",
-        "manualNote": "Spend a Futuresight Die on any die within Reach 4 and add or subtract its value by hand. Changing Dice. A die can’t be changed above its max value. As usual, if a Primary Die is reduced to 1, it misses; if increased to its max value, it crits.",
+        "manualNote": "Roll them when combat begins. Change a die of your own under Change this roll, or tell the GM or the other player, then spend the Futuresight Die at the top of the Play tab. Changing Dice. A die can’t be changed above its max value. As usual, if a Primary Die is reduced to 1, it misses; if increased to its max value, it crits.",
         "source": {
           "file": "Hexbinder3.0.pdf",
           "version": "3.0",
@@ -223,12 +250,15 @@
                 "uses": "1",
                 "per": "encounter"
               },
-              "text": "(1/encounter) You may expend 1 mana to gain a Futuresight Die."
+              "text": "(1/encounter) You may expend 1 mana to gain a Futuresight Die.",
+              "gainDice": {
+                "resource": "resource.hexbinder.futuresight",
+                "amount": "1"
+              }
             }
           }
         ],
-        "automation": "partial",
-        "manualNote": "Add the gained Futuresight Die (roll it) to your Futuresight Dice by hand.",
+        "automation": "full",
         "modifies": [
           "feature.hexbinder.soothsayer",
           "feature.hexbinder.sight.soothsayer-savant"
@@ -277,11 +307,12 @@
             "value": "var.futuresightDice+1"
           },
           {
-            "type": "text"
+            "type": "setVar",
+            "var": "futuresightSteps",
+            "value": "var.futuresightSteps+1"
           }
         ],
-        "automation": "partial",
-        "manualNote": "The extra Futuresight Die is counted on the sheet. Use one die size larger (d4 → d6) by hand.",
+        "automation": "full",
         "modifies": [
           "feature.hexbinder.soothsayer",
           "feature.hexbinder.sight.soothsayer-savant"
@@ -343,12 +374,16 @@
                 "uses": "1",
                 "per": "encounter"
               },
-              "text": "(1/encounter) When you make an attack into a crit or a miss, roll one Futuresight Die."
+              "text": "(1/encounter) When you make an attack into a crit or a miss, roll one Futuresight Die.",
+              "gainDice": {
+                "resource": "resource.hexbinder.futuresight",
+                "amount": "1"
+              }
             }
           }
         ],
         "automation": "manual",
-        "manualNote": "Once per encounter, after you turn an attack into a crit or a miss, roll and gain one Futuresight Die by hand.",
+        "manualNote": "Use it after you turn an attack into a crit or a miss: it rolls the die.",
         "modifies": [
           "feature.hexbinder.soothsayer",
           "feature.hexbinder.sight.soothsayer-savant"

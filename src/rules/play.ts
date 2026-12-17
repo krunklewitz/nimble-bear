@@ -13,7 +13,7 @@ type Trigger = ResourceDefT["recover"][number]["on"];
 export const OFF_TURN = "combat:offTurn";
 export const isOffTurn = (c: Character): boolean => c.play.combat.active && c.play.flags[OFF_TURN] === true;
 
-type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost" | "gainDice" | "needs" | "countsAs">;
+type Usable = Pick<SheetAction, "id" | "actions" | "manaCost" | "resourceCost" | "limit" | "kind" | "roll" | "consumes" | "hitDiceCost" | "gainDice" | "needs" | "countsAs" | "gives" | "wounds">;
 
 /** Any ability or spell that can harm an enemy is an attack (Core p.14; Glossary p.56). */
 export const isAttack = (a: Pick<SheetAction, "kind" | "roll">): boolean =>
@@ -361,6 +361,8 @@ export function payUse(draft: Character, sheet: Sheet, action: Usable, opts: { m
   if (action.resourceCost) {
     spendResource(draft, sheet, action.resourceCost.id, action.resourceCost.amount);
   }
+  if (action.wounds) adjustWounds(draft, sheet, action.wounds);
+  if (action.gives) gainResource(draft, sheet, action.gives.resource, action.gives.amount);
   if (action.hitDiceCost) draft.play.hitDiceSpent = Math.min(sheet.hitDice.max, draft.play.hitDiceSpent + action.hitDiceCost);
   if (action.consumes) {
     const i = draft.play.inventory.findIndex((x) => x.itemId === action.consumes && x.qty > 0);
@@ -413,6 +415,13 @@ export function gainResource(draft: Character, sheet: Sheet, id: string, amount:
   const r = sheet.resources.find((x) => x.def.id === id);
   if (!r || r.pool) return;
   setResource(draft, sheet, id, (draft.play.resources[id]?.current ?? (r.def.startsEmpty ? 0 : r.max)) + amount);
+}
+
+/** What a roll option costs (its amount below 0 comes back): a resource, or your own Hit Dice. */
+export function payResource(draft: Character, sheet: Sheet, id: string, amount: number | "all") {
+  if (id === "hit-dice") draft.play.hitDiceSpent = Math.max(0, Math.min(sheet.hitDice.max, draft.play.hitDiceSpent + (amount === "all" ? sheet.hitDice.max : amount)));
+  else if (amount === "all" || amount > 0) spendResource(draft, sheet, id, amount);
+  else gainResource(draft, sheet, id, -amount);
 }
 
 /** Sets a resource's current value (manual control), clamped to 0..max. */

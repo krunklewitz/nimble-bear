@@ -334,10 +334,26 @@
               },
               "text": "(1/encounter) Attacks you make this round don’t miss, you crit on 1 less than normally needed, and you gain LVL temp HP."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.cheat.scoundrel.heads-i-win",
+              "label": "Heads I Win: no misses, crit on 1 less",
+              "on": "attack",
+              "change": "critEarlier",
+              "value": "1",
+              "cantMiss": true,
+              "stays": true,
+              "when": {
+                "situation": "The round you used Heads I Win, Tails You Lose"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "For this round, treat misses as hits and crit on 1 less than normal; add LVL temp HP by hand.",
+        "manualNote": "Switch it on for this round's attacks and off after; add LVL temp HP when you use it.",
         "source": {
           "file": "TheCheat3.0.pdf",
           "version": "3.0",
@@ -487,7 +503,11 @@
         "name": "Volatile Toxins",
         "text": "Noxious Cloud can be used twice each encounter. Whenever a creature Poisoned by you dies, their body erupts into a Noxious Cloud.",
         "effects": [
-          { "type": "limitChange", "target": "action.cheat.serpent.noxious-cloud", "uses": "2" },
+          {
+            "type": "limitChange",
+            "target": "action.cheat.serpent.noxious-cloud",
+            "uses": "2"
+          },
           {
             "type": "text"
           }
@@ -549,7 +569,7 @@
           }
         ],
         "automation": "manual",
-        "manualNote": "The page does not name the All In die's size or define \"average\". Until confirmed, roll the die your GM agrees on and maximize or minimize your Sneak Attack dice by hand.",
+        "manualNote": "Roll the All In die your GM agrees on, then set your Sneak Attack dice to their max or 1 under Change this roll.",
         "modifies": [
           "feature.cheat.sneak-attack"
         ],
@@ -709,13 +729,17 @@
         "name": "Odds Maker",
         "text": "You may use That Was Just a Practice Roll 2/encounter and you may instead change the die to any other face.",
         "effects": [
-            { "type": "limitChange", "target": "roll.cheat.gambler.practice-roll", "uses": "2" },
+          {
+            "type": "limitChange",
+            "target": "roll.cheat.gambler.practice-roll",
+            "uses": "2"
+          },
           {
             "type": "text"
           }
         ],
         "automation": "partial",
-        "manualNote": "That Was Just a Practice Roll is 2/encounter on the sheet. Setting the die to another face instead of rerolling is by hand.",
+        "manualNote": "That Was Just a Practice Roll is 2/encounter on the sheet. Set or reroll the die under Change this roll.",
         "modifies": [
           "feature.cheat.gambler.that-was-just-a-practice-roll"
         ],
@@ -860,10 +884,10 @@
               "change": "addDice",
               "value": "var.sneakAttack",
               "onlyWith": "roll.cheat.honorseeker.tenacious-fighter",
-              "mode": "toggle",
-              "when": {
-                "situation": "You hit an enemy that has The Upper Hand (same use as Tenacious Fighter)"
-              }
+              "mode": "auto",
+              "withOptions": [
+                "roll.cheat.honorseeker.tenacious-fighter"
+              ]
             }
           }
         ],
@@ -933,10 +957,24 @@
               "actions": 1,
               "text": "When attacking or being attacked by an enemy with The Upper Hand, you may spend an action to change a die up or down 1 face (replaces Twist the Blade and improves as it would)."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.cheat.honorseeker.even-the-odds",
+              "label": "Even the Odds (1 action)",
+              "on": "attack",
+              "change": "reroll",
+              "extraActions": 1,
+              "when": {
+                "situation": "Change a die up or down 1 face"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "Change the die by 1 face by hand. From level 13 (as Twist the Blade (2) would): (1/turn) you can use Even the Odds for free.",
+        "manualNote": "Under Change this roll: move a die up or down 1 and switch on Even the Odds. From level 13 (as Twist the Blade (2) would) it is free 1/turn.",
         "source": {
           "file": "TheCheat3.0.pdf",
           "version": "3.0",

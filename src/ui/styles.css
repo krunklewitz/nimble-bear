@@ -747,3 +747,12 @@ fieldset.choice.scheme-picker { border: none; padding: 0; margin: 0; }
 .roll-sheet .roll-result ul { padding: 0; list-style: none; }
 .roll-sheet .roll-result li { display: inline; }
 .roll-sheet .roll-result li:not(:last-child)::after { content: " · "; }
+/* "Change this roll" under a result, and the box for a bonus the sheet doesn't know (Lab, audit 2026-12-17). */
+.roll-extra { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 600; }
+.roll-extra input { width: 5.5em; padding: 2px 6px; font-size: 0.8rem; }
+.roll-extra input[aria-invalid="true"] { border-color: var(--fail); }
+.roll-change-open { margin-top: 4px; }
+.roll-change { border-top: 1px solid color-mix(in srgb, var(--text-2) 35%, transparent); margin-top: 6px; padding-top: 4px; }
+.roll-change .roll-switch { padding: 2px 8px; font-size: 0.8rem; }
+.roll-again { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.roll-switch-wrap .small-input { width: 3.4rem; padding: 2px 4px; font-size: 0.8rem; min-height: 0; margin-left: 4px; }

@@ -487,6 +487,12 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             )}
             {action.actions !== undefined ? actionsPill(action.actions) : s.def.castingTime ? <Pill title="Casting time">{s.def.castingTime}</Pill> : null}
             {s.def.limit && <UsesNote used={character.play.uses[s.def.id] ?? 0} max={Number(s.def.limit.uses) || 1} />}
+            {sheet.rollOptions
+              .filter((o) => o.sourceId === s.def.id)
+              .map((o) => {
+                const l = optionUses(sheet, o, character.play.uses, offTurn);
+                return l && <UsesNote key={o.id} used={l.used} max={l.max} />;
+              })}
           </>
         }
         buttons={
@@ -612,7 +618,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           shown.length > 0
             ? shown.map((a) => (
                 <button key={a.id} type="button" className="roll-btn" title={a.text} onClick={() => onRoll(rollTargetFor(a))}>
-                  {shown.length > 1 ? a.name : a.roll && !a.spendAny ? "Roll" : "Use"}
+                  {shown.length > 1 || (a.gainDice && !one) ? a.name : a.roll && !a.spendAny ? "Roll" : "Use"}
                 </button>
               ))
             : undefined

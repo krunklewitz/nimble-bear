@@ -828,10 +828,48 @@
               },
               "text": "(2/Safe Rest) Reroll a failed INT-related skill or save with advantage."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.so-dumb-im-smart-sometimes.reroll-check",
+              "label": "So Dumb I’m Smart Sometimes",
+              "on": "check",
+              "change": "reroll",
+              "scope": "INT",
+              "countsAs": "action.background.so-dumb-im-smart-sometimes.reroll",
+              "limit": {
+                "uses": "2",
+                "per": "safeRest"
+              },
+              "when": {
+                "situation": "After a failed roll"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.so-dumb-im-smart-sometimes.reroll-save",
+              "label": "So Dumb I’m Smart Sometimes",
+              "on": "save",
+              "change": "reroll",
+              "scope": "INT",
+              "countsAs": "action.background.so-dumb-im-smart-sometimes.reroll",
+              "limit": {
+                "uses": "2",
+                "per": "safeRest"
+              },
+              "when": {
+                "situation": "After a failed roll"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "Use after failing an INT-related skill check or save, then reroll it with advantage.",
+        "manualNote": "Under Change this roll: switch it on, add advantage and Reroll all.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -874,10 +912,67 @@
               },
               "text": "(2/Safe Rest) Reroll a failed STR attack, STR save, or Might check and use another stat instead."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.wily-underdog.reroll-attack",
+              "label": "Wily Underdog",
+              "on": "attack",
+              "change": "reroll",
+              "scope": "str",
+              "countsAs": "action.background.wily-underdog.reroll",
+              "limit": {
+                "uses": "2",
+                "per": "safeRest"
+              },
+              "when": {
+                "situation": "After a failed roll"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.wily-underdog.reroll-check",
+              "label": "Wily Underdog",
+              "on": "check",
+              "change": "reroll",
+              "scope": "might",
+              "countsAs": "action.background.wily-underdog.reroll",
+              "limit": {
+                "uses": "2",
+                "per": "safeRest"
+              },
+              "when": {
+                "situation": "After a failed roll"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.wily-underdog.reroll-save",
+              "label": "Wily Underdog",
+              "on": "save",
+              "change": "reroll",
+              "scope": "STR",
+              "countsAs": "action.background.wily-underdog.reroll",
+              "limit": {
+                "uses": "2",
+                "per": "safeRest"
+              },
+              "when": {
+                "situation": "After a failed roll"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "Use after failing a STR attack, STR save or Might check; reroll it using another stat.",
+        "manualNote": "Under Change this roll: switch it on and Reroll all; put the difference to your other stat in Extra.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -909,11 +1004,31 @@
         "text": "Req. 0 or negative WIL at character creation. A total of 1 or less on any WIL-related roll counts as a natural 20 (WIL save, Naturecraft, Perception, Influence, or Insight check).",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.bumblewise.check",
+              "label": "Bumblewise: 1 or less is a natural 20",
+              "on": "check",
+              "change": "lowIsTwenty",
+              "value": "1",
+              "scope": "WIL",
+              "mode": "auto"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.background.bumblewise.save",
+              "label": "Bumblewise: 1 or less is a natural 20",
+              "on": "save",
+              "change": "lowIsTwenty",
+              "value": "1",
+              "scope": "WIL",
+              "mode": "auto"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "When a WIL-related roll totals 1 or less, treat it as a natural 20.",
+        "automation": "full",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -949,7 +1064,7 @@
           }
         ],
         "automation": "manual",
-        "manualNote": "After failing a DEX-related roll you may reroll; the GM decides the consequences of a second failure.",
+        "manualNote": "After failing a DEX-related roll, use Reroll all under Change this roll; the GM decides the consequences of a second failure.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",

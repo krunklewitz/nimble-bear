@@ -1203,11 +1203,26 @@
         "text": "After you roll an attack, expend any number of Fury Dice, increase your Primary Die by 1 for each.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.dismantle",
+              "label": "Dismantle: Primary Die +1 a Fury Die",
+              "on": "attack",
+              "change": "adjustPrimary",
+              "value": "1",
+              "after": true,
+              "perUnit": {
+                "max": "var.furyHeld"
+              },
+              "spend": {
+                "resource": "resource.berserker.fury-dice",
+                "amount": "1"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "By hand, after the roll: add 1 damage for each die you spend (a Primary Die of 1 becomes a hit, and reaching its max is a crit), then spend those dice at the top of the Play tab.",
+        "automation": "full",
         "modifies": [
           "feature.berserker.rage"
         ],

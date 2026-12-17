@@ -1549,6 +1549,17 @@
           },
           {
             "type": "text"
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.oathsworn.reliable-justice-stormstrike",
+              "label": "Reliable Justice",
+              "on": "attack",
+              "change": "advantage",
+              "mode": "auto",
+              "action": "action.oathsworn.stormstrike"
+            }
           }
         ],
         "automation": "full",

@@ -20,7 +20,21 @@
       "pdfPage": 26,
       "printedPage": 50,
       "status": "verified"
-    }
+    },
+    "options": [
+      {
+        "id": "roll.spell.rebuke.double",
+        "label": "Rebuke: 2× vs undead or cowardly",
+        "on": "damage",
+        "change": "multiplyDamage",
+        "value": "2",
+        "action": "spell.radiant.rebuke",
+        "when": {
+          "situation": "Undead, Frightened or behind Cover"
+        },
+        "mode": "toggle"
+      }
+    ]
   },
   {
     "id": "spell.radiant.true-strike",
@@ -184,7 +198,32 @@
       "printedPage": 50,
       "status": "verified",
       "note": "The (1/turn) limits charge use, not casting, so no spell limit is set. Charge bonuses (1d20) are not encoded as a roll."
-    }
+    },
+    "options": [
+      {
+        "id": "roll.spell.celestial-legion.reckoning",
+        "label": "Reckoning (Celestial Legion): advantage, +1d20",
+        "on": "attack",
+        "change": "advantage",
+        "ignoresDisadvantage": true,
+        "when": {
+          "situation": "You use a charge of Celestial Legion"
+        },
+        "mode": "toggle"
+      },
+      {
+        "id": "roll.spell.celestial-legion.reckoning-damage",
+        "label": "Reckoning damage",
+        "extraDice": "var.bloodied",
+        "on": "damage",
+        "change": "addDice",
+        "value": "1d20",
+        "mode": "auto",
+        "withOptions": [
+          "roll.spell.celestial-legion.reckoning"
+        ]
+      }
+    ]
   },
   {
     "id": "spell.radiant.redeem",

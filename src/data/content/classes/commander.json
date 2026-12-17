@@ -46,7 +46,8 @@
     "combatDie": "1d6",
     "combatDieMax": "6",
     "combatDiceBonus": "0",
-    "coordinatedStrikeBonus": "0"
+    "coordinatedStrikeBonus": "0",
+    "combatDieExtra": "0"
   },
   "levels": {
     "1": [
@@ -190,7 +191,7 @@
         }
       ],
       "automation": "partial",
-      "manualNote": "Spend 1 Combat Die from this counter whenever you use a Combat Tactic (max 1 per attack), then tick that Tactic in the roll window.",
+      "manualNote": "Switch a Combat Tactic on for an attack (or under Change this roll) and its Combat Die is rolled and spent.",
       "source": {
         "file": "Commander3.0.pdf",
         "version": "3.0",
@@ -237,11 +238,44 @@
       "text": "Roll 1 additional die for any Healing Potion you administer. Whenever you or an ally spends any number of Hit Dice to recover HP, if you spent at least ten minutes examining their wounds, they can add your Examination bonus to the HP recovered.",
       "effects": [
         {
-          "type": "text"
+          "type": "rollOption",
+          "option": {
+            "id": "roll.commander.field-medic.healing-potion",
+            "label": "Field Medic",
+            "on": "heal",
+            "change": "addDice",
+            "value": "1d4",
+            "mode": "auto",
+            "action": "use.gear.healing-potion"
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.commander.field-medic.greater-healing-potion",
+            "label": "Field Medic",
+            "on": "heal",
+            "change": "addDice",
+            "value": "1d6",
+            "mode": "auto",
+            "action": "use.gear.greater-healing-potion"
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.commander.field-medic.supreme-healing-potion",
+            "label": "Field Medic",
+            "on": "heal",
+            "change": "addDice",
+            "value": "1d8",
+            "mode": "auto",
+            "action": "use.gear.supreme-healing-potion"
+          }
         }
       ],
-      "automation": "manual",
-      "manualNote": "Roll 1 extra die when you give someone a Healing Potion. After 10 minutes examining a hero's wounds, they add your Examination bonus to HP they recover from Hit Dice.",
+      "automation": "partial",
+      "manualNote": "After 10 minutes examining a hero's wounds, they add your Examination bonus to HP they recover from Hit Dice.",
       "combat": false,
       "source": {
         "file": "Commander3.0.pdf",
@@ -969,11 +1003,16 @@
       "text": "You have complete mastery of all weapon types.",
       "effects": [
         {
-          "type": "text"
+          "type": "grantOptions",
+          "pool": "commander.weapon-masteries",
+          "ids": [
+            "feature.commander.weapon-masteries.slashing",
+            "feature.commander.weapon-masteries.bludgeoning",
+            "feature.commander.weapon-masteries.piercing"
+          ]
         }
       ],
-      "automation": "manual",
-      "manualNote": "You have all three Weapon Masteries (1/turn each): Slashing (strike 1 more creature adjacent to you and your target), Bludgeoning (+10 damage vs armored foes), Piercing (strike another creature behind your target within Reach).",
+      "automation": "full",
       "source": {
         "file": "Commander3.0.pdf",
         "version": "3.0",
@@ -1441,12 +1480,21 @@
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",
-              "mode": "toggle"
+              "mode": "toggle",
+              "extraDice": "var.combatDieExtra",
+              "spend": {
+                "resource": "resource.commander.combat-dice",
+                "amount": "1",
+                "on": "hit"
+              },
+              "exclusive": {
+                "group": "commander.tactic"
+              }
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). Tick it in the roll window and spend 1 Combat Die; push the target STR spaces.",
+        "manualNote": "Push the target STR spaces.",
         "modifies": [
           "feature.commander.combat-dice"
         ],
@@ -1464,11 +1512,45 @@
         "text": "Passive. Whenever you miss, add 1 to the Primary Die and deal +Combat Die damage.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.inerrant-strike",
+              "label": "Inerrant Strike (1 Combat Die)",
+              "on": "attack",
+              "change": "setPrimary",
+              "value": "2",
+              "primaryOn": "miss",
+              "when": {
+                "situation": "You miss"
+              },
+              "spend": {
+                "resource": "resource.commander.combat-dice",
+                "amount": "1"
+              },
+              "exclusive": {
+                "group": "commander.tactic"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.inerrant-strike-damage",
+              "label": "Inerrant Strike damage",
+              "on": "damage",
+              "change": "addDice",
+              "value": "var.combatDie",
+              "mode": "auto",
+              "extraDice": "var.combatDieExtra",
+              "onlyWith": "roll.commander.inerrant-strike",
+              "withOptions": [
+                "roll.commander.inerrant-strike"
+              ]
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). After a miss: spend 1 Combat Die, add 1 to the Primary Die (the attack hits) and add a Combat Die roll to the damage.",
+        "automation": "full",
         "modifies": [
           "feature.commander.combat-dice"
         ],
@@ -1494,12 +1576,20 @@
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie+var.combatDie",
-              "mode": "toggle"
+              "mode": "toggle",
+              "extraDice": "var.combatDieExtra",
+              "spend": {
+                "resource": "resource.commander.combat-dice",
+                "amount": "1"
+              },
+              "exclusive": {
+                "group": "commander.tactic"
+              }
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). Tick it in the roll window and spend 1 Combat Die; you have +1 Reach for this attack.",
+        "manualNote": "You have +1 Reach for this attack.",
         "modifies": [
           "feature.commander.combat-dice"
         ],
@@ -1525,12 +1615,21 @@
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",
-              "mode": "toggle"
+              "mode": "toggle",
+              "extraDice": "var.combatDieExtra",
+              "spend": {
+                "resource": "resource.commander.combat-dice",
+                "amount": "1"
+              },
+              "aoe": true,
+              "extraActions": 1,
+              "exclusive": {
+                "group": "commander.tactic"
+              }
             }
           }
         ],
-        "automation": "partial",
-        "manualNote": "Whenever you attack, you may roll and expend a Combat Die to use a Combat Tactic (max 1/attack). Spend 1 more action and 1 Combat Die; the attack hits everyone in the area (it can't miss on a 1 or crit).",
+        "automation": "full",
         "modifies": [
           "feature.commander.combat-dice"
         ],

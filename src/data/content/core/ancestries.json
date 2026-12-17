@@ -350,10 +350,26 @@
                 }
               ]
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.ancestry.dragonborn.draconic-heritage",
+              "label": "Draconic Heritage",
+              "on": "damage",
+              "change": "add",
+              "value": "LVL+KEY",
+              "spend": {
+                "resource": "resource.ancestry.dragonborn.draconic-heritage",
+                "amount": "1",
+                "on": "hit"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "Add the LVL+KEY damage and divide it among targets by hand.",
+        "manualNote": "Say how the extra damage is divided among the attack’s targets.",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",
@@ -1172,11 +1188,25 @@
         "text": "Whenever you make a single-target attack against a creature larger than you, roll 1 additional d6 for each size category it is larger. They do the same.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.ancestry.stoatling.small-but-ferocious",
+              "label": "Small But Ferocious: sizes larger",
+              "on": "damage",
+              "change": "addDice",
+              "value": "1d6",
+              "perUnit": {
+                "max": "4"
+              },
+              "when": {
+                "situation": "A single-target attack against a larger creature"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Add 1d6 per size category the target is larger than you to single-target attacks by hand; larger creatures do the same against you.",
+        "automation": "partial",
+        "manualNote": "Set how many size categories larger the target is. Larger creatures do the same against you (the GM rolls it).",
         "source": {
           "file": "NimbleCoreRules3.2.pdf",
           "version": "3.2",

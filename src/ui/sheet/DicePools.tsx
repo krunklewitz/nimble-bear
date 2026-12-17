@@ -34,7 +34,7 @@ function DicePool({ r, sheet, update, onRoll }: { r: SheetResource; sheet: Sheet
   const change = (label: string, next: number[]) => update(label, (d) => setPoolFaces(d, sheet, r.def.id, next));
   const name = r.def.name;
   return (
-    <PlayGroup title={name} note={`${faces.length}/${r.max} · d${sides}${faces.length ? ` · total ${total}` : ""}`}>
+    <PlayGroup title={name} note={`${faces.length}${r.def.uncapped ? "" : `/${r.max}`} · d${sides}${faces.length ? ` · total ${total}` : ""}`}>
       <div className="set-dice" role="group" aria-label={`${name} set aside`}>
         {faces.length === 0 && <span className="small">None set aside.</span>}
         {faces.map((f, i) => (

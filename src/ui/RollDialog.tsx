@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { describe, toggleOption, type OptionView, type RollKind } from "../app/rolls";
+import { canChange, describe, readExtra, toggleOption, type OptionView, type RollKind } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
 import type { RollMessage } from "../platform/types";
@@ -7,7 +7,9 @@ import { signed, UsesNote } from "./common";
 import { DiceRoll, shownDice } from "./DiceRoll";
 import { DiceTraySwitch } from "./DiceTray";
 import { rollSetup, useHeroRoller, type HeroRollDone } from "./heroRoller";
+import { ChangeRoll } from "./ChangeRoll";
 import { useRollLog } from "./RollContext";
+import { ExtraInput, UnitsInput } from "./RollSwitches";
 
 export interface RollTarget {
   kind: RollKind;
@@ -52,7 +54,8 @@ export function RollOutcomeView({ done }: { done: HeroRollDone }) {
   const { out, req } = done;
   const shown = describe(out, req);
   // Choices made after seeing the roll (rerolls), shown with the result instead of before it.
-  const reminders = req.options.filter((v) => v.how === "reminder");
+  // They are under "Change this roll" where there is one.
+  const reminders = canChange(req, out) ? [] : req.options.filter((v) => v.how === "reminder" && !req.toggles.includes(v.option.id));
   return (
     <div className="roll-result">
       <DiceRoll dice={shownDice(out.kind === "plain" ? out.dice : out.result.dice)} />
@@ -87,6 +90,7 @@ export interface RollStart {
   toggles: string[];
   units: Record<string, number>;
   thrown: boolean;
+  extra?: string;
 }
 
 /** The full roll window, for what the one-tap roll doesn't ask: the Primary Die, who sees it, what to spend. */
@@ -107,6 +111,10 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
   const [units, setUnits] = useState<Record<string, number>>(start?.units ?? {});
   const [amount, setAmount] = useState(1);
   const [picked, setPicked] = useState<number[]>([]);
+  const [extra, setExtra] = useState(start?.extra ?? "");
+  const [changing, setChanging] = useState(false);
+  const [version, setVersion] = useState(0);
+  const added = readExtra(extra);
 
   const toggle = (v: OptionView) => setToggles((t) => toggleOption(t, v, options));
   const use = () => {
@@ -116,7 +124,7 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
   const roll = async () => {
     setRolling(true);
     try {
-      setDone(await roller.roll(target, { advantage, toggles, units, thrown, privacy, primaryValue, primaryAdjust, amount, picked }));
+      setDone(await roller.roll(target, { advantage, toggles, units, thrown, privacy, primaryValue, primaryAdjust, amount, picked, extra: added ?? undefined }));
       onRolled?.();
     } finally {
       setRolling(false);
@@ -180,7 +188,7 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
               </button>
             </div>
             )}
-            {options.filter((v) => v.how !== "reminder" && !v.option.withOptions?.some((id) => !toggles.includes(id))).map((v) => {
+            {options.filter((v) => v.how !== "reminder" && !v.option.after && !v.option.withOptions?.some((id) => !toggles.includes(id))).map((v) => {
               return (
                 <label key={v.option.id} className="option compact">
                   {v.how === "toggle" ? (
@@ -195,21 +203,11 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
                       {v.spends.name}: {v.spends.left} left
                     </span>
                   )}
-                  {v.maxUnits !== undefined && toggles.includes(v.option.id) && (
-                    <input
-                      type="number"
-                      className="small-input"
-                      min={1}
-                      max={v.maxUnits}
-                      value={units[v.option.id] ?? 1}
-                      aria-label={`${v.option.label}: how much to spend`}
-                      onChange={(e) => setUnits((u) => ({ ...u, [v.option.id]: Math.min(v.maxUnits ?? 1, Math.max(1, Math.floor(Number(e.target.value)) || 1)) }))}
-                    />
-                  )}
+                  {toggles.includes(v.option.id) && <UnitsInput v={v} units={units} onUnits={(id, n) => setUnits((u) => ({ ...u, [id]: n }))} />}
                 </label>
               );
             })}
-            {primarySides && options.some((v) => v.option.change === "setPrimary" && toggles.includes(v.option.id)) && (
+            {primarySides && options.some((v) => v.option.change === "setPrimary" && !v.option.value && toggles.includes(v.option.id)) && (
               <label className="row">
                 <span>Set the Primary Die to</span>
                 <input type="number" min={1} max={primarySides} value={primaryValue} onChange={(e) => setPrimaryValue(Math.min(primarySides, Math.max(1, Number(e.target.value) || 1)))} aria-label="Set the Primary Die to" style={{ width: "4em" }} />
@@ -233,8 +231,13 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
                 </button>
               </div>
             )}
+            {!spendAny && !target.action?.gainDice && (
+              <div className="row">
+                <ExtraInput value={extra} onChange={setExtra} />
+              </div>
+            )}
             <div className="row">
-              <button type="button" className="primary" disabled={rolling || (spendAny !== undefined && (spendFrom?.pool ? picked.length === 0 : amount <= 0))} onClick={() => void roll()}>
+              <button type="button" className="primary" disabled={rolling || added === null || (spendAny !== undefined && (spendFrom?.pool ? picked.length === 0 : amount <= 0))} onClick={() => void roll()}>
                 {rolling ? "Rolling…" : spendAny ? "Spend" : "Roll"}
               </button>
               <button type="button" onClick={onClose}>
@@ -257,7 +260,18 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
 
         {done && (
           <>
-            <RollOutcomeView done={done} />
+            <RollOutcomeView key={version} done={done} />
+            <ChangeRoll
+              key={`change-${version}`}
+              done={done}
+              roller={roller}
+              open={changing}
+              onOpen={setChanging}
+              onChanged={(d) => {
+                setDone(d);
+                setVersion((n) => n + 1);
+              }}
+            />
             <button type="button" className="primary" onClick={onClose}>
               Done
             </button>

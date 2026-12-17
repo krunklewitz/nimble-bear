@@ -720,11 +720,19 @@
       "text": "Whenever you roll for critical hit damage, you may replace one die with a d20.",
       "effects": [
         {
-          "type": "text"
+          "type": "rollOption",
+          "option": {
+            "id": "roll.boon.epic.epic-criticals",
+            "label": "Epic Criticals: a d20 for one crit die",
+            "on": "damage",
+            "change": "firstCritDie",
+            "value": "1d20",
+            "stays": true,
+            "mode": "toggle"
+          }
         }
       ],
-      "automation": "manual",
-      "manualNote": "On crit damage rolls, swap one die for a d20 by hand.",
+      "automation": "full",
       "source": {
         "file": "NimbleGMG3.0.pdf",
         "version": "3.0",

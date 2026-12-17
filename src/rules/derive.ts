@@ -72,6 +72,9 @@ export interface SheetAction {
   needs?: { resource: string; amount: number } | undefined;
   /** Spend any amount (or any dice) of a resource; see ActionDef.spendAny. */
   spendAny?: { resource: string; per: number; addFaces: number } | undefined;
+  /** What using it gives, and the Wounds it costs. */
+  gives?: { resource: string; amount: number } | undefined;
+  wounds?: number | undefined;
   text: string;
   sourceId: string;
   /** Who makes it, for Rushed Attacks (default: the hero). */
@@ -168,6 +171,11 @@ const stepDie = (die: string, steps: number, ladder: string[]): string => {
   if (i < 0) return die;
   return ladder[Math.min(ladder.length - 1, Math.max(0, i + steps))] ?? die;
 };
+
+/** A die some sizes larger: d4 » d6 » d8 » d10 » d12 » d20 (Core 3.2 PDF 29, printed 56, "Increment"). */
+export function stepSides(sides: number, steps: number): number {
+  return Number(stepDie(`d${sides}`, steps, ["d4", "d6", "d8", "d10", "d12", "d20"]).slice(1));
+}
 
 /** Replaces var.<name> with its (possibly dice) formula in parentheses. */
 export function expandVars(formula: string, vars: Record<string, string>): string {
@@ -523,8 +531,9 @@ export function derive(content: Content, c: Character): Sheet {
     for (const e of effectsOf(f)) {
       if (e.type !== "resource") continue;
       const baseMax = Math.max(0, evalIn(e.resource.max));
-      const max = e.resource.id === "resource.mana" ? Math.max(0, apply("maxMana", baseMax)) : baseMax;
       const dice = e.resource.dice;
+      // Set-aside dice without a limit (Futuresight Dice gained in a fight): as many as are rolled.
+      const max = e.resource.id === "resource.mana" ? Math.max(0, apply("maxMana", baseMax)) : e.resource.uncapped && dice?.rolled === "gained" ? 20 : baseMax;
       // Set-aside dice: the saved values are what counts, at most `max` of them (the highest).
       const faces = dice?.rolled === "gained" ? keepHighest(c.play.resources[e.resource.id]?.faces ?? [], max) : undefined;
       const stored = c.play.resources[e.resource.id]?.current ?? (e.resource.startsEmpty ? 0 : max);
@@ -537,7 +546,7 @@ export function derive(content: Content, c: Character): Sheet {
       if (e.resource.currentVar) vars[e.resource.currentVar] = String(current);
       let pool: SheetResource["pool"];
       if (faces && dice) {
-        pool = { faces, sides: toDice(expandVars(dice.die, vars), scope).groups[0]?.sides ?? 6, min: dice.min ? evalIn(dice.min) : 1, dropLowest: dice.dropLowest ? evalIn(dice.dropLowest) : 0 };
+        pool = { faces, sides: stepSides(toDice(expandVars(dice.die, vars), scope).groups[0]?.sides ?? 6, dice.steps ? evalIn(dice.steps) : 0), min: dice.min ? evalIn(dice.min) : 1, dropLowest: dice.dropLowest ? evalIn(dice.dropLowest) : 0 };
         if (dice.totalVar) vars[dice.totalVar] = String(faces.reduce((a, b) => a + b, 0));
         if (dice.countVar) vars[dice.countVar] = String(faces.length);
       }
@@ -608,6 +617,13 @@ export function derive(content: Content, c: Character): Sheet {
     }
   }
   known.sort((a, b) => (a.cost - b.cost) || a.def.name.localeCompare(b.def.name));
+
+  for (const s of known) if (!s.aboveTier) for (const o of s.def.options ?? []) rollOptions.push({ ...o, sourceId: s.def.id });
+  // For roll options: Juggernaut adds your Defense, Infuse Strength your Hit Dice.
+  vars.defense = String(defense);
+  vars.bloodied = c.play.hp <= Math.floor(hpMax / 2) ? "1" : "0";
+  vars.hitDie = `1${die}`;
+  vars.hitDiceLeft = String(Math.max(0, hdMax - c.play.hitDiceSpent));
 
   // ---- other choices' options ----
   for (const pc of choices) {
@@ -747,6 +763,8 @@ export function derive(content: Content, c: Character): Sheet {
         text: a.text,
         sourceId: f.def.id,
         ...(a.creature ? { creature: a.creature } : {}),
+        ...(a.gives ? { gives: { resource: a.gives.resource, amount: Math.max(0, evalIn(a.gives.amount)) } } : {}),
+        ...(a.wounds ? { wounds: a.wounds } : {}),
       });
     }
   }

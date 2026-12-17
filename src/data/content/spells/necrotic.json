@@ -180,7 +180,22 @@
       "printedPage": 51,
       "status": "verified",
       "note": "\"D66 with advantage.\" is a sidebar box printed under the spell (after the Upcast line); appended to text. Roll dice is plain d66; the advantage (3d6 drop lowest) is in text only. The INT save decides Weakened/Empowered, not half damage. No roll encoded: “d66 with advantage” (roll 3d6, drop lowest) isn't expressible as a plain roll; the player rolls it from the text (review fix)."
-    }
+    },
+    "roll": {
+      "kind": "damage",
+      "dice": "d66",
+      "ignoresArmor": true
+    },
+    "options": [
+      {
+        "id": "roll.spell.unspeakable-word.advantage",
+        "label": "Unspeakable Word",
+        "on": "attack",
+        "change": "advantage",
+        "mode": "auto",
+        "action": "spell.necrotic.unspeakable-word"
+      }
+    ]
   },
   {
     "id": "spell.necrotic.creeping-death",

@@ -74,11 +74,36 @@
         "text": "When you use Coordinated Strike, you can spend an additional action to add 1 to your Primary Die and deal extra damage equal to your Defense.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.bulwark.juggernaut",
+              "label": "Juggernaut: 1 more action, Primary Die +1, +Defense",
+              "on": "attack",
+              "change": "adjustPrimary",
+              "value": "1",
+              "extraActions": 1,
+              "when": {
+                "situation": "Attacking with Coordinated Strike"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.bulwark.juggernaut-damage",
+              "label": "Juggernaut damage",
+              "on": "damage",
+              "change": "add",
+              "value": "var.defense",
+              "mode": "auto",
+              "withOptions": [
+                "roll.commander.bulwark.juggernaut"
+              ]
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Spend 1 more action: raise the Primary Die by 1 in the roll window and add your Defense to the damage.",
+        "automation": "full",
         "modifies": [
           "action.commander.coordinated-strike"
         ],
@@ -241,11 +266,25 @@
         "text": "Add 1 to your Combat Die rolls for each ally within your weapon's Reach.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.phalanx.together-we-stand",
+              "label": "Together We Stand: +1 per ally in Reach",
+              "on": "damage",
+              "change": "add",
+              "value": "1",
+              "perUnit": {
+                "max": "12"
+              },
+              "when": {
+                "situation": "You roll a Combat Die"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Add 1 to each Combat Die you roll per ally within your weapon's Reach.",
+        "automation": "partial",
+        "manualNote": "Set how many allies are within your weapon's Reach; count them twice when two Combat Dice are rolled (Lunging Strike).",
         "modifies": [
           "feature.commander.combat-dice"
         ],
@@ -496,10 +535,29 @@
               },
               "text": "(1/Safe Rest) When you use Coordinated Strike, you and your ally both automatically crit."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.arena.showstopping-strike",
+              "label": "Showstopping Strike: crits",
+              "on": "attack",
+              "change": "autoCrit",
+              "cantMiss": true,
+              "countsAs": "action.commander.arena.showstopping-strike",
+              "limit": {
+                "uses": "1",
+                "per": "safeRest"
+              },
+              "when": {
+                "situation": "Attacking with Coordinated Strike"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "Set the Primary Die to its max in the roll window so the attack crits; your ally crits too. Pushed to the Brink and Superior Striker refresh it: reset the counter then.",
+        "manualNote": "Your ally crits too. Pushed to the Brink and Superior Striker refresh it: reset the counter then.",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -583,7 +641,8 @@
               "limit": {
                 "uses": "1",
                 "per": "encounter"
-              }
+              },
+              "extraDice": "var.combatDieExtra"
             }
           }
         ],
@@ -818,10 +877,25 @@
             "type": "setVar",
             "var": "combatDiceBonus",
             "value": "var.combatDiceBonus+2"
+          },
+          {
+            "type": "setVar",
+            "var": "combatDieExtra",
+            "value": "1"
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.commander.siege-breaker.shatter-formation",
+              "label": "Relentless Assault",
+              "on": "attack",
+              "change": "advantage",
+              "mode": "auto",
+              "action": "action.commander.siege-breaker.shatter-formation"
+            }
           }
         ],
-        "automation": "partial",
-        "manualNote": "Roll each Combat Die twice and keep the higher.",
+        "automation": "full",
         "modifies": [
           "feature.commander.combat-dice"
         ],
@@ -849,12 +923,20 @@
               "mode": "toggle",
               "when": {
                 "situation": "Striking an armored foe"
+              },
+              "extraDice": "var.combatDieExtra",
+              "spend": {
+                "resource": "resource.commander.combat-dice",
+                "amount": "1"
+              },
+              "exclusive": {
+                "group": "commander.tactic"
               }
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Spend 1 Combat Die; tell the GM the next non-critical attack against the target ignores armor.",
+        "manualNote": "Tell the GM the next non-critical attack against the target ignores armor.",
         "modifies": [
           "feature.commander.combat-dice"
         ],

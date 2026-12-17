@@ -46,7 +46,9 @@
       "wand"
     ]
   },
-  "vars": {},
+  "vars": {
+    "weaponsmith": "STR"
+  },
   "levels": {
     "1": [
       "feature.shepherd.keeper-of-life-death",
@@ -440,11 +442,23 @@
       "text": "Instead of your spirit attacking this round, you may add its damage to one of your melee weapon attacks.",
       "effects": [
         {
-          "type": "text"
+          "type": "rollOption",
+          "option": {
+            "id": "roll.shepherd.assist-me",
+            "label": "Assist Me, My Friend!",
+            "on": "damage",
+            "change": "addDice",
+            "value": "var.spiritDice+STR+var.spiritHigh",
+            "scope": "melee",
+            "when": {
+              "situation": "Your spirit doesn’t attack this round"
+            },
+            "mode": "toggle"
+          }
         }
       ],
-      "automation": "manual",
-      "manualNote": "Instead of attacking with your Lifebinding Spirit this round, roll its Harm damage and add it to one of your melee weapon attacks by hand.",
+      "automation": "partial",
+      "manualNote": "Use it instead of your spirit attacking this round.",
       "modifies": [
         "action.shepherd.spirit-harm"
       ],
@@ -1244,11 +1258,40 @@
         "text": "Your Lifebinding Spirit gains +STR damage vs Undead and +WIL healing.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.empowered-companion-damage",
+              "label": "Empowered Companion: vs Undead",
+              "on": "damage",
+              "change": "add",
+              "value": "STR",
+              "action": [
+                "action.shepherd.spirit-harm",
+                "action.shepherd.vengeful-spirit"
+              ],
+              "when": {
+                "situation": "The target is Undead"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.empowered-companion-healing",
+              "label": "Empowered Companion",
+              "on": "heal",
+              "change": "add",
+              "value": "WIL",
+              "mode": "auto",
+              "action": [
+                "action.shepherd.spirit-mend",
+                "action.shepherd.protection.free-mend"
+              ]
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Add +STR to your Lifebinding Spirit’s Harm damage against Undead, and +WIL to its healing (Mend), by hand.",
+        "automation": "full",
         "modifies": [
           "action.shepherd.spirit-harm",
           "action.shepherd.spirit-mend"
@@ -1396,12 +1439,18 @@
               "actions": 1,
               "reach": "2",
               "aoe": true,
-              "text": "(AoE Reach 2) Your Lifebinding Spirit sacrifices itself to deal its Harm damage to all enemies within Reach."
+              "text": "(AoE Reach 2) Your Lifebinding Spirit sacrifices itself to deal its Harm damage to all enemies within Reach.",
+              "roll": {
+                "kind": "aoe",
+                "dice": "var.spiritDice+STR+var.spiritHigh",
+                "damageType": "radiant",
+                "ignoresArmor": true
+              }
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Roll your spirit’s Harm damage (with any bonuses) once against all enemies within Reach 2; the spirit is gone until you summon it again.",
+        "manualNote": "The spirit is gone until you summon it again.",
         "source": {
           "file": "Shepherd3.0.pdf",
           "version": "3.0",

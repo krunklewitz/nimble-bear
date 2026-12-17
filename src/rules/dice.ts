@@ -37,6 +37,10 @@ export interface BonusDice {
   onCrit?: boolean;
   /** Only added when this set-the-Primary-Die ability was used (Tenacious Fighter's damage). */
   onlyIfSet?: string;
+  /** Rolled with advantage: this many extra dice of the first kind, dropping the lowest (Relentless Assault, Iron Fists). */
+  extra?: number;
+  /** Every one of its dice shows its max (Doomed, Powerful Healer). */
+  max?: boolean;
 }
 
 /**
@@ -67,6 +71,14 @@ export interface AttackInput {
   critInstead?: FlatPart;
   /** A Primary Die of 1 crits instead of missing (Deathbringer's Touch, Shepherd 3.0). */
   critOnOne?: boolean;
+  /** Crits on this much less than the max (Sundered; Heads I Win, Tails You Lose). A crit die still needs its own max to crit again. */
+  critEarlier?: number;
+  /** ANY kept die showing its max crits, not just the Primary Die (Shatter vs a Hampered target, Core 3.2 PDF 24). */
+  anyDieCrits?: boolean;
+  /** Rolled once on a crit instead of every extra die (Tempest's Fury: 1d20). */
+  critDie?: number;
+  /** The first crit die has this many sides (Epic Criticals: "replace one die with a d20"). */
+  firstCritDie?: number;
   /**
    * Added to the Primary Die after rolling, kept between 1 and its max; 1 still misses and max
    * still crits (Hexbinder 3.0 PDF 3, printed p.5, "Changing Dice"). E.g. a Futuresight Die
@@ -131,12 +143,27 @@ export function rollAttackDice(input: AttackInput, rng: Rng): RolledDie[] {
   return dice;
 }
 
+/** A bonus's own dice, with the lowest of any extra ones dropped. */
+export function rollBonus(b: BonusDice, rng: Rng): RolledDie[] {
+  const groups = b.extra && b.spec.groups[0] ? [{ ...b.spec.groups[0], count: b.spec.groups[0].count + b.extra }, ...b.spec.groups.slice(1)] : b.spec.groups;
+  const dice = expand(groups).map((d): RolledDie => ({ sides: d.sides, value: b.max ? d.sides : rng(d.sides), role: "bonus", kept: true, label: b.label }));
+  if (b.extra) for (const i of dropIndexes(dice.slice(0, groups[0]?.count ?? 0).map((d) => d.value), b.extra, "lowest")) (dice[i] as RolledDie).kept = false;
+  return dice;
+}
+
 /**
  * Resolves rolled dice into a result. `primaryOverride` changes the Primary Die's value
  * ("change the Primary Die roll to whatever you like"). Explosions, Vicious and bonus dice
  * are rolled here.
  */
-export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng, primaryOverride?: number): AttackResult {
+export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng, primaryOverride?: number, earlier: readonly RolledDie[] = []): AttackResult {
+  // `earlier`: crit and bonus dice already on the table when a roll is changed afterwards. They keep their values; only dice
+  // that weren't there before are rolled.
+  const table = earlier.filter((d) => d.role !== "base" && d.role !== "extra");
+  const throwDie = (sides: number, role: DieRole, label?: string): number => {
+    const i = table.findIndex((d) => d.role === role && d.sides === sides && d.label === label);
+    return i >= 0 ? (table.splice(i, 1)[0] as RolledDie).value : rng(sides);
+  };
   const dice: RolledDie[] = rolled.map((d) => ({ ...d, primary: false }));
   // The formula's own modifier ("1d6+2") comes first, then any extra named bonuses.
   const flat = [...(input.dice.flat !== 0 ? [{ label: "Modifier", value: input.dice.flat }] : []), ...(input.flat ?? [])];
@@ -153,7 +180,11 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
       if (input.primaryAdjust) primaryDie.value = clamp(primaryDie.value + input.primaryAdjust);
       // Hit or miss is decided by the die after any +/−; then a set-the-die ability may apply.
       const missed = input.canMiss && primaryDie.value === 1;
-      primarySetBy = (input.primarySet ?? []).find((p) => p.on === "any" || (p.on === "miss") === missed);
+      primarySetBy = (input.primarySet ?? []).find((p) => {
+        if (p.on !== "any" && (p.on === "miss") !== missed) return false;
+        // Nothing to change (a natural crit): the use is kept, unless the ability also adds damage.
+        return clamp(p.value) !== primaryDie.value || missed || input.bonus?.some((b) => b.onlyIfSet === p.id) === true;
+      });
       if (primarySetBy) primaryDie.value = clamp(primarySetBy.value);
     }
   }
@@ -163,22 +194,26 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
   const miss = !critOnOne && input.canMiss && primaryDie !== undefined && primaryDie.value === 1;
   if (miss) return { dice, flat, total: 0, miss: true, crit: false, explosions: 0, primary: primaryDie.value, ...changes };
 
-  const crit = critOnOne || (input.canCrit && primaryDie !== undefined && primaryDie.value === primaryDie.sides);
+  const crits = (d: RolledDie, less = 0) => d.value >= Math.max(2, d.sides - less);
+  const crit = critOnOne || (input.canCrit && primaryDie !== undefined && (crits(primaryDie, input.critEarlier) || (input.anyDieCrits === true && kept.some((d) => crits(d)))));
   let explosions = 0;
   if (crit && primaryDie && !input.critInstead) {
     let again: number;
+    let sides = input.critDie ?? input.firstCritDie ?? primaryDie.sides;
     do {
-      again = rng(primaryDie.sides);
-      dice.push({ sides: primaryDie.sides, value: again, role: "explosion", kept: true });
-      if (input.vicious) dice.push({ sides: primaryDie.sides, value: rng(primaryDie.sides), role: "vicious", kept: true });
+      again = throwDie(sides, "explosion");
+      dice.push({ sides, value: again, role: "explosion", kept: true });
+      if (input.vicious && !input.critDie) dice.push({ sides: primaryDie.sides, value: throwDie(primaryDie.sides, "vicious"), role: "vicious", kept: true });
       explosions++;
-    } while (again === primaryDie.sides);
+      if (again !== sides) break;
+      sides = primaryDie.sides;
+    } while (!input.critDie);
   }
 
   for (const b of input.bonus ?? []) {
     if (b.onCrit && !crit) continue;
     if (b.onlyIfSet && primarySetBy?.id !== b.onlyIfSet) continue;
-    for (const d of expand(b.spec.groups)) dice.push({ sides: d.sides, value: rng(d.sides), role: "bonus", kept: true, label: b.label });
+    dice.push(...rollBonus(b, (sides) => throwDie(sides, "bonus", b.label)));
     if (b.spec.flat) flat.push({ label: b.label, value: b.spec.flat });
   }
   if (crit) flat.push(...(input.critFlat ?? []), ...(input.critInstead ? [input.critInstead] : []));
@@ -222,6 +257,11 @@ export function rollD20(input: D20Input, rng: Rng): D20Result {
       if (drop.has(i)) d.kept = false;
     });
   }
+  return resolveD20(dice, input);
+}
+
+/** A check or save from dice already on the table: the one kept stays kept when its value is changed. */
+export function resolveD20(dice: RolledDie[], input: D20Input): D20Result {
   const natural = dice.find((d) => d.kept)?.value ?? 0;
   return {
     dice,
@@ -237,6 +277,12 @@ export function rollD20(input: D20Input, rng: Rng): D20Result {
 export function rollPlain(spec: DiceSpec, rng: Rng): { dice: RolledDie[]; total: number } {
   const expanded = expand(spec.groups);
   const dice = expanded.map((d) => ({ sides: d.sides, value: rng(d.sides), role: "base" as const, kept: true }));
+  return { dice, total: plainTotal(spec, dice) };
+}
+
+/** The total of plain dice already on the table. */
+export function plainTotal(spec: DiceSpec, dice: RolledDie[]): number {
+  const expanded = expand(spec.groups);
   // d44/d66/d88: the first die is the tens place, the second the ones (Core p.51).
   let total = 0;
   for (let i = 0; i < dice.length; i++) {
@@ -246,7 +292,7 @@ export function rollPlain(spec: DiceSpec, rng: Rng): { dice: RolledDie[]; total:
       i++;
     } else total += d.value;
   }
-  return { dice, total: total + spec.flat };
+  return total + spec.flat;
 }
 
 /** Starting actions from an Initiative total (Core p.12, PDF 7). A natural 20 always gives 3. */

@@ -1,11 +1,12 @@
 // Makes a hero's roll: works out its options and cost, rolls, pays in one undoable change, logs it and sends it to the
 // room. Used by one-tap rolls (HeroRolls) and the full roll window (RollDialog), so both do exactly the same.
-import { attackTags, canBeThrown, optionsFor, performRoll, rollCosts, toMessage, type OptionView, type RollOutcome, type RollRequest } from "../app/rolls";
+import { attackTags, canBeThrown, changeRoll, costDifference, optionsFor, performRoll, rollCosts, toMessage, type OptionView, type RollChange, type RollCosts, type RollOutcome, type RollRequest } from "../app/rolls";
 import { getContent } from "../data/content";
 import type { RollMessage } from "../platform/types";
 import type { Sheet, SheetAction } from "../rules/derive";
+import type { DiceSpec } from "../rules/formula";
 import type { Character } from "../rules/persistence/character";
-import { checkUse, gainResource, isOffTurn, payUse, setPoolFaces, spendActions, spendResource, startCombat } from "../rules/play";
+import { adjustWounds, applyDamage, checkUse, gainResource, isOffTurn, payResource, payUse, setPoolFaces, spendActions, spendResource, startCombat } from "../rules/play";
 import { announce, rollAnnouncement } from "./announce";
 import { useDiceTray } from "./DiceTray";
 import { useLibrary } from "./LibraryContext";
@@ -24,6 +25,8 @@ export interface HeroRollSettings {
   privacy: RollMessage["privacy"];
   primaryValue?: number | undefined;
   primaryAdjust?: number | undefined;
+  /** Typed in by the player: an ally's +1d12, a +5. */
+  extra?: DiceSpec | undefined;
   /** "Spend any amount" (Lay on Hands), or which set-aside dice. */
   amount?: number | undefined;
   picked?: number[] | undefined;
@@ -34,11 +37,22 @@ export interface HeroRollDone {
   out: RollOutcome;
   /** Something on the sheet changed (a cost, a charge…), so there is something to undo. */
   changed: boolean;
+  /** The sheet the roll was made with and what it has cost so far, so the roll can still be changed. */
+  sheet: Sheet;
+  paid: RollCosts;
+  group: string | undefined;
+  turns: { inCombat: boolean; offTurn: boolean };
+  privacy: RollMessage["privacy"];
+  /** Undo steps this roll has made. */
+  steps: number;
 }
+
+/** A changed roll's name in the log and on Undo. */
+export const changedLabel = (label: string) => `${label} (changed)`;
 
 const costs = (t: RollTarget): boolean => {
   const a = t.action;
-  return a !== undefined && (a.actions !== undefined || t.manaCost !== undefined || a.manaCost !== undefined || a.resourceCost !== undefined || a.limit !== undefined);
+  return a !== undefined && (a.actions !== undefined || t.manaCost !== undefined || a.manaCost !== undefined || a.resourceCost !== undefined || a.limit !== undefined || a.gives !== undefined || a.wounds !== undefined);
 };
 
 /** Everything about a roll that follows from the sheet, before the player's choices. */
@@ -87,21 +101,15 @@ export function useHeroRoller(character: Character, sheet: Sheet) {
     const amount = s.amount ?? 1;
     const req: RollRequest = {
       kind: target.kind, label: target.label, action: target.action, modifier: target.modifier, skill: target.skill, stat: target.stat,
-      advantage: s.advantage, rushed: 0, toggles: s.toggles, options, units: s.units, amount, dicePicked: picked,
+      advantage: s.advantage, rushed: 0, toggles: s.toggles, options, units: s.units, amount, dicePicked: picked, extra: s.extra,
       ...(primarySides ? { primaryValue: s.primaryValue ?? primarySides, primaryAdjust: s.primaryAdjust ?? 0 } : {}),
     };
     const out = await tray.roll((rng) => performRoll(sheet, req, rng), s.privacy, `${character.name}: ${target.label}`);
     const inCombat = character.play.combat.active;
-    const extra = rollCosts(sheet, req, out, group);
-    // Only what actually applied is used up (a crit for Sneak Attack, a hit for Vicious Opportunist…).
-    const usedUp = options.filter((v) => {
-      const freeOffTurn = offTurn && v.option.limit?.per === "turn";
-      // Out of combat there are no turns, so 1/turn and 1/round limits don't apply.
-      const noTurns = !inCombat && (v.option.limit?.per === "turn" || v.option.limit?.per === "round");
-      return out.appliedIds.includes(v.option.id) && !freeOffTurn && !noTurns && v.max !== null;
-    });
+    const turns = { inCombat, offTurn };
+    const extra = rollCosts(sheet, req, out, group, turns);
     const starts = target.kind === "initiative" && out.kind === "d20";
-    const changed = costs(target) || target.pay !== undefined || (out.kind === "plain" && out.pool !== undefined) || spendAny !== undefined || extra.extraActions > 0 || extra.spend.length > 0 || extra.gain.length > 0 || usedUp.length > 0 || starts;
+    const changed = costs(target) || target.pay !== undefined || (out.kind === "plain" && out.pool !== undefined) || spendAny !== undefined || extra.extraActions > 0 || extra.spend.length > 0 || extra.gain.length > 0 || extra.uses.length > 0 || extra.wounds > 0 || extra.damage > 0 || starts;
     // Pay costs and mark limited options used, as one undoable change.
     if (changed)
       library.update(
@@ -115,19 +123,57 @@ export function useHeroRoller(character: Character, sheet: Sheet) {
             else spendResource(d, sheet, spendAny.resource, amount);
           }
           spendActions(d, extra.extraActions);
-          for (const x of extra.spend) spendResource(d, sheet, x.resource, x.amount);
+          for (const x of extra.spend) payResource(d, sheet, x.resource, x.amount);
           for (const g of extra.gain) gainResource(d, sheet, g.resource, g.amount);
-          for (const v of usedUp) d.play.uses[v.option.id] = (d.play.uses[v.option.id] ?? 0) + 1;
+          for (const k of extra.uses) d.play.uses[k] = (d.play.uses[k] ?? 0) + 1;
+          if (extra.wounds) adjustWounds(d, sheet, extra.wounds);
+          if (extra.damage) applyDamage(d, sheet, extra.damage);
           if (target.kind === "initiative" && out.kind === "d20") startCombat(d, sheet, getContent().core, out.floorTo ?? out.result.total, out.result.natural);
         },
         target.label,
       );
-    const m = toMessage(library.newId(), character.name, await platform.getPlayerName().catch(() => "Player"), req, out, s.privacy, new Date().toISOString());
+    await share(req, out, s.privacy);
+    return { req, out, changed, sheet, paid: extra, group, turns, privacy: s.privacy, steps: changed ? 1 : 0 };
+  };
+
+  const share = async (req: RollRequest, out: RollOutcome, privacy: RollMessage["privacy"], label = req.label) => {
+    const m = toMessage(library.newId(), character.name, await platform.getPlayerName().catch(() => "Player"), { ...req, label }, out, privacy, new Date().toISOString());
     log.add(m);
     void platform.sendRoll(m).catch(() => void platform.notify("This roll couldn't be shared with the table.", "WARNING").catch(() => undefined));
     announce(rollAnnouncement(m));
-    return { req, out, changed };
   };
 
-  return { roll, use, tray };
+  /** Pays what a changed roll costs more than before, logs the new result and shows it to the same people. */
+  const settle = async (before: HeroRollDone, r: { req: RollRequest; out: RollOutcome }): Promise<HeroRollDone> => {
+    const paid = rollCosts(before.sheet, r.req, r.out, before.group, before.turns);
+    const more = costDifference(before.paid, paid);
+    const changed = more.spend.length > 0 || more.extraActions > 0 || more.wounds > 0 || more.damage > 0 || more.uses.length > 0;
+    const label = changedLabel(r.req.label);
+    if (changed)
+      library.update(
+        character.id,
+        (d) => {
+          spendActions(d, more.extraActions);
+          for (const x of more.spend) payResource(d, sheet, x.resource, x.amount);
+          for (const u of more.uses) d.play.uses[u.key] = Math.max(0, (d.play.uses[u.key] ?? 0) + u.by);
+          if (more.wounds) adjustWounds(d, sheet, more.wounds);
+          if (more.damage) applyDamage(d, sheet, more.damage);
+        },
+        label,
+      );
+    await share(r.req, r.out, before.privacy, label);
+    return { ...before, req: r.req, out: r.out, paid, changed: before.changed || changed, steps: before.steps + (changed ? 1 : 0) };
+  };
+
+  /** Changes a roll already made: dice set or rerolled, abilities used after seeing it. */
+  const change = async (before: HeroRollDone, c: RollChange): Promise<HeroRollDone> =>
+    settle(before, await tray.roll((rng) => changeRoll(before.sheet, before.req, before.out, c, rng), before.privacy, `${character.name}: ${before.req.label}`));
+
+  /** Rolls the same thing again, without paying for it again ("you may reroll"); `toggles` adds what allows it. */
+  const again = async (before: HeroRollDone, advantage: number, c: RollChange): Promise<HeroRollDone> => {
+    const req: RollRequest = { ...before.req, advantage, toggles: c.toggles ?? before.req.toggles, units: { ...before.req.units, ...c.units }, extra: c.extra ?? before.req.extra, primaryAdjust: before.req.changes?.length ? 0 : before.req.primaryAdjust, changes: ["all dice rerolled"] };
+    return settle(before, { req, out: await tray.roll((rng) => performRoll(before.sheet, req, rng), before.privacy, `${character.name}: ${before.req.label}`) });
+  };
+
+  return { roll, change, again, use, tray };
 }

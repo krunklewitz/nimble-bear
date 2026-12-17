@@ -43,7 +43,9 @@
     ]
   },
   "vars": {
-    "futuresightDice": "1"
+    "futuresightDice": "1",
+    "futuresightSteps": "0",
+    "futuresightExtra": "0"
   },
   "levels": {
     "1": [
@@ -463,14 +465,36 @@
             ],
             "dice": {
               "die": "1d4",
-              "rolled": "gained"
+              "rolled": "gained",
+              "steps": "var.futuresightSteps",
+              "dropLowest": "var.futuresightExtra"
             },
-            "startsEmpty": true
+            "startsEmpty": true,
+            "uncapped": true
           }
+        },
+        {
+          "type": "grant",
+          "action": {
+            "id": "action.hexbinder.futuresight",
+            "name": "Roll Futuresight Dice",
+            "kind": "free",
+            "actions": 0,
+            "gainDice": {
+              "resource": "resource.hexbinder.futuresight",
+              "amount": "var.futuresightDice"
+            },
+            "text": "Whenever combat begins, roll a Futuresight Die (1d4)."
+          }
+        },
+        {
+          "type": "hook",
+          "on": "initiative",
+          "text": "Soothsayer: roll your Futuresight Dice."
         }
       ],
       "automation": "partial",
-      "manualNote": "Spend a Futuresight Die on any die within Reach 4 (yours or another creature’s) and add or subtract its value by hand. Changing Dice. A die can’t be changed above its max value. As usual, if a Primary Die is reduced to 1, it misses; if increased to its max value, it crits.",
+      "manualNote": "Roll them when combat begins. Change a die of your own under Change this roll, or tell the GM or the other player, then spend the Futuresight Die at the top of the Play tab. Changing Dice. A die can’t be changed above its max value. As usual, if a Primary Die is reduced to 1, it misses; if increased to its max value, it crits.",
       "source": {
         "file": "Hexbinder3.0.pdf",
         "version": "3.0",
@@ -952,11 +976,12 @@
       "text": "Roll your Futuresight Dice with advantage.",
       "effects": [
         {
-          "type": "text"
+          "type": "setVar",
+          "var": "futuresightExtra",
+          "value": "1"
         }
       ],
-      "automation": "manual",
-      "manualNote": "When you roll Futuresight Dice, roll each with advantage (roll twice, keep the higher) by hand.",
+      "automation": "full",
       "modifies": [
         "feature.hexbinder.soothsayer",
         "feature.hexbinder.sight.soothsayer-savant"
@@ -1051,11 +1076,12 @@
       "text": "Increment your Futuresight Dice one step (e.g., d4 » d6).",
       "effects": [
         {
-          "type": "text"
+          "type": "setVar",
+          "var": "futuresightSteps",
+          "value": "var.futuresightSteps+1"
         }
       ],
-      "automation": "manual",
-      "manualNote": "Your Futuresight Dice are one die size larger (d4 → d6, or one step above whatever size they are now). The sheet still shows the original die.",
+      "automation": "full",
       "modifies": [
         "feature.hexbinder.soothsayer",
         "feature.hexbinder.sight.soothsayer-savant"
@@ -1248,10 +1274,28 @@
               },
               "text": "(1/encounter) Maximize the next roll against Afflicted target."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hexbinder.doomed",
+              "label": "Doomed: maximize this roll",
+              "on": "attack",
+              "change": "maximize",
+              "countsAs": "action.hexbinder.afflictions.doomed",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "when": {
+                "situation": "The next roll against your Doomed target"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Once per encounter, the next roll against the Afflicted target is maximized; apply by hand.",
+        "automation": "partial",
+        "manualNote": "When someone else makes the roll, they set their dice to the max under Change this roll and you tap Use.",
         "source": {
           "file": "Hexbinder3.0.pdf",
           "version": "3.0",
@@ -1325,11 +1369,23 @@
         "text": "Attacks crit the target on 1 less than the max roll.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hexbinder.sundered",
+              "label": "Sundered: crit on 1 less",
+              "on": "attack",
+              "change": "critEarlier",
+              "value": "1",
+              "stays": true,
+              "when": {
+                "situation": "The target is Sundered"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Attacks against the Afflicted creature crit on 1 below the die’s max; apply by hand.",
+        "automation": "partial",
+        "manualNote": "Other heroes’ attacks crit on 1 less too: they raise the die under Change this roll.",
         "source": {
           "file": "Hexbinder3.0.pdf",
           "version": "3.0",
@@ -1473,11 +1529,22 @@
         "text": "Whenever you would apply an Affliction, you may instead bind yourself to the creature with a pact of mutual destruction. Both of you deal MAX damage to each other (instead of rolling dice).",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.hexbinder.pact-of-enmity",
+              "label": "Pact of Enmity: MAX damage",
+              "on": "attack",
+              "change": "maximize",
+              "stays": true,
+              "when": {
+                "situation": "Attacking the creature you are bound to"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "While the pact holds, use max damage instead of rolling for attacks between you and that creature.",
+        "automation": "partial",
+        "manualNote": "The GM uses max damage for that creature’s attacks on you.",
         "modifies": [
           "feature.hexbinder.afflictions"
         ],
@@ -1557,11 +1624,22 @@
         "text": "Whenever you use a Futuresight Die against an Afflicted target, take the max value. When your Afflicted target dies, regain 1 spent Futuresight Die (roll it).",
         "effects": [
           {
-            "type": "text"
+            "type": "grant",
+            "action": {
+              "id": "action.hexbinder.word-of-decay",
+              "name": "Word of Decay: regain a die",
+              "kind": "free",
+              "actions": 0,
+              "gainDice": {
+                "resource": "resource.hexbinder.futuresight",
+                "amount": "1"
+              },
+              "text": "When your Afflicted target dies, regain 1 spent Futuresight Die (roll it)."
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Use the die’s max value against Afflicted targets; when your Afflicted target dies, regain and roll 1 spent Futuresight Die by hand.",
+        "automation": "partial",
+        "manualNote": "Use the die’s max value against Afflicted targets.",
         "modifies": [
           "feature.hexbinder.soothsayer",
           "feature.hexbinder.sight.soothsayer-savant"

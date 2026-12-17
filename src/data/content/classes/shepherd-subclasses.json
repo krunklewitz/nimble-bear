@@ -108,10 +108,25 @@
               },
               "text": "(1/Safe Rest) Reaction (when you would drop to 0 HP): Drop to 1 HP instead and your Lifebinding Spirit crits the attacker back."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.malice.veilwalkers-blessing",
+              "label": "Veilwalker’s Blessing: crits",
+              "on": "attack",
+              "change": "autoCrit",
+              "action": "action.shepherd.spirit-harm",
+              "cantMiss": true,
+              "when": {
+                "situation": "The attacker that would have dropped you to 0 HP"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "When you would drop to 0 HP, set your HP to 1 by hand and make your spirit’s Harm attack against the attacker as a crit.",
+        "manualNote": "Set your HP to 1, then attack with your spirit’s Harm with this switched on.",
         "source": {
           "file": "Shepherd3.0.pdf",
           "version": "3.0",
@@ -329,10 +344,24 @@
                 }
               ]
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.mercy.powerful-healer",
+              "label": "Powerful Healer: max healing",
+              "on": "heal",
+              "change": "maximize",
+              "spend": {
+                "resource": "resource.shepherd.powerful-healer",
+                "amount": "1"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "When you would heal HP, spend 1 use to give that many temp HP instead, or to heal the maximum the dice could roll; apply by hand.",
+        "manualNote": "To give temp HP instead, spend 1 use and add it in the HP box.",
         "source": {
           "file": "Shepherd3.0.pdf",
           "version": "3.0",
@@ -582,11 +611,24 @@
         "text": "Whenever you Safe Rest, choose one:\n• Weaponsmith. Your weapons gain +STR damage until your next Safe Rest.\n• Armorsmith. Your armor gains +STR Defense until your next Safe Rest.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.forge.weaponsmith",
+              "label": "Weaponsmith",
+              "on": "damage",
+              "change": "add",
+              "value": "var.weaponsmith",
+              "scope": "weapon",
+              "stays": true,
+              "when": {
+                "situation": "You chose Weaponsmith at your last Safe Rest"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Choose Weaponsmith or Armorsmith at each Safe Rest and apply the bonus by hand (RQ-012: scope of each bonus is unclear).",
+        "automation": "partial",
+        "manualNote": "Choose at each Safe Rest. Switch Weaponsmith on if you chose it; add Armorsmith’s STR to your Defense with the sheet’s own override (RQ-012).",
         "source": {
           "file": "Shepherd3.0.pdf",
           "version": "3.0",
@@ -624,11 +666,23 @@
         "text": "Your Lifebinding Spirit deals 2× damage to Smoldering targets, ending the condition.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.shepherd.forge.living-ember",
+              "label": "Living Ember: 2× vs Smoldering",
+              "on": "damage",
+              "change": "multiplyDamage",
+              "value": "2",
+              "action": "action.shepherd.spirit-harm",
+              "when": {
+                "situation": "The target is Smoldering"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Double your spirit’s damage against a Smoldering target, then remove Smoldering from it, by hand.",
+        "automation": "partial",
+        "manualNote": "Smoldering ends on the target (tell the GM).",
         "modifies": [
           "action.shepherd.spirit-harm"
         ],
@@ -646,11 +700,13 @@
         "text": "+WIL to Weaponsmith and Armorsmith; you may choose twice.",
         "effects": [
           {
-            "type": "text"
+            "type": "setVar",
+            "var": "weaponsmith",
+            "value": "STR+WIL"
           }
         ],
-        "automation": "manual",
-        "manualNote": "Seasoned Journeyman: Weaponsmith gives +STR+WIL damage and Armorsmith +STR+WIL Defense, and at each Safe Rest you may choose twice; apply by hand.",
+        "automation": "partial",
+        "manualNote": "Weaponsmith includes the +WIL. Armorsmith gives +STR+WIL Defense. You may choose twice at each Safe Rest (RQ-025).",
         "modifies": [
           "feature.shepherd.forge.seasoned-journeyman"
         ],

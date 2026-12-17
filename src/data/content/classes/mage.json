@@ -1204,11 +1204,29 @@
         "text": "(1+ Mana) After you hit with a spell, reroll 1 die per mana spent (up to WIL mana).",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.mage.elemental-destruction",
+              "label": "Elemental Destruction: 1 mana a die",
+              "on": "attack",
+              "change": "reroll",
+              "scope": "spell",
+              "perUnit": {
+                "max": "WIL"
+              },
+              "spend": {
+                "resource": "resource.mana",
+                "amount": "1"
+              },
+              "when": {
+                "situation": "You hit with a spell"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "After a spell hits, pay up to WIL mana by hand and reroll that many dice. Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "automation": "partial",
+        "manualNote": "Under Change this roll: tap the dice, switch this on with the mana you spend, then Reroll.",
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",

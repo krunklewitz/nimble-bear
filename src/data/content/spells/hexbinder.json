@@ -74,7 +74,24 @@
       "printedPage": 8,
       "status": "verified",
       "note": "Die size increase per Affliction is not encoded (roll shows 1d4). FAQ (Hexbinder3.0.pdf PDF 8, printed 14): “Bloodcurse. Its damage is calculated vs a single target, before any reductions from Defense or other sources. This spell is secret to the target, not the GM.” No roll button: the dice change with the target's Afflictions (review fix), so roll from the text."
-    }
+    },
+    "roll": {
+      "kind": "damage",
+      "dice": "1d4+LVL"
+    },
+    "options": [
+      {
+        "id": "roll.spell.bloodcurse.afflictions",
+        "label": "Bloodcurse: Afflictions on the target",
+        "on": "damage",
+        "change": "stepDie",
+        "action": "spell.hexbinder.bloodcurse",
+        "perUnit": {
+          "max": "5"
+        },
+        "mode": "toggle"
+      }
+    ]
   },
   {
     "id": "spell.hexbinder.wyrding-strands",
@@ -177,6 +194,33 @@
       "printedPage": 8,
       "status": "verified",
       "note": "“Example.” is a box printed under the spell; appended to text. The advantage per Affliction and the ×LVL multiplier are not encoded (roll shows 1d6). No roll button: the dice change with the target's Afflictions (review fix), so roll from the text."
-    }
+    },
+    "roll": {
+      "kind": "damage",
+      "dice": "1d6",
+      "ignoresArmor": true
+    },
+    "options": [
+      {
+        "id": "roll.spell.terror.level",
+        "label": "Terror: × LVL",
+        "on": "damage",
+        "change": "multiplyDamage",
+        "value": "LVL",
+        "mode": "auto",
+        "action": "spell.hexbinder.terror"
+      },
+      {
+        "id": "roll.spell.terror.afflictions",
+        "label": "Terror: Afflictions on the target",
+        "on": "attack",
+        "change": "advantage",
+        "action": "spell.hexbinder.terror",
+        "perUnit": {
+          "max": "8"
+        },
+        "mode": "toggle"
+      }
+    ]
   }
 ]

@@ -417,10 +417,24 @@
             "actions": 1,
             "text": "Action: Change a Sneak Attack die to whatever you like."
           }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.cheat.twist-the-blade",
+            "label": "Twist the Blade (1 action)",
+            "on": "damage",
+            "change": "reroll",
+            "extraActions": 1,
+            "when": {
+              "situation": "Change a Sneak Attack die to whatever you like"
+            },
+            "mode": "toggle"
+          }
         }
       ],
       "automation": "partial",
-      "manualNote": "After rolling Sneak Attack, spend the action and change one Sneak Attack die to the face you want by hand.",
+      "manualNote": "Under Change this roll: tap a Sneak Attack die, set it, and switch on Twist the Blade.",
       "source": {
         "file": "TheCheat3.0.pdf",
         "version": "3.0",
@@ -846,10 +860,28 @@
             },
             "text": "(1/turn) You can Twist the Blade for free."
           }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.cheat.twist-the-blade-free",
+            "label": "Twist the Blade (free)",
+            "on": "damage",
+            "change": "reroll",
+            "countsAs": "action.cheat.twist-the-blade-free",
+            "limit": {
+              "uses": "1",
+              "per": "turn"
+            },
+            "when": {
+              "situation": "Change a Sneak Attack die to whatever you like"
+            },
+            "mode": "toggle"
+          }
         }
       ],
       "automation": "partial",
-      "manualNote": "Change one Sneak Attack die to the face you want by hand.",
+      "manualNote": "Under Change this roll: tap a Sneak Attack die, set it, and switch on Twist the Blade.",
       "modifies": [
         "action.cheat.twist-the-blade"
       ],
@@ -1421,11 +1453,27 @@
         "text": "You can use Vicious Opportunist on thrown weapon attacks (but you can’t use Twist the Blade on them). Whenever you throw a weapon, you may spend an additional action to have it hit another creature within Reach 2 of it, dealing half as much damage to them.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.cheat.trickshot",
+              "label": "Trickshot: Vicious Opportunist, thrown",
+              "on": "attack",
+              "change": "setPrimary",
+              "scope": "thrown",
+              "countsAs": "roll.cheat.vicious-opportunist",
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "when": {
+                "situation": "You hit a Distracted target with a thrown weapon"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Vicious Opportunist works on thrown weapon attacks (turn on its toggle by hand; Twist the Blade can't be used on them). For the extra action, roll the second hit's damage and halve it.",
+        "automation": "partial",
+        "manualNote": "For the extra action, the second creature takes half the damage (tell the GM).",
         "modifies": [
           "feature.cheat.vicious-opportunist",
           "action.cheat.twist-the-blade"

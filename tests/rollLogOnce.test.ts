@@ -50,7 +50,7 @@ describe("each bonus is named once, and none is lost", () => {
     const s = heroes("class.mage", 4).map((h) => derive(getContent(), h)).find((x) => x.rollOptions.some((o) => o.label.startsWith("Power Surge")));
     const spell = s?.spells.known.find((k) => k.def.name === "Arc Lightning");
     if (!s || !spell?.def.roll) throw new Error("no Arc Lightning");
-    const options = optionsFor(s, "attack", { action: spell.def.id, tags: [] }, {});
+    const options = optionsFor(s, "attack", { action: spell.def.id, tags: ["spell"] }, {});
     const surge = options.find((o) => o.option.label.startsWith("Power Surge"));
     const action = { id: spell.def.id, name: spell.def.name, roll: { kind: "damage", dice: { groups: [{ count: 3, sides: 8, tens: false }], flat: 0 }, formula: "3d8", canMiss: true, canCrit: true, vicious: 0 } } as unknown as RollRequest["action"];
     const req: RollRequest = { kind: "attack", label: "Arc Lightning", action, advantage: 1, rushed: 0, toggles: [surge?.option.id ?? ""], options };

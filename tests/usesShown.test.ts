@@ -25,7 +25,13 @@ describe("use counters are shown for every limited ability", () => {
         const offCombat = new Set(sheet.features.filter((f) => f.def.combat === false).map((f) => f.def.id));
         // Attack rows, ability rows (Combat tab), spell rows, or the off-combat feature rows (Character tab).
         for (const a of sheet.actions.filter((x) => x.limit)) if (!isAttack(a) && !cf.some((x) => x.actions.includes(a)) && !offCombat.has(a.sourceId) && !(isCounterOnly(a) && underShown(a.sourceId))) missing.push(`action ${a.name}`);
-        for (const o of sheet.rollOptions.filter((x) => x.limit)) if (!cf.some((x) => x.options.includes(o))) missing.push(`bonus ${o.label}`);
+        for (const o of sheet.rollOptions.filter((x) => x.limit)) {
+          // Trickshot spends Vicious Opportunist's use, so its count is the one shown there.
+          if (o.countsAs && [...sheet.actions, ...sheet.rollOptions].some((x) => x.id === o.countsAs && x.limit)) continue;
+          // A spell's own bonus (Enchant Weapon) is counted on the spell's card.
+          if (sheet.spells.known.some((x) => x.def.id === o.sourceId)) continue;
+          if (!cf.some((x) => x.options.includes(o))) missing.push(`bonus ${o.label}`);
+        }
         // A limit printed in the text needs a counter.
         for (const f of sheet.features.filter((x) => !x.replacedBy && LIMIT.test(x.def.text) && !BY_HAND.has(x.def.id))) {
           const counted = sheet.actions.some((a) => a.sourceId === f.def.id && a.limit) || sheet.rollOptions.some((o) => o.sourceId === f.def.id && o.limit) || f.def.effects.some((e) => e.type === "resource" || e.type === "limitChange");

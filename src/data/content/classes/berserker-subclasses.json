@@ -260,11 +260,40 @@
         "text": "While Raging, you may gain 1 Wound to reroll any attack or save, ignoring disadvantage.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.red-mist.unstoppable-brutality-attack",
+              "label": "Unstoppable Brutality: reroll for a Wound",
+              "on": "attack",
+              "change": "reroll",
+              "hurts": {
+                "wounds": 1
+              },
+              "when": {
+                "situation": "While Raging"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.berserker.red-mist.unstoppable-brutality-save",
+              "label": "Unstoppable Brutality: reroll for a Wound",
+              "on": "save",
+              "change": "reroll",
+              "hurts": {
+                "wounds": 1
+              },
+              "when": {
+                "situation": "While Raging"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Add the Wound by hand and roll again without the disadvantage.",
+        "automation": "partial",
+        "manualNote": "Under Change this roll: switch it on, take out the disadvantage and Reroll all.",
         "source": {
           "file": "Berserker3.0.pdf",
           "version": "3.0",

@@ -37,7 +37,10 @@
   },
   "vars": {
     "galeforce": "1d12",
-    "burstBonus": "0"
+    "burstBonus": "0",
+    "momentum": "0",
+    "momentumDamage": "1",
+    "temperedExtra": "0"
   },
   "levels": {
     "1": [
@@ -167,12 +170,33 @@
               "damageTaken",
               "combatEnd"
             ],
-            "startsEmpty": true
+            "startsEmpty": true,
+            "currentVar": "momentum"
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.zephyr.momentum",
+            "label": "Momentum: +damage",
+            "on": "damage",
+            "change": "add",
+            "value": "var.momentumDamage",
+            "scope": "melee",
+            "perUnit": {
+              "max": "var.momentum"
+            },
+            "spend": {
+              "resource": "resource.zephyr.momentum",
+              "amount": "1",
+              "on": "hit"
+            },
+            "mode": "toggle"
           }
         }
       ],
       "automation": "partial",
-      "manualNote": "Add 1 Momentum for every space you move. When you spend Momentum on a melee attack, add that much damage to the attack by hand.",
+      "manualNote": "Add 1 Momentum for every space you move.",
       "source": {
         "file": "Zephyr3.1.pdf",
         "version": "3.1",
@@ -303,11 +327,28 @@
       "text": "You may spend Momentum before you make an Unarmed Strike to gain advantage for every 2 spent.",
       "effects": [
         {
-          "type": "text"
+          "type": "rollOption",
+          "option": {
+            "id": "roll.zephyr.piercing-blows",
+            "label": "Piercing Blows: advantage per 2 Momentum",
+            "on": "attack",
+            "change": "advantage",
+            "action": [
+              "attack.weapon.unarmed-strike",
+              "action.zephyr.galeforce-strike"
+            ],
+            "perUnit": {
+              "max": "half(var.momentum)"
+            },
+            "spend": {
+              "resource": "resource.zephyr.momentum",
+              "amount": "2"
+            },
+            "mode": "toggle"
+          }
         }
       ],
-      "automation": "manual",
-      "manualNote": "Before an Unarmed Strike, spend Momentum by hand; roll with 1 advantage for every 2 Momentum spent.",
+      "automation": "full",
       "modifies": [
         "feature.zephyr.momentum",
         "attack.weapon.unarmed-strike"
@@ -552,11 +593,31 @@
       "text": "Whenever you make an Unarmed Strike, you may expend 1 or more Hit Dice and add them to the strike’s total. Instead of dealing damage, heal the target for that amount (you can use Momentum or other abilities as normal).",
       "effects": [
         {
-          "type": "text"
+          "type": "rollOption",
+          "option": {
+            "id": "roll.zephyr.infuse-strength",
+            "label": "Infuse Strength: add Hit Dice, heals",
+            "on": "damage",
+            "change": "addDice",
+            "value": "var.hitDie",
+            "action": [
+              "attack.weapon.unarmed-strike",
+              "action.zephyr.galeforce-strike"
+            ],
+            "perUnit": {
+              "max": "var.hitDiceLeft"
+            },
+            "spend": {
+              "resource": "hit-dice",
+              "amount": "1",
+              "on": "hit"
+            },
+            "mode": "toggle"
+          }
         }
       ],
-      "automation": "manual",
-      "manualNote": "Spend Hit Dice by hand, roll them and add them to the Unarmed Strike’s total; heal the target for the total instead of dealing damage.",
+      "automation": "partial",
+      "manualNote": "Tell the GM the target heals the total instead of taking damage.",
       "modifies": [
         "attack.weapon.unarmed-strike"
       ],
@@ -800,11 +861,12 @@
       "text": "Double the damage granted by Momentum.",
       "effects": [
         {
-          "type": "text"
+          "type": "setVar",
+          "var": "momentumDamage",
+          "value": "2"
         }
       ],
-      "automation": "manual",
-      "manualNote": "Each Momentum spent on a melee attack adds 2 damage instead of 1.",
+      "automation": "full",
       "modifies": [
         "feature.zephyr.momentum"
       ],
@@ -1324,12 +1386,16 @@
                 "uses": "1",
                 "per": "turn"
               },
-              "text": "(1/turn) Whenever you make a melee attack and spend no Momentum, gain DEX Momentum."
+              "text": "(1/turn) Whenever you make a melee attack and spend no Momentum, gain DEX Momentum.",
+              "gives": {
+                "resource": "resource.zephyr.momentum",
+                "amount": "DEX"
+              }
             }
           }
         ],
         "automation": "manual",
-        "manualNote": "Once per turn, after a melee attack where you spent no Momentum, add DEX Momentum by hand.",
+        "manualNote": "Tap Use after a melee attack where you spent no Momentum: it adds DEX Momentum.",
         "modifies": [
           "feature.zephyr.momentum"
         ],
@@ -1348,11 +1414,50 @@
         "text": "You cannot be moved against your will. Whenever you would fail a roll, you may gain a Wound in order to add STR to the result you rolled. Repeat this any number of times.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.martial-arts.mighty-soul-check",
+              "label": "Mighty Soul: +STR for a Wound",
+              "on": "check",
+              "change": "add",
+              "value": "STR",
+              "after": true,
+              "perUnit": {
+                "max": "6"
+              },
+              "hurts": {
+                "wounds": 1
+              },
+              "when": {
+                "situation": "You would fail"
+              },
+              "mode": "toggle"
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.martial-arts.mighty-soul-save",
+              "label": "Mighty Soul: +STR for a Wound",
+              "on": "save",
+              "change": "add",
+              "value": "STR",
+              "after": true,
+              "perUnit": {
+                "max": "6"
+              },
+              "hurts": {
+                "wounds": 1
+              },
+              "when": {
+                "situation": "You would fail"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "When you would fail a roll, mark a Wound and add STR to the result; repeat as often as you like.",
+        "automation": "partial",
+        "manualNote": "You can't be moved against your will.",
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",

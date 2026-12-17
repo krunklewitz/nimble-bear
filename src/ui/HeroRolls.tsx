@@ -5,24 +5,30 @@
 // sheet's sticky header. Abilities that need an answer first (how many points to spend) always open the window.
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { describe, rollSwitches, switchName, toggleOption, type OptionView, type RollArea } from "../app/rolls";
+import { canBeThrown, describe, readExtra, rollSwitches, toggleOption, type OptionView, type RollArea } from "../app/rolls";
 import type { Sheet } from "../rules/derive";
 import type { Character } from "../rules/persistence/character";
 import { isOffTurn } from "../rules/play";
 import { AdvStepper } from "./AdvStepper";
-import { UsesNote } from "./common";
-import { rollSetup, useHeroRoller, type HeroRollDone } from "./heroRoller";
+import { ChangeRoll } from "./ChangeRoll";
+import { changedLabel, rollSetup, useHeroRoller, type HeroRollDone } from "./heroRoller";
 import { useLibrary } from "./LibraryContext";
 import { rollMode, setRollMode, type RollMode } from "./prefs";
 import { costText, RollDialog, RollOutcomeView, type RollTarget } from "./RollDialog";
+import { ExtraInput, RollSwitches } from "./RollSwitches";
+import { rollTargetFor } from "./sheet/rollTarget";
 import { useAutoDismiss } from "./useAutoDismiss";
 
 interface Prep {
   advantage: number;
   toggles: string[];
   units: Record<string, number>;
+  /** The next weapon that can be thrown is. */
+  thrown: boolean;
+  /** Dice or a number the sheet doesn't know about, as typed. */
+  extra: string;
 }
-const NONE: Prep = { advantage: 0, toggles: [], units: {} };
+const NONE: Prep = { advantage: 0, toggles: [], units: {}, thrown: false, extra: "" };
 
 interface Ctx {
   prep: Prep;
@@ -63,18 +69,22 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
   const prep = visible ? kept : NONE;
   const [result, setResult] = useState<Result | null>(null);
   const [asking, setAsking] = useState<RollTarget | null>(null);
+  const [changing, setChanging] = useState(false);
   const busy = useRef(false);
   const last = useRef({ label: "", at: 0 });
   const count = useRef(0);
   const ref = useRef<HTMLElement>(null);
-  const close = () => setResult(null);
-  useAutoDismiss(ref, result && (result.done || result.used !== undefined) ? result.n : null, close);
+  const close = () => {
+    setResult(null);
+    setChanging(false);
+  };
+  useAutoDismiss(ref, result && !changing && (result.done || result.used !== undefined) ? result.n : null, close);
 
   /** After a roll: advantage back to 0, and the bonuses that were part of it off, except lasting ones. */
-  const spendPrep = (options: OptionView[], usesAdvantage: boolean) => {
+  const spendPrep = (options: OptionView[], usesAdvantage: boolean, threw: boolean) => {
     if (!visible) return;
     const off = new Set(options.filter((v) => !v.option.stays).map((v) => v.option.id));
-    setPrep((p) => ({ advantage: usesAdvantage ? 0 : p.advantage, toggles: p.toggles.filter((id) => !off.has(id)), units: Object.fromEntries(Object.entries(p.units).filter(([id]) => !off.has(id))) }));
+    setPrep((p) => ({ advantage: usesAdvantage ? 0 : p.advantage, extra: usesAdvantage ? "" : p.extra, thrown: threw ? false : p.thrown, toggles: p.toggles.filter((id) => !off.has(id)), units: Object.fromEntries(Object.entries(p.units).filter(([id]) => !off.has(id))) }));
   };
   const usesAdvantage = (t: RollTarget) => !t.action?.spendAny && !t.action?.gainDice;
 
@@ -82,7 +92,7 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
     if (busy.current) return;
     const now = Date.now();
     if (last.current.label === target.label && now - last.current.at < DOUBLE_TAP_MS) return;
-    const setup = rollSetup(sheet, character, target, false);
+    const setup = rollSetup(sheet, character, target, prep.thrown);
     const { check } = setup;
     // Rolling would replace set-aside dice, or something it needs is missing: ask first, as before.
     const unsure = check.problems.length > 0 && (target.action?.needs !== undefined || target.action?.gainDice !== undefined);
@@ -91,6 +101,7 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
       setAsking(target);
       return;
     }
+    setChanging(false);
     last.current = { label: target.label, at: now };
     const n = (count.current += 1);
     if (setup.useOnly) {
@@ -100,19 +111,21 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
       return;
     }
     busy.current = true;
-    setResult({ n, target, done: null, changed: false, problems: check.problems });
+    const extra = usesAdvantage(target) ? readExtra(prep.extra) : undefined;
+    setResult({ n, target, done: null, changed: false, problems: extra === null ? [...check.problems, `"${prep.extra}" isn't dice or a number, so it wasn't added.`] : check.problems });
     void roller
-      .roll(target, { advantage: setup.ownAdvantage + (usesAdvantage(target) ? prep.advantage : 0), toggles: prep.toggles, units: prep.units, thrown: false, privacy: "public" })
+      .roll(target, { advantage: setup.ownAdvantage + (usesAdvantage(target) ? prep.advantage : 0), toggles: prep.toggles, units: prep.units, thrown: prep.thrown && setup.canThrow, privacy: "public", extra: extra ?? undefined })
       .then((done) => {
         setResult((r) => (r?.n === n ? { ...r, done, changed: done.changed } : r));
-        spendPrep(setup.options, usesAdvantage(target));
+        spendPrep(setup.options, usesAdvantage(target), setup.canThrow);
       })
       .catch(() => setResult(null))
       .finally(() => (busy.current = false));
   };
 
   const shown = result?.done ? describe(result.done.out, result.done.req) : null;
-  const canUndo = result?.changed === true && library.undoLabel(character.id) === result.target.label;
+  const undoable = library.undoLabel(character.id);
+  const canUndo = result?.changed === true && (undoable === result.target.label || undoable === changedLabel(result.target.label));
   return (
     <PrepContext.Provider value={{ prep, setPrep, onRoll, mode, setMode, areas }}>
       {children}
@@ -128,7 +141,7 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
                     className="mini"
                     title="Gives back what this spent. The table has already seen the roll."
                     onClick={() => {
-                      library.undo(character.id);
+                      for (let i = 0; i < Math.max(1, result.done?.steps ?? 1); i++) library.undo(character.id);
                       close();
                     }}
                   >
@@ -142,6 +155,19 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
             </div>
             {result.problems.length > 0 && <p className="small warn">{result.problems.join(" ")}</p>}
             {result.done && shown ? <RollOutcomeView key={result.n} done={result.done} /> : <p className="small">{result.used ?? "Rolling…"}</p>}
+            {result.done && (
+              <ChangeRoll
+                key={`change-${result.n}`}
+                done={result.done}
+                roller={roller}
+                open={changing}
+                onOpen={setChanging}
+                onChanged={(done) => {
+                  const n = (count.current += 1);
+                  setResult((r) => (r ? { ...r, n, done, changed: done.changed, problems: [] } : r));
+                }}
+              />
+            )}
           </section>,
           document.body,
         )}
@@ -150,8 +176,8 @@ export function HeroRolls({ character, sheet, areas, children }: { character: Ch
           target={asking}
           character={character}
           sheet={sheet}
-          start={{ advantage: usesAdvantage(asking) ? prep.advantage : 0, toggles: prep.toggles, units: prep.units, thrown: false }}
-          onRolled={() => spendPrep(rollSetup(sheet, character, asking, false).options, usesAdvantage(asking))}
+          start={{ advantage: usesAdvantage(asking) ? prep.advantage : 0, toggles: prep.toggles, units: prep.units, thrown: prep.thrown, extra: usesAdvantage(asking) ? prep.extra : "" }}
+          onRolled={() => spendPrep(rollSetup(sheet, character, asking, prep.thrown).options, usesAdvantage(asking), prep.thrown)}
           onClose={() => setAsking(null)}
         />
       )}
@@ -190,45 +216,25 @@ export function RollBar({ character, sheet }: { character: Character; sheet: She
   const found = areas.flatMap((a) => rollSwitches(sheet, a, character.play.uses, isOffTurn(character)));
   const all = found.filter((v, i) => found.findIndex((x) => x.option.id === v.option.id) === i);
   const shown = all.filter((v) => !v.option.withOptions?.some((id) => !prep.toggles.includes(id)));
+  const canThrow = areas.includes("attack") && sheet.actions.some((a) => canBeThrown(a) && rollSetup(sheet, character, rollTargetFor(a), false).canThrow);
   return (
     <div className="roll-bar" role="group" aria-label="Next roll">
       <span className="roll-bar-title">Next roll</span>
       <AdvStepper name="your" value={prep.advantage} onChange={(advantage) => setPrep((p) => ({ ...p, advantage }))} />
-      {shown.map((v) => {
-        const on = prep.toggles.includes(v.option.id);
-        const situation = typeof v.option.when === "object" ? v.option.when.situation : undefined;
-        const empty = (v.max !== null && v.used >= v.max) || (v.spends !== undefined && v.spends.left <= 0);
-        return (
-          <span key={v.option.id} className="roll-switch-wrap">
-            <button
-              type="button"
-              className={`roll-switch${on ? " on" : ""}${empty ? " empty" : ""}`}
-              aria-pressed={on}
-              aria-label={v.option.label}
-              title={[v.option.label, situation, v.spends ? `${v.spends.name}: ${v.spends.left} left` : "", v.option.stays ? "Stays on until you turn it off" : ""].filter(Boolean).join(". ")}
-              onClick={() => setPrep((p) => ({ ...p, toggles: toggleOption(p.toggles, v, all) }))}
-            >
-              {on ? "✓ " : ""}
-              {switchName(v, all)}
-              {v.max !== null && <UsesNote used={v.used} max={v.max} />}
-            </button>
-            {on && v.maxUnits !== undefined && (
-              <input
-                type="number"
-                className="small-input"
-                min={1}
-                max={v.maxUnits}
-                value={prep.units[v.option.id] ?? 1}
-                aria-label={`${v.option.label}: how much to spend`}
-                onChange={(e) => {
-                  const n = Math.min(v.maxUnits ?? 1, Math.max(1, Math.floor(Number(e.target.value)) || 1));
-                  setPrep((p) => ({ ...p, units: { ...p.units, [v.option.id]: n } }));
-                }}
-              />
-            )}
-          </span>
-        );
-      })}
+      {canThrow && (
+        <button type="button" className={`roll-switch${prep.thrown ? " on" : ""}`} aria-pressed={prep.thrown} title="The next weapon that can be thrown is thrown: it counts as Ranged" onClick={() => setPrep((p) => ({ ...p, thrown: !p.thrown }))}>
+          {prep.thrown ? "✓ " : ""}Thrown
+        </button>
+      )}
+      <RollSwitches
+        shown={shown}
+        all={all}
+        toggles={prep.toggles}
+        units={prep.units}
+        onToggle={(v) => setPrep((p) => ({ ...p, toggles: toggleOption(p.toggles, v, all) }))}
+        onUnits={(id, n) => setPrep((p) => ({ ...p, units: { ...p.units, [id]: n } }))}
+      />
+      <ExtraInput value={prep.extra} onChange={(extra) => setPrep((p) => ({ ...p, extra }))} />
     </div>
   );
 }

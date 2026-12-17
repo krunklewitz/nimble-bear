@@ -36,7 +36,12 @@
                 "uses": "1",
                 "per": "round"
               },
-              "text": "(1/round) You may take 1 Wound to gain 10 Momentum for free."
+              "text": "(1/round) You may take 1 Wound to gain 10 Momentum for free.",
+              "gives": {
+                "resource": "resource.zephyr.momentum",
+                "amount": "10"
+              },
+              "wounds": 1
             }
           },
           {
@@ -47,8 +52,7 @@
             ]
           }
         ],
-        "automation": "partial",
-        "manualNote": "The sheet keeps your Momentum when you take damage. To use the free option, mark 1 Wound and add 10 Momentum by hand.",
+        "automation": "full",
         "modifies": [
           "feature.zephyr.momentum"
         ],
@@ -97,11 +101,22 @@
         "text": "While you are Bloodied, gain advantage.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.pain.pain-sharpens-the-mind",
+              "label": "Pain Sharpens the Mind",
+              "on": "any",
+              "change": "advantage",
+              "stays": true,
+              "when": {
+                "situation": "You are Bloodied"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "While Bloodied, roll with advantage.",
+        "automation": "partial",
+        "manualNote": "The book doesn't say which rolls (RQ-026): switch it on for the ones your GM allows.",
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",
@@ -195,12 +210,18 @@
               "mode": "toggle",
               "when": {
                 "situation": "You hit and end Tempered"
-              }
+              },
+              "spend": {
+                "resource": "resource.zephyr.iron.tempered",
+                "amount": "1",
+                "on": "hit"
+              },
+              "extraDice": "var.temperedExtra"
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Once per round, reduce an attack’s damage against you by 10 by hand. When you end Tempered for +1d20 damage, spend the Tempered resource.",
+        "manualNote": "Once per round, reduce an attack’s damage against you by 10.",
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",
@@ -216,11 +237,12 @@
         "text": "When you end Tempered, roll its d20 with advantage.",
         "effects": [
           {
-            "type": "text"
+            "type": "setVar",
+            "var": "temperedExtra",
+            "value": "1"
           }
         ],
-        "automation": "manual",
-        "manualNote": "When you end Tempered, roll the 1d20 twice and keep the higher.",
+        "automation": "full",
         "modifies": [
           "feature.zephyr.iron.steel-yourself"
         ],
@@ -372,10 +394,32 @@
               },
               "text": "Whenever you crit, you may deal that much damage to a 2nd creature within Reach 1 of your target. (1/turn) When you HIT, you may gain a Wound to change it into a crit."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.hurricanes.cleaving-gale",
+              "label": "Cleaving Gale: crit for a Wound",
+              "on": "attack",
+              "change": "autoCrit",
+              "primaryOn": "hit",
+              "hurts": {
+                "wounds": 1
+              },
+              "countsAs": "action.zephyr.hurricanes.cleaving-gale",
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "when": {
+                "situation": "You hit"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "On a crit, deal the same damage to a 2nd creature within Reach 1 of your target. Once per turn on a hit, mark a Wound to make it a crit.",
+        "automation": "partial",
+        "manualNote": "On a crit, the same damage also hits a 2nd creature within Reach 1 of your target (tell the GM).",
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",
@@ -391,11 +435,19 @@
         "text": "Your Galeforce Strike may gain: AoE, Reach 1.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.hurricanes.hurricane-strike",
+              "label": "Hurricane Strike: AoE, Reach 1",
+              "on": "attack",
+              "change": "add",
+              "action": "action.zephyr.galeforce-strike",
+              "aoe": true,
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Galeforce Strike can be made as an AoE with Reach 1.",
+        "automation": "full",
         "modifies": [
           "action.zephyr.galeforce-strike"
         ],
@@ -454,11 +506,18 @@
         "text": "Whenever you would roll any extra dice for a crit, instead roll 1d20.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.hurricanes.tempests-fury",
+              "label": "Tempest’s Fury: 1d20 instead of crit dice",
+              "on": "damage",
+              "change": "critDie",
+              "value": "1d20",
+              "mode": "auto"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Replace the extra crit dice with a single 1d20.",
+        "automation": "full",
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",
@@ -538,11 +597,33 @@
         "text": "Your Unarmed Strikes gain: On crit: Smoldering. You may double the effects of Momentum vs Smoldering creatures (ending the condition).",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.zephyr.flame.burning-palm",
+              "label": "Burning Palm: Momentum again vs Smoldering",
+              "on": "damage",
+              "change": "add",
+              "value": "var.momentumDamage",
+              "perUnit": {
+                "max": "var.momentum",
+                "sameAs": "roll.zephyr.momentum"
+              },
+              "withOptions": [
+                "roll.zephyr.momentum"
+              ],
+              "action": [
+                "attack.weapon.unarmed-strike",
+                "action.zephyr.galeforce-strike"
+              ],
+              "when": {
+                "situation": "The target is Smoldering"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "On an Unarmed Strike crit, the target becomes Smoldering. Against a Smoldering creature you may double Momentum’s effects, which ends Smoldering.",
+        "automation": "partial",
+        "manualNote": "On an Unarmed Strike crit the target becomes Smoldering. Doubling Momentum ends Smoldering.",
         "modifies": [
           "attack.weapon.unarmed-strike",
           "feature.zephyr.momentum"

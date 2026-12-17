@@ -40,6 +40,22 @@
               },
               "text": "(1/round) On your turn, choose 1 option from the Control Table you haven't chosen yet. Control Table: I INSIST. Cast a cantrip for free, ignoring all disadvantage; it cannot miss. ELEMENTAL AFFLICTION. A creature of your choice within 12 spaces gains the Charged, Smoldering, or Slowed condition. NO. Choose a creature; it cannot harm a creature of your choice during its next turn. LOSE CONTROL. Do ALL of the above, but the GM chooses each time."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.mage.control.i-insist",
+              "label": "I INSIST: cantrip can’t miss, no disadvantage",
+              "on": "attack",
+              "change": "add",
+              "scope": "spell",
+              "cantMiss": true,
+              "ignoresDisadvantage": true,
+              "when": {
+                "situation": "The free cantrip from Demand Control"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
@@ -864,11 +880,24 @@
         "text": "When casting Flame Dart, you can spend 1 mana to roll 3d4 instead and ignore all disadvantage.",
         "effects": [
           {
-            "type": "text"
+            "type": "rollOption",
+            "option": {
+              "id": "roll.mage.flame.embercaster",
+              "label": "Embercaster: 3d4, no disadvantage (1 mana)",
+              "on": "attack",
+              "change": "setDice",
+              "value": "3d4",
+              "action": "spell.fire.flame-dart",
+              "ignoresDisadvantage": true,
+              "spend": {
+                "resource": "resource.mana",
+                "amount": "1"
+              },
+              "mode": "toggle"
+            }
           }
         ],
-        "automation": "manual",
-        "manualNote": "Pay 1 mana by hand, roll 3d4 instead of 1d10 for Flame Dart and remove disadvantage in the roll window.",
+        "automation": "full",
         "modifies": [
           "spell.fire.flame-dart"
         ],
@@ -3118,12 +3147,16 @@
               "mode": "toggle",
               "when": {
                 "situation": "Casting a damaging spell"
-              }
+              },
+              "hurts": {
+                "damage": 4
+              },
+              "scope": "spell"
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Tick Power Surge in the roll window of a damaging spell and take 4 lightning damage yourself (which Charges you, FAQ). Track how many uses of Charged you've stored (up to WIL) by hand.",
+        "manualNote": "Switch Power Surge on for a damaging spell, or under Change this roll after it: the 4 lightning damage is taken for you (which Charges you, FAQ). Track how many uses of Charged you've stored (up to WIL).",
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
@@ -3305,7 +3338,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "To maximize the Power Surge die, expend a Charged and count the die as 10 by hand. The Wind spell is added to your spell list as a Lightning spell (cantrips and tiers you can already cast; GM ruling 2026-12-11, RQ-051).",
+        "manualNote": "To maximize the Power Surge die, expend a Charged and set the die to its max under Change this roll. The Wind spell is added to your spell list as a Lightning spell (cantrips and tiers you can already cast; GM ruling 2026-12-11, RQ-051).",
         "modifies": [
           "roll.mage.surges.power-surge"
         ],
@@ -3341,10 +3374,29 @@
               },
               "text": "(1/encounter) Spend Charged to change any die on a spell you cast to the max."
             }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.mage.surges.power-surge-max",
+              "label": "Power Surge (3): a die to its max",
+              "on": "attack",
+              "change": "reroll",
+              "scope": "spell",
+              "countsAs": "action.mage.surges.power-surge-max",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "when": {
+                "situation": "You spend Charged"
+              },
+              "mode": "toggle"
+            }
           }
         ],
         "automation": "partial",
-        "manualNote": "Spend a Charged and count one die of the spell as its maximum by hand.",
+        "manualNote": "Spend a Charged, set the die to its max under Change this roll and switch this on there.",
         "modifies": [
           "roll.mage.surges.power-surge"
         ],
