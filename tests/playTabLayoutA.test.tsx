@@ -95,6 +95,18 @@ describe("the Play tab, layout A", () => {
   const chip = (name: RegExp) => screen.getByRole("button", { name });
   const cardNames = () => [...document.querySelectorAll(".option-card > details > summary .row-name")].map((e) => (e.textContent ?? "").replace(/\s*✦.*$/, "").trim());
 
+  it("the sub-tabs come first on the tab, above set-aside dice (user request 2026-12-17)", () => {
+    const hero = heroes("class.berserker", 1, 5)[0];
+    if (!hero) throw new Error("no hero");
+    const { container } = render(
+      <PlatformProvider platform={createMockPlatform()}>
+        <PlayTab sheet={derive(getContent(), hero)} character={hero} update={() => undefined} onRoll={() => undefined} />
+      </PlatformProvider>,
+    );
+    expect(container.querySelector(".play-tab")?.firstElementChild?.getAttribute("aria-label")).toBe("Show options for");
+    expect(screen.getByRole("group", { name: "Fury Dice set aside" })).toBeTruthy();
+  });
+
   it("My turn: attacks, class actions and spells, with the roll and cost as labelled badges", () => {
     const { sheet, onRoll } = open();
     expect(chip(/^My turn \d+$/).getAttribute("aria-pressed")).toBe("true");

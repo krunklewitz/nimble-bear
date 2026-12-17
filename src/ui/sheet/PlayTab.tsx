@@ -662,13 +662,8 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
 
   return (
     <div className="play-tab">
-      {readOnly && combat.active && (
-        <p className="small">
-          Round {combat.round} · {offTurn ? "others' turns" : "their turn"} · {combat.actions} action{combat.actions === 1 ? "" : "s"} left
-        </p>
-      )}
+      {/* First on the tab, as a bar of its own right under the sheet's tabs (user request 2026-12-17). */}
       {/* Not form buttons: the GM's read-only view disables the sheet's form controls, and these only change what's shown. */}
-      <DicePools sheet={sheet} update={update} onRoll={onRoll} />
       <div className="play-when" role="toolbar" aria-label="Show options for">
         {PLAY_WHENS.map((w) => (
           <span
@@ -688,6 +683,12 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           </span>
         ))}
       </div>
+      {readOnly && combat.active && (
+        <p className="small">
+          Round {combat.round} · {offTurn ? "others' turns" : "their turn"} · {combat.actions} action{combat.actions === 1 ? "" : "s"} left
+        </p>
+      )}
+      <DicePools sheet={sheet} update={update} onRoll={onRoll} />
 
       {when === "turn" && (
         <>

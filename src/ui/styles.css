@@ -529,11 +529,12 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .simple-dice-text input { width: 9em; }
 
 /* Play tab, sheet v3 layout A (chosen 2026-12-12): options filed by when you use them, each on a card. */
-.play-when { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
-.when-chip { display: inline-flex; align-items: baseline; gap: 5px; border: 1px solid var(--text-2); background: var(--paper); border-radius: 16px; padding: 4px 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; user-select: none; }
-.when-chip:hover { border-color: var(--primary); }
+/* The four sub-tabs: a tinted bar from edge to edge, so they read as navigation and not as more buttons (2026-12-17). */
+.play-when { display: flex; gap: 4px; margin: -4px -12px 12px; padding: 6px 12px; background: color-mix(in srgb, var(--primary) 18%, var(--paper)); border-bottom: 1px solid color-mix(in srgb, var(--primary) 55%, transparent); }
+.when-chip { flex: 1 1 auto; display: inline-flex; align-items: baseline; justify-content: center; gap: 5px; border-radius: 6px; padding: 7px 6px; font-weight: 700; font-size: 0.92rem; white-space: nowrap; cursor: pointer; user-select: none; }
+.when-chip:hover { background: color-mix(in srgb, var(--primary) 25%, transparent); }
 .when-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.when-chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.when-chip.on { background: var(--primary); color: var(--primary-contrast); }
 .when-count { font-weight: 400; font-size: 0.82rem; opacity: 0.85; }
 .play-group { margin: 0 0 12px; }
 .play-group-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 10px 0 5px; font-size: 1rem; }
