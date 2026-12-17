@@ -75,7 +75,7 @@ export interface AttackInput {
   critEarlier?: number;
   /** ANY kept die showing its max crits, not just the Primary Die (Shatter vs a Hampered target, Core 3.2 PDF 24). */
   anyDieCrits?: boolean;
-  /** Rolled once on a crit instead of every extra die (Tempest's Fury: 1d20). */
+  /** Every crit die has this many sides, and Vicious adds none (Tempest's Fury: 1d20 instead; its max explodes, RQ-066). */
   critDie?: number;
   /** The first crit die has this many sides (Epic Criticals: "replace one die with a d20"). */
   firstCritDie?: number;
@@ -198,16 +198,16 @@ export function resolveAttack(rolled: RolledDie[], input: AttackInput, rng: Rng,
   const crit = critOnOne || (input.canCrit && primaryDie !== undefined && (crits(primaryDie, input.critEarlier) || (input.anyDieCrits === true && kept.some((d) => crits(d)))));
   let explosions = 0;
   if (crit && primaryDie && !input.critInstead) {
-    let again: number;
+    let explodes: boolean;
     let sides = input.critDie ?? input.firstCritDie ?? primaryDie.sides;
     do {
-      again = throwDie(sides, "explosion");
+      const again = throwDie(sides, "explosion");
       dice.push({ sides, value: again, role: "explosion", kept: true });
       if (input.vicious && !input.critDie) dice.push({ sides: primaryDie.sides, value: throwDie(primaryDie.sides, "vicious"), role: "vicious", kept: true });
       explosions++;
-      if (again !== sides) break;
-      sides = primaryDie.sides;
-    } while (!input.critDie);
+      explodes = again === sides;
+      sides = input.critDie ?? primaryDie.sides;
+    } while (explodes);
   }
 
   for (const b of input.bonus ?? []) {

@@ -209,16 +209,16 @@ Hexbinder 3.0 PDF 6, printed 11: the Savant text repeats the level 5 Soothsayer 
 Hexbinder 3.0 PDF 7 (Blooms subclass): "Double the healing of Life Bloom." Rite of Mending casts Life Bloom for 0 mana during a Field Rest and heals 10 HP per pair of Hit Dice. Modelled as also doubling that (it is Life Bloom healing). Status: unverified (interpretation).
 
 ### RQ-064 · Does a die that is maximized crit?
-Doomed, Pact of Enmity and Power Surge (3) set dice to their max. Hexbinder 3.0 PDF 3 (printed 5), "Changing Dice": a Primary Die "increased to its max value" crits. As built: a maximized attack always crits, and its crit dice are rolled normally unless they are maximized too. Status: unverified (interpretation).
+Doomed, Pact of Enmity and Power Surge (3) set dice to their max. Hexbinder 3.0 PDF 3 (printed 5), "Changing Dice": a Primary Die "increased to its max value" crits. As built: a maximized attack always crits, and its crit dice are rolled normally unless they are maximized too. Status: resolved. GM ruling 2026-12-17: as built, a maximized die crits.
 
 ### RQ-065 · "Crit on 1 less than normally needed" (Sundered; Heads I Win, Tails You Lose)
-As built: it applies to the Primary Die only. The extra crit die still needs its own max to explode again. Status: unverified (interpretation).
+As built: it applies to the Primary Die only. The extra crit die still needs its own max to explode again. Status: resolved. GM ruling 2026-12-17: as built, the Primary Die only.
 
 ### RQ-066 · Tempest's Fury and Epic Criticals
-Tempest's Fury: "Whenever you would roll any extra dice for a crit, instead roll 1d20". As built: one d20 replaces every crit and Vicious die, and it doesn't explode. Epic Criticals: "you may replace one die with a d20". As built: the first crit die becomes a d20 (its max explodes), later ones are normal; a switch, since it is a choice. Status: unverified (interpretation).
+Tempest's Fury: "Whenever you would roll any extra dice for a crit, instead roll 1d20". As built: a d20 replaces every crit and Vicious die. Epic Criticals: "you may replace one die with a d20". As built: the first crit die becomes a d20 (its max explodes), later ones are normal; a switch, since it is a choice. Status: resolved. GM ruling 2026-12-17: Tempest's Fury's d20 does explode (changed in Lab v0.9.59: each 20 adds another d20); Epic Criticals as built.
 
 ### RQ-067 · Hexbinder Terror and Bloodcurse: can they miss and crit?
-Both say "Damage: 1d6 …"/"1d4+LVL" like other single-target attack spells. As built: a 1 on the Primary Die misses and the max crits, then Terror multiplies the total by LVL. Status: unverified (interpretation).
+Both say "Damage: 1d6 …"/"1d4+LVL" like other single-target attack spells. As built: a 1 on the Primary Die misses and the max crits, then Terror multiplies the total by LVL. Status: resolved. GM ruling 2026-12-17: both can miss and crit, as built.
 
 ### RQ-R1 · Which die is the Primary Die after advantage/disadvantage?
 Core p.9 (PDF 5), checked against the page image: roll the extra dice, remove the lowest (advantage) or highest (disadvantage), and remove tied dice left to right. The Primary Die is the leftmost die that remains. Example 2 (greataxe 2d6, disadvantage 2): rolls 4,1,4,4 → remove the first and third 4 → 1,4 → the Primary Die is 1 → miss. One advantage cancels one disadvantage before rolling.

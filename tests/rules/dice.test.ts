@@ -64,6 +64,19 @@ describe("attack rolls (Core p.9, p.14)", () => {
     expect(r).toMatchObject({ crit: true, explosions: 2, total: 6 + 6 + 3 + 2 });
   });
 
+  it("Tempest's Fury: a d20 instead of crit and Vicious dice, and each 20 rolls another (RQ-066)", () => {
+    const r = run(attack({ vicious: true, critDie: 20 }), [6, 20, 20, 7]);
+    expect(r.dice.map((d) => [d.role, d.sides])).toEqual([["base", 6], ["explosion", 20], ["explosion", 20], ["explosion", 20]]);
+    expect(r.total).toBe(6 + 20 + 20 + 7 + 2);
+    // The weapon's own max on the d20 doesn't explode.
+    expect(run(attack({ critDie: 20 }), [6, 6]).explosions).toBe(1);
+  });
+
+  it("Epic Criticals: only the first crit die becomes a d20, and its 20 explodes (RQ-066)", () => {
+    const r = run(attack({ firstCritDie: 20 }), [6, 20, 3]);
+    expect(r.dice.map((d) => d.sides)).toEqual([6, 20, 6]);
+  });
+
   it("adds a Vicious die per crit roll", () => {
     const r = run(attack({ vicious: true }), [6, 2, 5]);
     expect(r.dice.map((d) => d.role)).toEqual(["base", "explosion", "vicious"]);

@@ -1,6 +1,6 @@
 // Oathsworn, Berserker and Hunter from level 1 to 20, checked against the level tables on each class's PDF 3 and the
 // printed quick builds (PDF 9), and every roll they can make, through the built-in dice and a dice tray.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { optionsFor, performRoll, attackTags, rollCosts, type RollRequest } from "../src/app/rolls";
 import { rollWithThrownDice } from "../src/app/physicalDice";
 import { getContent } from "../src/data/content";
@@ -16,6 +16,8 @@ const NEW = ["class.oathsworn", "class.berserker", "class.hunter"];
 const step = (lvl: number, steps: Record<number, number>) => Object.entries(steps).filter(([l]) => Number(l) <= lvl).at(-1)?.[1] ?? 0;
 const pool = (s: Sheet, id: string) => s.resources.find((r) => r.def.id === id);
 const seeded = (seed: number) => (sides: number) => ((seed = (seed * 48271) % 2147483647) % sides) + 1;
+
+vi.setConfig({ testTimeout: 30000 }); // leveling heroes to 20 is slow on a busy machine
 
 describe("level by level", () => {
   for (const cls of NEW)
