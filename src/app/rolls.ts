@@ -387,24 +387,31 @@ function evalFloor(formula: string, sheet: Sheet): number {
 
 const dieText = (d: RolledDie) => `${d.value}${d.kept ? "" : "✗"}${d.primary ? "★" : ""}`;
 
-/** Plain-language breakdown lines for the log and broadcast. */
+/** Plain-language breakdown lines for the log and broadcast. Each bonus is named once (user request 2026-12-16): beside what it
+ *  added, or under Applied when it has no line of its own (advantage, other dice). */
 export function describe(outcome: RollOutcome, req: RollRequest): { summary: string; detail: string[]; total: number; crit: boolean; miss: boolean } {
   const detail: string[] = [];
   if (req.advantage || req.rushed) detail.push(`Advantage ${req.advantage >= 0 ? "+" : ""}${req.advantage}${req.rushed ? `, Rushed −${req.rushed}` : ""}`);
-  if (outcome.appliedOptions.length) detail.push(`Applied: ${outcome.appliedOptions.join(", ")}`);
+  const applied = (own: string[]) => {
+    const rest = outcome.appliedOptions.filter((l) => !own.includes(l));
+    if (rest.length) detail.push(`Applied: ${rest.join(", ")}`);
+  };
   if (outcome.kind === "attack") {
     const r = outcome.result;
+    const changed = r.primaryRolled !== undefined && r.primary !== r.primaryRolled;
+    const bonuses = new Set(r.dice.filter((d) => d.role === "bonus").map((d) => d.label ?? "Bonus"));
+    applied([...bonuses, ...r.flat.map((f) => f.label), ...(changed && r.primarySetBy ? [r.primarySetBy.label] : [])]);
     const groups = new Map<string, RolledDie[]>();
     for (const d of r.dice) {
       const key = d.role === "bonus" ? (d.label ?? "Bonus") : d.role === "explosion" ? "Crit" : d.role === "vicious" ? "Vicious" : `d${d.sides}`;
       groups.set(key, [...(groups.get(key) ?? []), d]);
     }
-    if (r.primaryRolled !== undefined && r.primary !== r.primaryRolled) {
+    if (changed) {
       const adj = outcome.input.primaryAdjust ? `${outcome.input.primaryAdjust > 0 ? "+" : "−"}${Math.abs(outcome.input.primaryAdjust)}` : "";
       const why = [adj, r.primarySetBy ? `${r.primarySetBy.label} set it to ${r.primarySetBy.value}` : ""].filter(Boolean).join(", ");
       detail.push(`Primary Die: rolled ${r.primaryRolled}, changed to ${r.primary}${why ? ` (${why})` : ""}`);
     }
-    for (const [k, ds] of groups) detail.push(`${k}: ${ds.map(dieText).join(" ")}`);
+    for (const [k, ds] of groups) detail.push(`${k}: ${ds.map((d) => (bonuses.has(k) ? "+" : "") + dieText(d)).join(" ")}`);
     for (const f of r.flat) detail.push(`${f.label}: ${f.value >= 0 ? "+" : ""}${f.value}`);
     const spec: DiceSpec = outcome.input.dice;
     const note = r.miss ? " (miss)" : r.crit ? ` (crit${r.explosions > 1 ? ` ×${r.explosions}` : ""})` : "";
@@ -412,6 +419,7 @@ export function describe(outcome: RollOutcome, req: RollRequest): { summary: str
   }
   if (outcome.kind === "d20") {
     const r = outcome.result;
+    applied(r.parts.map((p) => p.label));
     detail.push(`d20: ${r.dice.map(dieText).join(" ")}`);
     for (const p of r.parts) detail.push(`${p.label}: ${p.value >= 0 ? "+" : ""}${p.value}`);
     const total = outcome.floorTo ?? r.total;
@@ -419,6 +427,7 @@ export function describe(outcome: RollOutcome, req: RollRequest): { summary: str
     const note = r.autoSuccess ? " (natural 20)" : r.autoFail ? " (natural 1)" : "";
     return { summary: `d20${(req.modifier ?? 0) >= 0 ? "+" : ""}${req.modifier ?? 0} → ${total}${note}`, detail, total, crit: r.autoSuccess, miss: r.autoFail };
   }
+  applied(outcome.flat.map((f) => f.label));
   if (outcome.dice.length) detail.push(`Dice: ${outcome.dice.map(dieText).join(" ")}`);
   for (const f of outcome.flat) detail.push(`${f.label}: ${f.value >= 0 ? "+" : ""}${f.value}`);
   if (outcome.pool) {
