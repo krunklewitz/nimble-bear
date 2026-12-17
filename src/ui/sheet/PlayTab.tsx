@@ -10,6 +10,7 @@ import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
 import type { RollTarget } from "../RollDialog";
 import { DicePools } from "./DicePools";
+import { ResourceCounters } from "./ResourceCounters";
 import { Pill, PlayGroup } from "./parts";
 import { rollTargetFor } from "./rollTarget";
 import type { TabProps } from "./shared";
@@ -689,6 +690,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         </p>
       )}
       <DicePools sheet={sheet} update={update} onRoll={onRoll} />
+      <ResourceCounters sheet={sheet} update={update} />
 
       {when === "turn" && (
         <>

@@ -107,6 +107,50 @@ describe("the Play tab, layout A", () => {
     expect(screen.getByRole("group", { name: "Fury Dice set aside" })).toBeTruthy();
   });
 
+  it("a large counter for every class currency that isn't set-aside dice, on every sub-tab (user request 2026-12-17)", () => {
+    for (const cls of CLASSES) {
+      const hero = heroes(cls, 1, 20)[0];
+      if (!hero) throw new Error("no hero");
+      const sheet = derive(getContent(), hero);
+      render(
+        <PlatformProvider platform={createMockPlatform()}>
+          <PlayTab sheet={sheet} character={hero} update={() => undefined} onRoll={() => undefined} />
+        </PlatformProvider>,
+      );
+      for (const c of [/^My turn \d+$/, /^Reactions \d+$/, /^Always on \d+$/, /^Out of combat \d+$/]) {
+        fireEvent.click(chip(c));
+        const names = [...document.querySelectorAll(".big-counter-name")].map((e) => e.textContent);
+        expect(names, cls).toEqual(sheet.resources.filter((r) => !r.pool).map((r) => r.def.name));
+      }
+      cleanup();
+    }
+  }, 30000);
+
+  it("a large counter spends and adds one, and stops at 0 and the maximum", () => {
+    const hero = structuredClone(heroes("class.zephyr", 1, 5)[0]);
+    if (!hero) throw new Error("no hero");
+    const id = "resource.zephyr.momentum";
+    const at = (n: number) => {
+      cleanup();
+      hero.play.resources[id] = { current: n };
+      render(
+        <PlatformProvider platform={createMockPlatform()}>
+          <PlayTab sheet={derive(getContent(), hero)} character={hero} update={(_label, change) => change(hero)} onRoll={() => undefined} />
+        </PlatformProvider>,
+      );
+      const box = within(screen.getByRole("group", { name: "Momentum counter" }));
+      return { minus: box.getByRole("button", { name: "Momentum: spend 1" }) as HTMLButtonElement, plus: box.getByRole("button", { name: "Momentum: add 1" }) as HTMLButtonElement };
+    };
+    const max = derive(getContent(), hero).resources.find((r) => r.def.id === id)?.max ?? 0;
+    expect(max).toBeGreaterThan(2);
+    fireEvent.click(at(2).minus);
+    expect(hero.play.resources[id]?.current).toBe(1);
+    fireEvent.click(at(1).plus);
+    expect(hero.play.resources[id]?.current).toBe(2);
+    expect(at(0).minus.disabled).toBe(true);
+    expect(at(max).plus.disabled).toBe(true);
+  });
+
   it("My turn: attacks, class actions and spells, with the roll and cost as labelled badges", () => {
     const { sheet, onRoll } = open();
     expect(chip(/^My turn \d+$/).getAttribute("aria-pressed")).toBe("true");
