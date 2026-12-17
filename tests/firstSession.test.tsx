@@ -57,8 +57,6 @@ describe("who sees a roll", () => {
   it("starts on Everyone even after a hidden roll, and says plainly when the GM won't see it", async () => {
     localStorage.setItem("nimble-bear-lab:roll-privacy", "self"); // left by v0.8.5
     await openHero("class.hexbinder");
-    // Dialog Box Rolls: every roll opens the full window (user request 2026-12-16).
-    fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
     fireEvent.click(screen.getByRole("button", { name: /Roll Initiative/ }));
     const dialog = screen.getByRole("dialog");
     const showTo = within(dialog).getByRole("combobox", { name: "Show to" }) as HTMLSelectElement;
@@ -75,8 +73,6 @@ describe("who sees a roll", () => {
     const sent: { privacy: string }[] = [];
     platform.sendRoll = async (m) => void sent.push(m);
     await openHero("class.hexbinder", platform);
-    // Dialog Box Rolls: every roll opens the full window (user request 2026-12-16).
-    fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
     fireEvent.click(screen.getByRole("button", { name: /Roll Initiative/ }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Show to")).toBeTruthy();
@@ -97,8 +93,6 @@ describe("Dice+ that stops answering", () => {
     await openHero("class.hexbinder", platform);
 
     // Dice+ answered when the dialog opened, then went quiet (players changing their dice).
-    // Dialog Box Rolls: every roll opens the full window (user request 2026-12-16).
-    fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
     fireEvent.click(screen.getByRole("button", { name: /Roll Initiative/ }));
     await screen.findByText("3D dice");
     answering = false;

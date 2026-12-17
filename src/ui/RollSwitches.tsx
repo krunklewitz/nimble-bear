@@ -1,4 +1,4 @@
-// The hero's bonuses as switches: on the Next roll strip and under "Change this roll". And the box for a bonus the sheet
+// The hero's bonuses as switches, under "Change this roll". And the box for a bonus the sheet
 // doesn't know, like an ally's +1d12.
 import { useState } from "react";
 import { readExtra, switchName, type OptionView } from "../app/rolls";

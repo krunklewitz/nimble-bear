@@ -134,8 +134,7 @@ describe("the sheet v2 layout", () => {
     await open(true);
     fireEvent.click(screen.getByRole("button", { name: /^Move \d+$/ }));
     expect(actionsLeft()).toBe("2 actions left");
-    // With Dialog Box Rolls, the window opens first; cancelling it costs nothing (audit 2026-12-11).
-    fireEvent.click(screen.getByRole("button", { name: "1-Click Rolls" }));
+    // The window opens first; cancelling it costs nothing (audit 2026-12-11).
     fireEvent.click(screen.getByRole("button", { name: "Assess ▾" }));
     const menu = screen.getByRole("menu", { name: "Assess" });
     fireEvent.click(within(menu).getByRole("menuitemradio", { name: /Create an Opening/ }));
@@ -150,14 +149,12 @@ describe("the sheet v2 layout", () => {
     expect(within(again).getByRole("button", { name: /^Might/ }).textContent).not.toContain("✓");
     fireEvent.click(within(again).getByRole("button", { name: /^Might/ }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
-    // With 1-Click Rolls, one tap rolls and pays.
-    fireEvent.click(screen.getByRole("button", { name: "Dialog Box Rolls" }));
+    // Rolling pays.
     fireEvent.click(screen.getByRole("button", { name: "Assess ▾" }));
     const third = screen.getByRole("menu", { name: "Assess" });
     fireEvent.click(within(third).getByRole("menuitemradio", { name: /Create an Opening/ }));
     fireEvent.click(within(third).getByRole("button", { name: /^Might/ }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    await within(await screen.findByRole("region", { name: "Roll result" })).findByText(/Assess: Create an Opening/, { selector: "strong" });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Roll" }));
     await waitFor(() => expect(actionsLeft()).toBe("1 actions left"));
   });
 

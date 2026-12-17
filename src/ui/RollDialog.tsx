@@ -84,23 +84,14 @@ export function RollOutcomeView({ done }: { done: HeroRollDone }) {
   );
 }
 
-/** Choices already made on the sheet, carried into the window. */
-export interface RollStart {
-  advantage: number;
-  toggles: string[];
-  units: Record<string, number>;
-  thrown: boolean;
-  extra?: string;
-}
-
-/** The full roll window, for what the one-tap roll doesn't ask: the Primary Die, who sees it, what to spend. */
-export function RollDialog({ target, character, sheet, start, onRolled, onClose }: { target: RollTarget; character: Character; sheet: Sheet; start?: RollStart | undefined; onRolled?: (() => void) | undefined; onClose: () => void }) {
-  const [thrown, setThrown] = useState(start?.thrown ?? false);
+/** The roll window every hero roll goes through: advantage, bonuses, the Primary Die, what to spend, who sees it. */
+export function RollDialog({ target, character, sheet, onClose }: { target: RollTarget; character: Character; sheet: Sheet; onClose: () => void }) {
+  const [thrown, setThrown] = useState(false);
   const { options, canThrow, check, ownAdvantage, spendAny, spendFrom, useOnly, primarySides } = rollSetup(sheet, character, target, thrown);
   const roller = useHeroRoller(character, sheet);
   const { tray } = roller;
-  const [advantage, setAdvantage] = useState(ownAdvantage + (start?.advantage ?? 0));
-  const [toggles, setToggles] = useState<string[]>(start?.toggles ?? []);
+  const [advantage, setAdvantage] = useState(ownAdvantage);
+  const [toggles, setToggles] = useState<string[]>([]);
   // Every roll starts shown to everyone. "Show to" used to be remembered, so one hidden roll hid
   // all of a player's later rolls from the GM without them noticing (first session, v0.8.6).
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>("public");
@@ -108,10 +99,10 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
   const [primaryValue, setPrimaryValue] = useState(primarySides ?? 1);
   const [primaryAdjust, setPrimaryAdjust] = useState(0);
   const [rolling, setRolling] = useState(false);
-  const [units, setUnits] = useState<Record<string, number>>(start?.units ?? {});
+  const [units, setUnits] = useState<Record<string, number>>({});
   const [amount, setAmount] = useState(1);
   const [picked, setPicked] = useState<number[]>([]);
-  const [extra, setExtra] = useState(start?.extra ?? "");
+  const [extra, setExtra] = useState("");
   const [changing, setChanging] = useState(false);
   const [version, setVersion] = useState(0);
   const added = readExtra(extra);
@@ -125,7 +116,6 @@ export function RollDialog({ target, character, sheet, start, onRolled, onClose 
     setRolling(true);
     try {
       setDone(await roller.roll(target, { advantage, toggles, units, thrown, privacy, primaryValue, primaryAdjust, amount, picked, extra: added ?? undefined }));
-      onRolled?.();
     } finally {
       setRolling(false);
     }

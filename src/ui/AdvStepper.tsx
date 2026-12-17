@@ -1,4 +1,4 @@
-// Adv/Dis: −2 … 0 … +2, set before tapping a roll (Core p.13: it stacks). Used by the tracker, the Monsters tab and heroes.
+// Adv/Dis: −2 … 0 … +2, set before tapping a roll (Core p.13: it stacks). Used by the tracker, the Monsters tab and Change this roll.
 import type { MouseEvent } from "react";
 
 const MAX_ADVANTAGE = 6;

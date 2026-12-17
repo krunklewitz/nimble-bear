@@ -130,40 +130,8 @@ export function toggleOption(toggles: string[], v: OptionView, options: OptionVi
   return [...toggles.filter((id) => !drop.has(id)), v.option.id];
 }
 
-/** Where the player is rolling: attacks, heals and combat checks (Play), skills, or saves. */
-export type RollArea = "attack" | "check" | "save";
-
-/**
- * The bonuses the player switches on before a one-tap roll: every one that fits something this hero can roll there. Left
- * out: what applies by itself but doesn't right now (no Judgment Dice, not Bloodied); the roll window still offers those.
- */
-export function rollSwitches(sheet: Sheet, area: RollArea, uses: Record<string, number>, offTurn = false): OptionView[] {
-  const found = new Map<string, OptionView>();
-  const add = (list: OptionView[]) => {
-    for (const v of list) if (v.how === "toggle" && !v.option.after && (v.option.mode === "toggle" || (typeof v.option.when === "object" && !v.option.needs))) found.set(v.option.id, v);
-  };
-  const checks = () => sheet.skills.flatMap((s) => optionsFor(sheet, "check", { skill: s.id, stat: s.stat }, uses, offTurn));
-  if (area === "check") add(checks());
-  else if (area === "save") for (const stat of ["STR", "DEX", "INT", "WIL"]) add(optionsFor(sheet, "save", { stat }, uses, offTurn));
-  else {
-    for (const a of sheet.actions) {
-      if (a.kind === "passive" || !a.roll || !["damage", "aoe", "heal"].includes(a.roll.kind)) continue;
-      const group = attackGroup(a);
-      for (const g of canBeThrown(a) ? [group, "ranged"] : [group]) add(optionsFor(sheet, a.roll.kind === "heal" ? "heal" : "attack", { group: g, action: a.id, tags: attackTags(a, g) }, uses, offTurn));
-    }
-    for (const { def, aboveTier } of sheet.spells.known) {
-      if (!def.roll || aboveTier) continue;
-      const tags = def.reach !== undefined && def.range === undefined ? ["spell", "reach"] : ["spell"];
-      add(optionsFor(sheet, def.roll.kind === "heal" ? "heal" : "attack", { action: def.id, tags }, uses, offTurn));
-    }
-    // Checks made in a fight (Assess, Grapple) with a bonus that is used up (Quick Read).
-    add(checks().filter((v) => v.option.limit ?? v.option.spend));
-  }
-  return sheet.rollOptions.flatMap((o) => found.get(o.id) ?? []);
-}
-
 /** A bonus's name on its switch: the part before its explanation. Two that would read the same keep theirs, less the words
- *  they all end with ("vs your Quarry"), so the strip stays short. */
+ *  they all end with ("vs your Quarry"), so the list stays short. */
 export function switchName(v: OptionView, all: OptionView[]): string {
   const short = (x: OptionView) => x.option.label.split(/: | \(/)[0] ?? x.option.label;
   const same = all.filter((o) => short(o) === short(v)).map((o) => o.option.label.split(" "));

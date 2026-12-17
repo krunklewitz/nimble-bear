@@ -1,5 +1,5 @@
 // Makes a hero's roll: works out its options and cost, rolls, pays in one undoable change, logs it and sends it to the
-// room. Used by one-tap rolls (HeroRolls) and the full roll window (RollDialog), so both do exactly the same.
+// room. Used by the roll window (RollDialog) and Change this roll.
 import { attackTags, canBeThrown, changeRoll, costDifference, optionsFor, performRoll, rollCosts, toMessage, type OptionView, type RollChange, type RollCosts, type RollOutcome, type RollRequest } from "../app/rolls";
 import { getContent } from "../data/content";
 import type { RollMessage } from "../platform/types";
