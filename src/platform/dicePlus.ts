@@ -9,7 +9,7 @@
 import OBR from "@owlbear-rodeo/sdk";
 import type { DiceThrowGroup, DiceTray, RollMessage } from "./types";
 
-const SOURCE = "com.krunklewitz.nimble-bear-lab";
+const SOURCE = "com.krunklewitz.nimble-bear";
 const READY = "dice-plus/isReady";
 const REQUEST = "dice-plus/roll-request";
 const RESULT = `${SOURCE}/roll-result`;

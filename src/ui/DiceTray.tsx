@@ -6,9 +6,9 @@ import { cryptoRng } from "../platform/random";
 import type { RollMessage } from "../platform/types";
 import { usePlatform } from "./PlatformContext";
 
-const KEY = "nimble-bear-lab:3d-dice";
+const KEY = "nimble-bear:3d-dice";
 /** Monster rolls have their own switch, off unless turned on (Lab, user request 2026-12-10). */
-export const MONSTER_DICE_KEY = "nimble-bear-lab:3d-dice-monsters";
+export const MONSTER_DICE_KEY = "nimble-bear:3d-dice-monsters";
 /** The tray answered at least once since the app opened. */
 let trayAnswered = false;
 const load = (key: string, fallback: boolean): boolean => {
