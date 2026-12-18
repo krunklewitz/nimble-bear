@@ -17,7 +17,7 @@ const combatant: Combatant = { id: "c1", kind: "monster", name: "Test Brute", mo
 describe("dice in the roll window", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

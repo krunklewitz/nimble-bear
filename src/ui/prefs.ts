@@ -5,10 +5,10 @@ import type { AppTheme, RollMessage } from "../platform/types";
 export type Privacy = RollMessage["privacy"];
 export type Scheme = "owlbear" | "frost" | "parchment";
 
-const PRIVACY_KEY = "nimble-bear-lab:monster-roll-privacy";
+const PRIVACY_KEY = "nimble-bear:monster-roll-privacy";
 /** Lab before v0.9.11 remembered the GM's last Show to here (v0.8.x's key, in Lab's storage). */
-const OLD_PRIVACY_KEY = "nimble-bear-lab:gm-roll-privacy";
-const SCHEME_KEY = "nimble-bear-lab:color-scheme";
+const OLD_PRIVACY_KEY = "nimble-bear:gm-roll-privacy";
+const SCHEME_KEY = "nimble-bear:color-scheme";
 
 const read = (key: string): string | null => {
   try {
