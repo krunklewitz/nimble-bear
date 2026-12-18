@@ -205,6 +205,7 @@
           "option": {
             "id": "roll.mage.talented-researcher.arcana",
             "label": "Talented Researcher (Arcana)",
+            "effect": "advantage on Arcana with access to many books and time to study them",
             "on": "check",
             "change": "advantage",
             "scope": "arcana",
@@ -219,6 +220,7 @@
           "option": {
             "id": "roll.mage.talented-researcher.lore",
             "label": "Talented Researcher (Lore)",
+            "effect": "advantage on Lore with access to many books and time to study them",
             "on": "check",
             "change": "advantage",
             "scope": "lore",
@@ -1208,6 +1210,7 @@
             "option": {
               "id": "roll.mage.elemental-destruction",
               "label": "Elemental Destruction: 1 mana a die",
+              "effect": "after you hit with a spell, reroll 1 die per mana (up to WIL)",
               "on": "attack",
               "change": "reroll",
               "scope": "spell",

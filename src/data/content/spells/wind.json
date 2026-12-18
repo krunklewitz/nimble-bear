@@ -177,7 +177,7 @@
       {
         "id": "roll.spell.thousand-cuts.advantage",
         "label": "Thousand Cuts",
-        "effect": "d44 with advantage",
+        "effect": "d44 with advantage (roll 3d4, drop the lowest)",
         "on": "attack",
         "change": "advantage",
         "mode": "auto",

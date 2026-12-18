@@ -812,6 +812,7 @@
               "option": {
                 "id": "roll.hexbinder.hunt.sly",
                 "label": "Sly (Familiar)",
+                "effect": "advantage on Initiative",
                 "on": "initiative",
                 "change": "advantage",
                 "mode": "auto"

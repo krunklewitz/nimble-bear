@@ -238,7 +238,7 @@
             "option": {
               "id": "roll.background.ear-to-the-ground.advantage",
               "label": "Ear to the Ground",
-              "effect": "advantage on gossip about recent or coming events",
+              "effect": "advantage on gossip about events coming soon or less than 1 year old",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -1020,6 +1020,7 @@
             "option": {
               "id": "roll.background.bumblewise.check",
               "label": "Bumblewise: 1 or less is a natural 20",
+              "effect": "a total of 1 or less counts as a natural 20",
               "on": "check",
               "change": "lowIsTwenty",
               "value": "1",
@@ -1032,6 +1033,7 @@
             "option": {
               "id": "roll.background.bumblewise.save",
               "label": "Bumblewise: 1 or less is a natural 20",
+              "effect": "a total of 1 or less counts as a natural 20",
               "on": "save",
               "change": "lowIsTwenty",
               "value": "1",

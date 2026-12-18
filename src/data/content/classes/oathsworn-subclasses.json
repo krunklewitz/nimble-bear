@@ -79,6 +79,7 @@
             "option": {
               "id": "roll.oathsworn.unerring-judgment",
               "label": "Unerring Judgment: Primary Die +1",
+              "effect": "Primary Die +1 on melee attacks while you have Judgment Dice",
               "on": "attack",
               "change": "adjustPrimary",
               "value": "1",
@@ -602,6 +603,7 @@
             "option": {
               "id": "roll.oathsworn.paragon-of-power",
               "label": "Paragon of Power: intimidating",
+              "effect": "advantage on Might to intimidate others",
               "on": "check",
               "change": "advantage",
               "scope": "might",
@@ -732,6 +734,7 @@
             "option": {
               "id": "roll.oathsworn.torment",
               "label": "Torment: +1 damage per Lay on Hands point",
+              "effect": "+1 damage per Lay on Hands point spent, ignoring Armor",
               "on": "damage",
               "change": "add",
               "value": "1",

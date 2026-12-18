@@ -193,6 +193,7 @@
           "option": {
             "id": "roll.oathsworn.judgment-dice",
             "label": "Judgment Dice (radiant, used up even on a miss)",
+            "effect": "+their total as radiant damage on a Reach attack; lost on a miss",
             "on": "damage",
             "change": "add",
             "value": "var.judgmentTotal",
@@ -310,6 +311,7 @@
           "option": {
             "id": "roll.oathsworn.zealot",
             "label": "Zealot: +5 damage per mana",
+            "effect": "+5 damage per mana on a melee weapon hit (up to your spell tier)",
             "on": "damage",
             "change": "add",
             "value": "5",
@@ -349,6 +351,7 @@
           "option": {
             "id": "roll.oathsworn.paragon-of-virtue",
             "label": "Paragon of Virtue: telling the truth",
+            "effect": "advantage to convince someone while telling the truth",
             "on": "check",
             "change": "advantage",
             "scope": "influence",
@@ -363,6 +366,7 @@
           "option": {
             "id": "roll.oathsworn.paragon-of-virtue-misleading",
             "label": "Paragon of Virtue: misleading",
+            "effect": "disadvantage to convince someone while misleading them",
             "on": "check",
             "change": "disadvantage",
             "scope": "influence",
@@ -1271,6 +1275,7 @@
           "option": {
             "id": "roll.oathsworn.unending-judgment",
             "label": "Unending Judgment: no Judgment Dice",
+            "effect": "+5 melee damage while you have no Judgment Dice",
             "on": "damage",
             "change": "add",
             "value": "5",

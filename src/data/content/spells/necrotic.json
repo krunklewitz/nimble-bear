@@ -190,7 +190,7 @@
       {
         "id": "roll.spell.unspeakable-word.advantage",
         "label": "Unspeakable Word",
-        "effect": "d66 with advantage",
+        "effect": "d66 with advantage (roll 3d6, drop the lowest)",
         "on": "attack",
         "change": "advantage",
         "mode": "auto",

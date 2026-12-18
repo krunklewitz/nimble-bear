@@ -83,6 +83,7 @@
       {
         "id": "roll.spell.bloodcurse.afflictions",
         "label": "Bloodcurse: Afflictions on the target",
+        "effect": "damage die 1 size larger per Affliction on the target",
         "on": "damage",
         "change": "stepDie",
         "action": "spell.hexbinder.bloodcurse",
@@ -204,6 +205,7 @@
       {
         "id": "roll.spell.terror.level",
         "label": "Terror: × LVL",
+        "effect": "damage × LVL",
         "on": "damage",
         "change": "multiplyDamage",
         "value": "LVL",
@@ -213,6 +215,7 @@
       {
         "id": "roll.spell.terror.afflictions",
         "label": "Terror: Afflictions on the target",
+        "effect": "advantage per Affliction on the target",
         "on": "attack",
         "change": "advantage",
         "action": "spell.hexbinder.terror",

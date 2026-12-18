@@ -512,6 +512,7 @@
             "option": {
               "id": "roll.ancestry.kobold.wily-dragons",
               "label": "Wily (dragons)",
+              "effect": "advantage on skill checks related to dragons",
               "on": "check",
               "change": "advantage",
               "when": {
@@ -525,6 +526,7 @@
             "option": {
               "id": "roll.ancestry.kobold.wily-influence",
               "label": "Wily (Influence friendly)",
+              "effect": "advantage to Influence friendly creatures",
               "on": "check",
               "change": "advantage",
               "scope": "influence",
@@ -1194,6 +1196,7 @@
             "option": {
               "id": "roll.ancestry.stoatling.small-but-ferocious",
               "label": "Small But Ferocious: sizes larger",
+              "effect": "+1d6 per size larger, single-target attack vs a larger creature",
               "on": "damage",
               "change": "addDice",
               "value": "1d6",

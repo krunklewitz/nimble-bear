@@ -1490,6 +1490,7 @@
             "option": {
               "id": "roll.commander.heavy-strike",
               "label": "Heavy Strike (1 Combat Die)",
+              "effect": "+Combat Die damage on a hit, knockback STR spaces",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",
@@ -1529,6 +1530,7 @@
             "option": {
               "id": "roll.commander.inerrant-strike",
               "label": "Inerrant Strike (1 Combat Die)",
+              "effect": "Primary Die +1 when you miss",
               "on": "attack",
               "change": "setPrimary",
               "value": "2",
@@ -1587,6 +1589,7 @@
             "option": {
               "id": "roll.commander.lunging-strike",
               "label": "Lunging Strike (spend 1 Combat Die: +2 Combat Dice damage, +1 Reach)",
+              "effect": "+2× Combat Die damage, +1 Reach",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie+var.combatDie",
@@ -1626,6 +1629,7 @@
             "option": {
               "id": "roll.commander.sweeping-strike",
               "label": "Sweeping Strike (spend 1 Combat Die and 1 action; area: a 1 doesn't miss, max doesn't crit)",
+              "effect": "+Combat Die damage to ALL targets in an area in Reach (AoE), 1 more action",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",

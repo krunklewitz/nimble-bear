@@ -1149,6 +1149,7 @@
             "option": {
               "id": "roll.berserker.death-blow",
               "label": "Death Blow: on a crit, Fury Dice damage again, no extra dice",
+              "effect": "on a crit, double Fury Dice damage instead of rolling extra dice",
               "on": "damage",
               "change": "critInstead",
               "value": "var.furyTotal",
@@ -1217,6 +1218,7 @@
             "option": {
               "id": "roll.berserker.dismantle",
               "label": "Dismantle: Primary Die +1 a Fury Die",
+              "effect": "Primary Die +1 per Fury Die spent, after you roll",
               "on": "attack",
               "change": "adjustPrimary",
               "value": "1",
@@ -1504,6 +1506,7 @@
             "option": {
               "id": "roll.berserker.whirlwind",
               "label": "Whirlwind: 2 actions, all targets in Reach (AoE: no miss, no crit)",
+              "effect": "2 actions, ALL targets in melee Reach (AoE: a 1 doesn’t miss, max doesn’t crit)",
               "on": "attack",
               "change": "add",
               "scope": "melee",

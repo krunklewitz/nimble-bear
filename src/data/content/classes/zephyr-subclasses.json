@@ -205,6 +205,7 @@
             "option": {
               "id": "roll.zephyr.iron.end-tempered",
               "label": "End Tempered: +1d20 damage",
+              "effect": "+1d20 damage when you hit (Steel Yourself)",
               "on": "damage",
               "change": "addDice",
               "value": "1d20",
@@ -404,6 +405,7 @@
             "option": {
               "id": "roll.zephyr.hurricanes.cleaving-gale",
               "label": "Cleaving Gale: crit for a Wound",
+              "effect": "turn a hit into a crit; you gain a Wound",
               "on": "attack",
               "change": "autoCrit",
               "primaryOn": "hit",
@@ -443,6 +445,7 @@
             "option": {
               "id": "roll.zephyr.hurricanes.hurricane-strike",
               "label": "Hurricane Strike: AoE, Reach 1",
+              "effect": "Galeforce Strike becomes AoE, Reach 1",
               "on": "attack",
               "change": "add",
               "action": "action.zephyr.galeforce-strike",
@@ -608,6 +611,7 @@
             "option": {
               "id": "roll.zephyr.flame.burning-palm",
               "label": "Burning Palm: Momentum again vs Smoldering",
+              "effect": "double Momentum vs a Smoldering creature, ending the condition",
               "on": "damage",
               "change": "add",
               "value": "var.momentumDamage",

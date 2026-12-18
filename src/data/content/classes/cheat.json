@@ -154,7 +154,7 @@
           "option": {
             "id": "roll.cheat.sneak-attack",
             "label": "Sneak Attack",
-            "effect": "extra damage dice on a crit",
+            "effect": "+your Sneak Attack dice on a crit",
             "on": "damage",
             "change": "addDice",
             "value": "var.sneakAttack",
@@ -431,6 +431,7 @@
           "option": {
             "id": "roll.cheat.twist-the-blade",
             "label": "Twist the Blade (1 action)",
+            "effect": "change a Sneak Attack die to whatever you like, for 1 action",
             "on": "damage",
             "change": "reroll",
             "extraActions": 1,
@@ -876,6 +877,7 @@
           "option": {
             "id": "roll.cheat.twist-the-blade-free",
             "label": "Twist the Blade (free)",
+            "effect": "change a Sneak Attack die to whatever you like, free",
             "on": "damage",
             "change": "reroll",
             "countsAs": "action.cheat.twist-the-blade-free",
@@ -1468,6 +1470,7 @@
             "option": {
               "id": "roll.cheat.trickshot",
               "label": "Trickshot: Vicious Opportunist, thrown",
+              "effect": "set the Primary Die when you hit a Distracted target with a thrown weapon",
               "on": "attack",
               "change": "setPrimary",
               "scope": "thrown",

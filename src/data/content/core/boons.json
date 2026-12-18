@@ -146,6 +146,7 @@
           "option": {
             "id": "roll.boon.minor.simple",
             "label": "Simple (vs Charm)",
+            "effect": "+1 vs Charm effects",
             "on": "any",
             "change": "add",
             "value": "1",
@@ -509,6 +510,7 @@
           "option": {
             "id": "roll.boon.major.sniper-advantage",
             "label": "Sniper (no enemy adjacent)",
+            "effect": "advantage when no enemy is adjacent to you",
             "on": "attack",
             "change": "advantage",
             "mode": "toggle",
@@ -522,6 +524,7 @@
           "option": {
             "id": "roll.boon.major.sniper-disadvantage",
             "label": "Sniper (enemy adjacent)",
+            "effect": "disadvantage when an enemy is adjacent to you",
             "on": "attack",
             "change": "disadvantage",
             "mode": "toggle",
@@ -727,6 +730,7 @@
           "option": {
             "id": "roll.boon.epic.epic-criticals",
             "label": "Epic Criticals: a d20 for one crit die",
+            "effect": "on a crit, replace one die with a d20",
             "on": "damage",
             "change": "firstCritDie",
             "value": "1d20",
@@ -779,6 +783,7 @@
           "option": {
             "id": "roll.boon.epic.epic-foresight",
             "label": "Epic Foresight (first attack)",
+            "effect": "advantage on your first attack each encounter",
             "on": "attack",
             "change": "advantage",
             "mode": "toggle",

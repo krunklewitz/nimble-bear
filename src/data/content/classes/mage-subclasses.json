@@ -46,6 +46,7 @@
             "option": {
               "id": "roll.mage.control.i-insist",
               "label": "I INSIST: cantrip can’t miss, no disadvantage",
+              "effect": "Demand Control’s free cantrip can’t miss and ignores disadvantage",
               "on": "attack",
               "change": "add",
               "scope": "spell",
@@ -884,6 +885,7 @@
             "option": {
               "id": "roll.mage.flame.embercaster",
               "label": "Embercaster: 3d4, no disadvantage (1 mana)",
+              "effect": "Flame Dart rolls 3d4 and ignores disadvantage, 1 mana",
               "on": "attack",
               "change": "setDice",
               "value": "3d4",
@@ -3147,6 +3149,7 @@
             "option": {
               "id": "roll.mage.surges.power-surge",
               "label": "Power Surge (take 4 lightning damage)",
+              "effect": "+your Power Surge die on a damaging spell; you take 4 lightning damage",
               "on": "damage",
               "change": "addDice",
               "value": "var.powerSurgeDie",
@@ -3389,6 +3392,7 @@
             "option": {
               "id": "roll.mage.surges.power-surge-max",
               "label": "Power Surge (3): a die to its max",
+              "effect": "change any die of a spell you cast to its max; spends Charged",
               "on": "attack",
               "change": "reroll",
               "scope": "spell",

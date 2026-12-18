@@ -78,6 +78,7 @@
             "option": {
               "id": "roll.commander.bulwark.juggernaut",
               "label": "Juggernaut: 1 more action, Primary Die +1, +Defense",
+              "effect": "Primary Die +1 and +Defense damage with Coordinated Strike, for 1 more action",
               "on": "attack",
               "change": "adjustPrimary",
               "value": "1",
@@ -271,6 +272,7 @@
             "option": {
               "id": "roll.commander.phalanx.together-we-stand",
               "label": "Together We Stand: +1 per ally in Reach",
+              "effect": "+1 to Combat Die rolls per ally in your weapon’s Reach",
               "on": "damage",
               "change": "add",
               "value": "1",
@@ -356,7 +358,7 @@
             "option": {
               "id": "roll.commander.vanguard.advance",
               "label": "Advance!",
-              "effect": "advantage on your first melee attack vs an enemy you moved toward",
+              "effect": "advantage on your first melee attack vs an enemy you moved toward this turn",
               "on": "attack",
               "change": "advantage",
               "scope": "melee",
@@ -544,6 +546,7 @@
             "option": {
               "id": "roll.commander.arena.showstopping-strike",
               "label": "Showstopping Strike: crits",
+              "effect": "automatic crit with Coordinated Strike",
               "on": "attack",
               "change": "autoCrit",
               "cantMiss": true,
@@ -634,6 +637,7 @@
             "option": {
               "id": "roll.commander.arena.remarkable-strategy",
               "label": "Remarkable Strategy (Combat Die)",
+              "effect": "+a Combat Die (not spent) when Assessing with an INT skill",
               "on": "check",
               "change": "addDice",
               "value": "var.combatDie",
@@ -922,6 +926,7 @@
             "option": {
               "id": "roll.commander.siege-breaker.tear-asunder",
               "label": "Tear Asunder (1 Combat Die)",
+              "effect": "+Combat Die damage vs an armored foe",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",
@@ -963,7 +968,7 @@
             "option": {
               "id": "roll.commander.siege-breaker.against-the-hordes",
               "label": "Against the Hordes",
-              "effect": "advantage with 2+ enemies in your weapon’s Reach",
+              "effect": "advantage in melee with 2+ enemies in your weapon’s Reach",
               "on": "attack",
               "change": "advantage",
               "scope": "melee",

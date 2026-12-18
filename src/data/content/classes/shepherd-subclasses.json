@@ -114,6 +114,7 @@
             "option": {
               "id": "roll.shepherd.malice.veilwalkers-blessing",
               "label": "Veilwalker’s Blessing: crits",
+              "effect": "your spirit crits the attacker that would have dropped you to 0 HP",
               "on": "attack",
               "change": "autoCrit",
               "action": "action.shepherd.spirit-harm",
@@ -146,6 +147,7 @@
             "option": {
               "id": "roll.shepherd.malice.deathbringers-touch",
               "label": "Deathbringer’s Touch: crits on 1",
+              "effect": "your spirit and Withering Touch also crit on a 1",
               "on": "attack",
               "change": "critRange",
               "value": "1",
@@ -678,6 +680,7 @@
             "option": {
               "id": "roll.shepherd.forge.living-ember",
               "label": "Living Ember: 2× vs Smoldering",
+              "effect": "your spirit deals 2× damage vs Smoldering, ending the condition",
               "on": "damage",
               "change": "multiplyDamage",
               "value": "2",

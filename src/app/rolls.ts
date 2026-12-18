@@ -66,8 +66,10 @@ function conditionHolds(sheet: Sheet, when: RollOptionDefT["when"]): boolean | u
 }
 
 /** A bonus as the dialog box names it: what it is, what it does to the roll and when ("Quick Read: advantage on an Assess check"). */
-export function optionTitle(o: Pick<RollOptionDefT, "label" | "effect">): string {
-  return o.effect ? `${o.label.split(": ")[0]}: ${o.effect}` : o.label;
+export function optionTitle(o: Pick<RollOptionDefT, "label" | "effect" | "cantMiss">): string {
+  const said = o.effect ? `${o.label.split(/: | \(/)[0]}: ${o.effect}` : o.label;
+  // Hunter 3.0: "each Thrill of the Hunt ability … cannot miss" is part of what the bonus does to the roll.
+  return o.cantMiss && !/miss/i.test(said) ? `${said}; can’t miss` : said;
 }
 
 /** A roll option's limit as used/max (1/turn options are fresh on another creature's turn, Core p.13). */

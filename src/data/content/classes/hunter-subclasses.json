@@ -978,6 +978,7 @@
                         "option": {
                           "id": "roll.hunter.beastmaster.ferocious",
                           "label": "Ferocious: +LVL if you crit your Quarry",
+                          "effect": "+LVL damage when you crit your Quarry",
                           "on": "damage",
                           "change": "add",
                           "value": "LVL",

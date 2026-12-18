@@ -88,6 +88,7 @@
       {
         "id": "roll.spell.shatter.crit",
         "label": "Shatter: +20 on a crit",
+        "effect": "+20 damage on a crit instead of extra dice",
         "on": "damage",
         "change": "critInstead",
         "value": "20",

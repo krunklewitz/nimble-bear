@@ -344,6 +344,7 @@
             "option": {
               "id": "roll.cheat.scoundrel.heads-i-win",
               "label": "Heads I Win: no misses, crit on 1 less",
+              "effect": "attacks this round don’t miss and crit on 1 less",
               "on": "attack",
               "change": "critEarlier",
               "value": "1",
@@ -628,7 +629,7 @@
             "option": {
               "id": "roll.cheat.gambler.fun-and-games",
               "label": "It’s All Fun and Games",
-              "effect": "advantage to get out of being caught cheating",
+              "effect": "advantage on skill checks to get out of the consequences of cheating",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -876,7 +877,7 @@
             "option": {
               "id": "roll.cheat.honorseeker.tenacious-fighter",
               "label": "Tenacious Fighter",
-              "effect": "set the Primary Die when you hit an enemy with The Upper Hand",
+              "effect": "set the Primary Die when you hit an enemy that has The Upper Hand",
               "on": "attack",
               "change": "setPrimary",
               "mode": "toggle",
@@ -894,7 +895,7 @@
             "option": {
               "id": "roll.cheat.honorseeker.tenacious-fighter-damage",
               "label": "Tenacious Fighter damage",
-              "effect": "extra damage die when you use Tenacious Fighter",
+              "effect": "+1d6 damage (grows like Sneak Attack) with Tenacious Fighter",
               "on": "damage",
               "change": "addDice",
               "value": "var.sneakAttack",
@@ -978,6 +979,7 @@
             "option": {
               "id": "roll.cheat.honorseeker.even-the-odds",
               "label": "Even the Odds (1 action)",
+              "effect": "change a die up or down 1 face vs an enemy that has The Upper Hand, for 1 action",
               "on": "attack",
               "change": "reroll",
               "extraActions": 1,

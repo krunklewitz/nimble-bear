@@ -234,6 +234,7 @@
             "option": {
               "id": "roll.berserker.red-mist.savage-awareness",
               "label": "Savage Awareness: blood",
+              "effect": "advantage on Perception to notice or track down blood",
               "on": "check",
               "change": "advantage",
               "scope": "perception",
@@ -264,6 +265,7 @@
             "option": {
               "id": "roll.berserker.red-mist.unstoppable-brutality-attack",
               "label": "Unstoppable Brutality: reroll for a Wound",
+              "effect": "reroll ignoring disadvantage while Raging; you gain 1 Wound",
               "on": "attack",
               "change": "reroll",
               "hurts": {
@@ -280,6 +282,7 @@
             "option": {
               "id": "roll.berserker.red-mist.unstoppable-brutality-save",
               "label": "Unstoppable Brutality: reroll for a Wound",
+              "effect": "reroll ignoring disadvantage while Raging; you gain 1 Wound",
               "on": "save",
               "change": "reroll",
               "hurts": {
@@ -508,6 +511,7 @@
             "option": {
               "id": "roll.berserker.titans-grip.wrathful-grip",
               "label": "Wrathful Grip: 1d6+STR",
+              "effect": "Unarmed Strikes deal 1d6+STR",
               "on": "damage",
               "change": "setDice",
               "value": "1d6+STR",
@@ -555,6 +559,7 @@
             "option": {
               "id": "roll.berserker.titans-grip.sickening-blow-tiny",
               "label": "Sickening Blow: 1 maximized Primary Die",
+              "effect": "+1 maximized Primary Die on a crit with an improvised weapon",
               "on": "damage",
               "change": "add",
               "value": "4",
@@ -570,6 +575,7 @@
             "option": {
               "id": "roll.berserker.titans-grip.sickening-blow-small",
               "label": "Sickening Blow: 1 maximized Primary Die",
+              "effect": "+1 maximized Primary Die on a crit with an improvised weapon",
               "on": "damage",
               "change": "add",
               "value": "6",
@@ -585,6 +591,7 @@
             "option": {
               "id": "roll.berserker.titans-grip.sickening-blow-medium",
               "label": "Sickening Blow: 1 maximized Primary Die",
+              "effect": "+1 maximized Primary Die on a crit with an improvised weapon",
               "on": "damage",
               "change": "add",
               "value": "10",

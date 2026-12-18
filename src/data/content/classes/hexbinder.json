@@ -145,6 +145,7 @@
           "option": {
             "id": "roll.hexbinder.hex-damage",
             "label": "Hex: +LVL damage (instead of an Affliction)",
+            "effect": "+LVL damage on a hit instead of an Affliction (on a crit: both)",
             "on": "attack",
             "change": "add",
             "value": "LVL",
@@ -1304,6 +1305,7 @@
             "option": {
               "id": "roll.hexbinder.doomed",
               "label": "Doomed: maximize this roll",
+              "effect": "maximize the next roll against the Afflicted target",
               "on": "attack",
               "change": "maximize",
               "countsAs": "action.hexbinder.afflictions.doomed",
@@ -1397,6 +1399,7 @@
             "option": {
               "id": "roll.hexbinder.sundered",
               "label": "Sundered: crit on 1 less",
+              "effect": "crit on 1 less than the max roll vs the Sundered target",
               "on": "attack",
               "change": "critEarlier",
               "value": "1",
@@ -1557,6 +1560,7 @@
             "option": {
               "id": "roll.hexbinder.pact-of-enmity",
               "label": "Pact of Enmity: MAX damage",
+              "effect": "MAX damage vs the creature you are bound to",
               "on": "attack",
               "change": "maximize",
               "stays": true,

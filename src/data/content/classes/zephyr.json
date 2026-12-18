@@ -185,6 +185,7 @@
           "option": {
             "id": "roll.zephyr.momentum",
             "label": "Momentum: +damage",
+            "effect": "+damage per Momentum spent, melee attacks",
             "on": "damage",
             "change": "add",
             "value": "var.momentumDamage",
@@ -349,6 +350,7 @@
           "option": {
             "id": "roll.zephyr.piercing-blows",
             "label": "Piercing Blows: advantage per 2 Momentum",
+            "effect": "advantage per 2 Momentum spent, Unarmed Strike",
             "on": "attack",
             "change": "advantage",
             "action": [
@@ -615,6 +617,7 @@
           "option": {
             "id": "roll.zephyr.infuse-strength",
             "label": "Infuse Strength: add Hit Dice, heals",
+            "effect": "+Hit Dice on an Unarmed Strike; heals the target instead of damage",
             "on": "damage",
             "change": "addDice",
             "value": "var.hitDie",
@@ -1436,6 +1439,7 @@
             "option": {
               "id": "roll.zephyr.martial-arts.mighty-soul-check",
               "label": "Mighty Soul: +STR for a Wound",
+              "effect": "+STR to a roll you would fail; you gain a Wound",
               "on": "check",
               "change": "add",
               "value": "STR",
@@ -1457,6 +1461,7 @@
             "option": {
               "id": "roll.zephyr.martial-arts.mighty-soul-save",
               "label": "Mighty Soul: +STR for a Wound",
+              "effect": "+STR to a roll you would fail; you gain a Wound",
               "on": "save",
               "change": "add",
               "value": "STR",

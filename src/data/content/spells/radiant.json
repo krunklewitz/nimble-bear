@@ -25,6 +25,7 @@
       {
         "id": "roll.spell.rebuke.double",
         "label": "Rebuke: 2× vs undead or cowardly",
+        "effect": "2× damage vs undead, Frightened or behind Cover",
         "on": "damage",
         "change": "multiplyDamage",
         "value": "2",
@@ -203,6 +204,7 @@
       {
         "id": "roll.spell.celestial-legion.reckoning",
         "label": "Reckoning (Celestial Legion): advantage, +1d20",
+        "effect": "advantage ignoring all disadvantage, +1d20 damage (Celestial Legion charge)",
         "on": "attack",
         "change": "advantage",
         "ignoresDisadvantage": true,

@@ -458,7 +458,7 @@
           "option": {
             "id": "roll.shepherd.assist-me",
             "label": "Assist Me, My Friend!",
-            "effect": "adds your spirit’s damage to a melee weapon attack; it doesn’t attack this round",
+            "effect": "+your spirit’s damage on a melee weapon attack, instead of its attack",
             "on": "damage",
             "change": "addDice",
             "value": "var.spiritDice+STR+var.spiritHigh",
@@ -1275,6 +1275,7 @@
             "option": {
               "id": "roll.shepherd.empowered-companion-damage",
               "label": "Empowered Companion: vs Undead",
+              "effect": "+STR damage vs Undead",
               "on": "damage",
               "change": "add",
               "value": "STR",

@@ -85,6 +85,7 @@
       {
         "id": "roll.spell.enchant-weapon.damage",
         "label": "Enchant Weapon: +KEY",
+        "effect": "+KEY damage with the enchanted weapon, 1/turn",
         "on": "damage",
         "change": "add",
         "value": "KEY",
