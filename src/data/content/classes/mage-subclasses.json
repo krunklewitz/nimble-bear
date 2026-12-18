@@ -3348,6 +3348,9 @@
         "modifies": [
           "roll.mage.surges.power-surge"
         ],
+        "costs": [
+          "1 Charged"
+        ],
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",
@@ -3405,6 +3408,9 @@
         "manualNote": "Spend a Charged, set the die to its max under Change this roll and switch this on there.",
         "modifies": [
           "roll.mage.surges.power-surge"
+        ],
+        "costs": [
+          "1 Charged"
         ],
         "source": {
           "file": "Mage3.0.pdf",

@@ -9,6 +9,7 @@ import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCount
 import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type CombatReference, type Reaction } from "../../rules/play";
 import { SourceTag, signed, UsesNote } from "../common";
 import { optionUses } from "../../app/rolls";
+import { actionChips, actionsText, featureChips, type CostChip } from "../../app/cardCost";
 import type { RollTarget } from "../RollDialog";
 import { DicePools } from "./DicePools";
 import { ResourceCounters } from "./ResourceCounters";
@@ -103,20 +104,22 @@ export function Upgrades({ ups, sheet, onRoll }: { ups: ActiveFeature[]; sheet: 
   );
 }
 
-/** "1 action", "2 actions", or "free" for 0; nothing when it has no action cost. */
-const actionsText = (n: number) => (n === 0 ? "free" : `${n} action${n === 1 ? "" : "s"}`);
-/** What an ability spends or needs besides actions and mana: "1 Thrill of the Hunt", "Needs 3 Fury Dice". */
-const costPill = (sheet: Sheet, a: SheetAction) => {
-  const name = (id: string) => sheet.resources.find((r) => r.def.id === id)?.def.name ?? id;
+/** A card's cost bubbles, the same on every card (user request 2026-12-17): actions, mana, what it spends or needs, uses. */
+function CostPills({ chips }: { chips: CostChip[] }) {
   return (
     <>
-      {a.resourceCost && a.resourceCost.amount > 0 && (
-        <Pill title="What it spends">{sheet.resources.some((r) => r.pool && r.def.id === a.resourceCost?.id) && a.resourceCost.amount > 1 ? "All your" : a.resourceCost.amount} {name(a.resourceCost.id)}</Pill>
+      {chips.map((c, i) =>
+        c.kind === "uses" ? (
+          <UsesNote key={i} used={c.used} max={c.max} label={c.label} />
+        ) : (
+          <Pill key={i} {...(c.kind === "mana" ? { kind: "mana" as const } : {})} title={c.title}>
+            {c.text}
+          </Pill>
+        ),
       )}
-      {a.needs && a.needs.amount > 0 && <Pill title="You need this many; they aren't spent">Needs {a.needs.amount} {name(a.needs.resource)}</Pill>}
     </>
   );
-};
+}
 const actionsPill = (n: number | undefined) => (n === undefined ? null : <Pill title="What it costs on your turn">{actionsText(n)}</Pill>);
 const resourceText = (r: CombatFeature["resources"][number]) => r.def.name + " " + (r.max >= 99 ? String(r.current) : r.current + "/" + r.max);
 
@@ -418,9 +421,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                 {diceText(a.roll.dice)}
               </Pill>
             )}
-            {actionsPill(a.actions)}
-            {costPill(sheet, a)}
-            {a.limit && <UsesNote used={a.limit.used} max={a.limit.max} />}
+            <CostPills chips={actionChips(sheet, a)} />
             {/* Limited roll bonuses of the feature that gives this attack (inventory audit 2026-12-13). */}
             {(from?.options ?? []).map((o) => {
               const l = optionUses(sheet, o, character.play.uses, offTurn);
@@ -488,6 +489,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
               </Pill>
             )}
             {action.actions !== undefined ? actionsPill(action.actions) : s.def.castingTime ? <Pill title="Casting time">{s.def.castingTime}</Pill> : null}
+            {action.hitDiceCost && <Pill title="Your own Hit Dice it spends">{action.hitDiceCost} Hit {action.hitDiceCost === 1 ? "Die" : "Dice"}</Pill>}
             {s.def.limit && <UsesNote used={character.play.uses[s.def.id] ?? 0} max={Number(s.def.limit.uses) || 1} />}
             {sheet.rollOptions
               .filter((o) => o.sourceId === s.def.id)
@@ -586,8 +588,6 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         return l ? [{ id: o.id, name: o.label, ...l }] : [];
       }),
     ];
-    // The card shows one count (the first: its own action's, if it has one); all of them by name when opened.
-    const first = limits[0];
     const ups = upgradesOf(sheet, [x.feature.def.id, ...x.actions.map((a) => a.id)]);
     const one = x.single;
     const shown = one ? [one] : x.actions;
@@ -608,12 +608,10 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                 {diceText(one.roll.dice)}
               </Pill>
             )}
-            {one && actionsPill(one.actions)}
-            {one && !x.resources.some((r) => r.def.id === one.resourceCost?.id) && costPill(sheet, one)}
+            <CostPills chips={featureChips(sheet, { feature: x.feature, actions: shown, options: x.options }, character.play.uses, offTurn)} />
             {x.resources.map((r) => (
               <Pill key={r.def.id}>{resourceText(r)}</Pill>
             ))}
-            {first && <UsesNote used={first.used} max={first.max} />}
           </>
         }
         buttons={
@@ -902,7 +900,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                   key={f.def.id}
                   name={f.def.name}
                   summary={featureText(sheet, f)}
-                  pills={actions.map((a) => a.limit && <UsesNote key={a.id} used={a.limit.used} max={a.limit.max} />)}
+                  pills={<CostPills chips={featureChips(sheet, { feature: f, actions, options: sheet.rollOptions.filter((o) => o.sourceId === f.def.id) }, character.play.uses, offTurn)} />}
                   buttons={
                     actions.length > 0
                       ? actions.map((a) => (

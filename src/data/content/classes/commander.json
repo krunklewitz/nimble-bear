@@ -1411,6 +1411,9 @@
         ],
         "automation": "partial",
         "manualNote": "Roll the Hit Dice you spend (without STR), mark them spent, and set your HP to the total.",
+        "costs": [
+          "1+ Hit Dice"
+        ],
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",

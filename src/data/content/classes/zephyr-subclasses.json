@@ -222,6 +222,9 @@
         ],
         "automation": "partial",
         "manualNote": "Once per round, reduce an attack’s damage against you by 10.",
+        "costs": [
+          "1/round"
+        ],
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",
@@ -582,6 +585,9 @@
         ],
         "automation": "partial",
         "manualNote": "When you gain Wounds, roll an Unarmed Strike and apply it to all others within Reach 1. Once per round on your turn, you may mark a Wound.",
+        "costs": [
+          "1 Wound"
+        ],
         "source": {
           "file": "Zephyr3.1.pdf",
           "version": "3.1",

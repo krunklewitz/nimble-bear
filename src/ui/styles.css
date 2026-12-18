@@ -576,6 +576,8 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .pill.dice { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
 .pill.mana { border-color: var(--primary); color: var(--primary); font-weight: 600; }
 
+/* A long bubble (one ability of several, with its cost) wraps instead of running off the card. */
+.card-pills .pill { white-space: normal; }
 .card-pills .uses { border: 1px solid var(--pending); border-radius: 10px; padding: 0 7px; font-size: 0.78rem; line-height: 1.5; }
 .reference-box { border: 1px solid rgba(127, 127, 127, 0.4); border-radius: 8px; padding: 4px 9px 6px; margin: 6px 0 2px; }
 .reference-box .subhead { margin-top: 2px; }

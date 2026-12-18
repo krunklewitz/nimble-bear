@@ -1312,6 +1312,9 @@
         ],
         "automation": "manual",
         "manualNote": "Spend 1 more action and give back 2 of the spell's mana by hand (it still costs at least 1). Spellshaper abilities are used by hand while casting (only 1 per turn in total).",
+        "costs": [
+          "+1 action"
+        ],
         "source": {
           "file": "Mage3.0.pdf",
           "version": "3.0",

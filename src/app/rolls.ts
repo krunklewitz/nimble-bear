@@ -198,7 +198,7 @@ export interface PoolRoll {
 }
 
 /** A roll option's number: a variable, a number, or a formula like "2*INT" (dice-free). */
-function flatValue(sheet: Sheet, value: string | undefined): number {
+export function flatValue(sheet: Sheet, value: string | undefined): number {
   if (!value) return 0;
   const direct = sheet.scope[value];
   if (direct !== undefined) return Number(direct);

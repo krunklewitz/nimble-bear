@@ -519,6 +519,9 @@
         ],
         "automation": "manual",
         "manualNote": "Track the Herbal Elixir by hand; drinking it (1 action) removes 2 Wounds.",
+        "costs": [
+          "1 action"
+        ],
         "source": {
           "file": "Hexbinder3.0.pdf",
           "version": "3.0",
@@ -856,6 +859,9 @@
           ],
           "automation": "manual",
           "manualNote": "Apply this familiar boon by hand.",
+          "costs": [
+            "INT/encounter"
+          ],
           "source": {
             "file": "Hexbinder3.0.pdf",
             "version": "3.0",

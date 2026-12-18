@@ -300,6 +300,9 @@
       "automation": "manual",
       "manualNote": "During a Field Rest, cast Life Bloom without spending mana; you and your target each spend the same number of Hit Dice by hand, and each healed creature regains 10 HP per pair.",
       "combat": false,
+      "costs": [
+        "1+ Hit Dice"
+      ],
       "source": {
         "file": "Hexbinder3.0.pdf",
         "version": "3.0",
@@ -1155,6 +1158,9 @@
       "manualNote": "Spend 1 mana by hand to use Doomed again in the same encounter.",
       "modifies": [
         "feature.hexbinder.afflictions.doomed"
+      ],
+      "costs": [
+        "1 mana"
       ],
       "source": {
         "file": "Hexbinder3.0.pdf",

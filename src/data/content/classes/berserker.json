@@ -1195,6 +1195,9 @@
         ],
         "automation": "partial",
         "manualNote": "It rolls the die. Add the Wound and the action by hand.",
+        "costs": [
+          "1 Wound"
+        ],
         "source": {
           "file": "Berserker3.0.pdf",
           "version": "3.0",

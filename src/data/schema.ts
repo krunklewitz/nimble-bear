@@ -355,6 +355,11 @@ export const FeatureDef = z
      * Left out, the Combat tab decides from the feature's effects and text (rules/combat.ts).
      */
     combat: z.boolean().optional(),
+    /**
+     * Cost bubbles for the Play card, for a cost the text states in its sentences that the sheet doesn't charge itself
+     * ("+1 action", "1 mana"). Only what the feature's own text says, in its words.
+     */
+    costs: z.array(z.string().min(1)).min(1).optional(),
     source: SourceRef,
   })
   .strict();
