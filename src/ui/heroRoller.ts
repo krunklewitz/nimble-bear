@@ -60,16 +60,13 @@ export function rollSetup(sheet: Sheet, character: Character, target: RollTarget
   const a = target.action;
   const offTurn = isOffTurn(character);
   const optionsAs = (g: string | undefined): OptionView[] => optionsFor(sheet, target.kind, { skill: target.skill, stat: target.stat, group: g, action: a?.id, tags: attackTags(a, g) }, character.play.uses, offTurn);
-  const ids = (list: OptionView[]) => list.map((v) => v.option.id).join();
   /** Throwing it changes which bonuses apply. */
-  const canThrow = canBeThrown(a) && (ids(optionsAs("melee")) !== ids(optionsAs("ranged")) || optionsAs(target.group).some((v) => v.option.gain));
-  const group = thrown && canThrow ? "ranged" : target.group;
+  const group = thrown && canBeThrown(a) ? "ranged" : target.group;
   const spendAny = a?.spendAny;
   const check = a ? checkUse(character, sheet, a, { mana: target.manaCost, creature: target.creature }) : { ok: true, problems: [], rushed: 0 };
   return {
     group,
     options: optionsAs(group),
-    canThrow,
     check,
     offTurn,
     /** What the rules give (▲ save, Lithe Initiative) less Rushed Attacks. */

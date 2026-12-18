@@ -8,7 +8,7 @@ import { isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFe
 import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCounts, playFeatures, spellWhen, type PlayWhen } from "../../rules/playGroups";
 import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type CombatReference, type Reaction } from "../../rules/play";
 import { SourceTag, signed, UsesNote } from "../common";
-import { optionUses } from "../../app/rolls";
+import { canBeThrown, optionUses } from "../../app/rolls";
 import { actionChips, actionsText, featureChips, type CostChip } from "../../app/cardCost";
 import type { RollTarget } from "../RollDialog";
 import { DicePools } from "./DicePools";
@@ -435,9 +435,21 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           </>
         }
         buttons={
-          <button type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
-            {a.roll ? "Roll" : "Use"}
-          </button>
+          a.roll && canBeThrown(a) ? (
+            // A weapon you can throw rolls either way from its card (user request 2026-12-17); thrown, it counts as Ranged.
+            <>
+              <button type="button" className="roll-btn" aria-label={`Roll: Melee (${a.name})`} onClick={() => onRoll(rollTargetFor(a))}>
+                Roll: Melee
+              </button>
+              <button type="button" className="roll-btn" aria-label={`Roll: Thrown (${a.name})`} onClick={() => onRoll({ ...rollTargetFor(a), label: `${a.name} (thrown)`, thrown: true })}>
+                Roll: Thrown
+              </button>
+            </>
+          ) : (
+            <button type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
+              {a.roll ? "Roll" : "Use"}
+            </button>
+          )
         }
       >
         <p className="small">

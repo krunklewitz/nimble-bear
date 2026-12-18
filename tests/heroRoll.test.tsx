@@ -198,3 +198,56 @@ describe("the bonuses under Change this roll", () => {
     }
   });
 });
+
+describe("the roll window's layout and thrown weapons (user request 2026-12-17)", () => {
+  const thrower = (): Character => {
+    for (const cls of CLASSES) {
+      const c = hero(cls, 3);
+      if (derive(getContent(), c).actions.some((a) => a.kind === "weapon" && a.roll && a.range?.includes("thrown"))) return c;
+    }
+    throw new Error("no hero carries a thrown weapon");
+  };
+
+  it("a weapon you can throw has Roll: Melee and Roll: Thrown; the window has no Thrown checkbox", async () => {
+    const sent = await open(thrower());
+    const melee = screen.getAllByRole("button", { name: /^Roll: Melee \(.+\)$/ })[0];
+    const thrown = screen.getAllByRole("button", { name: /^Roll: Thrown \(.+\)$/ })[0];
+    if (!melee || !thrown) throw new Error("no buttons");
+    expect(melee.textContent).toBe("Roll: Melee");
+    expect(thrown.textContent).toBe("Roll: Thrown");
+    fireEvent.click(thrown);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.getAttribute("aria-label")).toMatch(/\(thrown\)$/);
+    expect(within(dialog).queryByText(/counts as Ranged/)).toBeNull();
+    // Thrown, it is a ranged attack: no melee-only bonus is offered in the window.
+    expect(within(dialog).queryByText(/in melee/)).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    await waitFor(() => expect(sent.length).toBe(1));
+    expect(sent[0]?.label).toMatch(/\(thrown\)$/);
+  });
+
+  it("thrown, a weapon gets the bonuses for ranged attacks and not the melee ones", () => {
+    const c = hero("class.hunter", 10);
+    const sheet = derive(getContent(), c);
+    const a = sheet.actions.find((x) => x.kind === "weapon" && x.range?.includes("thrown"));
+    if (!a) throw new Error("the Hunter carries no thrown weapon");
+    const labels = (g: string) => optionsFor(sheet, "attack", { group: g, action: a.id, tags: attackTags(a, g) }, c.play.uses, false).map((v) => v.option.label);
+    expect(labels("ranged")).toContain("Keen Eye, Steady Hand");
+    expect(labels("melee")).not.toContain("Keen Eye, Steady Hand");
+  });
+
+  it("bonuses sit under Class Abilities, the steppers and Extra under Roll Modifiers, and Show to beside Roll", async () => {
+    await open(hero("class.hunter", 3));
+    fireEvent.click(firstAttack());
+    const dialog = await screen.findByRole("dialog");
+    const abilities = within(dialog).getByRole("region", { name: "Class Abilities" });
+    expect(within(abilities).getByText(/^Hunter’s Mark: advantage/)).toBeTruthy();
+    const mods = within(dialog).getByRole("region", { name: "Roll Modifiers" });
+    expect(within(mods).getByRole("button", { name: "More advantage" })).toBeTruthy();
+    expect(within(mods).getByRole("button", { name: "Raise the Primary Die by 1 more" })).toBeTruthy();
+    expect(within(mods).getByLabelText("Extra dice or bonus")).toBeTruthy();
+    const foot = within(dialog).getByRole("button", { name: "Roll" }).parentElement;
+    expect(foot && within(foot).getByRole("combobox", { name: "Show to" })).toBeTruthy();
+    expect(foot && within(foot).getByRole("button", { name: "Cancel" })).toBeTruthy();
+  });
+});

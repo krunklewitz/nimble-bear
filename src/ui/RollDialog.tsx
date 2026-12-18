@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { canChange, describe, optionTitle, readExtra, toggleOption, type OptionView, type RollKind } from "../app/rolls";
+import { canChange, describe, isClassOption, optionTitle, readExtra, toggleOption, type OptionView, type RollKind } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
 import type { RollMessage } from "../platform/types";
@@ -21,6 +21,8 @@ export interface RollTarget {
   skill?: string | undefined;
   stat?: string | undefined;
   group?: string | undefined;
+  /** A melee weapon thrown: it counts as Ranged (Core 3.2 PDF 18, p.34 "Thrown"). Chosen on the card ("Roll: Thrown"). */
+  thrown?: boolean | undefined;
   creature?: string | undefined;
   /** Extra mana for upcasting. */
   manaCost?: number | undefined;
@@ -86,8 +88,8 @@ export function RollOutcomeView({ done }: { done: HeroRollDone }) {
 
 /** The roll window every hero roll goes through: advantage, bonuses, the Primary Die, what to spend, who sees it. */
 export function RollDialog({ target, character, sheet, onClose }: { target: RollTarget; character: Character; sheet: Sheet; onClose: () => void }) {
-  const [thrown, setThrown] = useState(false);
-  const { options, canThrow, check, ownAdvantage, spendAny, spendFrom, useOnly, primarySides } = rollSetup(sheet, character, target, thrown);
+  const thrown = target.thrown === true;
+  const { options, check, ownAdvantage, spendAny, spendFrom, useOnly, primarySides } = rollSetup(sheet, character, target, thrown);
   const roller = useHeroRoller(character, sheet);
   const { tray } = roller;
   const [advantage, setAdvantage] = useState(ownAdvantage);
@@ -106,6 +108,29 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const [changing, setChanging] = useState(false);
   const [version, setVersion] = useState(0);
   const added = readExtra(extra);
+
+  const listed = options.filter((v) => v.how !== "reminder" && !v.option.after && !v.option.withOptions?.some((id) => !toggles.includes(id)));
+  const steppers = !spendAny && !target.action?.gainDice;
+  const optionRow = (v: OptionView) => (
+    <label key={v.option.id} className="option compact">
+      {v.how === "toggle" ? <input type="checkbox" checked={toggles.includes(v.option.id)} onChange={() => toggle(v)} /> : <span className="badge pass">{v.onCrit ? "on crit" : "auto"}</span>}
+      <strong>{optionTitle(v.option)}</strong>
+      {v.max !== null && <UsesNote used={v.used} max={v.max} />}
+      {v.spends && v.how === "toggle" && (
+        <span className={`small${v.spends.left <= 0 ? " warn" : ""}`}>
+          {v.spends.name}: {v.spends.left} left
+        </span>
+      )}
+      {toggles.includes(v.option.id) && <UnitsInput v={v} units={units} onUnits={(id, n) => setUnits((u) => ({ ...u, [id]: n }))} />}
+    </label>
+  );
+  const optionGroup = (title: string, list: OptionView[]) =>
+    list.length > 0 && (
+      <section className="roll-group" aria-label={title}>
+        <h3 className="roll-group-head">{title}</h3>
+        {list.map(optionRow)}
+      </section>
+    );
 
   const toggle = (v: OptionView) => setToggles((t) => toggleOption(t, v, options));
   const use = () => {
@@ -166,67 +191,49 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
 
         {!done && !useOnly && (
           <>
-            {!spendAny && !target.action?.gainDice && (
-            <div className="row">
-              <span>Advantage</span>
-              <button type="button" aria-label="Less advantage" onClick={() => setAdvantage((a) => a - 1)}>
-                −
-              </button>
-              <strong className="counter" aria-live="polite">{advantage === 0 ? "none" : advantage > 0 ? `+${advantage}` : `${advantage} (disadvantage)`}</strong>
-              <button type="button" aria-label="More advantage" onClick={() => setAdvantage((a) => a + 1)}>
-                +
-              </button>
-            </div>
-            )}
-            {options.filter((v) => v.how !== "reminder" && !v.option.after && !v.option.withOptions?.some((id) => !toggles.includes(id))).map((v) => {
-              return (
-                <label key={v.option.id} className="option compact">
-                  {v.how === "toggle" ? (
-                    <input type="checkbox" checked={toggles.includes(v.option.id)} onChange={() => toggle(v)} />
-                  ) : (
-                    <span className="badge pass">{v.onCrit ? "on crit" : "auto"}</span>
-                  )}
-                  <strong>{optionTitle(v.option)}</strong>
-                  {v.max !== null && <UsesNote used={v.used} max={v.max} />}
-                  {v.spends && v.how === "toggle" && (
-                    <span className={`small${v.spends.left <= 0 ? " warn" : ""}`}>
-                      {v.spends.name}: {v.spends.left} left
+            {optionGroup("Class Abilities", listed.filter((v) => isClassOption(v.option)))}
+            {optionGroup("Other Abilities", listed.filter((v) => !isClassOption(v.option)))}
+            {(steppers || primarySides) && (
+              <section className="roll-group" aria-label="Roll Modifiers">
+                <h3 className="roll-group-head">Roll Modifiers</h3>
+                <div className="roll-mods">
+                  {steppers && (
+                    <span className="roll-step">
+                      <span>Advantage</span>
+                      <button type="button" aria-label="Less advantage" onClick={() => setAdvantage((a) => a - 1)}>
+                        −
+                      </button>
+                      <strong aria-live="polite">{advantage === 0 ? "none" : advantage > 0 ? `+${advantage}` : `${advantage}`}</strong>
+                      <button type="button" aria-label="More advantage" onClick={() => setAdvantage((a) => a + 1)}>
+                        +
+                      </button>
+                      {advantage < 0 && <span className="small">disadvantage</span>}
                     </span>
                   )}
-                  {toggles.includes(v.option.id) && <UnitsInput v={v} units={units} onUnits={(id, n) => setUnits((u) => ({ ...u, [id]: n }))} />}
-                </label>
-              );
-            })}
-            {primarySides && options.some((v) => v.option.change === "setPrimary" && !v.option.value && toggles.includes(v.option.id)) && (
-              <label className="row">
-                <span>Set the Primary Die to</span>
-                <input type="number" min={1} max={primarySides} value={primaryValue} onChange={(e) => setPrimaryValue(Math.min(primarySides, Math.max(1, Number(e.target.value) || 1)))} aria-label="Set the Primary Die to" style={{ width: "4em" }} />
-              </label>
+                  {primarySides && (
+                    <span className="roll-step">
+                      <span>Primary Die</span>
+                      <button type="button" aria-label="Lower the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a - 1)}>
+                        −
+                      </button>
+                      <strong aria-live="polite">{primaryAdjust === 0 ? "+0" : signed(primaryAdjust)}</strong>
+                      <button type="button" aria-label="Raise the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a + 1)}>
+                        +
+                      </button>
+                    </span>
+                  )}
+                  {steppers && <ExtraInput value={extra} onChange={setExtra} />}
+                </div>
+                {primarySides && options.some((v) => v.option.change === "setPrimary" && !v.option.value && toggles.includes(v.option.id)) && (
+                  <label className="row roll-set-primary">
+                    <span>Set the Primary Die to</span>
+                    <input type="number" min={1} max={primarySides} value={primaryValue} onChange={(e) => setPrimaryValue(Math.min(primarySides, Math.max(1, Number(e.target.value) || 1)))} aria-label="Set the Primary Die to" style={{ width: "4em" }} />
+                  </label>
+                )}
+              </section>
             )}
-            {canThrow && (
-              <label className="row option">
-                <input type="checkbox" checked={thrown} onChange={() => setThrown((t) => !t)} />
-                <strong>Thrown: counts as Ranged</strong>
-              </label>
-            )}
-            {primarySides && (
-              <div className="row">
-                <span>Primary Die</span>
-                <button type="button" aria-label="Lower the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a - 1)}>
-                  −
-                </button>
-                <strong className="counter" aria-live="polite">{primaryAdjust === 0 ? "+0" : signed(primaryAdjust)}</strong>
-                <button type="button" aria-label="Raise the Primary Die by 1 more" onClick={() => setPrimaryAdjust((a) => a + 1)}>
-                  +
-                </button>
-              </div>
-            )}
-            {!spendAny && !target.action?.gainDice && (
-              <div className="row">
-                <ExtraInput value={extra} onChange={setExtra} />
-              </div>
-            )}
-            <div className="row">
+            {/* Roll, Cancel and Show to on one line (user request 2026-12-17); Show to keeps its label (2026-12-11). */}
+            <div className="row roll-foot">
               <button type="button" className="primary" disabled={rolling || added === null || (spendAny !== undefined && (spendFrom?.pool ? picked.length === 0 : amount <= 0))} onClick={() => void roll()}>
                 {rolling ? "Rolling…" : spendAny ? "Spend" : "Roll"}
               </button>
@@ -234,16 +241,15 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                 Cancel
               </button>
               <DiceTraySwitch tray={tray} />
+              <label className="roll-show-to">
+                <span className="field-label">Show to</span>
+                <select value={privacy} onChange={(e) => setPrivacy(e.target.value as RollMessage["privacy"])} aria-label="Show to">
+                  <option value="public">Everyone</option>
+                  <option value="gm">GM only</option>
+                  <option value="self">Only me</option>
+                </select>
+              </label>
             </div>
-            {/* Labelled on its own row (user request 2026-12-11: players can send a roll to the GM only). */}
-            <label className="roll-show-to">
-              <span className="field-label">Show to</span>
-              <select value={privacy} onChange={(e) => setPrivacy(e.target.value as RollMessage["privacy"])} aria-label="Show to">
-                <option value="public">Everyone</option>
-                <option value="gm">GM only</option>
-                <option value="self">Only me</option>
-              </select>
-            </label>
             {PRIVACY_NOTE[privacy] && <p className="small warn">{PRIVACY_NOTE[privacy]}</p>}
           </>
         )}

@@ -65,6 +65,9 @@ function conditionHolds(sheet: Sheet, when: RollOptionDefT["when"]): boolean | u
   return undefined;
 }
 
+/** Where a bonus comes from, for the roll window's headings: the class (its spells too), or the ancestry, background or boons. */
+export const isClassOption = (o: Pick<RollOptionDefT, "id">): boolean => !/^roll\.(ancestry|background|boon)\./.test(o.id);
+
 /** A bonus as the dialog box names it: what it is, what it does to the roll and when ("Quick Read: advantage on an Assess check"). */
 export function optionTitle(o: Pick<RollOptionDefT, "label" | "effect" | "cantMiss">): string {
   const said = o.effect ? `${o.label.split(/: | \(/)[0]}: ${o.effect}` : o.label;
