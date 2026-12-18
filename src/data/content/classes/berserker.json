@@ -180,6 +180,7 @@
           "option": {
             "id": "roll.berserker.fury-dice",
             "label": "Fury Dice",
+            "effect": "added to your STR attacks",
             "on": "damage",
             "change": "add",
             "value": "var.furyTotal",
@@ -1253,6 +1254,7 @@
             "option": {
               "id": "roll.berserker.eager-for-battle",
               "label": "Eager for Battle",
+              "effect": "advantage on Initiative",
               "on": "initiative",
               "change": "advantage",
               "mode": "auto"

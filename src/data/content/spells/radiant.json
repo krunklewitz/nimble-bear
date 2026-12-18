@@ -214,6 +214,7 @@
       {
         "id": "roll.spell.celestial-legion.reckoning-damage",
         "label": "Reckoning damage",
+        "effect": "+1d20 damage when you use a Celestial Legion charge",
         "extraDice": "var.bloodied",
         "on": "damage",
         "change": "addDice",

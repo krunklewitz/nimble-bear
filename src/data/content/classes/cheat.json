@@ -154,6 +154,7 @@
           "option": {
             "id": "roll.cheat.sneak-attack",
             "label": "Sneak Attack",
+            "effect": "extra damage dice on a crit",
             "on": "damage",
             "change": "addDice",
             "value": "var.sneakAttack",
@@ -187,6 +188,7 @@
           "option": {
             "id": "roll.cheat.vicious-opportunist",
             "label": "Vicious Opportunist",
+            "effect": "set the Primary Die when you hit a Distracted target in melee",
             "on": "attack",
             "change": "setPrimary",
             "scope": "melee",
@@ -459,6 +461,7 @@
           "option": {
             "id": "roll.cheat.quick-read",
             "label": "Quick Read",
+            "effect": "advantage on an Assess check",
             "on": "check",
             "change": "advantage",
             "mode": "toggle",
@@ -1262,6 +1265,7 @@
             "option": {
               "id": "roll.cheat.underhanded.feinting-attack",
               "label": "Feinting Attack",
+              "effect": "set the Primary Die on your 2nd miss this round",
               "on": "attack",
               "change": "setPrimary",
               "primaryOn": "miss",

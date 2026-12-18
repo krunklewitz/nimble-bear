@@ -1561,6 +1561,7 @@
             "option": {
               "id": "roll.oathsworn.reliable-justice-stormstrike",
               "label": "Reliable Justice",
+              "effect": "Judgment Dice roll with advantage",
               "on": "attack",
               "change": "advantage",
               "mode": "auto",

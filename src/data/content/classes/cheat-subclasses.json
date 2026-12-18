@@ -53,6 +53,7 @@
             "option": {
               "id": "roll.cheat.silent-blade.leave-no-trace",
               "label": "Leave No Trace",
+              "effect": "advantage on Stealth at full health",
               "on": "check",
               "change": "advantage",
               "scope": "stealth",
@@ -81,6 +82,7 @@
             "option": {
               "id": "roll.cheat.silent-blade.cunning-strike",
               "label": "Cunning Strike",
+              "effect": "+2×INT damage on a crit",
               "on": "damage",
               "change": "add",
               "value": "2*INT",
@@ -119,6 +121,7 @@
             "option": {
               "id": "roll.cheat.silent-blade.professional-skulker",
               "label": "Professional Skulker",
+              "effect": "advantage on Stealth",
               "on": "check",
               "change": "advantage",
               "scope": "stealth",
@@ -237,6 +240,7 @@
             "option": {
               "id": "roll.cheat.scoundrel.sweet-talk",
               "label": "Sweet Talk",
+              "effect": "advantage on Influence with an NPC you’ve just met",
               "on": "check",
               "change": "advantage",
               "scope": "influence",
@@ -423,6 +427,7 @@
             "option": {
               "id": "roll.cheat.serpent.poison-saves",
               "label": "I’ve Tried This One Before",
+              "effect": "advantage on saves against poison",
               "on": "save",
               "change": "advantage",
               "mode": "toggle",
@@ -592,6 +597,7 @@
             "option": {
               "id": "roll.cheat.gambler.practice-roll",
               "label": "That Was Just a Practice Roll",
+              "effect": "reroll any die",
               "on": "any",
               "change": "reroll",
               "mode": "toggle",
@@ -622,6 +628,7 @@
             "option": {
               "id": "roll.cheat.gambler.fun-and-games",
               "label": "It’s All Fun and Games",
+              "effect": "advantage to get out of being caught cheating",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -869,6 +876,7 @@
             "option": {
               "id": "roll.cheat.honorseeker.tenacious-fighter",
               "label": "Tenacious Fighter",
+              "effect": "set the Primary Die when you hit an enemy with The Upper Hand",
               "on": "attack",
               "change": "setPrimary",
               "mode": "toggle",
@@ -886,6 +894,7 @@
             "option": {
               "id": "roll.cheat.honorseeker.tenacious-fighter-damage",
               "label": "Tenacious Fighter damage",
+              "effect": "extra damage die when you use Tenacious Fighter",
               "on": "damage",
               "change": "addDice",
               "value": "var.sneakAttack",
@@ -1027,6 +1036,7 @@
             "option": {
               "id": "roll.cheat.honorseeker.right-where-i-want-you",
               "label": "Right Where I Want You",
+              "effect": "advantage while enemies have The Upper Hand",
               "on": "attack",
               "change": "advantage",
               "mode": "toggle",
@@ -1160,6 +1170,7 @@
               "option": {
                 "id": "roll.cheat.honorable-gambits.down-not-out",
                 "label": "Down, Not Out!",
+                "effect": "advantage on saves while Dying",
                 "on": "save",
                 "change": "advantage",
                 "mode": "auto",

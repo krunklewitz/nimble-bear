@@ -70,6 +70,7 @@
             "option": {
               "id": "roll.hunter.shadowpath.skilled-tracker",
               "label": "Skilled Tracker",
+              "effect": "advantage to track creatures",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -684,6 +685,7 @@
             "option": {
               "id": "roll.hunter.traps.skilled-trapmaker",
               "label": "Skilled Trapmaker",
+              "effect": "advantage on checks about traps",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -813,6 +815,7 @@
             "option": {
               "id": "roll.hunter.traps.trap-master",
               "label": "Trap Master",
+              "effect": "+LVL damage with a Trap",
               "on": "damage",
               "change": "add",
               "value": "LVL",

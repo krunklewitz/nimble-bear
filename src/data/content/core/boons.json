@@ -95,6 +95,7 @@
           "option": {
             "id": "roll.boon.minor.fiery",
             "label": "Fiery",
+            "effect": "+1 damage on a crit",
             "on": "damage",
             "change": "add",
             "value": "1",
@@ -273,6 +274,7 @@
           "option": {
             "id": "roll.boon.major.brave",
             "label": "Brave",
+            "effect": "+2 damage while you have the most enemies adjacent",
             "on": "damage",
             "change": "add",
             "value": "2",
@@ -595,6 +597,7 @@
           "option": {
             "id": "roll.boon.major.unflinching",
             "label": "Unflinching",
+            "effect": "advantage on Concentration saves",
             "on": "save",
             "change": "advantage",
             "mode": "toggle",

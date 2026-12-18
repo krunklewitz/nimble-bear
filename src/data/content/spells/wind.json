@@ -177,6 +177,7 @@
       {
         "id": "roll.spell.thousand-cuts.advantage",
         "label": "Thousand Cuts",
+        "effect": "d44 with advantage",
         "on": "attack",
         "change": "advantage",
         "mode": "auto",

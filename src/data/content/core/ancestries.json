@@ -121,6 +121,7 @@
             "option": {
               "id": "roll.ancestry.elf.lithe",
               "label": "Lithe",
+              "effect": "advantage on Initiative",
               "on": "initiative",
               "change": "advantage",
               "mode": "auto"
@@ -356,6 +357,7 @@
             "option": {
               "id": "roll.ancestry.dragonborn.draconic-heritage",
               "label": "Draconic Heritage",
+              "effect": "+LVL+KEY damage, split among the targets as you choose",
               "on": "damage",
               "change": "add",
               "value": "LVL+KEY",

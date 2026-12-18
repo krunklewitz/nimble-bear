@@ -534,6 +534,7 @@
           "option": {
             "id": "roll.hexbinder.blightwielders-touch",
             "label": "Blightwielder’s Touch",
+            "effect": "advantage with Hex at Reach 1",
             "on": "attack",
             "change": "advantage",
             "action": "action.hexbinder.hex",

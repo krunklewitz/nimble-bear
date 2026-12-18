@@ -1,7 +1,7 @@
 // The hero's bonuses as switches, under "Change this roll". And the box for a bonus the sheet
 // doesn't know, like an ally's +1d12.
 import { useState } from "react";
-import { readExtra, switchName, type OptionView } from "../app/rolls";
+import { optionTitle, readExtra, switchName, type OptionView } from "../app/rolls";
 import { UsesNote } from "./common";
 
 export function RollSwitches({ shown, all, toggles, units, onToggle, onUnits }: { shown: OptionView[]; all: OptionView[]; toggles: string[]; units: Record<string, number>; onToggle: (v: OptionView) => void; onUnits: (id: string, n: number) => void }) {
@@ -18,7 +18,7 @@ export function RollSwitches({ shown, all, toggles, units, onToggle, onUnits }: 
               className={`roll-switch${on ? " on" : ""}${empty ? " empty" : ""}`}
               aria-pressed={on}
               aria-label={v.option.label}
-              title={[v.option.label, situation, v.spends ? `${v.spends.name}: ${v.spends.left} left` : "", v.option.stays ? "Stays on until you turn it off" : ""].filter(Boolean).join(". ")}
+              title={[optionTitle(v.option), situation, v.spends ? `${v.spends.name}: ${v.spends.left} left` : "", v.option.stays ? "Stays on until you turn it off" : ""].filter(Boolean).join(". ")}
               onClick={() => onToggle(v)}
             >
               {on ? "✓ " : ""}

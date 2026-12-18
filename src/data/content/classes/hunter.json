@@ -820,6 +820,7 @@
           "option": {
             "id": "roll.hunter.keen-eye",
             "label": "Keen Eye, Steady Hand",
+            "effect": "+WIL damage with Ranged weapons",
             "on": "damage",
             "change": "add",
             "value": "WIL",
@@ -923,6 +924,7 @@
           "option": {
             "id": "roll.hunter.keen-sight",
             "label": "Keen Sight",
+            "effect": "advantage on Perception",
             "on": "check",
             "change": "advantage",
             "scope": "perception",
@@ -1213,6 +1215,7 @@
             "option": {
               "id": "roll.hunter.addling-arrow",
               "label": "Addling Arrow",
+              "effect": "ranged, can’t miss; their next attack must be against the closest other creature",
               "on": "attack",
               "change": "add",
               "scope": "ranged",
@@ -1248,6 +1251,7 @@
             "option": {
               "id": "roll.hunter.come-get-some",
               "label": "Come Get Some!: Taunted",
+              "effect": "can’t miss; the target is Taunted by you until the end of their next turn",
               "on": "attack",
               "change": "add",
               "scope": "weapon",

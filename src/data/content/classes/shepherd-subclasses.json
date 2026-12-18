@@ -530,6 +530,7 @@
             "option": {
               "id": "roll.shepherd.protection.ever-vigilant",
               "label": "Ever Vigilant",
+              "effect": "advantage on Initiative",
               "on": "initiative",
               "change": "advantage",
               "mode": "auto"
@@ -621,6 +622,7 @@
             "option": {
               "id": "roll.shepherd.forge.weaponsmith",
               "label": "Weaponsmith",
+              "effect": "+STR weapon damage, if you chose it at your last Safe Rest",
               "on": "damage",
               "change": "add",
               "value": "var.weaponsmith",

@@ -352,6 +352,7 @@
             "option": {
               "id": "roll.hexbinder.sight.masterful-seer",
               "label": "Masterful Seer",
+              "effect": "advantage when you Consult the BONES",
               "on": "check",
               "change": "advantage",
               "scope": "insight",

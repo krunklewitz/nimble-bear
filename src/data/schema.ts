@@ -193,6 +193,11 @@ export const RollOptionDef = z
   .object({
     id: Id,
     label: z.string(),
+    /**
+     * What it does to the roll and when, in a few words, for a label that is only the ability's name: the dialog box shows
+     * "Name: effect" (user request 2026-12-18). From the feature's own text.
+     */
+    effect: z.string().min(1).optional(),
     on: z.enum(["attack", "damage", "check", "save", "initiative", "heal", "any"]),
     change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty"]),
     value: Formula.optional(),

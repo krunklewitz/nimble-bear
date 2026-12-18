@@ -93,6 +93,7 @@
             "option": {
               "id": "roll.commander.bulwark.juggernaut-damage",
               "label": "Juggernaut damage",
+              "effect": "+Defense damage when you use Juggernaut",
               "on": "damage",
               "change": "add",
               "value": "var.defense",
@@ -355,6 +356,7 @@
             "option": {
               "id": "roll.commander.vanguard.advance",
               "label": "Advance!",
+              "effect": "advantage on your first melee attack vs an enemy you moved toward",
               "on": "attack",
               "change": "advantage",
               "scope": "melee",
@@ -441,6 +443,7 @@
             "option": {
               "id": "roll.commander.vanguard.as-one",
               "label": "As One!",
+              "effect": "advantage on Coordinated Strike attacks",
               "on": "attack",
               "change": "advantage",
               "mode": "toggle",
@@ -576,6 +579,7 @@
             "option": {
               "id": "roll.commander.arena.glory-seeker",
               "label": "Glory Seeker",
+              "effect": "advantage on your next attack after an ally crits",
               "on": "attack",
               "change": "advantage",
               "mode": "toggle",
@@ -888,6 +892,7 @@
             "option": {
               "id": "roll.commander.siege-breaker.shatter-formation",
               "label": "Relentless Assault",
+              "effect": "Combat Dice roll with advantage",
               "on": "attack",
               "change": "advantage",
               "mode": "auto",
@@ -958,6 +963,7 @@
             "option": {
               "id": "roll.commander.siege-breaker.against-the-hordes",
               "label": "Against the Hordes",
+              "effect": "advantage with 2+ enemies in your weapon’s Reach",
               "on": "attack",
               "change": "advantage",
               "scope": "melee",

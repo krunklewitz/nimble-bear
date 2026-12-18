@@ -105,6 +105,7 @@
             "option": {
               "id": "roll.zephyr.pain.pain-sharpens-the-mind",
               "label": "Pain Sharpens the Mind",
+              "effect": "advantage while you are Bloodied",
               "on": "any",
               "change": "advantage",
               "stays": true,

@@ -192,6 +192,7 @@
             "option": {
               "id": "roll.background.haunted-past.advantage",
               "label": "Haunted Past",
+              "effect": "advantage against fear",
               "on": "save",
               "change": "advantage",
               "mode": "toggle",
@@ -237,6 +238,7 @@
             "option": {
               "id": "roll.background.ear-to-the-ground.advantage",
               "label": "Ear to the Ground",
+              "effect": "advantage on gossip about recent or coming events",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -445,6 +447,7 @@
             "option": {
               "id": "roll.background.survivalist.advantage",
               "label": "Survivalist",
+              "effect": "advantage on saves against poison",
               "on": "save",
               "change": "advantage",
               "mode": "toggle",
@@ -490,6 +493,7 @@
             "option": {
               "id": "roll.background.home-at-sea.advantage",
               "label": "Home at Sea",
+              "effect": "advantage on water-related checks",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -571,6 +575,7 @@
             "option": {
               "id": "roll.background.raised-by-goblins.advantage",
               "label": "Raised by Goblins",
+              "effect": "advantage to notice or disarm sophisticated traps",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -649,6 +654,7 @@
             "option": {
               "id": "roll.background.history-buff.advantage",
               "label": "History Buff",
+              "effect": "advantage on Lore more than 100 years old",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -729,6 +735,7 @@
             "option": {
               "id": "roll.background.taste-for-the-finer-things.advantage",
               "label": "Taste for the Finer Things",
+              "effect": "advantage on Influence with the upper class",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",
@@ -834,6 +841,7 @@
             "option": {
               "id": "roll.background.so-dumb-im-smart-sometimes.reroll-check",
               "label": "So Dumb I’m Smart Sometimes",
+              "effect": "reroll a failed INT check or save, with advantage",
               "on": "check",
               "change": "reroll",
               "scope": "INT",
@@ -853,6 +861,7 @@
             "option": {
               "id": "roll.background.so-dumb-im-smart-sometimes.reroll-save",
               "label": "So Dumb I’m Smart Sometimes",
+              "effect": "reroll a failed INT check or save, with advantage",
               "on": "save",
               "change": "reroll",
               "scope": "INT",
@@ -918,6 +927,7 @@
             "option": {
               "id": "roll.background.wily-underdog.reroll-attack",
               "label": "Wily Underdog",
+              "effect": "reroll a failed STR roll with another stat",
               "on": "attack",
               "change": "reroll",
               "scope": "str",
@@ -937,6 +947,7 @@
             "option": {
               "id": "roll.background.wily-underdog.reroll-check",
               "label": "Wily Underdog",
+              "effect": "reroll a failed STR roll with another stat",
               "on": "check",
               "change": "reroll",
               "scope": "might",
@@ -956,6 +967,7 @@
             "option": {
               "id": "roll.background.wily-underdog.reroll-save",
               "label": "Wily Underdog",
+              "effect": "reroll a failed STR roll with another stat",
               "on": "save",
               "change": "reroll",
               "scope": "STR",
@@ -1107,6 +1119,7 @@
             "option": {
               "id": "roll.background.tradesman-artisan.advantage",
               "label": "Tradesman/Artisan",
+              "effect": "advantage on checks for your profession",
               "on": "check",
               "change": "advantage",
               "mode": "toggle",

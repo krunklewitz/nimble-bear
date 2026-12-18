@@ -65,6 +65,11 @@ function conditionHolds(sheet: Sheet, when: RollOptionDefT["when"]): boolean | u
   return undefined;
 }
 
+/** A bonus as the dialog box names it: what it is, what it does to the roll and when ("Quick Read: advantage on an Assess check"). */
+export function optionTitle(o: Pick<RollOptionDefT, "label" | "effect">): string {
+  return o.effect ? `${o.label.split(": ")[0]}: ${o.effect}` : o.label;
+}
+
 /** A roll option's limit as used/max (1/turn options are fresh on another creature's turn, Core p.13). */
 export function optionUses(sheet: Sheet, o: RollOptionDefT, uses: Record<string, number>, offTurn = false): { used: number; max: number } | null {
   if (!o.limit) return null;

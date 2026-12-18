@@ -248,6 +248,7 @@
           "option": {
             "id": "roll.commander.field-medic.healing-potion",
             "label": "Field Medic",
+            "effect": "1 more die for a Healing Potion you administer",
             "on": "heal",
             "change": "addDice",
             "value": "1d4",
@@ -260,6 +261,7 @@
           "option": {
             "id": "roll.commander.field-medic.greater-healing-potion",
             "label": "Field Medic",
+            "effect": "1 more die for a Healing Potion you administer",
             "on": "heal",
             "change": "addDice",
             "value": "1d6",
@@ -272,6 +274,7 @@
           "option": {
             "id": "roll.commander.field-medic.supreme-healing-potion",
             "label": "Field Medic",
+            "effect": "1 more die for a Healing Potion you administer",
             "on": "heal",
             "change": "addDice",
             "value": "1d8",
@@ -1432,6 +1435,7 @@
             "option": {
               "id": "roll.commander.move-it",
               "label": "Move it! Move it!",
+              "effect": "advantage on Initiative",
               "on": "initiative",
               "change": "advantage",
               "mode": "auto"
@@ -1547,6 +1551,7 @@
             "option": {
               "id": "roll.commander.inerrant-strike-damage",
               "label": "Inerrant Strike damage",
+              "effect": "+Combat Die damage when you use Inerrant Strike",
               "on": "damage",
               "change": "addDice",
               "value": "var.combatDie",
@@ -1694,6 +1699,7 @@
             "option": {
               "id": "roll.commander.bludgeoning-mastery",
               "label": "Bludgeoning Mastery",
+              "effect": "+10 damage vs armored foes with a bludgeoning weapon",
               "on": "damage",
               "change": "add",
               "value": "10",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { canChange, describe, readExtra, toggleOption, type OptionView, type RollKind } from "../app/rolls";
+import { canChange, describe, optionTitle, readExtra, toggleOption, type OptionView, type RollKind } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
 import type { RollMessage } from "../platform/types";
@@ -186,7 +186,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
                   ) : (
                     <span className="badge pass">{v.onCrit ? "on crit" : "auto"}</span>
                   )}
-                  <strong>{v.option.label}</strong>
+                  <strong>{optionTitle(v.option)}</strong>
                   {v.max !== null && <UsesNote used={v.used} max={v.max} />}
                   {v.spends && v.how === "toggle" && (
                     <span className={`small${v.spends.left <= 0 ? " warn" : ""}`}>
