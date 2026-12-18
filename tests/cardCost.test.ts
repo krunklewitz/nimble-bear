@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { actionChips, featureChips, oneOf, printedCost, type CostChip } from "../src/app/cardCost";
 import { getContent } from "../src/data/content";
 import { derive } from "../src/rules/derive";
-import { outOfCombatFeatures, playFeatures } from "../src/rules/playGroups";
+import { featureWhens, outOfCombatFeatures, playFeatures } from "../src/rules/playGroups";
 import { CLASSES, heroes } from "./helpers/heroes";
 
 const texts = (chips: CostChip[]) => chips.map((c) => (c.kind === "uses" ? `${c.label ? `${c.label} ` : ""}uses ${c.max}/${c.per}` : c.text));
@@ -72,7 +72,9 @@ describe("cost bubbles", () => {
     expect(chipsOf("class.cheat", "Twist the Blade")).toEqual(["1 action"]);
     expect(chipsOf("class.cheat", "Sneak Attack")).toEqual(["uses 1/turn"]);
     expect(chipsOf("class.cheat", "Cheat")).toEqual(["free", "Move or Hide uses 1/round", "change skill check to 10+INT uses 1/safeRest"]);
-    expect(chipsOf("class.cheat", "THAT’S Not What Happened!")).toEqual(["reaction", "uses 1/safeRest"]);
+    expect(chipsOf("class.cheat", "THAT’S Not What Happened!")).toEqual(["1 action", "uses 1/safeRest"]);
+    expect(chipsOf("class.hexbinder", "Spitecurse")).toEqual(["1 action", "uses 1/encounter"]);
+    expect(chipsOf("class.shepherd", "Veilwalker’s Blessing")).toEqual(["1 action", "1 Veilwalker’s Blessing"]);
     expect(chipsOf("class.commander", "I Can Do This ALL DAY!")).toEqual(["1 action", "1+ Hit Dice", "uses 1/encounter"]);
     expect(chipsOf("class.hexbinder", "Doombringer")).toEqual(["1 mana"]);
     expect(chipsOf("class.mage", "Elemental Destruction")).toEqual(["1+ mana"]);
@@ -94,6 +96,13 @@ describe("cost bubbles", () => {
         if (printed.mana) expect(chips.some((c) => /mana$/.test(c)), `${name}: ${chips.join(" | ")}`).toBe(true);
         expect(new Set(chips).size, `${name}: ${chips.join(" | ")}`).toBe(chips.length);
       }
+    }
+    // "Reactions cost 1 action" (Core 3.2 PDF 8, p.15; GM ruling 2026-12-17): a printed Reaction says its actions, never "reaction".
+    for (const c of heroes(cls, 6)) {
+      const sheet = derive(getContent(), c);
+      for (const a of sheet.actions) if (/\bReaction\b/.test(a.text)) expect(a.actions, a.name).toBeDefined();
+      for (const a of sheet.actions) expect(texts(actionChips(sheet, a)), a.name).not.toContain("reaction");
+      for (const x of playFeatures(sheet)) if ((x.single ? [x.single] : x.actions).some((a) => /\bReaction\b/.test(a.text))) expect(featureWhens(x), x.feature.def.name).toContain("reaction");
     }
     // Attacks say their actions.
     for (const c of heroes(cls, 2)) {

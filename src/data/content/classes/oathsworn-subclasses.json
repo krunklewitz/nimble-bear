@@ -685,6 +685,7 @@
               "id": "action.oathsworn.bring-me-your-pain",
               "name": "Bring Me Your Pain",
               "kind": "reaction",
+              "actions": 1,
               "text": "Reaction (when a willing ally within your aura would drop to 0 HP): Switch HP with them (if your current HP is higher than their max HP, they gain temp HP equal to the difference), dropping to 0 HP and gaining the Wound instead."
             }
           }
@@ -770,6 +771,7 @@
               "id": "action.oathsworn.exploit",
               "name": "Exploit",
               "kind": "reaction",
+              "actions": 1,
               "cost": {
                 "resource": {
                   "id": "resource.oathsworn.judgment-dice",

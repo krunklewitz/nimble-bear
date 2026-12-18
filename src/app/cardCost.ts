@@ -57,8 +57,8 @@ const sort = (chips: CostChip[]) => [...chips].sort((a, b) => ORDER.indexOf(a.ki
 /** One ability's cost: actions, mana, what it spends or needs, Wounds, and its uses. */
 export function actionChips(sheet: Sheet, a: SheetAction): CostChip[] {
   const out: CostChip[] = [];
+  // A reaction is paid in actions like anything else (Core 3.2 PDF 8, p.15), so there is no "reaction" bubble.
   if (a.actions !== undefined) out.push({ kind: "actions", text: actionsText(a.actions), title: ACTIONS_TITLE });
-  else if (a.kind === "reaction" && /\bReaction\b/.test(a.text)) out.push({ kind: "actions", text: "reaction", title: "Used on another creature's turn" });
   else if (a.kind === "free") out.push({ kind: "actions", text: "free", title: ACTIONS_TITLE });
   if (a.manaCost) out.push({ kind: "mana", text: `${a.manaCost} mana`, title: "Mana it costs" });
   if (a.resourceCost && a.resourceCost.amount > 0) {

@@ -99,7 +99,7 @@
               "id": "action.shepherd.malice.veilwalkers-blessing",
               "name": "Veilwalker’s Blessing",
               "kind": "reaction",
-              "actions": 0,
+              "actions": 1,
               "cost": {
                 "resource": {
                   "id": "resource.shepherd.veilwalkers-blessing",

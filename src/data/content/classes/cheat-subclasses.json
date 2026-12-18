@@ -1257,6 +1257,7 @@
                 "id": "action.cheat.honorable-gambits.redemption-arc",
                 "name": "Redemption Arc",
                 "kind": "reaction",
+                "actions": 1,
                 "text": "Reaction (when an enemy with The Upper Hand attacks an ally): You may first Taunt them (the attack is rolled again, choose either result), this lasts until the end of their next turn."
               }
             }

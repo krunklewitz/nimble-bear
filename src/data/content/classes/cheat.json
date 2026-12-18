@@ -550,6 +550,7 @@
             "id": "action.cheat.thats-not-what-happened",
             "name": "THAT’S Not What Happened!",
             "kind": "reaction",
+            "actions": 1,
             "limit": {
               "uses": "1",
               "per": "safeRest"

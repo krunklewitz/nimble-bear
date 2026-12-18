@@ -220,6 +220,9 @@ Tempest's Fury: "Whenever you would roll any extra dice for a crit, instead roll
 ### RQ-067 · Hexbinder Terror and Bloodcurse: can they miss and crit?
 Both say "Damage: 1d6 …"/"1d4+LVL" like other single-target attack spells. As built: a 1 on the Primary Die misses and the max crits, then Terror multiplies the total by LVL. Status: resolved. GM ruling 2026-12-17: both can miss and crit, as built.
 
+### RQ-068 · Class abilities printed as "Reaction (when…)" with no action cost
+Core 3.2 PDF 8 (printed 15): "Reactions cost 1 action and are generally performed when it is not your turn." Six class abilities say "Reaction (…)" with no cost of their own and no "Free Reaction": THAT'S Not What Happened! and Redemption Arc (The Cheat 3.0 PDF 3, 8), Bring Me Your Pain and Exploit (Oathsworn 3.0 PDF 7), Spitecurse (Hexbinder 3.0 PDF 6), Veilwalker's Blessing (Shepherd 3.0 PDF 5). They were built with no cost or as free. Status: resolved. GM ruling 2026-12-17: reactions cost actions; each of these costs 1 action. Abilities printed "Free Reaction" or "0 Actions" stay free. Checked the same day against the PDFs and left as built: Sunder Armor, The Setup (Cheat PDF 4), Bodily Discipline, Twisting Deflection (Zephyr 3.1 PDF 4) and Vengeful Spirit (Shepherd PDF 4) print "1 Action" beside their names; Mage Spellshaper abilities "You may use 1/turn" (Mage 3.0 PDF 4).
+
 ### RQ-R1 · Which die is the Primary Die after advantage/disadvantage?
 Core p.9 (PDF 5), checked against the page image: roll the extra dice, remove the lowest (advantage) or highest (disadvantage), and remove tied dice left to right. The Primary Die is the leftmost die that remains. Example 2 (greataxe 2d6, disadvantage 2): rolls 4,1,4,4 → remove the first and third 4 → 1,4 → the Primary Die is 1 → miss. One advantage cancels one disadvantage before rolling.
 

@@ -50,7 +50,7 @@
               "id": "action.hexbinder.hex.spitecurse",
               "name": "Spitecurse",
               "kind": "reaction",
-              "actions": 0,
+              "actions": 1,
               "reach": "8",
               "limit": {
                 "uses": "1",
