@@ -372,7 +372,10 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         // Cantrip "High Levels" (+N damage every 5th level) and plain "+N damage" upcasts are added
         // to the formula; choices ("… OR …") stay by hand.
         const bonus = spellDamageBonus(s.def, sheet.level, extra, sheet.scope);
-        const formula = bonus ? `${s.def.roll.dice}+${bonus}` : s.def.roll.dice;
+        // Always-on new dice for this spell (Words Like Swords: Vicious Mockery's die is 1d12) show on its card too.
+        const newDice = sheet.rollOptions.find((o) => o.change === "setDice" && o.mode === "auto" && !o.when && o.value && [o.action].flat().includes(id))?.value;
+        const own = newDice ? s.def.roll.dice.replace(/^\d*d\d+/, newDice) : s.def.roll.dice;
+        const formula = bonus ? `${own}+${bonus}` : own;
         const area = s.def.aoe || s.def.roll.kind === "aoe";
         roll = {
           kind: s.def.roll.kind,

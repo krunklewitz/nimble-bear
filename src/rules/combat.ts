@@ -166,7 +166,7 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
 export function spellDamageBonus(spell: { highLevels?: string | undefined; upcast?: string | undefined }, level: number, extraMana: number, scope: Record<string, number>): number {
   const value = (v: string) => (/^\d+$/.test(v) ? Number(v) : (scope[v] ?? 0));
   let bonus = 0;
-  const high = spell.highLevels?.match(/^\+(\d+|[A-Z]{3}) damage every 5(?:th)? levels?\.$/);
+  const high = spell.highLevels?.match(/^\+(\d+|[A-Z]{3}) damage every 5(?:th)? [Ll]evels?\.$/);
   if (high?.[1]) bonus += value(high[1]) * Math.floor(level / 5);
   const up = spell.upcast?.match(/^\+(\d+|[A-Z]{3}) damage(?:\.$| and )/);
   if (up?.[1] && !/\bOR\b/.test(spell.upcast ?? "")) bonus += value(up[1]) * extraMana;

@@ -56,8 +56,9 @@ All four share a layout: PDF 1 credits + license, PDF 2 intro and complexity, PD
 | Hexbinder 3.0 | PDF 3 (4–5) 📖 | Afflictions + Mystic Marks PDF 4 (6–7) 📖; Hexbinder spell list PDF 5 (8–9) 📖 | Hex + Sight PDF 6; Blooms + Hunt PDF 7 📖 | FAQ PDF 8; quick builds PDF 9 |
 | Shepherd 3.0 | PDF 3 (4–5) 📖 | Sacred Graces + Lifebinding Spirit cantrip PDF 4 (6–7) 📖 | Malice PDF 5; Mercy + Protection PDF 6; **Forge** (story-based) PDF 7 📖 | FAQ PDF 8; quick builds PDF 9 |
 | Zephyr 3.1 | PDF 3 (4–5) 📖 | Martial Arts Abilities PDF 4 (6–7) 📖 | Way of … PDF 5–7 🗂 | FAQ PDF 8; quick builds PDF 9 |
+| Songweaver 3.0 (added 2026-12-24) | PDF 3 (4–5) 📖 | Vicious Mockery + Lyrical Weaponry PDF 4 (6); A “People” Person PDF 4 (7) 📖 | Heralds of Snark + Courage PDF 5 (8–9); Singing Steel + Torment PDF 6 (10–11); **Legends** (story-based) PDF 7 (12) 📖 | FAQ PDF 8 (14); quick builds PDF 9 (16) 📖 |
 
-**Not in `reference/`:** Berserker, Commander, Hunter, Mage, Oathsworn, Shadowmancer, Songweaver, Stormshifter (core classes listed on Core p.18–19). See RULES_QUESTIONS RQ-002.
+**Not in `reference/`:** Berserker, Commander, Hunter, Mage, Oathsworn, Shadowmancer, Stormshifter (core classes listed on Core p.18–19). See RULES_QUESTIONS RQ-002.
 
 ## Game Master's Guide 3.0
 

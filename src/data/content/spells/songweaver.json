@@ -1,0 +1,26 @@
+[
+  {
+    "id": "spell.songweaver.vicious-mockery",
+    "name": "Vicious Mockery",
+    "school": "songweaver",
+    "tier": 0,
+    "actions": 1,
+    "aoe": false,
+    "range": "12",
+    "roll": {
+      "kind": "damage",
+      "dice": "1d6+INT",
+      "damageType": "psychic",
+      "ignoresArmor": true
+    },
+    "text": "Range: 12. Damage: 1d6+INT psychic (ignoring Armor). On hit: target is Taunted until the end of their next turn.",
+    "highLevels": "+3 damage every 5 Levels.",
+    "source": {
+      "file": "Songweaver3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 4,
+      "printedPage": 6,
+      "status": "verified"
+    }
+  }
+]

@@ -179,7 +179,8 @@ export const ChoiceDef = z
       z.object({ kind: z.literal("subclass") }).strict(),
       z.object({ kind: z.literal("stat"), stats: z.array(Stat).min(1), amount: z.number().int() }).strict(),
       z.object({ kind: z.literal("save") , from: z.enum(["neutral", "disadvantaged"]), to: z.enum(["advantaged", "neutral"]) }).strict(),
-      z.object({ kind: z.literal("spell"), school: Id.optional(), tier: z.union([z.literal("utility"), z.literal("cantrip"), z.number().int().min(1).max(9)]) }).strict(),
+      /** `notSchool`: any school but this one (Songweaver: 1 Utility Spell from each school you know, Wind and the other). */
+      z.object({ kind: z.literal("spell"), school: Id.optional(), notSchool: Id.optional(), tier: z.union([z.literal("utility"), z.literal("cantrip"), z.number().int().min(1).max(9)]) }).strict(),
       z.object({ kind: z.literal("size"), sizes: z.array(z.enum(["tiny", "small", "medium", "large", "huge", "gargantuan"])).min(1) }).strict(),
       z.object({ kind: z.literal("skillPoints"), amount: z.number().int() }).strict(),
       /** Pick a spell school (e.g. Hexbinder Coven: "Choose 1 spell school a close ally knows"). */

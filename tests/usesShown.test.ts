@@ -11,7 +11,8 @@ import { isAttack, REACTIONS } from "../src/rules/play";
 const content = getContent();
 const LIMIT = /\b(\d+|once)\s*(\/|per|times? per)\s*(turn|round|encounter|safe rest|field rest|rest|day)/i;
 /** Limits that change something the sheet doesn't count (Iron Body's 2/round is Tempered's). */
-const BY_HAND = new Set(["feature.zephyr.iron.iron-body"]);
+// A “People” Person's "1/Safe Rest each" is counted on each friend's own card; The Stiletto's "(1/turn)" is each ally's, not the Songweaver's.
+const BY_HAND = new Set(["feature.zephyr.iron.iron-body", "feature.songweaver.a-people-person", "feature.songweaver.legends.legendkeeper"]);
 
 describe("use counters are shown for every limited ability", () => {
   for (const cls of CLASSES) {

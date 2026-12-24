@@ -28,6 +28,8 @@ import hunter from "./content/classes/hunter.json";
 import hunterSubclasses from "./content/classes/hunter-subclasses.json";
 import oathsworn from "./content/classes/oathsworn.json";
 import oathswornSubclasses from "./content/classes/oathsworn-subclasses.json";
+import songweaver from "./content/classes/songweaver.json";
+import songweaverSubclasses from "./content/classes/songweaver-subclasses.json";
 import fireSpells from "./content/spells/fire.json";
 import iceSpells from "./content/spells/ice.json";
 import lightningSpells from "./content/spells/lightning.json";
@@ -36,6 +38,7 @@ import hexbinderSpells from "./content/spells/hexbinder.json";
 import necroticSpells from "./content/spells/necrotic.json";
 import radiantSpells from "./content/spells/radiant.json";
 import shepherdSpells from "./content/spells/shepherd.json";
+import songweaverSpells from "./content/spells/songweaver.json";
 import {
   AncestryDef,
   ArmorDef,
@@ -145,9 +148,9 @@ export function getContent(): Content {
     gear,
     equipmentRules,
     boons,
-    classes: [berserker, cheat, commander, hexbinder, hunter, mage, oathsworn, shepherd, zephyr],
-    subclasses: [berserkerSubclasses, cheatSubclasses, commanderSubclasses, hexbinderSubclasses, hunterSubclasses, mageSubclasses, oathswornSubclasses, shepherdSubclasses, zephyrSubclasses],
-    spells: [radiantSpells, necroticSpells, fireSpells, iceSpells, lightningSpells, windSpells, hexbinderSpells, shepherdSpells],
+    classes: [berserker, cheat, commander, hexbinder, hunter, mage, oathsworn, shepherd, songweaver, zephyr],
+    subclasses: [berserkerSubclasses, cheatSubclasses, commanderSubclasses, hexbinderSubclasses, hunterSubclasses, mageSubclasses, oathswornSubclasses, shepherdSubclasses, songweaverSubclasses, zephyrSubclasses],
+    spells: [radiantSpells, necroticSpells, fireSpells, iceSpells, lightningSpells, windSpells, hexbinderSpells, shepherdSpells, songweaverSpells],
   });
   return cached;
 }

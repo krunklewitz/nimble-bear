@@ -598,8 +598,13 @@ export function derive(content: Content, c: Character): Sheet {
     let school = pc.choice.from.school;
     for (const r of replaceSchools) if (school === r.from) school = r.to; // RQ-011
     const tier = pc.choice.from.tier;
+    const notSchool = pc.choice.from.notSchool;
+    // A spell another spell pick already took isn't offered again (Songweaver: a 2nd Utility Spell from each school).
+    const takenElsewhere = new Set(choices.filter((o) => o !== pc && o.choice.from.kind === "spell").flatMap((o) => o.selected));
+    const mine = new Set(pc.selected);
     pc.options = [...content.spells.values()]
       .filter((s) => (school === undefined || s.school === school || (tier === "utility" && alsoUtility.has(s.school))) && spellHasTier(s, tier))
+      .filter((s) => mine.has(s.id) || ((notSchool === undefined || s.school !== notSchool) && (!pc.choice.knownSchoolsOnly || schools.has(s.school)) && !takenElsewhere.has(s.id)))
       .map((s) => ({ id: s.id, label: s.name }));
     // Picked utility spells, cantrips and tiered spells are all known (audit 2026-12-11: only utility ones were).
     for (const id of pc.selected) (tier === "utility" ? chosenUtility : extraSpells).add(id);

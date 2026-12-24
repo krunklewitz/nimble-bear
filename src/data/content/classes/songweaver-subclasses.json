@@ -1,0 +1,811 @@
+[
+  {
+    "id": "subclass.songweaver.snark",
+    "classId": "class.songweaver",
+    "name": "Herald of Snark",
+    "tagline": "Nothing wrong with a little lighthearted jest now and again! Distract and discourage your enemies with tricks of the mind.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.songweaver.snark.opportunistic-snark"
+      ],
+      "7": [
+        "feature.songweaver.snark.fight-picker"
+      ],
+      "11": [
+        "feature.songweaver.snark.chord-of-chaos"
+      ],
+      "15": [
+        "feature.songweaver.snark.words-like-swords"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.songweaver.snark.opportunistic-snark",
+        "name": "Opportunistic Snark",
+        "text": "Reaction (Range 12, when an enemy misses an attack): You may cast Vicious Mockery at them; it deals double damage when cast this way and can’t miss.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.snark.opportunistic-snark",
+              "name": "Opportunistic Snark",
+              "kind": "reaction",
+              "actions": 1,
+              "range": "12",
+              "text": "Reaction (Range 12, when an enemy misses an attack): You may cast Vicious Mockery at them; it deals double damage when cast this way and can’t miss."
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.songweaver.snark.opportunistic-snark",
+              "label": "Opportunistic Snark",
+              "effect": "double damage, cast as a reaction when an enemy misses an attack",
+              "on": "attack",
+              "change": "multiplyDamage",
+              "value": "2",
+              "action": "spell.songweaver.vicious-mockery",
+              "mode": "toggle",
+              "cantMiss": true,
+              "when": {
+                "situation": "Cast as a reaction when an enemy misses an attack"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it from the Reactions list (1 action), then cast Vicious Mockery and tick Opportunistic Snark in the roll window: double damage and it can't miss. Give back the action Vicious Mockery itself took.",
+        "modifies": [
+          "spell.songweaver.vicious-mockery"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified",
+          "note": "Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068)."
+        }
+      },
+      {
+        "id": "feature.songweaver.snark.fight-picker",
+        "name": "Fight Picker",
+        "text": "(1/turn) When an enemy is damaged by your Vicious Mockery, you may have one of your allies Taunt them until the end of the enemy’s turn instead.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.snark.fight-picker",
+              "name": "Fight Picker",
+              "kind": "passive",
+              "limit": {
+                "uses": "1",
+                "per": "turn"
+              },
+              "text": "(1/turn) When an enemy is damaged by your Vicious Mockery, you may have one of your allies Taunt them until the end of the enemy’s turn instead."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Once a turn, mark its use and say which ally Taunts the enemy in your place, until the end of that enemy’s turn.",
+        "modifies": [
+          "spell.songweaver.vicious-mockery"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.snark.chord-of-chaos",
+        "name": "Chord of Chaos",
+        "text": "(1/encounter) Action: You may move ALL creatures within hearing of your song up to 3 spaces as long as they do not move into an obviously dangerous place.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.snark.chord-of-chaos",
+              "name": "Chord of Chaos",
+              "kind": "ability",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Action: You may move ALL creatures within hearing of your song up to 3 spaces as long as they do not move into an obviously dangerous place."
+            }
+          }
+        ],
+        "automation": "full",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.snark.words-like-swords",
+        "name": "Words Like Swords",
+        "text": "Your Vicious Mockery damage die becomes 1d12.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.songweaver.snark.words-like-swords",
+              "label": "Words Like Swords: 1d12",
+              "effect": "Vicious Mockery’s damage die is 1d12",
+              "on": "attack",
+              "change": "setDice",
+              "value": "1d12",
+              "action": "spell.songweaver.vicious-mockery",
+              "mode": "auto"
+            }
+          }
+        ],
+        "automation": "full",
+        "modifies": [
+          "spell.songweaver.vicious-mockery"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 8,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Songweaver3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 8,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.songweaver.courage",
+    "classId": "class.songweaver",
+    "name": "Herald of Courage",
+    "tagline": "“Brave heroes! Lend your ears to my epic tale...” Be heartened, and your friends will never falter.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.songweaver.courage.inspiring-presence"
+      ],
+      "7": [
+        "feature.songweaver.courage.fire-in-my-bones"
+      ],
+      "11": [
+        "feature.songweaver.courage.unfailing-resolve"
+      ],
+      "15": [
+        "feature.songweaver.courage.chorus-of-champions"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.songweaver.courage.inspiring-presence",
+        "name": "Inspiring Presence",
+        "text": "Whichever ally is nearest to you has advantage (if multiple are equally close, choose your favorite).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the ally nearest to you that they have advantage.",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.courage.fire-in-my-bones",
+        "name": "Fire in My Bones",
+        "text": "Your Songweaver’s Inspiration also grants your target 1 additional action.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the ally you Inspire that they gain 1 action.",
+        "modifies": [
+          "action.songweaver.songweavers-inspiration"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.courage.unfailing-resolve",
+        "name": "Unfailing Resolve",
+        "text": "Your Songweaver’s Inspiration allows your target to reroll with advantage or increases a die face by +2.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the ally you Inspire: reroll with advantage, or +2 to the die.",
+        "modifies": [
+          "action.songweaver.songweavers-inspiration"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.courage.chorus-of-champions",
+        "name": "Chorus of Champions",
+        "text": "(1/encounter) Free Reaction: Give all party members 1 action.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.courage.chorus-of-champions",
+              "name": "Chorus of Champions",
+              "kind": "reaction",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Free Reaction: Give all party members 1 action."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it, then every party member adds 1 action on their own sheet.",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 5,
+          "printedPage": 9,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Songweaver3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 5,
+      "printedPage": 9,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.songweaver.singing-steel",
+    "classId": "class.songweaver",
+    "name": "Herald of Singing Steel",
+    "tagline": "Your blade cuts as deeply as your wit. Choose this subclass if you want to blend musical mastery with deadly bladework.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.songweaver.singing-steel.songwoven-blade"
+      ],
+      "7": [
+        "feature.songweaver.singing-steel.ha-ha",
+        "feature.songweaver.singing-steel.from-the-chandelier"
+      ],
+      "11": [
+        "feature.songweaver.singing-steel.riposte"
+      ],
+      "15": [
+        "feature.songweaver.singing-steel.ballad-blade"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.songweaver.singing-steel.songwoven-blade",
+        "name": "Songwoven Blade",
+        "text": "Whenever you make a melee attack, you can apply the damage and all other effects of your Vicious Mockery to it.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.songweaver.singing-steel.songwoven-blade",
+              "label": "Songwoven Blade",
+              "effect": "+Vicious Mockery’s damage (1d6+INT psychic, +3 every 5 levels) on a melee attack; Taunted on a hit",
+              "on": "damage",
+              "change": "addDice",
+              "value": "1d6+INT+3*(min(1,max(0,LVL-4))+min(1,max(0,LVL-9))+min(1,max(0,LVL-14))+min(1,max(0,LVL-19)))",
+              "scope": "melee",
+              "mode": "toggle"
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick Songwoven Blade in the roll window on a melee attack: it adds Vicious Mockery’s damage. That part is psychic and ignores Armor, and on a hit the target is Taunted until the end of their next turn: tell the GM.",
+        "modifies": [
+          "spell.songweaver.vicious-mockery"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified",
+          "note": "Vicious Mockery (PDF 4, printed 6): 1d6+INT psychic (ignoring Armor), High Levels +3 damage every 5 Levels; on hit the target is Taunted until the end of their next turn."
+        }
+      },
+      {
+        "id": "feature.songweaver.singing-steel.ha-ha",
+        "name": "Ha-HA!",
+        "text": "Creatures Taunted by you are also Weakened 10 on their first attack each round.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM: a creature you Taunted is Weakened 10 on its first attack each round.",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.singing-steel.from-the-chandelier",
+        "name": "From the Chandelier!",
+        "text": "(1/encounter) Vault off a nearby obstacle and move for free (ignoring enemy spaces and Difficult Terrain); gaining advantage on your next attack.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.singing-steel.from-the-chandelier",
+              "name": "From the Chandelier!",
+              "kind": "free",
+              "actions": 0,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Vault off a nearby obstacle and move for free (ignoring enemy spaces and Difficult Terrain); gaining advantage on your next attack."
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.songweaver.singing-steel.from-the-chandelier",
+              "label": "From the Chandelier!",
+              "effect": "advantage on your next attack after you vault",
+              "on": "attack",
+              "change": "advantage",
+              "mode": "toggle",
+              "when": {
+                "situation": "Your next attack after From the Chandelier!"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it to mark the vault, then tick From the Chandelier! in the roll window on your next attack.",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.singing-steel.riposte",
+        "name": "Riposte",
+        "text": "Reaction (when a creature attacks you in melee but deals you no damage): You may attack them with Songwoven Blade, rolling a d20 as your Primary Die instead.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.singing-steel.riposte",
+              "name": "Riposte",
+              "kind": "reaction",
+              "actions": 1,
+              "text": "Reaction (when a creature attacks you in melee but deals you no damage): You may attack them with Songwoven Blade, rolling a d20 as your Primary Die instead."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Use it from the Reactions list (1 action). Roll a d20 yourself as the Primary Die (Rolls tab), add your weapon's bonus and Songwoven Blade's damage, and give back the action the weapon's card would take.",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified",
+          "note": "Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068). The sheet can't swap a weapon's Primary Die for a d20."
+        }
+      },
+      {
+        "id": "feature.songweaver.singing-steel.ballad-blade",
+        "name": "Ballad Blade",
+        "text": "Creatures Taunted by you are Weakened 20 on their first attack each round instead.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "Tell the GM: a creature you Taunted is Weakened 20 (not 10) on its first attack each round.",
+        "modifies": [
+          "feature.songweaver.singing-steel.ha-ha"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 10,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Songweaver3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 10,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.songweaver.torment",
+    "classId": "class.songweaver",
+    "name": "Herald of Torment",
+    "tagline": "Songweavers are often thought of as musicians that play uplifting songs and tell hopeful stories, but a Herald of Torment uses that same ability to poison the minds of their foes.",
+    "storyBased": false,
+    "levels": {
+      "3": [
+        "feature.songweaver.torment.poison-mind"
+      ],
+      "7": [
+        "feature.songweaver.torment.tormented-mind"
+      ],
+      "11": [
+        "feature.songweaver.torment.mind-worm"
+      ],
+      "15": [
+        "feature.songweaver.torment.weak-mind-easy-prey"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.songweaver.torment.poison-mind",
+        "name": "Poison Mind",
+        "text": "Instead of Taunting, your Vicious Mockery Poisons the target’s mind (until you Poison another creature this way).",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "On a hit with Vicious Mockery, tell the GM the target is Poisoned (not Taunted) until you Poison another creature this way.",
+        "modifies": [
+          "spell.songweaver.vicious-mockery"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.torment.tormented-mind",
+        "name": "Tormented Mind",
+        "text": "(1/encounter) Action: Torment a creature Poisoned by you: move them WIL spaces and attack another creature or themselves.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.torment.tormented-mind",
+              "name": "Tormented Mind",
+              "kind": "ability",
+              "actions": 1,
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "(1/encounter) Action: Torment a creature Poisoned by you: move them WIL spaces and attack another creature or themselves."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tell the GM where the creature moves and who it attacks.",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.torment.mind-worm",
+        "name": "Mind Worm",
+        "text": "On each of your turns, you can move creatures Poisoned by you WIL spaces for free.",
+        "effects": [
+          {
+            "type": "text"
+          }
+        ],
+        "automation": "manual",
+        "manualNote": "On your turn, move the creatures you Poisoned WIL spaces. It costs no action.",
+        "modifies": [
+          "spell.songweaver.vicious-mockery"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.torment.weak-mind-easy-prey",
+        "name": "Weak Mind, Easy Prey",
+        "text": "Your spells have advantage against Poisoned creatures, and they have disadvantage on saves against them. The first time each encounter a creature you have Tormented dies, recharge Tormented Mind.",
+        "effects": [
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.songweaver.torment.weak-mind-easy-prey",
+              "label": "Weak Mind, Easy Prey",
+              "effect": "advantage on your spells vs Poisoned creatures",
+              "on": "attack",
+              "change": "advantage",
+              "scope": "spell",
+              "mode": "toggle",
+              "when": {
+                "situation": "The target is Poisoned"
+              }
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Tick it in the roll window when your spell targets a Poisoned creature; tell the GM they save against your spells with disadvantage. The first time each encounter a creature you Tormented dies, give Tormented Mind its use back.",
+        "modifies": [
+          "feature.songweaver.torment.tormented-mind"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 6,
+          "printedPage": 11,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Songweaver3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 6,
+      "printedPage": 11,
+      "status": "verified"
+    }
+  },
+  {
+    "id": "subclass.songweaver.legends",
+    "classId": "class.songweaver",
+    "name": "Herald of Legends",
+    "tagline": "Gained the ability to channel a legendary creature’s power to supplement your own.",
+    "storyBased": true,
+    "levels": {
+      "3": [
+        "feature.songweaver.legends.legendkeeper"
+      ],
+      "7": [
+        "feature.songweaver.legends.legendkeeper-7"
+      ],
+      "11": [
+        "feature.songweaver.legends.banner-bearer"
+      ],
+      "15": [
+        "feature.songweaver.legends.living-legends"
+      ]
+    },
+    "features": [
+      {
+        "id": "feature.songweaver.legends.legendkeeper",
+        "name": "Legendkeeper",
+        "text": "Lose access to your Lyrical Weaponry abilities, you instead gain:\nLegend’s Tale. Cantrip, 1 Action (Reach 8). Summon a hero of legend to aid you for the duration of this encounter (max 1). Each Legend can also be Exerted as a Reaction to provide an additional powerful effect--but afterward it leaves the battlefield. Legends you know:\nThe Aegis. Friendly creatures in a 3×3 area gain +WIL damage reduction. Exert: Whenever an ally in the area Interposes they may take no damage instead.\nThe Stiletto. Friendly creatures in a 3×3 area can move or hide for free (1/turn). Exert (Reach 12): Whenever an ally would crit, add INT d12 damage to the attack.",
+        "effects": [
+          {
+            "type": "replace",
+            "features": [
+              "feature.songweaver.lyrical-weaponry",
+              "feature.songweaver.lyrical-weaponry-2",
+              "feature.songweaver.lyrical-weaponry-3",
+              "feature.songweaver.lyrical-weaponry-4"
+            ],
+            "picks": true
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.legends-tale",
+              "name": "Legend’s Tale",
+              "kind": "ability",
+              "actions": 1,
+              "reach": "8",
+              "text": "Cantrip, 1 Action (Reach 8). Summon a hero of legend to aid you for the duration of this encounter (max 1). Each Legend can also be Exerted as a Reaction to provide an additional powerful effect--but afterward it leaves the battlefield."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.exert-the-aegis",
+              "name": "Exert: The Aegis",
+              "kind": "reaction",
+              "actions": 1,
+              "text": "The Aegis. Friendly creatures in a 3×3 area gain +WIL damage reduction. Exert: Whenever an ally in the area Interposes they may take no damage instead."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.exert-the-stiletto",
+              "name": "Exert: The Stiletto",
+              "kind": "reaction",
+              "actions": 1,
+              "reach": "12",
+              "text": "The Stiletto. Friendly creatures in a 3×3 area can move or hide for free (1/turn). Exert (Reach 12): Whenever an ally would crit, add INT d12 damage to the attack."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "You have no Lyrical Weaponry picks. Place the Legend's 3×3 area on the map yourself. Exerting a Legend is a Reaction (1 action, RQ-068): use its card on the Reactions list, after which that Legend leaves the battlefield. Legends are incorporeal, immune to harm and take up no space (FAQ).",
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified",
+          "note": "FAQ (PDF 8, printed 14): Legends are incorporeal beings, immune to harm, and take up no space. Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068)."
+        }
+      },
+      {
+        "id": "feature.songweaver.legends.legendkeeper-7",
+        "name": "Legendkeeper (2 Legends)",
+        "text": "You may have up to 2 Legends active at a time. You also learn the following Legends:\nThe Mender. Friendly creatures in a 3×3 area can end 1 negative condition on themselves at the end of their turns. Exert: When a creature in the area drops to 0 HP you may revive them to LVL HP, they regain 1 action.\nThe Tactician. Friendly creatures in a 3×3 area have +2 to Reach, Range, and Assess rolls. Exert: (Reach 12) When an ally Assesses, they succeed and can choose twice.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.exert-the-mender",
+              "name": "Exert: The Mender",
+              "kind": "reaction",
+              "actions": 1,
+              "text": "The Mender. Friendly creatures in a 3×3 area can end 1 negative condition on themselves at the end of their turns. Exert: When a creature in the area drops to 0 HP you may revive them to LVL HP, they regain 1 action."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.exert-the-tactician",
+              "name": "Exert: The Tactician",
+              "kind": "reaction",
+              "actions": 1,
+              "reach": "12",
+              "text": "The Tactician. Friendly creatures in a 3×3 area have +2 to Reach, Range, and Assess rolls. Exert: (Reach 12) When an ally Assesses, they succeed and can choose twice."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Exerting a Legend is a Reaction (1 action, RQ-068): use its card on the Reactions list, after which that Legend leaves the battlefield. Legends are incorporeal, immune to harm and take up no space (FAQ).",
+        "modifies": [
+          "action.songweaver.legends.legends-tale"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified",
+          "note": "The level 7 entry has no printed name; “Legendkeeper (2 Legends)” is the sheet's label for it."
+        }
+      },
+      {
+        "id": "feature.songweaver.legends.banner-bearer",
+        "name": "Banner Bearer",
+        "text": "Whenever you would move you may move a summoned Legend instead. Learn the following Legends:\nThe Warlord. ALL creatures in a 3×3 area are Empowered 10. Exert: (Reach 12) ALL creatures are Empowered 10 until the end of their next turn.\nOld Oakum. Creatures in a 3×3 area are Slowed and cannot fly. Exert: When a creature would exit the area pull them back into it and Restrain them.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.exert-the-warlord",
+              "name": "Exert: The Warlord",
+              "kind": "reaction",
+              "actions": 1,
+              "reach": "12",
+              "text": "The Warlord. ALL creatures in a 3×3 area are Empowered 10. Exert: (Reach 12) ALL creatures are Empowered 10 until the end of their next turn."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.exert-old-oakum",
+              "name": "Exert: Old Oakum",
+              "kind": "reaction",
+              "actions": 1,
+              "text": "Old Oakum. Creatures in a 3×3 area are Slowed and cannot fly. Exert: When a creature would exit the area pull them back into it and Restrain them."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "Exerting a Legend is a Reaction (1 action, RQ-068): use its card on the Reactions list, after which that Legend leaves the battlefield. Legends are incorporeal, immune to harm and take up no space (FAQ).",
+        "modifies": [
+          "action.songweaver.legends.legends-tale"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified"
+        }
+      },
+      {
+        "id": "feature.songweaver.legends.living-legends",
+        "name": "Living Legends",
+        "text": "Summon a Legend whenever you roll Initiative. (1/encounter) Whenever a Legend would depart the battlefield, you may instead allow it to stay and it does not count against your normal maximum.",
+        "effects": [
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.legends.living-legends",
+              "name": "Living Legends",
+              "kind": "passive",
+              "limit": {
+                "uses": "1",
+                "per": "encounter"
+              },
+              "text": "Summon a Legend whenever you roll Initiative. (1/encounter) Whenever a Legend would depart the battlefield, you may instead allow it to stay and it does not count against your normal maximum."
+            }
+          }
+        ],
+        "automation": "partial",
+        "manualNote": "When you roll Initiative, summon a Legend. Once an encounter, mark its use: a Legend that would leave stays, and it doesn’t count against your maximum.",
+        "modifies": [
+          "action.songweaver.legends.legends-tale"
+        ],
+        "source": {
+          "file": "Songweaver3.0.pdf",
+          "version": "3.0",
+          "pdfPage": 7,
+          "printedPage": 12,
+          "status": "verified"
+        }
+      }
+    ],
+    "source": {
+      "file": "Songweaver3.0.pdf",
+      "version": "3.0",
+      "pdfPage": 7,
+      "printedPage": 12,
+      "status": "verified"
+    }
+  }
+]
