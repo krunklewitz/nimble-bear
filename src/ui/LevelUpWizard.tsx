@@ -74,10 +74,16 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
     trial.build.levels.push({ level: plan.level, classId: trial.build.levels[0]?.classId ?? "", hp: { method: "average", value: average ?? 0 }, skillPoints: {}, choices });
     const pc = derive(content, trial).choices.find((c) => c.choice.id === choiceId);
     const sub = (oid: string) => content.subclasses.get(oid);
+    const subGives = (oid: string) =>
+      (sub(oid)?.levels[String(plan.level)] ?? [])
+        .map((fid) => sub(oid)?.features.find((f) => f.id === fid))
+        .map((f) => (f ? ` ${f.name}: ${f.text}` : ""))
+        .join("");
     return (pc?.options ?? []).map((o) => ({
       id: o.id,
       label: o.label,
-      detail: sub(o.id) ? `${sub(o.id)?.tagline ?? ""}${sub(o.id)?.storyBased ? " (story-based)" : ""}` : (o.detail ?? content.spells.get(o.id)?.text),
+      // A subclass shows what it gives at this level, so nothing it takes away is a surprise (Herald of Legends).
+      detail: sub(o.id) ? `${sub(o.id)?.tagline ?? ""}${sub(o.id)?.storyBased ? " (story-based)" : ""}${subGives(o.id)}` : (o.detail ?? content.spells.get(o.id)?.text),
     }));
   };
 
@@ -109,6 +115,11 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
         {plan.features.length === 0 && <p className="small">No new class features this level.</p>}
         {plan.features.map((f) => (
           <FeatureCard key={f.id} feature={f} />
+        ))}
+        {plan.replaced.map((r) => (
+          <p key={r.name} className="small">
+            Not gained: {r.name} (replaced by {r.by}).
+          </p>
         ))}
       </PlayGroup>
 
@@ -173,7 +184,7 @@ export function LevelUpWizard({ id, onDone }: { id: string; onDone: () => void }
       </PlayGroup>
 
       {open.length > 0 && (
-        <PlayGroup title="Choices" note={`${open.length} to make`}>
+        <PlayGroup title="Choices" note={open.every((c) => (choices[c.choice.id] ?? []).length >= Math.min(c.choice.count, Math.max(c.options.length, c.choice.from.kind === "text" ? 1 : 0))) ? "chosen" : `${open.length} to make`}>
           {open.map(({ choice }) => (
             <ChoicePicker key={choice.id} choice={choice} options={optionsFor(choice.id)} value={choices[choice.id] ?? []} onChange={(v) => setChoices({ ...choices, [choice.id]: v })} />
           ))}

@@ -29,7 +29,7 @@ export interface CombatFeature {
 /** Effects that just hand over abilities (and the resource they spend), with no rule of their own. */
 const WRAPPER_EFFECTS = new Set<Effect["type"]>(["spells", "grant", "resource", "text", "setVar"]);
 
-const COMBAT_TEXT = /\b(attacks?|attacking|damage|crits?|Initiative|Defend(ing)?|Interpose|actions?|reactions?|encounters?|combat|round|turn|Dying|Wounds?|Defense|advantage|disadvantage|Reach|Range|Momentum|Burst)\b/i;
+const COMBAT_TEXT = /\b(attacks?|attacking|damage|crits?|Initiative|Defend(ing)?|Interpose|actions?|reactions?|encounters?|combat|round|turns?|Dying|Wounds?|Defense|advantage|disadvantage|Reach|Range|Momentum|Burst)\b/i;
 const COMBAT_TARGETS = /^(defense|initiative|speed|damage\.|var\.|maxWounds|saveDc)/;
 const NOT_COMBAT_TEXT = /^Gain your .* subclass feature\.?$|^You may now cast/i;
 
@@ -122,7 +122,7 @@ export function combatFeatures(sheet: Sheet): CombatFeature[] {
       else if (o.change === "critRange") how.push(`${o.label}: applied automatically`);
       else if (o.mode === "auto" && !o.when) how.push(`${o.label}: applied automatically`);
       else if (o.withOptions) continue;
-      else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead"].includes(o.change)) how.push(`${o.label}: tick it in the dialog box${situation ? ` (${situation})` : ""}`);
+      else if (["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "primaryDie"].includes(o.change)) how.push(`${o.label}: tick it in the dialog box${situation ? ` (${situation})` : ""}`);
       // Anything else isn't noted: players read the feature's own text (user request, v0.8.6:
       // "Apply by hand" read like a rules term).
     }

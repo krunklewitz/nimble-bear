@@ -33,6 +33,12 @@
               "kind": "reaction",
               "actions": 1,
               "range": "12",
+              "opens": {
+                "action": "spell.songweaver.vicious-mockery",
+                "options": [
+                  "roll.songweaver.snark.opportunistic-snark"
+                ]
+              },
               "text": "Reaction (Range 12, when an enemy misses an attack): You may cast Vicious Mockery at them; it deals double damage when cast this way and can’t miss."
             }
           },
@@ -55,7 +61,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Use it from the Reactions list (1 action), then cast Vicious Mockery and tick Opportunistic Snark in the roll window: double damage and it can't miss. Give back the action Vicious Mockery itself took.",
+        "manualNote": "Its card on the Reactions list casts Vicious Mockery with Opportunistic Snark ticked: 1 action in all, double damage, and it can’t miss.",
         "modifies": [
           "spell.songweaver.vicious-mockery"
         ],
@@ -65,7 +71,7 @@
           "pdfPage": 5,
           "printedPage": 8,
           "status": "verified",
-          "note": "Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068)."
+          "note": "Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068): the cast is the reaction, so Vicious Mockery’s 1 action is the only cost."
         }
       },
       {
@@ -422,19 +428,42 @@
               "name": "Riposte",
               "kind": "reaction",
               "actions": 1,
+              "opens": {
+                "group": "melee",
+                "options": [
+                  "roll.songweaver.singing-steel.songwoven-blade",
+                  "roll.songweaver.singing-steel.riposte"
+                ]
+              },
               "text": "Reaction (when a creature attacks you in melee but deals you no damage): You may attack them with Songwoven Blade, rolling a d20 as your Primary Die instead."
+            }
+          },
+          {
+            "type": "rollOption",
+            "option": {
+              "id": "roll.songweaver.singing-steel.riposte",
+              "label": "Riposte",
+              "effect": "a d20 as your Primary Die, as a reaction when a melee attack deals you no damage",
+              "on": "attack",
+              "change": "primaryDie",
+              "value": "20",
+              "scope": "melee",
+              "mode": "toggle",
+              "when": {
+                "situation": "As a reaction: a creature attacked you in melee but dealt you no damage"
+              }
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Use it from the Reactions list (1 action). Roll a d20 yourself as the Primary Die (Rolls tab), add your weapon's bonus and Songwoven Blade's damage, and give back the action the weapon's card would take.",
+        "manualNote": "Its card on the Reactions list rolls your melee attack with Songwoven Blade and a d20 as the Primary Die ticked: 1 action in all.",
         "source": {
           "file": "Songweaver3.0.pdf",
           "version": "3.0",
           "pdfPage": 6,
           "printedPage": 10,
           "status": "verified",
-          "note": "Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068). The sheet can't swap a weapon's Primary Die for a d20."
+          "note": "Reactions cost 1 action (Core 3.2 PDF 8, printed 15; RQ-068): the attack is the reaction, so its 1 action is the only cost."
         }
       },
       {
@@ -552,9 +581,6 @@
         ],
         "automation": "manual",
         "manualNote": "On your turn, move the creatures you Poisoned WIL spaces. It costs no action.",
-        "modifies": [
-          "spell.songweaver.vicious-mockery"
-        ],
         "source": {
           "file": "Songweaver3.0.pdf",
           "version": "3.0",

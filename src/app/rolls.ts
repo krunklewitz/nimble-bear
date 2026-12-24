@@ -100,7 +100,7 @@ export function optionsFor(
     // tracker can be wrong, so it's offered unticked and the player can tick it.
     .map((o) => {
       const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
-      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "maximize", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty"].includes(o.change);
+      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "maximize", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty", "primaryDie"].includes(o.change);
       // Judgment Dice add their damage only while you have some (Unending Judgment: only while you have none).
       const held = o.needs ? (sheet.resources.find((r) => r.def.id === o.needs?.resource)?.current ?? 0) : 0;
       const ready = !o.needs || (o.needs.empty ? held === 0 : held > 0);
@@ -292,8 +292,12 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng, again?: Ta
     const given = setTo ? toDice(expandVars(setTo, sheet.vars), sheet.scope) : r.dice;
     // A spell with other dice (Embercaster) keeps what High Levels and upcasting add.
     const changed = setTo && req.action.kind === "spell" ? { ...given, flat: r.dice.flat } : given;
+    // Another Primary Die (Riposte: a d20): one die of the first group is swapped, the rest stay.
+    const primaryDie = active.find((v) => v.option.change === "primaryDie" && v.option.value)?.option.value;
+    const first = changed.groups[0];
+    const swapped = primaryDie && first && !first.tens ? { ...changed, groups: [{ ...first, count: 1, sides: flatValue(sheet, primaryDie) }, ...(first.count > 1 ? [{ ...first, count: first.count - 1 }] : []), ...changed.groups.slice(1)] } : changed;
     const steps = active.filter((v) => v.option.change === "stepDie").reduce((n, v) => n + unitsOf(v, req), 0);
-    const base = steps ? { ...changed, groups: changed.groups.map((g, i) => (i === 0 ? { ...g, sides: stepSides(g.sides, steps) } : g)) } : changed;
+    const base = steps ? { ...swapped, groups: swapped.groups.map((g, i) => (i === 0 ? { ...g, sides: stepSides(g.sides, steps) } : g)) } : swapped;
     const times = active.filter((v) => v.option.change === "multiplyDice").reduce((n, v) => n * flatValue(sheet, v.option.value), 1);
     const dice: DiceSpec = times === 1 ? base : { ...base, groups: base.groups.map((g) => ({ ...g, count: g.count * times })) };
     const area = active.some((v) => v.option.aoe);
@@ -399,7 +403,7 @@ export const diceOf = (out: RollOutcome): RolledDie[] => (out.kind === "plain" ?
 export const canChange = (req: RollRequest, out: RollOutcome): boolean => req.kind !== "initiative" && !req.action?.gainDice && diceOf(out).length > 0;
 
 /** Options that only make sense before the dice are thrown: they change which dice are. */
-const BEFORE_ONLY: RollOptionDefT["change"][] = ["advantage", "disadvantage", "setDice", "multiplyDice", "stepDie"];
+const BEFORE_ONLY: RollOptionDefT["change"][] = ["advantage", "disadvantage", "setDice", "multiplyDice", "stepDie", "primaryDie"];
 
 /** What can still be used on a roll already made: "When you HIT…", "After you roll…", a reroll. */
 export const laterOptions = (req: RollRequest): OptionView[] =>

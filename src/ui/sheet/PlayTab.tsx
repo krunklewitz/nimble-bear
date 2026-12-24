@@ -15,6 +15,7 @@ import { DicePools } from "./DicePools";
 import { ResourceCounters } from "./ResourceCounters";
 import { Pill, PlayGroup } from "./parts";
 import { rollTargetFor } from "./rollTarget";
+import { attackGroup } from "../../app/rolls";
 import type { TabProps } from "./shared";
 import { useConfirm } from "../Confirm";
 
@@ -354,6 +355,8 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
   const attacks = allAttacks.filter((a) => a.kind !== "reaction");
   const reactionAttacks = allAttacks.filter((a) => a.kind === "reaction");
   const attacked = Object.values(combat.attacks).reduce((a, b) => a + b, 0) > 0;
+  // Reminders for a rest are shown in the Rest window, not here.
+  const turnHooks = sheet.hooks.filter((h) => h.on !== "fieldRest" && h.on !== "safeRest");
   const features = playFeatures(sheet);
   const references = combatReferences(sheet);
   const offCombat = outOfCombatFeatures(sheet);
@@ -490,7 +493,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <UpgradedMark ups={ups} sheet={sheet} />
           </>
         }
-        summary={(s.def.restriction && !s.def.text.startsWith(s.def.restriction) ? `${s.def.restriction} ` : "") + s.def.text}
+        summary={(s.def.restriction && !s.def.text.includes(s.def.restriction) ? `${s.def.restriction} ` : "") + s.def.text}
         pills={
           <>
             {action.roll && (
@@ -527,7 +530,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         }
       >
         {s.aboveTier && <p className="small warn">Not yet: you can cast it once you can cast tier {tierNum} spells.</p>}
-        {s.def.restriction && !s.def.text.startsWith(s.def.restriction) && (
+        {s.def.restriction && !s.def.text.includes(s.def.restriction) && (
           <p className="small">
             <em>{s.def.restriction}</em>
           </p>
@@ -594,7 +597,18 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
   const manaNote = sheet.mana ? `Mana ${sheet.mana.current}/${sheet.mana.max}` : "";
   const spellsNote = metaLine([manaNote, sheet.spells.maxTier > 0 ? `Highest tier ${sheet.spells.maxTier}` : "", sheet.spells.schools.map(schoolName).join(", ")]);
 
-  const featureCard = (x: CombatFeature) => {
+  /** The buttons of an ability that opens another roll (Opportunistic Snark casts Vicious Mockery; Riposte attacks in melee). */
+  const opened = (a: SheetAction): { label: string; target: RollTarget }[] | null => {
+    if (!a.opens) return null;
+    const preset = a.opens.options;
+    const group = a.opens.group;
+    const spell = a.opens.action ? spellAction(a.opens.action) : null;
+    const rolls = spell ? [spell] : attacks.filter((w) => (a.opens?.action ? w.id === a.opens.action : attackGroup(w) === group));
+    // Nothing to open (the spell isn't known): the card keeps its plain Use button.
+    if (rolls.length === 0) return null;
+    return rolls.map((r) => ({ label: rolls.length > 1 ? `${a.name}: ${r.name}` : a.name, target: { ...rollTargetFor(r), label: `${a.name}: ${r.name}`, preset, ...(group ? { group } : {}) } }));
+  };
+  const featureCard = (x: CombatFeature, when?: PlayWhen) => {
     // Every limited thing the feature gives: its actions and its roll bonuses (Sneak Attack 1/turn…).
     const limits = [
       ...[...x.actions, ...x.attacks].flatMap((a) => (a.limit ? [{ id: a.id, name: a.name, used: a.limit.used, max: a.limit.max }] : [])),
@@ -605,7 +619,10 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
     ];
     const ups = upgradesOf(sheet, [x.feature.def.id, ...x.actions.map((a) => a.id)]);
     const one = x.single;
-    const shown = one ? [one] : x.actions;
+    // A card listed under both My turn and Reactions shows each list its own buttons (Legendkeeper: Legend's Tale, and the Exerts).
+    const every = one ? [one] : x.actions;
+    const mine = every.filter((a) => (when === "reaction" ? a.kind === "reaction" : when === "turn" ? a.kind !== "reaction" : true));
+    const shown = mine.some((a) => a.kind !== "passive") ? mine : every;
     return (
       <OptionCard
         key={x.feature.def.id}
@@ -631,11 +648,18 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
         }
         buttons={
           shown.length > 0
-            ? shown.map((a) => (
-                <button key={a.id} type="button" className="roll-btn" title={actionText(sheet, a)} onClick={() => onRoll(rollTargetFor(a))}>
-                  {shown.length > 1 || (a.gainDice && !one) ? a.name : a.roll && !a.spendAny ? "Roll" : "Use"}
-                </button>
-              ))
+            ? shown.flatMap(
+                (a) =>
+                  opened(a)?.map((o) => (
+                    <button key={`${a.id}:${o.target.action?.id ?? ""}`} type="button" className="roll-btn" title={actionText(sheet, a)} onClick={() => onRoll(o.target)}>
+                      {o.label}
+                    </button>
+                  )) ?? [
+                    <button key={a.id} type="button" className="roll-btn" title={actionText(sheet, a)} onClick={() => onRoll(rollTargetFor(a))}>
+                      {every.length > 1 || (a.gainDice && !one) ? a.name : a.roll && !a.spendAny ? "Roll" : "Use"}
+                    </button>,
+                  ],
+              )
             : undefined
         }
       >
@@ -725,7 +749,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           </PlayGroup>
           {featuresAt("turn").length > 0 && (
             <PlayGroup title="Class actions" note={String(featuresAt("turn").length)}>
-              <ul className="option-cards">{featuresAt("turn").map(featureCard)}</ul>
+              <ul className="option-cards">{featuresAt("turn").map((x) => featureCard(x, "turn"))}</ul>
             </PlayGroup>
           )}
           {spellsCount("turn") > 0 && (
@@ -800,7 +824,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
           )}
           {featuresAt("reaction").length > 0 && (
             <PlayGroup title="Class reactions" note={String(featuresAt("reaction").length)}>
-              <ul className="option-cards">{featuresAt("reaction").map(featureCard)}</ul>
+              <ul className="option-cards">{featuresAt("reaction").map((x) => featureCard(x, "reaction"))}</ul>
             </PlayGroup>
           )}
           {spellsCount("reaction") > 0 && (
@@ -819,12 +843,12 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <ul className="option-cards">
               {featuresAt("always")
                 .filter((x) => !fromBirth(x))
-                .map(featureCard)}
+                .map((x) => featureCard(x))}
             </ul>
             {featuresAt("always").some(fromBirth) && (
               <>
                 <h3 className="small subhead">From ancestry &amp; background</h3>
-                <ul className="option-cards">{featuresAt("always").filter(fromBirth).map(featureCard)}</ul>
+                <ul className="option-cards">{featuresAt("always").filter(fromBirth).map((x) => featureCard(x))}</ul>
               </>
             )}
           </PlayGroup>
@@ -890,7 +914,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             )}
           </PlayGroup>
 
-          {(sheet.toggles.length > 0 || sheet.hooks.length > 0) && (
+          {(sheet.toggles.length > 0 || turnHooks.length > 0) && (
             <PlayGroup title="Situations" note="tick what applies now; your rolls follow">
               {sheet.toggles.map((t) => (
                 <label key={t.id} className="option compact">
@@ -898,7 +922,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                   <span>{t.label}</span>
                 </label>
               ))}
-              {sheet.hooks.length > 0 && <p className="small note">{sheet.hooks.map((h) => `${h.on === "woundGained" ? "When you gain a Wound: " : ""}${h.text}`).join(" ")}</p>}
+              {turnHooks.length > 0 && <p className="small note">{turnHooks.map((h) => `${h.on === "woundGained" ? "When you gain a Wound: " : ""}${h.text}`).join(" ")}</p>}
             </PlayGroup>
           )}
         </>

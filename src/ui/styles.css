@@ -577,9 +577,10 @@ fieldset.readonly-sheet { border: 0; margin: 0; min-width: 0; }
 .card-more > p { margin: 3px 0; }
 .card-sum { margin: 0; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .option-card > details[open] ~ .card-sum { display: none; }
-.card-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 2px; }
-.card-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1; min-width: 0; }
-.card-buttons { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 2px; }
+/* Bubbles keep room for two side by side; buttons that no longer fit drop to their own line instead of covering them. */
+.card-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1 1 auto; min-width: min(100%, 8.5rem); }
+.card-buttons { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; margin-left: auto; max-width: 100%; }
 .card-buttons .roll-btn, .card-buttons .reaction { background: var(--primary); color: var(--primary-contrast); border-color: var(--primary); font-weight: 700; padding: 4px 12px; display: inline-block; }
 .card-buttons .reaction.used { background: var(--paper); color: var(--text-2); border-style: dashed; border-color: var(--text-2); opacity: 1; }
 .card-buttons .roll-btn:disabled { opacity: 0.5; }

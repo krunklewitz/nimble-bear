@@ -25,7 +25,10 @@ export function ChangeRoll({ done, roller, open, onOpen, onChanged }: { done: He
     );
   const dice = diceOf(out);
   const all = laterOptions(req);
-  const shown = all.filter((v) => !v.option.withOptions?.some((id) => !toggles.includes(id)));
+  // The Primary Die as it shows now, with any change made here.
+  const primaryAt = dice.findIndex((d) => d.primary);
+  const primary = primaryAt < 0 ? 0 : (values[primaryAt] ?? dice[primaryAt]?.value ?? 0);
+  const shown = all.filter((v) => !v.option.withOptions?.some((id) => !toggles.includes(id)) && (v.option.primaryAtLeast === undefined || primary >= v.option.primaryAtLeast));
   const added = extra.trim() ? readExtra(extra) : undefined;
   const spec = added ? { groups: [...(req.extra?.groups ?? []), ...added.groups], flat: (req.extra?.flat ?? 0) + added.flat } : undefined;
   const with_ = { toggles, units, ...(spec ? { extra: spec } : {}) };

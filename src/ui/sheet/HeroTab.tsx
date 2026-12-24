@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getContent } from "../../data/content";
-import { undoLastLevel } from "../../rules/build";
+import { moveSkillPoint, skillMoveProblems, undoLastLevel } from "../../rules/build";
 import { fieldRest, safeRest, spendHitDice } from "../../rules/play";
 import { cryptoRng } from "../../platform/random";
 import { scriptedRng } from "../../rules/dice";
@@ -125,6 +125,14 @@ export function HeroTab({ sheet, character, update, canLevelUp, onLevelUp, onSna
 export function RestPanel({ sheet, character, update, onClose }: Omit<TabProps, "onRoll"> & { onClose: () => void }) {
   const [hd, setHd] = useState(1);
   const [note, setNote] = useState("");
+  const [move, setMove] = useState({ from: "", to: "" });
+  const [moved, setMoved] = useState("");
+  // One move for each Safe Rest taken in this window.
+  const [canMoveNow, setCanMoveNow] = useState(false);
+  const fieldNotes = sheet.hooks.filter((h) => h.on === "fieldRest");
+  const safeNotes = sheet.hooks.filter((h) => h.on === "safeRest");
+  const canMoveSkill = safeNotes.some((h) => h.handler === "moveSkillPoint");
+  const moveProblems = move.from && move.to ? skillMoveProblems(sheet, move.from, move.to) : [];
   const tray = useDiceTray();
   const ask = useConfirm();
   const dead = character.play.wounds >= sheet.wounds.max;
@@ -183,6 +191,11 @@ export function RestPanel({ sheet, character, update, onClose }: Omit<TabProps, 
             Make Camp
           </button>
         </div>
+        {fieldNotes.map((h) => (
+          <p key={h.text} className="small note">
+            {h.text}
+          </p>
+        ))}
         </section>
         <section className="rest-box" aria-label="Safe Rest">
         <h3>
@@ -198,10 +211,63 @@ export function RestPanel({ sheet, character, update, onClose }: Omit<TabProps, 
             let healed = false;
             update("Safe Rest", (d) => void (healed = safeRest(d, sheet).woundHealed));
             setNote(`Safe Rest taken${healed ? ", 1 Wound healed" : ""}.`);
+            setCanMoveNow(true);
+            setMoved("");
           }}
         >
           Safe Rest
         </button>
+        {safeNotes.map((h) => (
+          <p key={h.text} className="small note">
+            {h.text}
+          </p>
+        ))}
+        {canMoveSkill && (
+          <div className="row" role="group" aria-label="Move a skill point">
+            <select value={move.from} onChange={(e) => {
+              setMove({ ...move, from: e.target.value });
+              setMoved("");
+            }} aria-label="Move from">
+              <option value="">From…</option>
+              {sheet.skills.filter((s) => s.total >= 0).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.total >= 0 ? "+" : ""}{s.total})
+                </option>
+              ))}
+            </select>
+            <select value={move.to} onChange={(e) => {
+              setMove({ ...move, to: e.target.value });
+              setMoved("");
+            }} aria-label="Move to">
+              <option value="">To…</option>
+              {sheet.skills.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.total >= 0 ? "+" : ""}{s.total})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!canMoveNow || !move.from || !move.to || moveProblems.length > 0}
+              title={canMoveNow ? undefined : "After a Safe Rest"}
+              onClick={() => {
+                const name = (id: string) => sheet.skills.find((s) => s.id === id)?.name ?? id;
+                update(`Move a skill point: ${name(move.from)} to ${name(move.to)}`, (d) => moveSkillPoint(d, move.from, move.to));
+                setMoved(`Moved 1 point from ${name(move.from)} to ${name(move.to)}.`);
+                setMove({ from: "", to: "" });
+                setCanMoveNow(false);
+              }}
+            >
+              Move 1 point
+            </button>
+          </div>
+        )}
+        {moveProblems.map((p) => (
+          <p key={p} className="small">
+            {p}
+          </p>
+        ))}
+        {moved && <p className="small" role="status">{moved}</p>}
         </section>
         {dead && <p className="small">At max Wounds your hero is dead (Core Rules p.9); resting won't bring them back. Lower Wounds by hand if your GM allows it.</p>}
         {note && <p className="small" role="status">{note}</p>}

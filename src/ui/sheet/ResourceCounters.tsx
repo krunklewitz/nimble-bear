@@ -5,7 +5,9 @@ import { setResource } from "../../rules/play";
 import type { TabProps } from "./shared";
 
 export function ResourceCounters({ sheet, update }: Pick<TabProps, "sheet" | "update">) {
-  const list = sheet.resources.filter((r) => !r.pool);
+  // Charges held inside another counter for this combat only (Quick Wit) are shown on that counter, not as one of their own.
+  const list = sheet.resources.filter((r) => !r.pool && !r.def.regainsInto);
+  const held = (id: string) => sheet.resources.filter((t) => t.def.regainsInto === id).reduce((n, t) => n + t.current, 0);
   if (list.length === 0) return null;
   return (
     <div className="big-counters">
@@ -13,7 +15,10 @@ export function ResourceCounters({ sheet, update }: Pick<TabProps, "sheet" | "up
         const name = r.def.name;
         return (
           <div key={r.def.id} className="big-counter" role="group" aria-label={`${name} counter`}>
-            <span className="big-counter-name">{name}</span>
+            <span className="big-counter-name">
+              {name}
+              {held(r.def.id) > 0 && <small> · {held(r.def.id)} {held(r.def.id) === 1 ? "expires" : "expire"} when combat ends</small>}
+            </span>
             <span className="big-counter-row">
               <button type="button" aria-label={`${name}: spend 1`} disabled={r.current <= 0} onClick={() => update(`${name} −1`, (d) => setResource(d, sheet, r.def.id, r.current - 1))}>
                 −

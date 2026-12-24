@@ -172,5 +172,13 @@ export function useHeroRoller(character: Character, sheet: Sheet) {
     return settle(before, { req, out: await tray.roll((rng) => performRoll(before.sheet, req, rng), before.privacy, `${character.name}: ${before.req.label}`) });
   };
 
-  return { roll, change, again, use, tray };
+  /** Hands back one counted use (Weak Mind, Easy Prey recharges Tormented Mind; a mis-tap). */
+  const giveBack = (target: RollTarget) => {
+    const a = target.action;
+    if (!a?.limit) return;
+    const key = a.countsAs ?? a.id;
+    library.update(character.id, (d) => void (d.play.uses[key] = Math.max(0, (d.play.uses[key] ?? 0) - 1)), `${target.label}: give back a use`);
+  };
+
+  return { roll, change, again, use, giveBack, tray };
 }

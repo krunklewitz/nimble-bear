@@ -10,7 +10,9 @@ import { derive, type Sheet, type SheetAction } from "../src/rules/derive";
 import { scriptedRng } from "../src/rules/dice";
 import { toDice } from "../src/rules/formula";
 import type { Character } from "../src/rules/persistence/character";
-import { spendResource, startCombat } from "../src/rules/play";
+import { changePick, levelUpPlan, moveSkillPoint, skillMoveProblems } from "../src/rules/build";
+import { checkUse, endCombat, payUse, setResource, spendResource, startCombat } from "../src/rules/play";
+import { playFeatures } from "../src/rules/playGroups";
 import { heroes } from "./helpers/heroes";
 
 const content = getContent();
@@ -100,6 +102,48 @@ describe("Songweaver: the class table", () => {
     expect(res(derive(content, h), INSP)?.current).toBe(4);
   });
 
+  it("Quick Wit: the 2 charges are spent first and whatever is left of them expires when combat ends", () => {
+    const h = at(3, "courage");
+    h.play.resources[INSP] = { current: 1 };
+    startCombat(h, derive(content, h), content.core, 12, 10);
+    expect(res(derive(content, h), INSP)?.current).toBe(3);
+    spendResource(h, derive(content, h), INSP, 1);
+    endCombat(h, derive(content, h));
+    // 1 of the 2 was spent; the other expires: back to the 1 held before combat.
+    expect(res(derive(content, h), INSP)?.current).toBe(1);
+    // Both spent: nothing expires.
+    startCombat(h, derive(content, h), content.core, 12, 10);
+    spendResource(h, derive(content, h), INSP, 3);
+    endCombat(h, derive(content, h));
+    expect(res(derive(content, h), INSP)?.current).toBe(0);
+    // Taken off with the counter's − button: the same.
+    h.play.resources[INSP] = { current: 1 };
+    startCombat(h, derive(content, h), content.core, 12, 10);
+    setResource(h, derive(content, h), INSP, 1);
+    endCombat(h, derive(content, h));
+    expect(res(derive(content, h), INSP)?.current).toBe(1);
+    h.play.resources[INSP] = { current: 0 };
+    // None spent: both expire.
+    startCombat(h, derive(content, h), content.core, 12, 10);
+    endCombat(h, derive(content, h));
+    expect(res(derive(content, h), INSP)?.current).toBe(0);
+  });
+
+  it("Jack of All Trades and Song of Rest are reminders in the Rest window; a skill point can be moved", () => {
+    const h = at(2);
+    const s = derive(content, h);
+    expect(s.hooks.filter((x) => x.on === "safeRest").map((x) => x.handler)).toEqual(["moveSkillPoint"]);
+    expect(s.hooks.filter((x) => x.on === "fieldRest").map((x) => x.text)).toEqual(["Song of Rest: friendly creatures gain +1 healing for each Hit Die spent."]);
+    const [a, b] = [...s.skills].sort((x, y) => y.total - x.total);
+    if (!a || !b) throw new Error("no skills");
+    expect(skillMoveProblems(s, a.id, b.id)).toEqual([]);
+    expect(skillMoveProblems(s, a.id, a.id).length).toBe(1);
+    moveSkillPoint(h, a.id, b.id);
+    const after = derive(content, h);
+    expect(after.skills.find((x) => x.id === a.id)?.total).toBe(a.total - 1);
+    expect(after.skills.find((x) => x.id === b.id)?.total).toBe(b.total + 1);
+  });
+
   it("Lyrical Weaponry picks at 4, 9, 13 and 17; A “People” Person gives 2 friends, each 1/Safe Rest", () => {
     const picked = (l: number) => sheetAt(l, "courage").features.filter((f) => f.def.id.startsWith("feature.songweaver.lyrical-weaponry.")).length;
     expect([3, 4, 9, 13, 17].map(picked)).toEqual([0, 1, 2, 3, 4]);
@@ -120,6 +164,21 @@ describe("Songweaver: the class table", () => {
     // 2×WIL, plus 2 with Heroic Ballad (WIL may have grown at level 4).
     expect((res(withBallad as Sheet, INSP)?.max ?? 0) - 2 * (withBallad as Sheet).stats.WIL).toBe(2);
     expect((res(without as Sheet, INSP)?.max ?? 0) - 2 * (without as Sheet).stats.WIL).toBe(0);
+  });
+
+  it("changing a pick away from Heroic Ballad lowers the charges held to the new max", () => {
+    const h = heroes("class.songweaver", 6, 4).find((x) => has(derive(content, x), "feature.songweaver.lyrical-weaponry.heroic-ballad"));
+    if (!h) throw new Error("no hero with Heroic Ballad");
+    const before = derive(content, h);
+    const max = res(before, INSP)?.max ?? 0;
+    h.play.resources[INSP] = { current: max };
+    const pick = before.choices.find((c) => c.selected.includes("feature.songweaver.lyrical-weaponry.heroic-ballad"));
+    if (!pick || typeof pick.where !== "number") throw new Error("no pick");
+    changePick(content, h, pick.where, pick.choice.id, ["feature.songweaver.lyrical-weaponry.inspiring-anthem"]);
+    const after = derive(content, h);
+    expect(res(after, INSP)?.max).toBe(max - 2);
+    expect(h.play.resources[INSP]?.current).toBe(max - 2);
+    expect(after.actions.some((a) => a.id === "action.songweaver.inspiring-anthem")).toBe(true);
   });
 
   it("Song of Domination: 2 actions, 1/encounter", () => {
@@ -161,7 +220,7 @@ describe("Songweaver: the subclasses", () => {
     if (!s) throw new Error("no hero picked Rhapsody of the Normal");
     const plain = cast(s, [], [5]);
     expect(laterOptions(plain.req).map((v) => v.option.id)).toContain("roll.songweaver.rhapsody-of-the-normal");
-    expect(plain.options.find((v) => v.option.id === "roll.songweaver.rhapsody-of-the-normal")?.option.after).toBe(true);
+    expect(plain.options.find((v) => v.option.id === "roll.songweaver.rhapsody-of-the-normal")?.option).toMatchObject({ after: true, primaryAtLeast: 4 });
     expect(rollCosts(s, plain.req, plain.out).spend).toEqual([]);
     const on = cast(s, ["roll.songweaver.rhapsody-of-the-normal"], [5]);
     expect(rollCosts(s, on.req, on.out).spend).toEqual([{ resource: INSP, amount: 1 }]);
@@ -170,6 +229,40 @@ describe("Songweaver: the subclasses", () => {
     // Never on another spell.
     const other = s.spells.known.find((x) => x.def.id !== VM && x.def.roll);
     expect(optionsFor(s, "attack", { action: other?.def.id ?? "", tags: [] }, {}).some((v) => v.option.id === "roll.songweaver.rhapsody-of-the-normal")).toBe(false);
+  });
+
+  it("Opportunistic Snark and Riposte open a roll from their reaction card; Riposte rolls a d20 as the Primary Die", () => {
+    const snark = sheetAt(3, "snark").actions.find((a) => a.id === "action.songweaver.snark.opportunistic-snark");
+    expect(snark?.opens).toEqual({ action: VM, options: ["roll.songweaver.snark.opportunistic-snark"] });
+    const s = sheetAt(11, "singing-steel");
+    expect(s.actions.find((a) => a.id === "action.songweaver.singing-steel.riposte")?.opens).toEqual({ group: "melee", options: ["roll.songweaver.singing-steel.songwoven-blade", "roll.songweaver.singing-steel.riposte"] });
+    const dagger = s.actions.find((a) => a.id === "attack.weapon.dagger");
+    if (!dagger) throw new Error("no dagger");
+    const options = optionsFor(s, "attack", { group: "melee", action: dagger.id, tags: attackTags(dagger, "melee") }, {});
+    const roll = (toggles: string[]) => performRoll(s, { kind: "attack", label: "Dagger", action: dagger, advantage: 0, rushed: 0, toggles, options }, scriptedRng([17, 3]));
+    // The card pays for the attack it opens (1 action), never for the Riposte action as well.
+    const h = at(11, "singing-steel");
+    startCombat(h, derive(content, h), content.core, 12, 10);
+    const before = h.play.combat.actions;
+    const live = derive(content, h);
+    payUse(h, live, live.actions.find((a) => a.id === "attack.weapon.dagger") as NonNullable<typeof dagger>);
+    expect(before - h.play.combat.actions).toBe(1);
+    const riposte = roll(["roll.songweaver.singing-steel.riposte"]);
+    // A d20 is the Primary Die in place of the dagger's d4.
+    expect(riposte.kind === "attack" && riposte.result.dice[0]?.sides).toBe(20);
+    expect(riposte.kind === "attack" && riposte.result.dice.some((d) => d.sides === 4)).toBe(false);
+    const plain = performRoll(s, { kind: "attack", label: "Dagger", action: dagger, advantage: 0, rushed: 0, toggles: [], options }, scriptedRng([3]));
+    expect(plain.kind === "attack" && plain.result.dice[0]?.sides).toBe(4);
+    // Not on a thrown or ranged roll.
+    expect(optionsFor(s, "attack", { group: "ranged", action: dagger.id, tags: attackTags(dagger, "ranged") }, {}).some((v) => v.option.id === "roll.songweaver.singing-steel.riposte")).toBe(false);
+  });
+
+  it("Herald of Legends: a level that would give Lyrical Weaponry says it is replaced", () => {
+    const plan = levelUpPlan(content, at(3, "legends"));
+    expect(plan?.features.map((f) => f.name)).not.toContain("Lyrical Weaponry");
+    expect(plan?.replaced).toEqual([{ name: "Lyrical Weaponry", by: "Legendkeeper" }]);
+    expect(levelUpPlan(content, at(3, "courage"))?.replaced).toEqual([]);
+    expect(levelUpPlan(content, at(3, "courage"))?.features.map((f) => f.name)).toContain("Lyrical Weaponry");
   });
 
   it("Herald of Legends: the Exerts with a printed Reach carry it", () => {
@@ -223,9 +316,19 @@ describe("Songweaver: the subclasses", () => {
     expect(weak?.how).toBe("toggle");
     const dagger = s.actions.find((a) => a.id === "attack.weapon.dagger");
     expect(optionsFor(s, "attack", { group: "melee", action: "attack.weapon.dagger", tags: dagger ? attackTags(dagger, "melee") : [] }, {}).some((v) => v.option.id === "roll.songweaver.torment.weak-mind-easy-prey")).toBe(false);
-    // Mind Worm is shown with Vicious Mockery on the Play tab.
-    expect(s.features.find((f) => f.def.id === "feature.songweaver.torment.mind-worm")?.def.modifies).toEqual([VM]);
+    // Mind Worm has its own card on the Play tab.
+    expect(playFeatures(s).some((x) => x.feature.def.id === "feature.songweaver.torment.mind-worm")).toBe(true);
     expect(s.actions.find((a) => a.id === "action.songweaver.torment.tormented-mind")).toMatchObject({ actions: 1, limit: { max: 1, per: "encounter" } });
+  });
+
+  it("a 1/turn ability used out of combat isn't called already used", () => {
+    const h = at(7, "snark");
+    const fp = () => derive(content, h).actions.find((x) => x.id === "action.songweaver.snark.fight-picker") as SheetAction;
+    payUse(h, derive(content, h), fp());
+    expect(checkUse(h, derive(content, h), fp()).problems).toEqual([]);
+    startCombat(h, derive(content, h), content.core, 12, 10);
+    payUse(h, derive(content, h), fp());
+    expect(checkUse(h, derive(content, h), fp()).problems.length).toBe(1);
   });
 
   it("Herald of Courage 15: Chorus of Champions is a Free Reaction, 1/encounter", () => {

@@ -300,7 +300,7 @@ export function CharacterSheet({ id, onBack, onGm, onSnapshots, onLevelUp }: Pro
               <span className="chip-label">{r.def.name}</span> {r.pool?.faces.length ? r.pool.faces.join(" ") : "none"}
             </button>
           ))}
-          {sheet.resources.filter((r) => !r.pool).map((r) => (
+          {sheet.resources.filter((r) => !r.pool && !r.def.regainsInto).map((r) => (
             <span key={r.def.id} className="chip resource-chip">
               <button type="button" aria-label={`Spend 1 ${r.def.name}`} onClick={() => update(`${r.def.name} −1`, (d) => setResource(d, sheet, r.def.id, r.current - 1))}>
                 −

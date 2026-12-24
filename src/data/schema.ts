@@ -115,6 +115,11 @@ export const ActionDef = z
      * pool the player picks the dice; `addFaces` times their values is added (Mountainheart's Stone's Resilience).
      */
     spendAny: z.object({ resource: Id, per: Formula, addFaces: Formula.optional() }).strict().optional(),
+    /**
+     * Pressing it opens another roll with these options ticked, and that roll's own cost is the only one paid (Opportunistic
+     * Snark: Vicious Mockery cast as a reaction). `action`: that spell or attack; `group`: each of your attacks of that kind (Riposte: "melee").
+     */
+    opens: z.object({ action: Id.optional(), group: z.string().optional(), options: z.array(Id) }).strict().optional(),
     /** What using it gives you (Kinetic Barrage: DEX Momentum), and the Wounds it costs (Bring the Pain). */
     gives: z.object({ resource: Id, amount: Formula }).strict().optional(),
     wounds: z.number().int().min(1).optional(),
@@ -141,6 +146,8 @@ export const ResourceDef = z
      * when it's lost (Mage Elemental Surge, GM ruling 2026-12-11, RQ-049). Spells spend it first.
      */
     regainsIntoMana: z.boolean().optional(),
+    /** The same for another resource: charges regained into it that leave again, if unspent, when this is lost (Songweaver Quick Wit: "these expire when combat ends if unspent"). */
+    regainsInto: Id.optional(),
     /** A variable holding how much you have now (Wild Instinct: "Costs 0 TotH charges if you have none"). */
     currentVar: z.string().regex(/^[a-zA-Z]+$/).optional(),
     /**
@@ -200,7 +207,7 @@ export const RollOptionDef = z
      */
     effect: z.string().min(1).optional(),
     on: z.enum(["attack", "damage", "check", "save", "initiative", "heal", "any"]),
-    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty"]),
+    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty", "primaryDie"]),
     value: Formula.optional(),
     /**
      * Narrows `on`, e.g. a skill id, a stat, "melee", "ranged"; or "weapon" (weapon attacks and Unarmed Strikes), "reach" (melee
@@ -233,6 +240,8 @@ export const RollOptionDef = z
     countsAs: Id.optional(),
     /** What it does to you: Wounds gained (Cleaving Gale), damage taken (Power Surge). Once per unit. */
     hurts: z.object({ wounds: z.number().int().min(1).optional(), damage: z.number().int().min(1).optional() }).strict().optional(),
+    /** Only offered after a roll whose Primary Die shows at least this (Rhapsody of the Normal: "When you roll 4+"). */
+    primaryAtLeast: z.number().int().min(1).optional(),
     /** Decided after seeing the roll: only offered under "Change this roll" (Dismantle, Mighty Soul). */
     after: z.boolean().optional(),
     /** Its dice are rolled with advantage: this many extra, dropping the lowest (Relentless Assault, Iron Fists). */

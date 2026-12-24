@@ -60,6 +60,8 @@ export interface SheetAction {
   limit?: { max: number; per: string; used: number } | undefined;
   reach?: string | undefined;
   range?: string | undefined;
+  /** Pressing it opens another roll with these options ticked (ActionDef.opens). */
+  opens?: { action?: string | undefined; group?: string | undefined; options: string[] } | undefined;
   /** Using it uses up one of this item (potions). */
   consumes?: string | undefined;
   /** Your own Hit Dice it spends (Life Bloom). */
@@ -141,7 +143,7 @@ export interface Sheet {
   spells: { schools: string[]; maxTier: number; known: SheetSpell[] };
   rollOptions: (RollOptionDefT & { sourceId: string })[];
   toggles: SheetToggle[];
-  hooks: { on: string; text: string; sourceId: string }[];
+  hooks: { on: string; text: string; sourceId: string; handler?: string | undefined }[];
   choices: PendingChoice[];
   vars: Record<string, string>;
   scope: Scope;
@@ -501,7 +503,7 @@ export function derive(content: Content, c: Character): Sheet {
         const uses = limitChanges.get(e.option.id);
         rollOptions.push({ ...e.option, ...(uses && e.option.limit ? { limit: { ...e.option.limit, uses } } : {}), sourceId: f.def.id });
       }
-      if (e.type === "hook") hooks.push({ on: e.on, text: e.text, sourceId: f.def.id });
+      if (e.type === "hook") hooks.push({ on: e.on, text: e.text, sourceId: f.def.id, ...(e.handler ? { handler: e.handler } : {}) });
     }
   }
   const initAdvantage = rollOptions.filter((o) => o.on === "initiative" && o.mode === "auto" && o.change === "advantage" && !o.when).length;
@@ -765,6 +767,7 @@ export function derive(content: Content, c: Character): Sheet {
         resourceCost: a.cost?.resource ? { id: a.cost.resource.id, amount: evalIn(a.cost.resource.amount) } : undefined,
         limit: limitOf(a.id, a.limit, a.countsAs),
         ...(a.countsAs ? { countsAs: a.countsAs } : {}),
+        ...(a.opens ? { opens: a.opens } : {}),
         reach: a.reach,
         range: a.range,
         text: a.text,

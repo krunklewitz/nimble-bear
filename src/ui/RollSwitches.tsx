@@ -23,6 +23,7 @@ export function RollSwitches({ shown, all, toggles, units, onToggle, onUnits }: 
             >
               {on ? "✓ " : ""}
               {switchName(v, all)}
+              {v.spends && <small> · spends {v.spends.name} ({v.spends.left} left)</small>}
               {v.max !== null && <UsesNote used={v.used} max={v.max} />}
             </button>
             {on && <UnitsInput v={v} units={units} onUnits={onUnits} />}

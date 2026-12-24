@@ -127,6 +127,8 @@ export function validateCreation(content: Content, input: CreationInput): Proble
 export interface LevelUpPlan {
   level: number;
   features: FeatureDefT[];
+  /** Class features of this level the hero doesn't gain: something they have replaces them (Herald of Legends: Lyrical Weaponry). */
+  replaced: { name: string; by: string }[];
   choices: { choice: ChoiceDefT; featureId: string }[];
   hitDie: string;
   average: number | null;
@@ -136,13 +138,16 @@ export function levelUpPlan(content: Content, c: Character, sheet: Sheet = deriv
   const cls = sheet.cls;
   const next = sheet.level + 1;
   if (!cls || next > 20) return null;
-  const classFeatures = (cls.levels[String(next)] ?? []).map((id) => cls.features.find((f) => f.id === id)).filter((f): f is FeatureDefT => !!f);
+  const listed = (cls.levels[String(next)] ?? []).map((id) => cls.features.find((f) => f.id === id)).filter((f): f is FeatureDefT => !!f);
+  const replacers = sheet.features.filter((f) => !f.replacedBy).flatMap((f) => f.def.effects.flatMap((e) => (e.type === "replace" ? e.features.map((id) => ({ id, by: f.def.name })) : [])));
+  const replaced = listed.flatMap((f) => replacers.filter((r) => r.id === f.id).slice(0, 1).map((r) => ({ name: f.name, by: r.by })));
+  const classFeatures = listed.filter((f) => !replacers.some((r) => r.id === f.id));
   const sub = sheet.subclass;
   const subFeatures = sub ? (sub.levels[String(next)] ?? []).map((id) => sub.features.find((f) => f.id === id)).filter((f): f is FeatureDefT => !!f) : [];
   const features = [...classFeatures, ...subFeatures];
   const die = sheet.hitDice.die;
   // Only the averages the book lists (p.21); other dice must be rolled.
-  return { level: next, features, choices: choicesIn(features), hitDie: die, average: content.core.levelUpHpAverage[die as "d4"] ?? null };
+  return { level: next, features, replaced, choices: choicesIn(features), hitDie: die, average: content.core.levelUpHpAverage[die as "d4"] ?? null };
 }
 
 /**
@@ -195,6 +200,33 @@ export function validateLevelUp(content: Content, c: Character, plan: LevelUpPla
     if (choice.from.kind !== "text" && choice.from.kind !== "stat" && offered && offered.options.length > 0 && picked.some((p) => !offered.options.some((o) => o.id === p))) problems.push(`Pick again: ${choice.prompt} (an earlier pick isn't available any more)`);
   }
   return problems;
+}
+
+/** Changes a pick already made (each class's "choose different … options" rule). A pool that shrinks keeps no more than its new max. */
+export function changePick(content: Content, draft: Character, level: number, choiceId: string, picks: string[]) {
+  const rec = draft.build.levels.find((l) => l.level === level);
+  if (!rec) return;
+  rec.choices[choiceId] = picks;
+  for (const r of derive(content, draft).resources) {
+    const cur = draft.play.resources[r.def.id];
+    if (cur && !r.def.uncapped && !r.pool && cur.current > r.max) draft.play.resources[r.def.id] = { current: r.max };
+  }
+}
+
+/** Why a skill point can't be moved between these two skills; empty when it can (the level-up rule: not out of a negative skill). */
+export function skillMoveProblems(sheet: Sheet, from: string, to: string): string[] {
+  const a = sheet.skills.find((s) => s.id === from);
+  const b = sheet.skills.find((s) => s.id === to);
+  if (!a || !b || from === to) return ["Choose two different skills to move a point between."];
+  return a.total < 0 ? [`You can't move a point out of ${a.name}: it's already negative.`] : [];
+}
+
+/** Moves 1 skill point outside a level-up (Songweaver Jack of All Trades: on a Safe Rest "as if you just Leveled up"). Kept with the latest level. */
+export function moveSkillPoint(draft: Character, from: string, to: string) {
+  const rec = draft.build.levels[draft.build.levels.length - 1];
+  if (!rec || from === to) return;
+  rec.skillPoints[from] = (rec.skillPoints[from] ?? 0) - 1;
+  rec.skillPoints[to] = (rec.skillPoints[to] ?? 0) + 1;
 }
 
 /** "Roll your Hit Die with advantage" (p.21): roll 2, keep the higher. */

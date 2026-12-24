@@ -288,11 +288,14 @@
       "text": "Whenever you Safe Rest, you may move a skill point as if you just Leveled up.",
       "effects": [
         {
-          "type": "text"
+          "type": "hook",
+          "on": "safeRest",
+          "handler": "moveSkillPoint",
+          "text": "Jack of All Trades: you may move a skill point as if you just Leveled up."
         }
       ],
-      "automation": "manual",
-      "manualNote": "After a Safe Rest, move 1 skill point on the Hero tab if you want to.",
+      "automation": "full",
+      "manualNote": "After a Safe Rest, move 1 skill point in the Rest window if you want to.",
       "combat": false,
       "source": {
         "file": "Songweaver3.0.pdf",
@@ -308,11 +311,13 @@
       "text": "Whenever you Field Rest, friendly creatures gain +1 healing for each Hit Die spent.",
       "effects": [
         {
-          "type": "text"
+          "type": "hook",
+          "on": "fieldRest",
+          "text": "Song of Rest: friendly creatures gain +1 healing for each Hit Die spent."
         }
       ],
-      "automation": "manual",
-      "manualNote": "On a Field Rest, you and your friends each add 1 HP for every Hit Die spent.",
+      "automation": "partial",
+      "manualNote": "The Rest window reminds you; the +1 for each Hit Die is added by whoever heals.",
       "combat": false,
       "source": {
         "file": "Songweaver3.0.pdf",
@@ -354,21 +359,27 @@
       "text": "When you roll Initiative, regain 2 spent uses of your Songweaver’s Inspiration (these expire when combat ends if unspent).",
       "effects": [
         {
-          "type": "resourceChange",
-          "resource": "resource.songweaver.inspiration",
-          "addRecover": [
-            {
-              "on": "initiative",
-              "amount": "2"
-            }
-          ]
+          "type": "resource",
+          "resource": {
+            "id": "resource.songweaver.quick-wit",
+            "name": "Quick Wit charges",
+            "max": "2",
+            "recover": [
+              {
+                "on": "initiative",
+                "amount": "all"
+              }
+            ],
+            "lose": [
+              "combatEnd"
+            ],
+            "startsEmpty": true,
+            "regainsInto": "resource.songweaver.inspiration"
+          }
         }
       ],
-      "automation": "partial",
-      "manualNote": "Rolling Initiative gives back 2 spent charges. If you didn't spend them by the end of combat, take them off again with the − button.",
-      "modifies": [
-        "feature.songweaver.songweavers-inspiration"
-      ],
+      "automation": "full",
+      "manualNote": "Rolling Initiative gives back 2 spent charges. Those are spent first; any still unspent leave when combat ends.",
       "source": {
         "file": "Songweaver3.0.pdf",
         "version": "3.0",
@@ -1339,12 +1350,13 @@
             "option": {
               "id": "roll.songweaver.rhapsody-of-the-normal",
               "label": "Rhapsody of the Normal",
-              "effect": "after a roll of 4+, suppress the target’s special abilities until the end of their next turn",
+              "effect": "after a roll of 4+, spend 1 Songweaver’s Inspiration to suppress the target’s special abilities until the end of their next turn",
               "on": "attack",
               "change": "add",
               "action": "spell.songweaver.vicious-mockery",
               "mode": "toggle",
               "after": true,
+              "primaryAtLeast": 4,
               "when": {
                 "situation": "You rolled 4+ on Vicious Mockery"
               },

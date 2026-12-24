@@ -120,7 +120,8 @@ describe("the Play tab, layout A", () => {
       for (const c of [/^My turn \d+$/, /^Reactions \d+$/, /^Always on \d+$/, /^Out of combat \d+$/]) {
         fireEvent.click(chip(c));
         const names = [...document.querySelectorAll(".big-counter-name")].map((e) => e.textContent);
-        expect(names, cls).toEqual(sheet.resources.filter((r) => !r.pool).map((r) => r.def.name));
+        // Charges held inside another counter for one combat (Quick Wit) show on that counter, not as their own.
+        expect(names, cls).toEqual(sheet.resources.filter((r) => !r.pool && !r.def.regainsInto).map((r) => r.def.name));
       }
       cleanup();
     }

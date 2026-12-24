@@ -1,5 +1,6 @@
 import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
+import { changePick } from "../../rules/build";
 import { ChoicePicker, SourceTag, signed } from "../common";
 import { isBookkeeping } from "../../rules/combat";
 import { picksNeeded, type ActiveFeature, type Sheet } from "../../rules/derive";
@@ -17,6 +18,18 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
   const unanswered = unansweredChoices(sheet);
   // A reference of what the hero can do: leave out what the leveler already did (stat increases, picks, spell tiers).
   const listed = (f: ActiveFeature) => !f.replacedBy && !((f.source === "class" || f.source === "subclass") && isBookkeeping(f.def));
+  // "You may choose different … options" during a Safe Rest (each class's own rule): the class's ability and spell picks.
+  const rechoosable = sheet.choices.filter((c) => typeof c.where === "number" && ((c.choice.from.kind === "pool" && !c.choice.from.pool.startsWith("boons.")) || c.choice.from.kind === "spell") && c.options.length > c.selected.length && sheet.features.some((f) => f.def.id === c.featureId && f.source === "class" && !f.replacedBy));
+  // The same feature gained again at later levels (Upgraded Cantrips) is one row.
+  const merged = (list: ActiveFeature[]) => {
+    const rows: { f: ActiveFeature; levels: number[] }[] = [];
+    for (const f of list) {
+      const row = rows.find((r) => r.f.def.name === f.def.name && r.f.def.text === f.def.text);
+      if (row) row.levels.push(f.level ?? 0);
+      else rows.push({ f, levels: [f.level ?? 0] });
+    }
+    return rows;
+  };
   const groups = [
     { src: "class" as const, title: `Class Features (${sheet.cls?.name ?? ""})` },
     { src: "subclass" as const, title: `Subclass Features (${sheet.subclass?.name ?? ""})` },
@@ -55,15 +68,15 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
           <section key={src} className="play-group" aria-label={title}>
             <h2 className="play-group-head">
               <span className="section-title">{title}</span>
-              <span className="section-note">{list.length}</span>
+              <span className="section-note">{merged(list).length}</span>
             </h2>
             <ul className="rows reference-list">
-              {list.map((f) => (
+              {merged(list).map(({ f, levels }) => (
                 <li key={f.def.id} className="row-item">
                   <details>
                     <summary>
                       <span className="row-name">{f.def.name}</span>
-                      <span className="row-meta">{f.level ? `Level ${f.level}` : ""}</span>
+                      <span className="row-meta">{f.level ? `Level${levels.length > 1 ? "s" : ""} ${levels.join(", ")}` : ""}</span>
                     </summary>
                     <p className="small feature-text">{f.def.text}</p>
                     <SourceTag source={f.def.source} />
@@ -74,6 +87,36 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
           </section>
         );
       })}
+
+      {!readOnly && sheet.cls?.retrainText && rechoosable.length > 0 && (
+        <section className="play-group" aria-label="Change your picks">
+          <h2 className="play-group-head">
+            <span className="section-title">Change your picks</span>
+            <span className="section-note">{rechoosable.length}</span>
+          </h2>
+          <p className="small feature-text">{sheet.cls.retrainText}</p>
+          <ul className="rows reference-list">
+            {rechoosable.map((c) => (
+              <li key={c.choice.id} className="row-item">
+                <details>
+                  <summary>
+                    <span className="row-name">{sheet.features.find((f) => f.def.id === c.featureId)?.def.name ?? c.choice.prompt}</span>
+                    <span className="row-meta">{c.selected.map((id) => c.options.find((o) => o.id === id)?.label ?? id).join(", ")}</span>
+                  </summary>
+                  <ChoicePicker
+                    choice={c.choice}
+                    options={c.options}
+                    value={c.selected}
+                    onChange={(v) =>
+                      update(`Change: ${c.choice.prompt}`, (d) => changePick(getContent(), d, c.where as number, c.choice.id, v))
+                    }
+                  />
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="play-group" aria-label="Languages">
         <h2 className="play-group-head">

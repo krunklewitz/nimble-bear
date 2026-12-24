@@ -27,12 +27,13 @@ function recover(draft: Character, sheet: Sheet, on: Trigger, times = 1) {
       if (rule.on !== on || r.pool) continue;
       const cur = draft.play.resources[r.def.id]?.current ?? r.max;
       const add = rule.amount === "all" ? r.max : Number(rule.amount) * (rule.each ? times : 1);
-      if (r.def.regainsIntoMana) {
-        // Into the mana pool, up to its max; this counter remembers how much of the pool it is (RQ-049).
-        if (!sheet.mana) continue;
-        const manaNow = draft.play.resources[sheet.mana.def.id]?.current ?? sheet.mana.max;
-        const gain = Math.max(0, Math.min(Number.isFinite(add) ? add : 0, sheet.mana.max - manaNow));
-        draft.play.resources[sheet.mana.def.id] = { current: manaNow + gain };
+      const into = r.def.regainsInto ? sheet.resources.find((x) => x.def.id === r.def.regainsInto) : r.def.regainsIntoMana ? sheet.mana : undefined;
+      if (r.def.regainsIntoMana || r.def.regainsInto) {
+        // Into the mana pool (or the other resource), up to its max; this counter remembers how much of it that is (RQ-049).
+        if (!into) continue;
+        const manaNow = draft.play.resources[into.def.id]?.current ?? into.max;
+        const gain = Math.max(0, Math.min(Number.isFinite(add) ? add : 0, into.max - manaNow));
+        draft.play.resources[into.def.id] = { current: manaNow + gain };
         draft.play.resources[r.def.id] = { current: (draft.play.resources[r.def.id]?.current ?? 0) + gain };
         continue;
       }
@@ -47,10 +48,11 @@ function lose(draft: Character, sheet: Sheet, on: Trigger) {
   for (const r of sheet.resources) {
     if (!r.def.lose?.includes(on)) continue;
     // Unspent mana regained this way leaves the pool with it (Elemental Surge, RQ-049).
-    if (r.def.regainsIntoMana && sheet.mana) {
+    const into = r.def.regainsInto ? sheet.resources.find((x) => x.def.id === r.def.regainsInto) : r.def.regainsIntoMana ? sheet.mana : undefined;
+    if (into) {
       const left = draft.play.resources[r.def.id]?.current ?? 0;
-      const manaNow = draft.play.resources[sheet.mana.def.id]?.current ?? sheet.mana.max;
-      draft.play.resources[sheet.mana.def.id] = { current: Math.max(0, manaNow - left) };
+      const manaNow = draft.play.resources[into.def.id]?.current ?? into.max;
+      draft.play.resources[into.def.id] = { current: Math.max(0, manaNow - left) };
     }
     draft.play.resources[r.def.id] = { current: 0 };
   }
@@ -333,7 +335,8 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
   if (action.consumes && !draft.play.inventory.some((i) => i.itemId === action.consumes && i.qty > 0)) problems.push("You don't have one left.");
   const offTurn = isOffTurn(draft);
   // 1/turn abilities can be used again on another creature's turn (p.13).
-  const limited = action.limit && !(offTurn && action.limit.per === "turn");
+  // Out of combat there are no turns or rounds to have used it in.
+  const limited = action.limit && !(offTurn && action.limit.per === "turn") && !(!c.active && (action.limit.per === "turn" || action.limit.per === "round"));
   if (limited && action.limit && action.limit.used >= action.limit.max) problems.push("Already used " + action.limit.max + "× this " + action.limit.per + ".");
   // Rushed Attacks: additional attacks on your own turn (p.14).
   const rushed = isAttack(action) && c.active && !offTurn ? (c.attacks[opts.creature ?? "hero"] ?? 0) : 0;
@@ -408,6 +411,15 @@ export function spendResource(draft: Character, sheet: Sheet, id: string, amount
   }
   const have = draft.play.resources[id]?.current ?? (r.def.startsEmpty ? 0 : r.max);
   draft.play.resources[id] = { current: amount === "all" ? 0 : Math.max(0, have - amount) };
+  // Charges regained for this combat only are spent first, so fewer expire when it ends (Quick Wit).
+  let left = amount === "all" ? have : Math.min(have, amount);
+  for (const t of sheet.resources) {
+    if (left <= 0 || t.def.regainsInto !== id) continue;
+    const held = draft.play.resources[t.def.id]?.current ?? 0;
+    const take = Math.min(held, left);
+    draft.play.resources[t.def.id] = { current: held - take };
+    left -= take;
+  }
 }
 
 /** Gains a counted resource (a Thrill of the Hunt charge), up to its max. */
@@ -433,7 +445,18 @@ export function setResource(draft: Character, sheet: Sheet, id: string, value: n
     setPoolFaces(draft, sheet, id, keepHighest(draft.play.resources[id]?.faces ?? [], Math.max(0, Math.floor(value))));
     return;
   }
-  draft.play.resources[id] = { current: Math.max(0, r.def.uncapped ? Math.floor(value) : Math.min(r.max, Math.floor(value))) };
+  const before = draft.play.resources[id]?.current ?? (r.def.startsEmpty ? 0 : r.max);
+  const now = Math.max(0, r.def.uncapped ? Math.floor(value) : Math.min(r.max, Math.floor(value)));
+  draft.play.resources[id] = { current: now };
+  // Taken off with the − button: charges held for this combat only go first, as when spent (Quick Wit).
+  let left = before - now;
+  for (const t of sheet.resources) {
+    if (left <= 0 || t.def.regainsInto !== id) continue;
+    const held = draft.play.resources[t.def.id]?.current ?? 0;
+    const take = Math.min(held, left);
+    draft.play.resources[t.def.id] = { current: held - take };
+    left -= take;
+  }
 }
 
 /** True for a condition with a number in it: "Empowered X", "Weakened X" (Core Rules 3.2 PDF 29, printed 56). */

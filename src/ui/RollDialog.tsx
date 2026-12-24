@@ -26,6 +26,8 @@ export interface RollTarget {
   creature?: string | undefined;
   /** Extra mana for upcasting. */
   manaCost?: number | undefined;
+  /** Options ticked when the window opens (a reaction card that opens this roll: Opportunistic Snark). */
+  preset?: string[] | undefined;
   /** What the roll costs (an action for Assess or Grapple), paid only when it is rolled, in the same undoable change. */
   pay?: ((d: Character) => void) | undefined;
 }
@@ -93,7 +95,7 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   const roller = useHeroRoller(character, sheet);
   const { tray } = roller;
   const [advantage, setAdvantage] = useState(ownAdvantage);
-  const [toggles, setToggles] = useState<string[]>([]);
+  const [toggles, setToggles] = useState<string[]>(() => (target.preset ?? []).filter((id) => options.some((v) => v.option.id === id)));
   // Every roll starts shown to everyone. "Show to" used to be remembered, so one hidden roll hid
   // all of a player's later rolls from the GM without them noticing (first session, v0.8.6).
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>("public");
@@ -162,10 +164,22 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
             <button type="button" onClick={onClose}>
               Cancel
             </button>
+            {(target.action?.limit?.used ?? 0) > 0 && (
+              <button
+                type="button"
+                className="mini"
+                onClick={() => {
+                  roller.giveBack(target);
+                  onClose();
+                }}
+              >
+                Give back a use
+              </button>
+            )}
           </div>
         )}
 
-        {!done && check.problems.length > 0 && (target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
+        {!done && check.problems.length > 0 && (useOnly || target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
 
         {!done && spendAny && spendFrom && (
           <>
