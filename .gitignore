@@ -13,7 +13,9 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Local settings
-.claude/settings.local.json
+# Local settings and scratch files
+.claude/
+.audit/
+tsconfig.tsbuildinfo
 .env
 .env.*

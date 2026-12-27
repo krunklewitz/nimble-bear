@@ -2,6 +2,10 @@
 
 ## Nimble Bear v1.6.0 (2026-12-26; main, published at the user's say-so): Lab v0.9.75 with main's names and keys: the Songweaver class (Songweaver 3.0) with its five subclasses, "Change your picks" on the Reference tab, Rest-window reminders and the Safe Rest skill move, Initiative reminders in the Initiative window
 
+## Nimble Bear v1.5.1 (2026-12-17; main, published at the user's say-so): Lab v0.9.70 with main's names and keys: the roll window grouped under headings; Roll: Melee and Roll: Thrown buttons
+
+## Nimble Bear v1.5.0 (2026-12-17; main, published at the user's say-so): Lab v0.9.69 with main's names and keys: cost bubbles on Play cards, roll window wording, Play sub-tabs
+
 ## Nimble Bear v1.4.0 (2026-12-16; main, published at the user's say-so): Lab v0.9.54 with main's names and keys: the Oathsworn, Berserker and Hunter classes, the Thrown checkbox, and the level 20 fix. No save format change.
 
 ## Nimble Bear v1.3.1 (2026-12-14; main, published at the user's say-so): Lab v0.9.52 with main's names and keys: Hit Dice − and + in the sheet header, and the GM's quick switch between a sheet and the GM tools. No save format change.
@@ -84,7 +88,7 @@
 - v0.9.74 (2026-12-26, user request): Stompy's check result shows his damage (level + the check's total; `opens.damagePlus`); Gran Gran's card shows the pastry count for this hero.
 - v0.9.75 (2026-12-26, user request): Gran Gran's pastries. "Summon Gran Gran" bakes WIL+INT pastries into a counter shown only while you hold some (`ResourceDef.onlyWhenHeld`); four buttons each use one: +1 mana, +1 Hit Die, −1 Wound (`gives` on "mana", "hit-dice", "wounds"), or gave one away. Buttons that spend such a stock show only while it is held (`stockSpent`). Pastries are cleared when Initiative is rolled (`lose` on "initiative" now runs; the book says they expire in 10 minutes, which the app can't time). Fix: the "Needs N …" warning counted a never-filled startsEmpty resource as full.
 
-## Current (main): v0.8.14: first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
+## Before the Lab split (main up to v0.8.14; history): first-session fixes, token HP bars and conditions, GM views players' sheets, hero picking, hero actions in the tracker (see "GM views players' sheets, v0.8.0"). Phase 5 and 6 gates need the user in Owlbear. Still to do in Phase 6: keyboard/accessibility pass, player guide.
 
 ## Later (user wants these in a later build; not started)
 - **Tracker sends changes to players' sheets** (user, 2026-11-30: "this would start transforming this into a genuine VTT"). Today the GM tells players their damage and conditions and they update their own sheets; the tracker shows the result. Later, built like hero sheets (DESIGN.md §5.3 item 8: broadcast messages; the GM's window holds a change until that player's sheet is open):

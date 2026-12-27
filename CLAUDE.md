@@ -1,6 +1,6 @@
 # Nimble Bear (Owlbear Rodeo extension for Nimble 2)
 
-Read first: `nimble-sheet-prompt.md` (requirements, decides what gets built), `docs/PROGRESS.md` (where we are), `docs/DESIGN.md` (approved design).
+Read first: `docs/HANDOVER.md` (how to pick this project up, the routine for a change, what is open), `nimble-sheet-prompt.md` (requirements, decides what gets built), `docs/PROGRESS.md` (where we are), `docs/DESIGN.md` (approved design).
 
 ## Hard rules
 - Rules and game data come only from PDFs in `reference/`, with a source note (file, version, PDF page, printed page). Never from memory. Unclear → `docs/RULES_QUESTIONS.md`, mark `unverified`, ask.
