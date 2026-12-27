@@ -676,6 +676,13 @@
               "kind": "ability",
               "actions": 1,
               "reach": "8",
+              "now": [
+                {
+                  "print": "(max 1)",
+                  "as": "(max 2)",
+                  "with": "feature.songweaver.legends.legendkeeper-7"
+                }
+              ],
               "text": "Cantrip, 1 Action (Reach 8). Summon a hero of legend to aid you for the duration of this encounter (max 1). Each Legend can also be Exerted as a Reaction to provide an additional powerful effect--but afterward it leaves the battlefield."
             }
           },
@@ -702,6 +709,13 @@
           }
         ],
         "automation": "partial",
+        "now": [
+          {
+            "print": "(max 1)",
+            "as": "(max 2)",
+            "with": "feature.songweaver.legends.legendkeeper-7"
+          }
+        ],
         "manualNote": "You have no Lyrical Weaponry picks. Place the Legend's 3×3 area on the map yourself. Exerting a Legend is a Reaction (1 action, RQ-068): use its card on the Reactions list, after which that Legend leaves the battlefield. Legends are incorporeal, immune to harm and take up no space (FAQ).",
         "source": {
           "file": "Songweaver3.0.pdf",
@@ -798,6 +812,11 @@
         "name": "Living Legends",
         "text": "Summon a Legend whenever you roll Initiative. (1/encounter) Whenever a Legend would depart the battlefield, you may instead allow it to stay and it does not count against your normal maximum.",
         "effects": [
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "Living Legends: summon a Legend whenever you roll Initiative."
+          },
           {
             "type": "grant",
             "action": {

@@ -196,11 +196,25 @@
                 "amount": "1"
               }
             },
+            "now": [
+              {
+                "print": "reroll any single die or increase the result rolled by 1",
+                "as": "reroll any single die with advantage or increase the result rolled by 2",
+                "with": "feature.songweaver.courage.unfailing-resolve"
+              }
+            ],
             "text": "(2×WIL times/Safe Rest) Free Reaction: Allow an ally to reroll any single die or increase the result rolled by 1."
           }
         }
       ],
       "automation": "partial",
+      "now": [
+        {
+          "print": "reroll any single die or increase the result rolled by 1",
+          "as": "reroll any single die with advantage or increase the result rolled by 2",
+          "with": "feature.songweaver.courage.unfailing-resolve"
+        }
+      ],
       "manualNote": "Using it spends 1 charge. Your ally rerolls the die or raises it by 1 on their own sheet (by 2 with Unfailing Resolve); raising a die can turn a miss into a hit or a hit into a crit (FAQ). You can't Inspire yourself; decide after the roll, before its effect takes place.",
       "source": {
         "file": "Songweaver3.0.pdf",
@@ -1425,6 +1439,10 @@
               "name": "Stompy",
               "kind": "ability",
               "actions": 2,
+              "opens": {
+                "skill": "influence",
+                "label": "Stompy’s Stomp: Influence check (DC 10)"
+              },
               "limit": {
                 "uses": "1",
                 "per": "safeRest"
@@ -1434,7 +1452,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Use it, then roll an Influence check on the Skills tab (DC 10). His damage is your level plus that check's total.",
+        "manualNote": "Its button rolls the Influence check (DC 10) and uses the ability. His damage is your level plus that check's total.",
         "source": {
           "file": "Songweaver3.0.pdf",
           "version": "3.0",
@@ -1455,6 +1473,10 @@
               "id": "action.songweaver.people.mal",
               "name": "Mal, the Malevolent Imp",
               "kind": "ability",
+              "opens": {
+                "skill": "influence",
+                "label": "Mal, the Malevolent Imp: Influence check"
+              },
               "limit": {
                 "uses": "1",
                 "per": "safeRest"
@@ -1464,7 +1486,7 @@
           }
         ],
         "automation": "partial",
-        "manualNote": "Use it, then roll an Influence check on the Skills tab, with advantage or disadvantage as the text says.",
+        "manualNote": "Its button rolls the Influence check and uses the ability; set advantage or disadvantage in the roll window as the text says.",
         "combat": false,
         "source": {
           "file": "Songweaver3.0.pdf",

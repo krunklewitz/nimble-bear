@@ -119,7 +119,7 @@ export const ActionDef = z
      * Pressing it opens another roll with these options ticked, and that roll's own cost is the only one paid (Opportunistic
      * Snark: Vicious Mockery cast as a reaction). `action`: that spell or attack; `group`: each of your attacks of that kind (Riposte: "melee").
      */
-    opens: z.object({ action: Id.optional(), group: z.string().optional(), options: z.array(Id) }).strict().optional(),
+    opens: z.object({ action: Id.optional(), group: z.string().optional(), options: z.array(Id).optional(), /** A skill check the ability calls for (Stompy: "Make a DC 10 Influence check"); rolling it pays for the ability. */ skill: Id.optional(), /** The roll's name in the window and the log. */ label: z.string().optional() }).strict().optional(),
     /** What using it gives you (Kinetic Barrage: DEX Momentum), and the Wounds it costs (Bring the Pain). */
     gives: z.object({ resource: Id, amount: Formula }).strict().optional(),
     wounds: z.number().int().min(1).optional(),
@@ -461,6 +461,8 @@ export const SpellDef = z
   .object({
     id: Id,
     name: z.string(),
+    /** Words of its text that your features change (Poison Mind: Vicious Mockery Poisons, not Taunts), as on abilities. */
+    now: z.array(NowDef).min(1).optional(),
     /** School id ("radiant", "necrotic", "fire"…) or a class list ("hexbinder"). */
     school: Id,
     /** 0 = cantrip. Utility spells use tier "utility". */

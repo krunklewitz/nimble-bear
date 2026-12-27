@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getContent } from "../../data/content";
 import type { ActiveFeature, Sheet, SheetAction } from "../../rules/derive";
 import type { Character } from "../../rules/persistence/character";
-import { actionText, featureText } from "../../rules/currentText";
+import { actionText, currentText, featureText } from "../../rules/currentText";
 import { diceText, toDice } from "../../rules/formula";
 import { isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
 import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCounts, playFeatures, spellWhen, type PlayWhen } from "../../rules/playGroups";
@@ -398,7 +398,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
     const actions = s.def.actions !== undefined ? s.def.actions + (picks.includes("slow") ? 1 : 0) : undefined;
     // A spell's own limit (Frogify 1/encounter) is counted like an ability's.
     const limit = s.def.limit ? { max: Number(s.def.limit.uses) || 1, per: s.def.limit.per, used: character.play.uses[s.def.id] ?? 0 } : undefined;
-    return { id: s.def.id, name: s.def.name, kind: "spell", actions, manaCost: cost, roll, limit, hitDiceCost: s.def.hitDiceCost, reach: s.def.reach, range: s.def.range, text: s.def.text, sourceId: s.def.id };
+    return { id: s.def.id, name: s.def.name, kind: "spell", actions, manaCost: cost, roll, limit, hitDiceCost: s.def.hitDiceCost, reach: s.def.reach, range: s.def.range, text: currentText(sheet, s.def.text, s.def.now), sourceId: s.def.id };
   };
 
   const attackCard = (a: SheetAction) => {
@@ -481,6 +481,8 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
   const spellCard = (s: Sheet["spells"]["known"][number]) => {
     const tierNum = typeof s.def.tier === "number" ? s.def.tier : 0;
     const action = spellAction(s.def.id);
+    // The spell's text as it reads with the hero's features (Poison Mind, Words Like Swords).
+    const spellText = currentText(sheet, s.def.text, s.def.now);
     if (!action) return null;
     const extra = upcast[s.def.id] ?? 0;
     const ups = upgradesOf(sheet, [s.def.id]);
@@ -493,7 +495,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <UpgradedMark ups={ups} sheet={sheet} />
           </>
         }
-        summary={(s.def.restriction && !s.def.text.includes(s.def.restriction) ? `${s.def.restriction} ` : "") + s.def.text}
+        summary={(s.def.restriction && !s.def.text.includes(s.def.restriction) ? `${s.def.restriction} ` : "") + spellText}
         pills={
           <>
             {action.roll && (
@@ -535,7 +537,7 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <em>{s.def.restriction}</em>
           </p>
         )}
-        <p className="small">{s.def.text}</p>
+        <p className="small">{spellText}</p>
         {s.def.upcast && (
           <p className="small">
             <strong>Upcast:</strong> {s.def.upcast}
@@ -600,7 +602,10 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
   /** The buttons of an ability that opens another roll (Opportunistic Snark casts Vicious Mockery; Riposte attacks in melee). */
   const opened = (a: SheetAction): { label: string; target: RollTarget }[] | null => {
     if (!a.opens) return null;
-    const preset = a.opens.options;
+    // A skill check the ability calls for: rolling it is what uses the ability.
+    const skill = a.opens.skill ? sheet.skills.find((s) => s.id === a.opens?.skill) : undefined;
+    if (skill) return [{ label: `Roll ${skill.name}`, target: { kind: "check", label: a.opens.label ?? `${a.name}: ${skill.name} check`, modifier: skill.total, skill: skill.id, stat: skill.stat, action: a } }];
+    const preset = a.opens.options ?? [];
     const group = a.opens.group;
     const spell = a.opens.action ? spellAction(a.opens.action) : null;
     const rolls = spell ? [spell] : attacks.filter((w) => (a.opens?.action ? w.id === a.opens.action : attackGroup(w) === group));
@@ -942,11 +947,18 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                   pills={<CostPills chips={featureChips(sheet, { feature: f, actions, options: sheet.rollOptions.filter((o) => o.sourceId === f.def.id) }, character.play.uses, offTurn)} />}
                   buttons={
                     actions.length > 0
-                      ? actions.map((a) => (
-                          <button key={a.id} type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
-                            {actions.length > 1 ? a.name : a.roll ? "Roll" : "Use"}
-                          </button>
-                        ))
+                      ? actions.flatMap(
+                          (a) =>
+                            opened(a)?.map((o) => (
+                              <button key={`${a.id}:${o.label}`} type="button" className="roll-btn" onClick={() => onRoll(o.target)}>
+                                {o.label}
+                              </button>
+                            )) ?? [
+                              <button key={a.id} type="button" className="roll-btn" onClick={() => onRoll(rollTargetFor(a))}>
+                                {actions.length > 1 ? a.name : a.roll ? "Roll" : "Use"}
+                              </button>,
+                            ],
+                        )
                       : undefined
                   }
                 >

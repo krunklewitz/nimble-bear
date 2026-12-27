@@ -337,7 +337,7 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
   // 1/turn abilities can be used again on another creature's turn (p.13).
   // Out of combat there are no turns or rounds to have used it in.
   const limited = action.limit && !(offTurn && action.limit.per === "turn") && !(!c.active && (action.limit.per === "turn" || action.limit.per === "round"));
-  if (limited && action.limit && action.limit.used >= action.limit.max) problems.push("Already used " + action.limit.max + "× this " + action.limit.per + ".");
+  if (limited && action.limit && action.limit.used >= action.limit.max) problems.push("Already used " + action.limit.max + "× this " + (action.limit.per === "safeRest" ? "Safe Rest" : action.limit.per) + ".");
   // Rushed Attacks: additional attacks on your own turn (p.14).
   const rushed = isAttack(action) && c.active && !offTurn ? (c.attacks[opts.creature ?? "hero"] ?? 0) : 0;
   return { ok: problems.length === 0, problems, rushed };

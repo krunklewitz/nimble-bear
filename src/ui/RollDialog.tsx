@@ -179,7 +179,25 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
           </div>
         )}
 
-        {!done && check.problems.length > 0 && (useOnly || target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
+        {/* An ability used by rolling a check (Stompy): the same warnings and give-back as a plain Use. */}
+        {!done && !useOnly && target.kind === "check" && (target.action?.limit?.used ?? 0) > 0 && (
+          <button
+            type="button"
+            className="mini"
+            onClick={() => {
+              roller.giveBack(target);
+              onClose();
+            }}
+          >
+            Give back a use
+          </button>
+        )}
+        {!done && target.kind === "initiative" && sheet.hooks.filter((h) => h.on === "initiative").map((h) => (
+          <p key={h.text} className="small note">
+            {h.text}
+          </p>
+        ))}
+        {!done && check.problems.length > 0 && (useOnly || target.kind === "check" || target.action?.needs || target.action?.gainDice) && <p className="small warn">{check.problems.join(" ")}</p>}
 
         {!done && spendAny && spendFrom && (
           <>

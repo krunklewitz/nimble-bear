@@ -13,6 +13,18 @@
       "damageType": "psychic",
       "ignoresArmor": true
     },
+    "now": [
+      {
+        "print": "1d6+INT",
+        "as": "1d12+INT",
+        "with": "feature.songweaver.snark.words-like-swords"
+      },
+      {
+        "print": "On hit: target is Taunted until the end of their next turn.",
+        "as": "On hit: the target’s mind is Poisoned (until you Poison another creature this way).",
+        "with": "feature.songweaver.torment.poison-mind"
+      }
+    ],
     "text": "Range: 12. Damage: 1d6+INT psychic (ignoring Armor). On hit: target is Taunted until the end of their next turn.",
     "highLevels": "+3 damage every 5 Levels.",
     "source": {

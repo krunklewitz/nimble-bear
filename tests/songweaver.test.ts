@@ -12,6 +12,7 @@ import { toDice } from "../src/rules/formula";
 import type { Character } from "../src/rules/persistence/character";
 import { changePick, levelUpPlan, moveSkillPoint, skillMoveProblems } from "../src/rules/build";
 import { checkUse, endCombat, payUse, setResource, spendResource, startCombat } from "../src/rules/play";
+import { actionText, currentText, featureText } from "../src/rules/currentText";
 import { playFeatures } from "../src/rules/playGroups";
 import { heroes } from "./helpers/heroes";
 
@@ -334,6 +335,33 @@ describe("Songweaver: the subclasses", () => {
   it("Herald of Courage 15: Chorus of Champions is a Free Reaction, 1/encounter", () => {
     const a = sheetAt(15, "courage").actions.find((x) => x.id === "action.songweaver.courage.chorus-of-champions");
     expect(a).toMatchObject({ kind: "reaction", actions: 0, limit: { max: 1, per: "encounter" } });
+  });
+
+  it("card text follows the hero's features: Poisoned for Torment, 1d12 for Snark 15, +2 for Courage 11, 2 Legends at 7", () => {
+    const vmText = (s: Sheet) => {
+      const v = spell(s, VM)?.def;
+      return v ? currentText(s, v.text, v.now) : "";
+    };
+    expect(vmText(sheetAt(3, "snark"))).toBe("Range: 12. Damage: 1d6+INT psychic (ignoring Armor). On hit: target is Taunted until the end of their next turn.");
+    expect(vmText(sheetAt(15, "snark"))).toContain("Damage: 1d12+INT psychic");
+    expect(vmText(sheetAt(3, "torment"))).toBe("Range: 12. Damage: 1d6+INT psychic (ignoring Armor). On hit: the target’s mind is Poisoned (until you Poison another creature this way).");
+    const insp = (s: Sheet) => actionText(s, s.actions.find((a) => a.id === "action.songweaver.songweavers-inspiration") as SheetAction);
+    expect(insp(sheetAt(7, "courage"))).toContain("increase the result rolled by 1.");
+    expect(insp(sheetAt(11, "courage"))).toContain("reroll any single die with advantage or increase the result rolled by 2.");
+    expect(insp(sheetAt(11, "snark"))).toContain("increase the result rolled by 1.");
+    const keeper = (s: Sheet) => featureText(s, s.features.find((x) => x.def.id === "feature.songweaver.legends.legendkeeper") as Sheet["features"][number]);
+    expect(keeper(sheetAt(3, "legends"))).toContain("(max 1)");
+    expect(keeper(sheetAt(7, "legends"))).toContain("(max 2)");
+  });
+
+  it("Stompy and Mal roll their Influence check from the card; Living Legends reminds you at Initiative", () => {
+    const pool = content.classes.get("class.songweaver")?.optionPools["songweaver.people"] ?? [];
+    const opens = (id: string) => pool.find((x) => x.id === id)?.effects.flatMap((e) => (e.type === "grant" ? [e.action.opens] : []))[0];
+    expect(opens("feature.songweaver.people.stompy")).toMatchObject({ skill: "influence" });
+    expect(opens("feature.songweaver.people.mal")).toMatchObject({ skill: "influence" });
+    expect(opens("feature.songweaver.people.gran-gran")).toBeUndefined();
+    expect(sheetAt(2).skills.some((k) => k.id === "influence")).toBe(true);
+    expect(sheetAt(15, "legends").hooks.filter((x) => x.on === "initiative").map((x) => x.text)).toEqual(["Living Legends: summon a Legend whenever you roll Initiative."]);
   });
 
   it("every Songweaver feature points at a page of Songweaver3.0.pdf", () => {
