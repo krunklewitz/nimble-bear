@@ -119,7 +119,7 @@ export const ActionDef = z
      * Pressing it opens another roll with these options ticked, and that roll's own cost is the only one paid (Opportunistic
      * Snark: Vicious Mockery cast as a reaction). `action`: that spell or attack; `group`: each of your attacks of that kind (Riposte: "melee").
      */
-    opens: z.object({ action: Id.optional(), group: z.string().optional(), options: z.array(Id).optional(), /** A skill check the ability calls for (Stompy: "Make a DC 10 Influence check"); rolling it pays for the ability. */ skill: Id.optional(), /** The roll's name in the window and the log. */ label: z.string().optional() }).strict().optional(),
+    opens: z.object({ action: Id.optional(), group: z.string().optional(), options: z.array(Id).optional(), /** A skill check the ability calls for (Stompy: "Make a DC 10 Influence check"); rolling it pays for the ability. */ skill: Id.optional(), /** The roll's name in the window and the log. */ label: z.string().optional(), /** Damage the check deals: this formula plus the check's total (Stompy: "LVL+Influence check damage"). */ damagePlus: Formula.optional() }).strict().optional(),
     /** What using it gives you (Kinetic Barrage: DEX Momentum), and the Wounds it costs (Bring the Pain). */
     gives: z.object({ resource: Id, amount: Formula }).strict().optional(),
     wounds: z.number().int().min(1).optional(),

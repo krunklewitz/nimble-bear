@@ -357,7 +357,13 @@ describe("Songweaver: the subclasses", () => {
   it("Stompy and Mal roll their Influence check from the card; Living Legends reminds you at Initiative", () => {
     const pool = content.classes.get("class.songweaver")?.optionPools["songweaver.people"] ?? [];
     const opens = (id: string) => pool.find((x) => x.id === id)?.effects.flatMap((e) => (e.type === "grant" ? [e.action.opens] : []))[0];
-    expect(opens("feature.songweaver.people.stompy")).toMatchObject({ skill: "influence" });
+    expect(opens("feature.songweaver.people.stompy")).toMatchObject({ skill: "influence", damagePlus: "LVL" });
+    // Gran Gran's card says how many pastries that is for this hero.
+    const gran = pool.find((x) => x.id === "feature.songweaver.people.gran-gran");
+    const s2 = sheetAt(2);
+    const n = (s2.scope.WIL ?? 0) + (s2.scope.INT ?? 0);
+    expect(n).toBeGreaterThan(0);
+    expect(currentText(s2, gran?.text ?? "", gran?.now)).toContain(`hands out WIL+INT (${n}) pastries`);
     expect(opens("feature.songweaver.people.mal")).toMatchObject({ skill: "influence" });
     expect(opens("feature.songweaver.people.gran-gran")).toBeUndefined();
     expect(sheetAt(2).skills.some((k) => k.id === "influence")).toBe(true);

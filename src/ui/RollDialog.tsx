@@ -2,6 +2,7 @@ import { useState } from "react";
 import { canChange, describe, isClassOption, optionTitle, readExtra, toggleOption, type OptionView, type RollKind } from "../app/rolls";
 import type { Character } from "../rules/persistence/character";
 import type { Sheet, SheetAction } from "../rules/derive";
+import { evalNumber } from "../rules/formula";
 import type { RollMessage } from "../platform/types";
 import { signed, UsesNote } from "./common";
 import { DiceRoll, shownDice } from "./DiceRoll";
@@ -100,6 +101,14 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
   // all of a player's later rolls from the GM without them noticing (first session, v0.8.6).
   const [privacy, setPrivacy] = useState<RollMessage["privacy"]>("public");
   const [done, setDone] = useState<HeroRollDone | null>(null);
+  // A check whose total is also damage (Stompy: LVL + the Influence check).
+  const damagePlus = target.kind === "check" ? target.action?.opens?.damagePlus : undefined;
+  const checkDamage = (() => {
+    if (!done || damagePlus === undefined || done.out.kind !== "d20") return undefined;
+    const plus = evalNumber(damagePlus, sheet.scope);
+    const total = done.out.floorTo ?? done.out.result.total;
+    return { plus, total, sum: Math.max(0, plus + total) };
+  })();
   const [primaryValue, setPrimaryValue] = useState(primarySides ?? 1);
   const [primaryAdjust, setPrimaryAdjust] = useState(0);
   const [rolling, setRolling] = useState(false);
@@ -289,6 +298,11 @@ export function RollDialog({ target, character, sheet, onClose }: { target: Roll
         {done && (
           <>
             <RollOutcomeView key={version} done={done} />
+            {checkDamage !== undefined && (
+              <p className="total">
+                Damage: {checkDamage.sum} <span className="small">({checkDamage.plus} + the check’s {checkDamage.total})</span>
+              </p>
+            )}
             <ChangeRoll
               key={`change-${version}`}
               done={done}

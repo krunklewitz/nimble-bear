@@ -61,7 +61,7 @@ export interface SheetAction {
   reach?: string | undefined;
   range?: string | undefined;
   /** Pressing it opens another roll with these options ticked (ActionDef.opens). */
-  opens?: { action?: string | undefined; group?: string | undefined; options?: string[] | undefined; skill?: string | undefined; label?: string | undefined } | undefined;
+  opens?: { action?: string | undefined; group?: string | undefined; options?: string[] | undefined; skill?: string | undefined; label?: string | undefined; damagePlus?: string | undefined } | undefined;
   /** Using it uses up one of this item (potions). */
   consumes?: string | undefined;
   /** Your own Hit Dice it spends (Life Bloom). */

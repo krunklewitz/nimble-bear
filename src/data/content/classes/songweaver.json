@@ -1441,7 +1441,8 @@
               "actions": 2,
               "opens": {
                 "skill": "influence",
-                "label": "Stompy’s Stomp: Influence check (DC 10)"
+                "label": "Stompy’s Stomp: Influence check (DC 10)",
+                "damagePlus": "LVL"
               },
               "limit": {
                 "uses": "1",
@@ -1508,6 +1509,12 @@
               "id": "action.songweaver.people.gran-gran",
               "name": "Gran Gran (NOT a hag)",
               "kind": "ability",
+              "now": [
+                {
+                  "print": "WIL+INT pastries",
+                  "as": "WIL+INT ({WIL+INT}) pastries"
+                }
+              ],
               "limit": {
                 "uses": "1",
                 "per": "safeRest"
@@ -1517,6 +1524,12 @@
           }
         ],
         "automation": "partial",
+        "now": [
+          {
+            "print": "WIL+INT pastries",
+            "as": "WIL+INT ({WIL+INT}) pastries"
+          }
+        ],
         "manualNote": "Use it while resting. Each pastry (WIL+INT of them) gives back 1 mana, 1 Hit Die or 1 Wound: change those counters yourself.",
         "combat": false,
         "source": {
