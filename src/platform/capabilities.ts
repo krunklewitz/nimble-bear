@@ -11,7 +11,7 @@ export interface CheckResult {
   detail: string;
 }
 
-const DB_NAME = "nimble-bear-lab-spike";
+const DB_NAME = "nimble-bear-spike";
 const STORE = "visits";
 
 function errText(e: unknown): string {
@@ -102,9 +102,9 @@ export async function checkStoragePersistence(): Promise<CheckResult[]> {
 export function checkLocalStorage(): CheckResult {
   const base = { id: "localstorage", label: "localStorage" };
   try {
-    localStorage.setItem("nimble-bear-lab-spike", "1");
-    const ok = localStorage.getItem("nimble-bear-lab-spike") === "1";
-    localStorage.removeItem("nimble-bear-lab-spike");
+    localStorage.setItem("nimble-bear-spike", "1");
+    const ok = localStorage.getItem("nimble-bear-spike") === "1";
+    localStorage.removeItem("nimble-bear-spike");
     return { ...base, status: ok ? "pass" : "fail", detail: ok ? "Works." : "Read-back did not match." };
   } catch (e) {
     return { ...base, status: "fail", detail: errText(e) };

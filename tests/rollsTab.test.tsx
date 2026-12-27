@@ -41,7 +41,7 @@ describe("simple dice", () => {
 describe("Rolls tab", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

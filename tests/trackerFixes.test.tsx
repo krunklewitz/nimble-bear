@@ -34,7 +34,7 @@ const summary = (name: string) => details(name).querySelector("summary") as HTML
 describe("tracker fixes from the test fights", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 

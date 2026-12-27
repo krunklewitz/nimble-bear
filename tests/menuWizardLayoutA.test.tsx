@@ -8,7 +8,7 @@ import { LibraryProvider } from "../src/ui/LibraryContext";
 import { PlatformProvider } from "../src/ui/PlatformContext";
 
 function renderApp(role: "GM" | "PLAYER" = "GM") {
-  localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+  localStorage.setItem("nimble-bear:welcome-seen", "1");
   return render(
     <PlatformProvider platform={createMockPlatform({ role })}>
       <LibraryProvider version="0.9.50" store={createMemoryStore()}>

@@ -5,7 +5,7 @@
 import type { RollMessage } from "./types";
 import { parseRollMessage } from "./validate";
 
-const KEY = "nimble-bear-lab:rolls";
+const KEY = "nimble-bear:rolls";
 
 export function loadRollHistory(): RollMessage[] {
   try {

@@ -37,7 +37,7 @@ async function open(role: "GM" | "PLAYER", names: string[] = ["Vex"]) {
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+  localStorage.setItem("nimble-bear:welcome-seen", "1");
 });
 afterEach(cleanup);
 

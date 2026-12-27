@@ -50,7 +50,7 @@ const highlighted = () => [...document.querySelectorAll(".stat-block p.active st
 describe("Bloodied highlight for monsters that aren't Legendary", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("nimble-bear-lab:welcome-seen", "1");
+    localStorage.setItem("nimble-bear:welcome-seen", "1");
   });
   afterEach(cleanup);
 
