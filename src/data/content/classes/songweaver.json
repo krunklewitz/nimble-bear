@@ -1507,7 +1507,7 @@
             "type": "grant",
             "action": {
               "id": "action.songweaver.people.gran-gran",
-              "name": "Gran Gran (NOT a hag)",
+              "name": "Summon Gran Gran",
               "kind": "ability",
               "now": [
                 {
@@ -1515,11 +1515,105 @@
                   "as": "WIL+INT ({WIL+INT}) pastries"
                 }
               ],
+              "gives": {
+                "resource": "resource.songweaver.pastries",
+                "amount": "WIL+INT"
+              },
               "limit": {
                 "uses": "1",
                 "per": "safeRest"
               },
               "text": "When resting, you may summon her for 1 hour to soothe your wounds (and hassle you for not eating enough). She bakes and hands out WIL+INT pastries. Eating one recovers one mana, Hit Die, or Wound. Eat them while they’re warm! They expire in 10 minutes."
+            }
+          },
+          {
+            "type": "resource",
+            "resource": {
+              "id": "resource.songweaver.pastries",
+              "name": "Gran Gran’s pastries",
+              "max": "WIL+INT",
+              "recover": [],
+              "lose": [
+                "initiative"
+              ],
+              "startsEmpty": true,
+              "onlyWhenHeld": true
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.people.gran-gran.mana",
+              "name": "Pastry: +1 mana",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.songweaver.pastries",
+                  "amount": "1"
+                }
+              },
+              "gives": {
+                "resource": "mana",
+                "amount": "1"
+              },
+              "text": "Eating one recovers one mana, Hit Die, or Wound."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.people.gran-gran.hit-die",
+              "name": "Pastry: +1 Hit Die",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.songweaver.pastries",
+                  "amount": "1"
+                }
+              },
+              "gives": {
+                "resource": "hit-dice",
+                "amount": "1"
+              },
+              "text": "Eating one recovers one mana, Hit Die, or Wound."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.people.gran-gran.wound",
+              "name": "Pastry: −1 Wound",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.songweaver.pastries",
+                  "amount": "1"
+                }
+              },
+              "gives": {
+                "resource": "wounds",
+                "amount": "1"
+              },
+              "text": "Eating one recovers one mana, Hit Die, or Wound."
+            }
+          },
+          {
+            "type": "grant",
+            "action": {
+              "id": "action.songweaver.people.gran-gran.given",
+              "name": "Pastry: gave one away",
+              "kind": "free",
+              "actions": 0,
+              "cost": {
+                "resource": {
+                  "id": "resource.songweaver.pastries",
+                  "amount": "1"
+                }
+              },
+              "text": "Eating one recovers one mana, Hit Die, or Wound."
             }
           }
         ],
@@ -1530,7 +1624,7 @@
             "as": "WIL+INT ({WIL+INT}) pastries"
           }
         ],
-        "manualNote": "Use it while resting. Each pastry (WIL+INT of them) gives back 1 mana, 1 Hit Die or 1 Wound: change those counters yourself.",
+        "manualNote": "Summon Gran Gran bakes WIL+INT pastries; each pastry button uses one. The pastries are cleared when you roll Initiative.",
         "combat": false,
         "source": {
           "file": "Songweaver3.0.pdf",

@@ -182,6 +182,8 @@ export function startCombat(draft: Character, sheet: Sheet, core: CoreRulesDefT,
   const actions = initiativeActions(total, natural, core.initiativeActions);
   const withExtra = actions + (sheet.actionsPerTurn - 3);
   clearAssessed(draft);
+  // Things that don't last into a fight (Gran Gran's pastries).
+  lose(draft, sheet, "initiative");
   draft.play.combat = { active: true, round: 1, actions: sheet.dying ? Math.min(sheet.actionsWhileDying, withExtra) : withExtra, attacks: {}, reactionsUsed: [] };
   draft.play.flags[OFF_TURN] = false;
   resetUses(draft, sheet, ["encounter", "turn", "round"]);
@@ -320,7 +322,7 @@ export function checkUse(draft: Character, sheet: Sheet, action: Usable, opts: {
   }
   if (action.resourceCost) {
     const res = sheet.resources.find((r) => r.def.id === action.resourceCost?.id);
-    const have = res ? (draft.play.resources[res.def.id]?.current ?? res.max) : 0;
+    const have = res ? (draft.play.resources[res.def.id]?.current ?? (res.def.startsEmpty ? 0 : res.max)) : 0;
     if (action.resourceCost.amount > have) problems.push(`Needs ${action.resourceCost.amount} ${res?.def.name ?? action.resourceCost.id}, you have ${have}.`);
   }
   if (action.needs) {
@@ -424,6 +426,21 @@ export function spendResource(draft: Character, sheet: Sheet, id: string, amount
 
 /** Gains a counted resource (a Thrill of the Hunt charge), up to its max. */
 export function gainResource(draft: Character, sheet: Sheet, id: string, amount: number) {
+  // The hero's own pools (Gran Gran's pastries: "recovers one mana, Hit Die, or Wound").
+  if (id === "mana") {
+    if (!sheet.mana) return;
+    const mid = sheet.mana.def.id;
+    draft.play.resources[mid] = { current: Math.min(sheet.mana.max, (draft.play.resources[mid]?.current ?? sheet.mana.max) + amount) };
+    return;
+  }
+  if (id === "hit-dice") {
+    draft.play.hitDiceSpent = Math.max(0, draft.play.hitDiceSpent - amount);
+    return;
+  }
+  if (id === "wounds") {
+    adjustWounds(draft, sheet, -amount);
+    return;
+  }
   const r = sheet.resources.find((x) => x.def.id === id);
   if (!r || r.pool) return;
   setResource(draft, sheet, id, (draft.play.resources[id]?.current ?? (r.def.startsEmpty ? 0 : r.max)) + amount);

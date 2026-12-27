@@ -206,8 +206,12 @@ export function validateLevelUp(content: Content, c: Character, plan: LevelUpPla
 export function changePick(content: Content, draft: Character, level: number, choiceId: string, picks: string[]) {
   const rec = draft.build.levels.find((l) => l.level === level);
   if (!rec) return;
+  const had = derive(content, draft).resources.filter((r) => r.def.onlyWhenHeld).map((r) => r.def.id);
   rec.choices[choiceId] = picks;
-  for (const r of derive(content, draft).resources) {
+  const now = derive(content, draft).resources;
+  // A stock that went with the old pick is gone with it (Gran Gran's pastries).
+  for (const id of had) if (!now.some((r) => r.def.id === id)) draft.play.resources[id] = { current: 0 };
+  for (const r of now) {
     const cur = draft.play.resources[r.def.id];
     if (cur && !r.def.uncapped && !r.pool && cur.current > r.max) draft.play.resources[r.def.id] = { current: r.max };
   }

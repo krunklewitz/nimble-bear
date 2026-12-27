@@ -6,7 +6,7 @@ import type { TabProps } from "./shared";
 
 export function ResourceCounters({ sheet, update }: Pick<TabProps, "sheet" | "update">) {
   // Charges held inside another counter for this combat only (Quick Wit) are shown on that counter, not as one of their own.
-  const list = sheet.resources.filter((r) => !r.pool && !r.def.regainsInto);
+  const list = sheet.resources.filter((r) => !r.pool && !r.def.regainsInto && !(r.def.onlyWhenHeld && r.current === 0));
   const held = (id: string) => sheet.resources.filter((t) => t.def.regainsInto === id).reduce((n, t) => n + t.current, 0);
   if (list.length === 0) return null;
   return (

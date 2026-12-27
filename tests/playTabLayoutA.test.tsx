@@ -121,7 +121,7 @@ describe("the Play tab, layout A", () => {
         fireEvent.click(chip(c));
         const names = [...document.querySelectorAll(".big-counter-name")].map((e) => e.textContent);
         // Charges held inside another counter for one combat (Quick Wit) show on that counter, not as their own.
-        expect(names, cls).toEqual(sheet.resources.filter((r) => !r.pool && !r.def.regainsInto).map((r) => r.def.name));
+        expect(names, cls).toEqual(sheet.resources.filter((r) => !r.pool && !r.def.regainsInto && !(r.def.onlyWhenHeld && r.current === 0)).map((r) => r.def.name));
       }
       cleanup();
     }

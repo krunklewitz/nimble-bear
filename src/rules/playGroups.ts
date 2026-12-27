@@ -86,6 +86,12 @@ export function outOfCombatFeatures(sheet: Sheet): OutOfCombatFeature[] {
     .map((f) => ({ feature: f, actions: sheet.actions.filter((a) => a.sourceId === f.def.id && a.kind !== "passive") }));
 }
 
+/** The now-and-then stock an action spends (a pastry of Gran Gran's): its buttons only show while you hold some. */
+export function stockSpent(sheet: Sheet, a: SheetAction) {
+  const r = a.resourceCost ? sheet.resources.find((x) => x.def.id === a.resourceCost?.id) : undefined;
+  return r?.def.onlyWhenHeld ? r : undefined;
+}
+
 /** How many options each group holds, for the Play tab's chips. Basic reactions count 4 (Core Rules p.13). */
 export function playCounts(sheet: Sheet, attacks: number, basicReactions: number): Record<PlayWhen, number> {
   const n: Record<PlayWhen, number> = { turn: attacks, reaction: basicReactions, always: 0, out: outOfCombatFeatures(sheet).length };

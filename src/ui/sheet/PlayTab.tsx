@@ -5,7 +5,7 @@ import type { Character } from "../../rules/persistence/character";
 import { actionText, currentText, featureText } from "../../rules/currentText";
 import { diceText, toDice } from "../../rules/formula";
 import { isCounterOnly, reactionId, spellDamageBonus, upgradesFor, type CombatFeature } from "../../rules/combat";
-import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCounts, playFeatures, spellWhen, type PlayWhen } from "../../rules/playGroups";
+import { attackFeature, featureWhens, outOfCombatFeatures, PLAY_WHENS, playCounts, playFeatures, spellWhen, stockSpent, type PlayWhen } from "../../rules/playGroups";
 import { ASSESS_CHOICES, assessedSkills, combatReferences, conditionLabel, conditionTakesX, endCombat, isAttack, isOffTurn, QUICK_DC, REACTIONS, reactionCost, spendActions, spendReaction, takeAssess, unspendReaction, type CombatReference, type Reaction } from "../../rules/play";
 import { SourceTag, signed, UsesNote } from "../common";
 import { canBeThrown, optionUses } from "../../app/rolls";
@@ -939,12 +939,20 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
             <p className="small">For between fights: rests, travel, talking and skill checks.</p>
             {offCombat.length === 0 && spellsCount("out") === 0 && <p className="small">Nothing yet. Everything your hero has is listed on the Reference tab.</p>}
             <ul className="option-cards">
-              {offCombat.map(({ feature: f, actions }) => (
+              {offCombat.map(({ feature: f, actions: every }) => {
+                // Buttons that spend a stock you only hold now and then (pastries) show while you hold some, with one count for all.
+                const stock = [...new Set(every.flatMap((a) => stockSpent(sheet, a) ?? []))];
+                const actions = every.filter((a) => (stockSpent(sheet, a)?.current ?? 1) > 0);
+                const chips = [
+                  ...featureChips(sheet, { feature: f, actions: every.filter((a) => !stockSpent(sheet, a)), options: sheet.rollOptions.filter((o) => o.sourceId === f.def.id) }, character.play.uses, offTurn),
+                  ...stock.filter((r) => r.current > 0).map((r) => ({ kind: "resource" as const, text: `${r.def.name}: ${r.current} left`, title: "What you have left" })),
+                ];
+                return (
                 <OptionCard
                   key={f.def.id}
                   name={f.def.name}
                   summary={featureText(sheet, f)}
-                  pills={<CostPills chips={featureChips(sheet, { feature: f, actions, options: sheet.rollOptions.filter((o) => o.sourceId === f.def.id) }, character.play.uses, offTurn)} />}
+                  pills={<CostPills chips={chips} />}
                   buttons={
                     actions.length > 0
                       ? actions.flatMap(
@@ -965,7 +973,8 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
                   <p className="small feature-text">{featureText(sheet, f)}</p>
                   <SourceTag source={f.def.source} />
                 </OptionCard>
-              ))}
+                );
+              })}
             </ul>
           </PlayGroup>
           {spellsCount("out") > 0 && (

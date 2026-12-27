@@ -120,7 +120,7 @@ export const ActionDef = z
      * Snark: Vicious Mockery cast as a reaction). `action`: that spell or attack; `group`: each of your attacks of that kind (Riposte: "melee").
      */
     opens: z.object({ action: Id.optional(), group: z.string().optional(), options: z.array(Id).optional(), /** A skill check the ability calls for (Stompy: "Make a DC 10 Influence check"); rolling it pays for the ability. */ skill: Id.optional(), /** The roll's name in the window and the log. */ label: z.string().optional(), /** Damage the check deals: this formula plus the check's total (Stompy: "LVL+Influence check damage"). */ damagePlus: Formula.optional() }).strict().optional(),
-    /** What using it gives you (Kinetic Barrage: DEX Momentum), and the Wounds it costs (Bring the Pain). */
+    /** What using it gives you (Kinetic Barrage: DEX Momentum; "mana", "hit-dice" or "wounds" = that much mana or Hit Dice back, or Wounds healed), and the Wounds it costs (Bring the Pain). */
     gives: z.object({ resource: Id, amount: Formula }).strict().optional(),
     wounds: z.number().int().min(1).optional(),
     /** Verbatim rules text. */
@@ -146,6 +146,8 @@ export const ResourceDef = z
      * when it's lost (Mage Elemental Surge, GM ruling 2026-12-11, RQ-049). Spells spend it first.
      */
     regainsIntoMana: z.boolean().optional(),
+    /** Its counter is shown only while you hold some (Gran Gran's pastries: baked now and then, gone within minutes). */
+    onlyWhenHeld: z.boolean().optional(),
     /** The same for another resource: charges regained into it that leave again, if unspent, when this is lost (Songweaver Quick Wit: "these expire when combat ends if unspent"). */
     regainsInto: Id.optional(),
     /** A variable holding how much you have now (Wild Instinct: "Costs 0 TotH charges if you have none"). */

@@ -99,7 +99,7 @@ function HeroSheet({ hero, onClose }: { hero: KnownHero; onClose: () => void }) 
         )}
         {sheet && (sheet.resources.length > 0 || c.play.conditions.length > 0) && (
           <div className="bar-row chips">
-            {sheet.resources.map((r) => (
+            {sheet.resources.filter((r) => !(r.def.onlyWhenHeld && r.current === 0)).map((r) => (
               <span key={r.def.id} className="chip resource-chip">
                 {r.def.name} {r.max >= 99 ? r.current : `${r.current}/${r.max}`}
               </span>

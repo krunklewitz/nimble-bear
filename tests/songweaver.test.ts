@@ -149,7 +149,7 @@ describe("Songweaver: the class table", () => {
     const picked = (l: number) => sheetAt(l, "courage").features.filter((f) => f.def.id.startsWith("feature.songweaver.lyrical-weaponry.")).length;
     expect([3, 4, 9, 13, 17].map(picked)).toEqual([0, 1, 2, 3, 4]);
     const s = sheetAt(5, "courage");
-    const friends = s.actions.filter((a) => a.id.startsWith("action.songweaver.people."));
+    const friends = s.actions.filter((a) => a.id.startsWith("action.songweaver.people.") && !a.id.includes(".gran-gran."));
     expect(friends.length).toBe(2);
     expect(friends.every((a) => a.limit?.max === 1 && a.limit.per === "safeRest")).toBe(true);
     expect(sheetAt(4, "courage").actions.some((a) => a.id.startsWith("action.songweaver.people."))).toBe(false);
@@ -368,6 +368,42 @@ describe("Songweaver: the subclasses", () => {
     expect(opens("feature.songweaver.people.gran-gran")).toBeUndefined();
     expect(sheetAt(2).skills.some((k) => k.id === "influence")).toBe(true);
     expect(sheetAt(15, "legends").hooks.filter((x) => x.on === "initiative").map((x) => x.text)).toEqual(["Living Legends: summon a Legend whenever you roll Initiative."]);
+  });
+
+  it("Gran Gran bakes WIL+INT pastries; each pastry button uses one and gives back 1 mana, Hit Die or Wound", () => {
+    const h = at(5, "courage");
+    const pick = derive(content, h).choices.find((c) => c.choice.id === "choice.songweaver.people");
+    if (!pick || typeof pick.where !== "number") throw new Error("no friends pick");
+    changePick(content, h, pick.where, pick.choice.id, ["feature.songweaver.people.gran-gran", "feature.songweaver.people.stompy"]);
+    const PASTRY = "resource.songweaver.pastries";
+    const sheet = () => derive(content, h);
+    const act = (id: string) => sheet().actions.find((a) => a.id === `action.songweaver.people.gran-gran${id}`) as SheetAction;
+    const n = (sheet().scope.WIL ?? 0) + (sheet().scope.INT ?? 0);
+    expect(res(sheet(), PASTRY)).toMatchObject({ current: 0, max: n });
+    expect(res(sheet(), PASTRY)?.def.onlyWhenHeld).toBe(true);
+    // No pastries yet: the buttons say so.
+    expect(checkUse(h, sheet(), act(".mana")).problems.join()).toContain("Needs 1 Gran Gran’s pastries, you have 0");
+    payUse(h, sheet(), act(""));
+    expect(res(sheet(), PASTRY)?.current).toBe(n);
+    expect(act("").limit).toMatchObject({ used: 1, max: 1, per: "safeRest" });
+    const mana = sheet().mana;
+    if (!mana) throw new Error("no mana");
+    h.play.resources[mana.def.id] = { current: mana.max - 1 };
+    h.play.hitDiceSpent = 2;
+    h.play.wounds = 1;
+    payUse(h, sheet(), act(".mana"));
+    payUse(h, sheet(), act(".mana")); // already full: the pastry is eaten, mana stays at its max
+    payUse(h, sheet(), act(".hit-die"));
+    expect(sheet().mana?.current).toBe(mana.max);
+    expect(h.play.hitDiceSpent).toBe(1);
+    expect(res(sheet(), PASTRY)?.current).toBe(n - 3);
+    payUse(h, sheet(), act(".wound"));
+    expect(h.play.wounds).toBe(0);
+    expect(res(sheet(), PASTRY)?.current).toBe(n - 4);
+    // Left-over pastries are gone by the next fight.
+    h.play.resources[PASTRY] = { current: 3 };
+    startCombat(h, sheet(), content.core, 12, 10);
+    expect(res(sheet(), PASTRY)?.current).toBe(0);
   });
 
   it("every Songweaver feature points at a page of Songweaver3.0.pdf", () => {
