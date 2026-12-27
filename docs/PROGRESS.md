@@ -1,5 +1,7 @@
 # Progress
 
+## Nimble Bear v1.6.0 (2026-12-26; main, published at the user's say-so): Lab v0.9.75 with main's names and keys: the Songweaver class (Songweaver 3.0) with its five subclasses, "Change your picks" on the Reference tab, Rest-window reminders and the Safe Rest skill move, Initiative reminders in the Initiative window
+
 ## Nimble Bear v1.4.0 (2026-12-16; main, published at the user's say-so): Lab v0.9.54 with main's names and keys: the Oathsworn, Berserker and Hunter classes, the Thrown checkbox, and the level 20 fix. No save format change.
 
 ## Nimble Bear v1.3.1 (2026-12-14; main, published at the user's say-so): Lab v0.9.52 with main's names and keys: Hit Dice − and + in the sheet header, and the GM's quick switch between a sheet and the GM tools. No save format change.
