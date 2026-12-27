@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { STAT_IDS } from "../../data/schema";
 import { getContent } from "../../data/content";
 import { changePick } from "../../rules/build";
@@ -15,6 +16,9 @@ export const unansweredChoices = (sheet: Sheet) => sheet.choices.filter((c) => c
  * by where it came from, to read. Anything with a button is used from the Play tab.
  */
 export function AbilitiesTab({ sheet, character, update, readOnly = false }: TabProps) {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const matches = (name: string, text: string) => !needle || name.toLowerCase().includes(needle) || text.toLowerCase().includes(needle);
   const unanswered = unansweredChoices(sheet);
   // A reference of what the hero can do: leave out what the leveler already did (stat increases, picks, spell tiers).
   const listed = (f: ActiveFeature) => !f.replacedBy && !((f.source === "class" || f.source === "subclass") && isBookkeeping(f.def));
@@ -60,9 +64,27 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
         </section>
       )}
 
+      {!readOnly && (
+        <div className="quick-filter">
+          <input
+            type="search"
+            className="filter-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter features, traits, boons…"
+            aria-label="Filter reference features"
+          />
+          {query && (
+            <button type="button" className="filter-clear" aria-label="Clear filter" onClick={() => setQuery("")}>
+              ×
+            </button>
+          )}
+        </div>
+      )}
+
       <p className="small">Everything your hero has, by where it came from. Tap a name to read it. To use something, find it on the Play tab.</p>
       {groups.map(({ src, title }) => {
-        const list = sheet.features.filter((f) => f.source === src && listed(f));
+        const list = sheet.features.filter((f) => f.source === src && listed(f) && matches(f.def.name, f.def.text));
         if (!list.length) return null;
         return (
           <section key={src} className="play-group" aria-label={title}>
@@ -87,6 +109,9 @@ export function AbilitiesTab({ sheet, character, update, readOnly = false }: Tab
           </section>
         );
       })}
+      {needle && !groups.some(({ src }) => sheet.features.some((f) => f.source === src && listed(f) && matches(f.def.name, f.def.text))) && (
+        <p className="small filter-empty">No matching features. Clear the filter to see everything.</p>
+      )}
 
       {!readOnly && sheet.cls?.retrainText && rechoosable.length > 0 && (
         <section className="play-group" aria-label="Change your picks">

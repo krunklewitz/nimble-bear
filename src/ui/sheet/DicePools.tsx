@@ -35,45 +35,49 @@ function DicePool({ r, sheet, update, onRoll }: { r: SheetResource; sheet: Sheet
   const change = (label: string, next: number[]) => update(label, (d) => setPoolFaces(d, sheet, r.def.id, next));
   const name = r.def.name;
   return (
-    <PlayGroup title={name} note={`${faces.length}${r.def.uncapped ? "" : `/${r.max}`} · d${sides}${faces.length ? ` · total ${total}` : ""}`}>
-      <div className="set-dice" role="group" aria-label={`${name} set aside`}>
-        {faces.length === 0 && <span className="small">None set aside.</span>}
-        {faces.map((f, i) => (
-          <button key={i} type="button" className={`set-die${picked.includes(i) ? " on" : ""}`} aria-pressed={picked.includes(i)} aria-label={`Die showing ${f}`} onClick={() => setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])}>
-            {f}
-          </button>
-        ))}
-      </div>
-      {faces.length > 0 && (
-        <div className="set-dice">
-          {picked.length === 0 ? (
-            <>
-              <span className="small">Tap dice to spend them.</span>
-              <button type="button" className="mini" onClick={() => change(`Discard all ${name}`, [])}>
-                Discard all
+    <div className="dice-pool-card">
+      <PlayGroup title={name} note={`${faces.length}${r.def.uncapped ? "" : `/${r.max}`} · d${sides}${faces.length ? ` · total ${total}` : ""}`}>
+        <div className="dice-pool-bar">
+          <div className="set-dice" role="group" aria-label={`${name} set aside`}>
+            {faces.length === 0 && <span className="small">None set aside.</span>}
+            {faces.map((f, i) => (
+              <button key={i} type="button" className={`set-die${picked.includes(i) ? " on" : ""}`} aria-pressed={picked.includes(i)} aria-label={`Die showing ${f}`} onClick={() => setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])}>
+                {f}
               </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="mini" onClick={() => change(`Spend ${picked.length} ${name}`, faces.filter((_, i) => !picked.includes(i)))}>
-                Spend {picked.length} (total {sum})
-              </button>
-              <button type="button" className="mini" onClick={() => change(`Max ${picked.length} ${name}`, faces.map((f, i) => (picked.includes(i) ? Math.max(f, sides) : f)))}>
-                Change to {sides}
-              </button>
-            </>
-          )}
+            ))}
+          </div>
+          <div className="set-dice dice-pool-actions">
+            {sheet.actions
+              .filter((a) => a.gainDice?.resource === r.def.id)
+              .map((a) => (
+                <button key={a.id} type="button" className="quick-btn" title={actionText(sheet, a)} onClick={() => onRoll(rollTargetFor(a))}>
+                  {a.name}
+                </button>
+              ))}
+          </div>
         </div>
-      )}
-      <div className="set-dice">
-        {sheet.actions
-          .filter((a) => a.gainDice?.resource === r.def.id)
-          .map((a) => (
-            <button key={a.id} type="button" className="quick-btn" title={actionText(sheet, a)} onClick={() => onRoll(rollTargetFor(a))}>
-              {a.name}
-            </button>
-          ))}
-      </div>
-    </PlayGroup>
+        {faces.length > 0 && (
+          <div className="set-dice dice-pool-spend">
+            {picked.length === 0 ? (
+              <>
+                <span className="small">Tap dice to spend them.</span>
+                <button type="button" className="mini" onClick={() => change(`Discard all ${name}`, [])}>
+                  Discard all
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="mini" onClick={() => change(`Spend ${picked.length} ${name}`, faces.filter((_, i) => !picked.includes(i)))}>
+                  Spend {picked.length} (total {sum})
+                </button>
+                <button type="button" className="mini" onClick={() => change(`Max ${picked.length} ${name}`, faces.map((f, i) => (picked.includes(i) ? Math.max(f, sides) : f)))}>
+                  Change to {sides}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </PlayGroup>
+    </div>
   );
 }

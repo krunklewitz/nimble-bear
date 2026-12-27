@@ -280,4 +280,26 @@ describe("the Play tab, layout A", () => {
     expect(screen.queryByRole("button", { name: /^(Use|Roll)$/ })).toBeNull();
     expect(screen.getByText(/find it on the Play tab/)).toBeTruthy();
   });
+
+  it("quick filter narrows Play and Reference items and clears back to the full list", () => {
+    open();
+    const before = cardNames().length;
+    const filter = screen.getByRole("searchbox", { name: "Filter Play options" });
+    fireEvent.change(filter, { target: { value: "hex" } });
+    expect(cardNames()).toContain("Hex");
+    expect(cardNames().length).toBeLessThan(before);
+    fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+    expect(cardNames().length).toBe(before);
+
+    cleanup();
+    const hero = heroes("class.hexbinder", 1, 6)[0];
+    if (!hero) throw new Error("no hero");
+    render(<AbilitiesTab sheet={derive(getContent(), hero)} character={hero} update={() => undefined} onRoll={() => undefined} />);
+    const refFilter = screen.getByRole("searchbox", { name: "Filter reference features" });
+    fireEvent.change(refFilter, { target: { value: "BONES" } });
+    expect(screen.getByText("Consult the BONES")).toBeTruthy();
+    expect(screen.queryByText("Haunted")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+    expect(screen.getByText("Haunted")).toBeTruthy();
+  });
 });
