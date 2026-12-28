@@ -143,7 +143,7 @@ export interface Sheet {
   spells: { schools: string[]; maxTier: number; known: SheetSpell[] };
   rollOptions: (RollOptionDefT & { sourceId: string })[];
   toggles: SheetToggle[];
-  hooks: { on: string; text: string; sourceId: string; handler?: string | undefined }[];
+  hooks: { on: string; text: string; sourceId: string; handler?: string | undefined; resetUse?: string | undefined; oncePerEncounter?: boolean | undefined }[];
   choices: PendingChoice[];
   vars: Record<string, string>;
   scope: Scope;
@@ -159,8 +159,9 @@ export function picksNeeded(pc: Pick<PendingChoice, "choice" | "options">): numb
   return pc.choice.knownSchoolsOnly ? Math.min(pc.choice.count, pc.options.length) : pc.choice.count;
 }
 
-/** A spell choice's tier ("cantrip" is tier 0 in the spell data). */
-export function spellHasTier(s: { tier: number | "utility" }, tier: number | "utility" | "cantrip"): boolean {
+/** A spell choice's tier ("cantrip" is tier 0 in the spell data). `orLower`: tier N or lower (incl. cantrips). */
+export function spellHasTier(s: { tier: number | "utility" }, tier: number | "utility" | "cantrip", orLower = false): boolean {
+  if (orLower && typeof tier === "number") return typeof s.tier === "number" && s.tier <= tier;
   return s.tier === (tier === "cantrip" ? 0 : tier);
 }
 
@@ -416,10 +417,17 @@ export function derive(content: Content, c: Character): Sheet {
     return value;
   };
 
-  // Stat modifiers, then recompute KEY.
+  // Stat modifiers, then recompute KEY, and apply any conditional var.* modifiers (e.g. Shield Expert's freeDefend).
   for (const s of STAT_IDS) stats[s] = apply(`stat.${s}`, stats[s]);
   const keyFinal = cls ? Math.max(stats[cls.keyStats[0]], stats[cls.keyStats[1]]) : 0;
   Object.assign(scope, stats, { KEY: keyFinal });
+  for (const k of mods.keys()) {
+    if (!k.startsWith("var.")) continue;
+    const name = k.slice(4);
+    const n = apply(k, Number(vars[name] ?? 0));
+    vars[name] = String(n);
+    scope[k] = n;
+  }
 
   // ---- overrides ----
   const overridden: string[] = [];
@@ -482,16 +490,25 @@ export function derive(content: Content, c: Character): Sheet {
     baseDefense = evalIn(content.core.defaults.unarmoredDefense);
     defenseParts.push({ label: "DEX (unarmored)", value: baseDefense });
   }
-  const shieldValue = heldShield ? heldShield.defense : 0;
+  const shieldValue = heldShield ? apply("shieldDefense", heldShield.defense) : 0;
   let defense = apply("defense", baseDefense, defenseParts);
   if (heldShield) {
     defense += shieldValue;
     defenseParts.push({ label: heldShield.name, value: shieldValue });
   }
   defense = ov("defense", defense);
-  const armorProficient = !wornArmor || (cls?.proficiency.armor ?? []).includes(wornArmor.category);
+  const profArmor = new Set<string>(cls?.proficiency.armor ?? []);
+  let profShields = cls?.proficiency.shields ?? false;
+  for (const f of features) {
+    for (const e of effectsOf(f)) {
+      if (e.type !== "proficiency") continue;
+      for (const a of e.armor ?? []) profArmor.add(a);
+      if (e.shields) profShields = true;
+    }
+  }
+  const armorProficient = !wornArmor || profArmor.has(wornArmor.category);
   if (!armorProficient) warnings.push(`Not proficient with ${wornArmor?.name}: Defending costs 1 additional action (Core p.32).`);
-  if (heldShield && cls && !cls.proficiency.shields) warnings.push(`Not proficient with shields.`);
+  if (heldShield && cls && !profShields) warnings.push(`Not proficient with shields.`);
 
   // ---- Initiative, Speed, size, slots, languages ----
   const initMod = ov("initiative", apply("initiative", evalIn(content.core.defaults.initiative)));
@@ -503,7 +520,7 @@ export function derive(content: Content, c: Character): Sheet {
         const uses = limitChanges.get(e.option.id);
         rollOptions.push({ ...e.option, ...(uses && e.option.limit ? { limit: { ...e.option.limit, uses } } : {}), sourceId: f.def.id });
       }
-      if (e.type === "hook") hooks.push({ on: e.on, text: e.text, sourceId: f.def.id, ...(e.handler ? { handler: e.handler } : {}) });
+      if (e.type === "hook") hooks.push({ on: e.on, text: e.text, sourceId: f.def.id, ...(e.handler ? { handler: e.handler } : {}), ...(e.resetUse ? { resetUse: e.resetUse } : {}), ...(e.oncePerEncounter ? { oncePerEncounter: e.oncePerEncounter } : {}) });
     }
   }
   const initAdvantage = rollOptions.filter((o) => o.on === "initiative" && o.mode === "auto" && o.change === "advantage" && !o.when).length;
@@ -600,12 +617,13 @@ export function derive(content: Content, c: Character): Sheet {
     let school = pc.choice.from.school;
     for (const r of replaceSchools) if (school === r.from) school = r.to; // RQ-011
     const tier = pc.choice.from.tier;
+    const orLower = pc.choice.from.orLower === true;
     const notSchool = pc.choice.from.notSchool;
     // A spell another spell pick already took isn't offered again (Songweaver: a 2nd Utility Spell from each school).
     const takenElsewhere = new Set(choices.filter((o) => o !== pc && o.choice.from.kind === "spell").flatMap((o) => o.selected));
     const mine = new Set(pc.selected);
     pc.options = [...content.spells.values()]
-      .filter((s) => (school === undefined || s.school === school || (tier === "utility" && alsoUtility.has(s.school))) && spellHasTier(s, tier))
+      .filter((s) => (school === undefined || s.school === school || (tier === "utility" && alsoUtility.has(s.school))) && spellHasTier(s, tier, orLower))
       .filter((s) => mine.has(s.id) || ((notSchool === undefined || s.school !== notSchool) && (!pc.choice.knownSchoolsOnly || schools.has(s.school)) && !takenElsewhere.has(s.id)))
       .map((s) => ({ id: s.id, label: s.name }));
     // Picked utility spells, cantrips and tiered spells are all known (audit 2026-12-11: only utility ones were).

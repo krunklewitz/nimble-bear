@@ -103,7 +103,10 @@ export function applyDamage(draft: Character, sheet: Sheet, amount: number, opts
   if (draft.play.hp <= 0 && draft.play.combat.active) draft.play.combat.actions = Math.min(draft.play.combat.actions, sheet.actionsWhileDying);
   result.died = draft.play.wounds >= sheet.wounds.max;
   if (rest > 0) lose(draft, sheet, "damageTaken");
-  if (result.droppedToZero) lose(draft, sheet, "droppedToZero");
+  if (result.droppedToZero) {
+    lose(draft, sheet, "droppedToZero");
+    runHookResets(draft, sheet, "droppedToZero");
+  }
   if (result.woundsGained > 0) recover(draft, sheet, "woundGained", result.woundsGained);
   return result;
 }
@@ -153,6 +156,7 @@ export function spendHitDice(draft: Character, sheet: Sheet, count: number, mode
 export function fieldRest(draft: Character, sheet: Sheet) {
   recover(draft, sheet, "fieldRest");
   resetUses(draft, sheet, ["fieldRest", "encounter", "turn", "round", "minute"]);
+  clearHookFlags(draft);
 }
 
 /**
@@ -172,6 +176,7 @@ export function safeRest(draft: Character, sheet: Sheet): { woundHealed: boolean
   recover(draft, sheet, "safeRest");
   recover(draft, sheet, "fieldRest");
   resetUses(draft, sheet, ["safeRest", "fieldRest", "encounter", "turn", "round", "day", "minute"]);
+  clearHookFlags(draft);
   clearAssessed(draft);
   draft.play.combat = { active: false, round: 0, actions: sheet.actionsPerTurn, attacks: {}, reactionsUsed: [] };
   return { woundHealed, dead: false };
@@ -187,7 +192,9 @@ export function startCombat(draft: Character, sheet: Sheet, core: CoreRulesDefT,
   draft.play.combat = { active: true, round: 1, actions: sheet.dying ? Math.min(sheet.actionsWhileDying, withExtra) : withExtra, attacks: {}, reactionsUsed: [] };
   draft.play.flags[OFF_TURN] = false;
   resetUses(draft, sheet, ["encounter", "turn", "round"]);
+  clearHookFlags(draft);
   recover(draft, sheet, "initiative");
+  runHookResets(draft, sheet, "initiative");
   return { actions };
 }
 
@@ -217,8 +224,9 @@ export type Reaction = (typeof REACTIONS)[number];
 
 /** Reactions cost 1 action, each 1/round (p.15); Defending in armor you aren't proficient with costs 1 more (p.32). */
 export function reactionCost(sheet: Sheet, name: Reaction): number {
-  // Oathsworn "My Life, for My Friends": Interpose for free.
+  // Oathsworn "My Life, for My Friends": Interpose for free. Bulwark "Shield Expert": Defend for free with a shield.
   if (name === "Interpose" && varNumber(sheet, "freeInterpose") > 0) return 0;
+  if (name === "Defend" && varNumber(sheet, "freeDefend") > 0) return 0;
   return name === "Defend" && !sheet.defense.armorProficient ? 2 : 1;
 }
 
@@ -300,6 +308,7 @@ export function endCombat(draft: Character, sheet: Sheet) {
   lose(draft, sheet, "combatEnd");
   recover(draft, sheet, "combatEnd");
   resetUses(draft, sheet, ["encounter", "turn", "round"]);
+  clearHookFlags(draft);
 }
 
 export interface UseCheck {
@@ -519,4 +528,26 @@ export function combatReferences(sheet: Sheet): CombatReference[] {
     const features = sheet.features.filter((f) => f.pool === r.pool && !f.replacedBy).sort((a, b) => a.def.name.localeCompare(b.def.name));
     return features.length ? [{ pool: r.pool, title: r.title, under: r.under, rule: r.rule(sheet), source: r.source, features }] : [];
   });
+}
+
+const HOOK_PREFIX = "hook:";
+
+/** Fires hook-based use refreshes (Arena: Superior Striker on Initiative, Pushed to the Brink on first Dying). */
+function runHookResets(draft: Character, sheet: Sheet, trigger: string) {
+  const drop = new Set<string>();
+  for (const h of sheet.hooks) {
+    if (h.on !== trigger || !h.resetUse) continue;
+    if (h.oncePerEncounter) {
+      const key = `${HOOK_PREFIX}${h.sourceId}`;
+      if (draft.play.uses[key]) continue;
+      draft.play.uses[key] = 1;
+    }
+    drop.add(h.resetUse);
+  }
+  if (drop.size > 0) draft.play.uses = Object.fromEntries(Object.entries(draft.play.uses).filter(([k]) => !drop.has(k)));
+}
+
+/** Clears per-encounter hook trigger tracking at combat start/end and Safe Rest. */
+function clearHookFlags(draft: Character) {
+  draft.play.uses = Object.fromEntries(Object.entries(draft.play.uses).filter(([k]) => !k.startsWith(HOOK_PREFIX)));
 }

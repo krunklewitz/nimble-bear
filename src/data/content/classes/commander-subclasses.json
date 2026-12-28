@@ -33,16 +33,14 @@
             ]
           }
         ],
-        "automation": "partial",
-        "manualNote": "The sheet doesn't count armor proficiency from a subclass yet: in plate armor, ignore the “Not proficient” warning and Defend for 1 action.",
+        "automation": "full",
         "combat": false,
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
           "pdfPage": 5,
           "printedPage": 9,
-          "status": "verified",
-          "note": "The proficiency effect is recorded, but the engine checks armor proficiency from the class only."
+          "status": "verified"
         }
       },
       {
@@ -51,11 +49,15 @@
         "text": "While equipped with a shield you can Defend for free; when you do, you may deal damage to an adjacent enemy equal to your shield's Defense.",
         "effects": [
           {
-            "type": "text"
+            "type": "modifier",
+            "target": "var.freeDefend",
+            "op": "set",
+            "value": "1",
+            "when": "self.shield"
           }
         ],
-        "automation": "manual",
-        "manualNote": "With a shield, Defend costs no action (still your 1 reaction per round); you may deal damage equal to your shield's Defense to an adjacent enemy.",
+        "automation": "partial",
+        "manualNote": "When you Defend with a shield, you may deal damage equal to your shield's Defense to an adjacent enemy.",
         "modifies": [
           "reaction.defend"
         ],
@@ -153,11 +155,15 @@
         "text": "(Reach 2) Your shields gain +2 Defense. Your allies can also use your shield's Defense when they Defend.",
         "effects": [
           {
-            "type": "text"
+            "type": "modifier",
+            "target": "shieldDefense",
+            "op": "add",
+            "value": "2",
+            "when": "self.shield"
           }
         ],
-        "automation": "manual",
-        "manualNote": "Add 2 to your shield's Defense; allies within Reach 2 may use your shield's Defense when they Defend.",
+        "automation": "partial",
+        "manualNote": "Allies within Reach 2 may use your shield's Defense when they Defend.",
         "modifies": [
           "reaction.defend"
         ],
@@ -611,11 +617,14 @@
         "text": "Showstopping Strike refreshes the first time each encounter you gain the Dying condition.",
         "effects": [
           {
-            "type": "text"
+            "type": "hook",
+            "on": "droppedToZero",
+            "resetUse": "action.commander.arena.showstopping-strike",
+            "oncePerEncounter": true,
+            "text": "Pushed to the Brink: Showstopping Strike refreshes the first time each encounter you drop to 0 HP."
           }
         ],
-        "automation": "manual",
-        "manualNote": "The first time each encounter you start Dying, reset the Showstopping Strike counter.",
+        "automation": "full",
         "modifies": [
           "action.commander.arena.showstopping-strike"
         ],
@@ -673,10 +682,15 @@
             "target": "initiative",
             "op": "add",
             "value": "STR"
+          },
+          {
+            "type": "hook",
+            "on": "initiative",
+            "resetUse": "action.commander.arena.showstopping-strike",
+            "text": "Superior Striker: Showstopping Strike refreshes when you roll Initiative."
           }
         ],
-        "automation": "partial",
-        "manualNote": "Reset the Showstopping Strike counter when you roll Initiative.",
+        "automation": "full",
         "modifies": [
           "action.commander.arena.showstopping-strike"
         ],
@@ -1105,6 +1119,11 @@
             "extra": [
               "spell.fire.enchant-weapon"
             ]
+          },
+          {
+            "type": "hook",
+            "on": "initiative",
+            "text": "Spellforge: you may cast Enchant Weapon for free (spend mana only to upcast)."
           }
         ],
         "automation": "partial",
@@ -1131,7 +1150,8 @@
               "count": 1,
               "from": {
                 "kind": "spell",
-                "tier": 1
+                "tier": 1,
+                "orLower": true
               }
             }
           },
@@ -1148,8 +1168,7 @@
             }
           }
         ],
-        "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 1 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "automation": "full",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -1172,7 +1191,8 @@
               "count": 1,
               "from": {
                 "kind": "spell",
-                "tier": 2
+                "tier": 2,
+                "orLower": true
               }
             }
           },
@@ -1189,8 +1209,7 @@
             }
           }
         ],
-        "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 2 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "automation": "full",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -1213,7 +1232,8 @@
               "count": 1,
               "from": {
                 "kind": "spell",
-                "tier": 3
+                "tier": 3,
+                "orLower": true
               }
             }
           },
@@ -1230,8 +1250,7 @@
             }
           }
         ],
-        "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 3 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "automation": "full",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",
@@ -1254,7 +1273,8 @@
               "count": 1,
               "from": {
                 "kind": "spell",
-                "tier": 4
+                "tier": 4,
+                "orLower": true
               }
             }
           },
@@ -1271,8 +1291,7 @@
             }
           }
         ],
-        "automation": "partial",
-        "manualNote": "The tiered spell pick offers tier 4 spells and is added to your spells. For a lower-tier spell, note it instead. The Utility Spell is added to your spells.",
+        "automation": "full",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",

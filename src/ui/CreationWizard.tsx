@@ -218,7 +218,7 @@ function optionsForChoice(choice: ChoiceDefT, classId: string): ChoiceOption[] {
       return saveCandidates(classId, from.from === "neutral" ? "neutral" : "disadvantaged").map((s) => ({ id: s, label: `${s} save` }));
     case "spell":
       return [...content.spells.values()]
-        .filter((s) => spellHasTier(s, from.tier) && (!from.school || s.school === from.school))
+        .filter((s) => spellHasTier(s, from.tier, from.orLower === true) && (!from.school || s.school === from.school))
         .map((s) => ({ id: s.id, label: `${s.name} (${s.school})`, detail: s.text }));
     case "options":
       return from.options.map((o) => ({ id: o.id, label: o.label }));

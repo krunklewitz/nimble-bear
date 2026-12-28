@@ -93,14 +93,14 @@ export function optionsFor(
   return sheet.rollOptions
     .filter((o) => on.includes(o.on))
     // Healing and plain dice have no advantage.
-    .filter((o) => (kind !== "heal" && kind !== "plain") || (o.change !== "advantage" && o.change !== "disadvantage"))
+    .filter((o) => (kind !== "heal" && kind !== "plain") || (o.change !== "advantage" && o.change !== "disadvantage" && o.change !== "ignoreDisadvantage"))
     .filter((o) => !o.scope || o.scope === scope.skill || o.scope === scope.stat || o.scope === scope.group || scope.tags?.includes(o.scope) === true)
     .filter((o) => !o.action || (scope.action !== undefined && [o.action].flat().includes(scope.action)))
     // A condition the sheet thinks is false (not at full HP, not Dying) doesn't hide the bonus: the
     // tracker can be wrong, so it's offered unticked and the player can tick it.
     .map((o) => {
       const onCrit = (o.change === "addDice" || o.change === "add") && typeof o.when === "object" && CRIT_SITUATION.test(o.when.situation);
-      const automatic = ["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "maximize", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty", "primaryDie"].includes(o.change);
+      const automatic = ["advantage", "disadvantage", "ignoreDisadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "maximize", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty", "primaryDie"].includes(o.change);
       // Judgment Dice add their damage only while you have some (Unending Judgment: only while you have none).
       const held = o.needs ? (sheet.resources.find((r) => r.def.id === o.needs?.resource)?.current ?? 0) : 0;
       const ready = !o.needs || (o.needs.empty ? held === 0 : held > 0);
@@ -252,7 +252,7 @@ export function performRoll(sheet: Sheet, req: RollRequest, rng: Rng, again?: Ta
   const applied = named.map((v) => v.option.label);
   let adv = req.advantage - req.rushed;
   for (const v of active) if (v.option.change === "disadvantage") adv -= unitsOf(v, req);
-  if (active.some((v) => v.option.ignoresDisadvantage)) adv = Math.max(0, adv);
+  if (active.some((v) => v.option.ignoresDisadvantage || v.option.change === "ignoreDisadvantage")) adv = Math.max(0, adv);
   for (const v of active) if (v.option.change === "advantage") adv += unitsOf(v, req);
   const maxed = active.some((v) => v.option.change === "maximize");
   // Flat adds: always, or only on a crit (Cunning Strike; Hex's +LVL when not picked on a hit).
@@ -403,11 +403,11 @@ export const diceOf = (out: RollOutcome): RolledDie[] => (out.kind === "plain" ?
 export const canChange = (req: RollRequest, out: RollOutcome): boolean => req.kind !== "initiative" && !req.action?.gainDice && diceOf(out).length > 0;
 
 /** Options that only make sense before the dice are thrown: they change which dice are. */
-const BEFORE_ONLY: RollOptionDefT["change"][] = ["advantage", "disadvantage", "setDice", "multiplyDice", "stepDie", "primaryDie"];
+const BEFORE_ONLY: RollOptionDefT["change"][] = ["advantage", "disadvantage", "ignoreDisadvantage", "setDice", "multiplyDice", "stepDie", "primaryDie"];
 
 /** What can still be used on a roll already made: "When you HIT…", "After you roll…", a reroll. */
 export const laterOptions = (req: RollRequest): OptionView[] =>
-  req.options.filter((v) => (v.how === "toggle" || v.how === "reminder") && !req.toggles.includes(v.option.id) && !BEFORE_ONLY.includes(v.option.change) && !v.option.aoe && !v.option.ignoresDisadvantage);
+  req.options.filter((v) => (v.how === "toggle" || v.how === "reminder") && !req.toggles.includes(v.option.id) && !BEFORE_ONLY.includes(v.option.change) && !v.option.aoe && !v.option.ignoresDisadvantage && v.option.change !== "ignoreDisadvantage");
 
 export interface RollChange {
   /** New values by the die's place in `diceOf`, or "reroll". */

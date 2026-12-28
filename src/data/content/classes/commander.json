@@ -281,6 +281,11 @@
             "mode": "auto",
             "action": "use.gear.supreme-healing-potion"
           }
+        },
+        {
+          "type": "hook",
+          "on": "fieldRest",
+          "text": "Field Medic: after 10 minutes examining wounds, you or an ally adds your Examination bonus to HP recovered from Hit Dice."
         }
       ],
       "automation": "partial",
@@ -427,6 +432,21 @@
               "per": "round"
             },
             "text": "Use Coordinated Strike from your pool of INT uses per Safe Rest (Coordinated Strike only 1/round)."
+          }
+        },
+        {
+          "type": "rollOption",
+          "option": {
+            "id": "roll.commander.master-commander.ignore-dis",
+            "label": "Master Commander",
+            "effect": "ignore disadvantage on Coordinated Strike attacks",
+            "on": "attack",
+            "change": "ignoreDisadvantage",
+            "ignoresDisadvantage": true,
+            "mode": "toggle",
+            "when": {
+              "situation": "Attack made with Coordinated Strike"
+            }
           }
         }
       ],
@@ -1318,12 +1338,16 @@
                 "uses": "1",
                 "per": "encounter"
               },
+              "opens": {
+                "skill": "influence",
+                "label": "Commanding Presence (Influence check)"
+              },
               "text": "(1/encounter) Make an Influence check and Command an enemy; they spend their next turn obeying: 1–9 Move!, 10–19 Kneel! (moved, then Prone), 20+ Strike! (move and attack a target of your choice)."
             }
           }
         ],
         "automation": "partial",
-        "manualNote": "Roll Influence from the Skills tab and tell the GM the command for the result.",
+        "manualNote": "Tell the GM the command for the Influence check result.",
         "source": {
           "file": "Commander3.0.pdf",
           "version": "3.0",

@@ -358,8 +358,8 @@ export function PlayTab({ sheet, character, update, onRoll, readOnly = false }: 
   const attacks = allAttacks.filter((a) => a.kind !== "reaction");
   const reactionAttacks = allAttacks.filter((a) => a.kind === "reaction");
   const attacked = Object.values(combat.attacks).reduce((a, b) => a + b, 0) > 0;
-  // Reminders for a rest are shown in the Rest window, not here.
-  const turnHooks = sheet.hooks.filter((h) => h.on !== "fieldRest" && h.on !== "safeRest");
+  // Reminders for a rest are shown in the Rest window, and purely automatic use-reset hooks run silently.
+  const turnHooks = sheet.hooks.filter((h) => h.on !== "fieldRest" && h.on !== "safeRest" && !h.resetUse);
   const features = playFeatures(sheet);
   const references = combatReferences(sheet);
   const offCombat = outOfCombatFeatures(sheet);

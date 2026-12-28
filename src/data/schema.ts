@@ -62,7 +62,7 @@ export const Predicate = z.union([
 export const StatTarget = z
   .string()
   .regex(
-    /^(stat\.(STR|DEX|INT|WIL)|skill\.[a-z]+|skills\.all|initiative|speed|defense|maxHp|maxWounds|maxHitDice|hitDieSize|maxMana|inventorySlots|languages|saveDc|damage\.(all|melee|ranged|crit)|var\.[a-zA-Z]+)$/,
+    /^(stat\.(STR|DEX|INT|WIL)|skill\.[a-z]+|skills\.all|initiative|speed|defense|shieldDefense|maxHp|maxWounds|maxHitDice|hitDieSize|maxMana|inventorySlots|languages|saveDc|damage\.(all|melee|ranged|crit)|var\.[a-zA-Z]+)$/,
   );
 
 export const RollDef = z
@@ -188,8 +188,8 @@ export const ChoiceDef = z
       z.object({ kind: z.literal("subclass") }).strict(),
       z.object({ kind: z.literal("stat"), stats: z.array(Stat).min(1), amount: z.number().int() }).strict(),
       z.object({ kind: z.literal("save") , from: z.enum(["neutral", "disadvantaged"]), to: z.enum(["advantaged", "neutral"]) }).strict(),
-      /** `notSchool`: any school but this one (Songweaver: 1 Utility Spell from each school you know, Wind and the other). */
-      z.object({ kind: z.literal("spell"), school: Id.optional(), notSchool: Id.optional(), tier: z.union([z.literal("utility"), z.literal("cantrip"), z.number().int().min(1).max(9)]) }).strict(),
+      /** `notSchool`: any school but this one (Songweaver: 1 Utility Spell from each school you know, Wind and the other). `orLower`: tier N or lower, incl. cantrips (Spellblade Deep Knowledge). */
+      z.object({ kind: z.literal("spell"), school: Id.optional(), notSchool: Id.optional(), tier: z.union([z.literal("utility"), z.literal("cantrip"), z.number().int().min(1).max(9)]), orLower: z.boolean().optional() }).strict(),
       z.object({ kind: z.literal("size"), sizes: z.array(z.enum(["tiny", "small", "medium", "large", "huge", "gargantuan"])).min(1) }).strict(),
       z.object({ kind: z.literal("skillPoints"), amount: z.number().int() }).strict(),
       /** Pick a spell school (e.g. Hexbinder Coven: "Choose 1 spell school a close ally knows"). */
@@ -209,7 +209,7 @@ export const RollOptionDef = z
      */
     effect: z.string().min(1).optional(),
     on: z.enum(["attack", "damage", "check", "save", "initiative", "heal", "any"]),
-    change: z.enum(["advantage", "disadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty", "primaryDie"]),
+    change: z.enum(["advantage", "disadvantage", "ignoreDisadvantage", "addDice", "add", "floor", "setPrimary", "critRange", "missRange", "reroll", "maximize", "setDice", "multiplyDice", "multiplyDamage", "autoCrit", "adjustPrimary", "critInstead", "critEarlier", "anyDieCrits", "critDie", "firstCritDie", "stepDie", "lowIsTwenty", "primaryDie"]),
     value: Formula.optional(),
     /**
      * Narrows `on`, e.g. a skill id, a stat, "melee", "ranged"; or "weapon" (weapon attacks and Unarmed Strikes), "reach" (melee
@@ -280,7 +280,7 @@ type EffectT =
   | { type: "resourceChange"; resource: string; removeLose?: z.infer<typeof Trigger>[] | undefined; addRecover?: { on: z.infer<typeof Trigger>; amount: string; each?: boolean | undefined }[] | undefined }
   | { type: "limitChange"; target: string; uses: string }
   | { type: "proficiency"; armor?: string[] | undefined; shields?: boolean | undefined; weapons?: string[] | undefined; languages?: string[] | undefined; languagesNeedInt?: boolean | undefined; unarmedCrit?: boolean | undefined; loseWeapons?: boolean | undefined }
-  | { type: "hook"; on: z.infer<typeof Trigger>; text: string; handler?: string | undefined }
+  | { type: "hook"; on: z.infer<typeof Trigger>; text: string; handler?: string | undefined; resetUse?: string | undefined; oncePerEncounter?: boolean | undefined }
   | { type: "handler"; name: string }
   | { type: "text" };
 
@@ -341,7 +341,7 @@ export const Effect: z.ZodType<EffectT> = z.lazy(() =>
         loseWeapons: z.boolean().optional(),
       })
       .strict(),
-    z.object({ type: z.literal("hook"), on: Trigger, text: z.string(), handler: z.string().optional() }).strict(),
+    z.object({ type: z.literal("hook"), on: Trigger, text: z.string(), handler: z.string().optional(), /** Clears this action/option's spent uses when the trigger fires (Arena: Superior Striker, Pushed to the Brink). */ resetUse: Id.optional(), /** Fires at most once per encounter (Pushed to the Brink). */ oncePerEncounter: z.boolean().optional() }).strict(),
     z.object({ type: z.literal("handler"), name: z.string().regex(/^[a-z]+(\.[a-zA-Z]+)+$/) }).strict(),
     z.object({ type: z.literal("text") }).strict(),
   ]),
